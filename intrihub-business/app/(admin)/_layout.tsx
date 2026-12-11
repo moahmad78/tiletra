@@ -172,6 +172,12 @@ export default function AdminTabsLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="pricing"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

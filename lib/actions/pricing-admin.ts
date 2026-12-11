@@ -5,10 +5,12 @@ import { requireAdminAction } from "@/lib/admin-guard";
 import { safeRevalidate } from "@/lib/formatters";
 import { MIN_MARGIN_PCT, calcSellingPrice, normalizeMarginPct } from "@/lib/pricing";
 
-export async function getAdminPricingOverview() {
-  const auth = await requireAdminAction();
-  if (!auth.authorized) {
-    return { success: false, error: auth.error || "Unauthorized" };
+export async function getAdminPricingOverview(authenticatedAdmin?: { adminId?: string }) {
+  if (!authenticatedAdmin) {
+    const auth = await requireAdminAction();
+    if (!auth.authorized) {
+      return { success: false, error: auth.error || "Unauthorized" };
+    }
   }
 
   const [categories, reviewQueue, auditLogs, flaggedVendors] = await Promise.all([
@@ -93,10 +95,18 @@ export async function getAdminPricingOverview() {
   };
 }
 
-export async function updateCategoryMarginAndRecalc(categoryId: string, marginPct: number) {
-  const auth = await requireAdminAction();
-  if (!auth.authorized) {
-    return { success: false, error: auth.error || "Unauthorized" };
+export async function updateCategoryMarginAndRecalc(
+  categoryId: string,
+  marginPct: number,
+  authenticatedAdmin?: { adminId?: string }
+) {
+  let adminId = authenticatedAdmin?.adminId;
+  if (!authenticatedAdmin) {
+    const auth = await requireAdminAction();
+    if (!auth.authorized) {
+      return { success: false, error: auth.error || "Unauthorized" };
+    }
+    adminId = auth.adminId;
   }
 
   const numericMargin = Number(marginPct);
@@ -166,7 +176,7 @@ export async function updateCategoryMarginAndRecalc(categoryId: string, marginPc
       await tx.priceAuditLog.create({
         data: {
           productId: p.id,
-          changedById: auth.adminId || "admin",
+          changedById: adminId || "admin",
           changedByRole: "admin",
           oldVendorRate: rate,
           newVendorRate: rate,
@@ -196,10 +206,17 @@ export async function updateCategoryMarginAndRecalc(categoryId: string, marginPc
   };
 }
 
-export async function resolvePendingReviewProduct(productId: string, approve: boolean, reason?: string) {
-  const auth = await requireAdminAction();
-  if (!auth.authorized) {
-    return { success: false, error: auth.error || "Unauthorized" };
+export async function resolvePendingReviewProduct(
+  productId: string,
+  approve: boolean,
+  reason?: string,
+  authenticatedAdmin?: { adminId?: string }
+) {
+  if (!authenticatedAdmin) {
+    const auth = await requireAdminAction();
+    if (!auth.authorized) {
+      return { success: false, error: auth.error || "Unauthorized" };
+    }
   }
 
   await prisma.product.update({

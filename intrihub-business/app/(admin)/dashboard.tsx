@@ -320,6 +320,32 @@ export default function AdminDashboardScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Auto-Pricing & Margin Control Quick Link */}
+        <TouchableOpacity
+          style={{
+            marginHorizontal: 16,
+            marginBottom: 14,
+            backgroundColor: "#052A51",
+            borderRadius: 14,
+            padding: 14,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+          onPress={() => router.push("/(admin)/pricing" as any)}
+          activeOpacity={0.85}
+        >
+          <View>
+            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "800" }}>
+              Auto-Pricing & Margin Control
+            </Text>
+            <Text style={{ color: "#CBD5E1", fontSize: 11, marginTop: 2 }}>
+              Category margins (min 10%), review queue & price audit logs
+            </Text>
+          </View>
+          <Text style={{ color: "#F26522", fontSize: 13, fontWeight: "800" }}>Open →</Text>
+        </TouchableOpacity>
+
         {/* Low Stock & Inventory Alerts */}
         {lowStockProducts.length > 0 && (
           <View style={styles.section}>

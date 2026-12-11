@@ -1060,3 +1060,42 @@ export async function updateAdminAppConfig(data: {
   const res = await apiClient.post("/api/mobile/admin/app-config", data);
   return res.data;
 }
+
+// 14. Auto-Pricing & Margin Control
+export async function fetchAdminPricingOverview(): Promise<{
+  success: boolean;
+  categories?: Array<{ id: string; name: string; slug: string; marginPct: number; liveProductCount: number }>;
+  reviewQueue?: Array<any>;
+  auditLogs?: Array<any>;
+  flaggedVendors?: Array<any>;
+  error?: string;
+}> {
+  const res = await apiClient.get("/api/admin/pricing");
+  return res.data;
+}
+
+export async function updateAdminCategoryMargin(
+  categoryId: string,
+  marginPct: number
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  const res = await apiClient.post("/api/admin/pricing", {
+    action: "updateCategoryMargin",
+    categoryId,
+    marginPct,
+  });
+  return res.data;
+}
+
+export async function resolveAdminPricingReview(
+  productId: string,
+  approve: boolean,
+  reason?: string
+): Promise<{ success: boolean; error?: string }> {
+  const res = await apiClient.post("/api/admin/pricing", {
+    action: "resolveReview",
+    productId,
+    approve,
+    reason,
+  });
+  return res.data;
+}
