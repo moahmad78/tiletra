@@ -1551,12 +1551,10 @@ export async function updateVendorFulfillmentStatus(
         try {
           const { autoAssignNearestRider } = await import("@/lib/actions/rider-assignment");
           const assignResult = await autoAssignNearestRider(vendorId, existing.orderId, splitId);
-          if (assignResult.assigned) {
-            console.info(`[Vendor] Rider auto-assigned: ${assignResult.riderName} for order ${existing.orderId}`);
-          } else if (assignResult.fallbackTriggered) {
-            console.info(`[Vendor] Porter fallback triggered for order ${existing.orderId}: ${assignResult.fallbackBookingId}`);
+          if (assignResult.assigned || assignResult.fallbackTriggered) {
+            console.info(`[Vendor] Delhivery shipment assigned for order ${existing.orderId}: ${assignResult.fallbackBookingId}`);
           } else {
-            console.warn(`[Vendor] Auto-assign failed for ${existing.orderId}: ${assignResult.error}`);
+            console.warn(`[Vendor] Delhivery auto-assign notice for ${existing.orderId}: ${assignResult.error}`);
           }
         } catch (assignErr) {
           console.error("[Vendor] autoAssignNearestRider post-trigger error:", assignErr);

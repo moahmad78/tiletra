@@ -27,13 +27,49 @@ export function normalizeDeepLink(rawInput: string | null | undefined): string {
 
   let target = String(rawInput).trim();
 
-  // Strip custom app schemes if present: intrihub:// or intrihub-biz://
-  target = target.replace(/^(intrihub|intrihub-biz):\/\//i, "");
+  // Strip custom app schemes if present: intrihub://, intrihub-qa://, or intrihub-biz://
+  target = target.replace(/^(intrihub|intrihub-qa|intrihub-biz):\/\//i, "");
+
+  // Strip query parameters before route matching
+  const qIdx = target.indexOf("?");
+  if (qIdx !== -1) {
+    target = target.slice(0, qIdx);
+  }
 
   // Remove leading slash if any
   target = target.replace(/^\/+/, "");
 
   return target;
+}
+
+/**
+ * Pure route resolver for internal app navigation (testable without Expo Router).
+ */
+export function resolveDeepLinkRoute(rawTarget: string | null | undefined): string {
+  if (!rawTarget) return "/";
+  const clean = normalizeDeepLink(rawTarget);
+
+  if (clean === "cart" || clean === "(tabs)/cart") return "/(tabs)/cart";
+  if (clean === "shop" || clean === "categories" || clean === "(tabs)/categories") return "/(tabs)/categories";
+  if (clean === "wishlist") return "/wishlist";
+  if (clean === "notifications") return "/notifications";
+  if (clean === "account" || clean === "profile" || clean === "(tabs)/profile") return "/(tabs)/profile";
+  if (clean === "orders" || clean === "account/orders" || clean === "(tabs)/orders") return "/(tabs)/orders";
+  if (clean === "offers" || clean === "(tabs)/home" || clean === "") return "/(tabs)/home";
+
+  const catMatch = clean.match(/^category[:/]([a-zA-Z0-9_-]+)$/i);
+  if (catMatch && catMatch[1]) return `/category/${catMatch[1]}`;
+
+  const prodMatch = clean.match(/^(?:product|item)[:/]([a-zA-Z0-9_-]+)$/i);
+  if (prodMatch && prodMatch[1]) return `/product/${prodMatch[1]}`;
+
+  const orderMatch = clean.match(/^order[:/]([a-zA-Z0-9_-]+)$/i);
+  if (orderMatch && orderMatch[1]) {
+    const cleanOrderId = orderMatch[1].replace(/^[#\s]+/, "");
+    return `/order/${cleanOrderId}`;
+  }
+
+  return "/";
 }
 
 /**
@@ -86,6 +122,16 @@ export function handleWhitelistedDeepLink(rawTarget: string | null | undefined):
 
     if (clean === "notifications") {
       router.push("/notifications" as any);
+      return;
+    }
+
+    if (clean === "account" || clean === "profile" || clean === "(tabs)/profile") {
+      router.push("/(tabs)/profile" as any);
+      return;
+    }
+
+    if (clean === "orders" || clean === "account/orders" || clean === "(tabs)/orders") {
+      router.push("/(tabs)/orders" as any);
       return;
     }
 

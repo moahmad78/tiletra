@@ -15,6 +15,8 @@ import { useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
+import VendorPricingFields from "../../src/components/VendorPricingFields";
+import { validateVendorPricing } from "../../src/utils/pricing";
 import {
   ArrowLeft,
   Camera,
@@ -97,6 +99,8 @@ export default function AddProductScreen() {
   const [colorImages, setColorImages] = useState<Record<string, string>>({});
   const [finish, setFinish] = useState("Glossy");
   const [material, setMaterial] = useState("Glazed Vitrified (GVT)");
+  const [usage, setUsage] = useState("Floor & Wall");
+  const [look, setLook] = useState("Modern / Solid");
   const [images, setImages] = useState<string[]>([]);
   const [primaryImageUrlInput, setPrimaryImageUrlInput] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -116,7 +120,7 @@ export default function AddProductScreen() {
   const [buyRate, setBuyRate] = useState("520");
   const [manufacturer, setManufacturer] = useState("");
   const [modelNumber, setModelNumber] = useState("");
-  const [condition, setCondition] = useState<"New" | "Refurbished" | "Used">("New");
+  const [condition, setCondition] = useState<string>("New");
   const [countryOfOrigin, setCountryOfOrigin] = useState("India");
   const [dispatchLeadTime, setDispatchLeadTime] = useState("24 Hours");
   const [warrantyType, setWarrantyType] = useState("Manufacturer Warranty");
@@ -153,7 +157,7 @@ export default function AddProductScreen() {
 
   // Dropdown Picker Modal State
   const [dropdownType, setDropdownType] = useState<
-    "category" | "unit" | "size" | "thickness" | "finish" | "material" | "variant_size" | "variant_thickness" | "variant_finish" | null
+    "category" | "unit" | "size" | "thickness" | "finish" | "material" | "usage" | "look" | "variant_size" | "variant_thickness" | "variant_finish" | null
   >(null);
   const [dropdownVariantIdx, setDropdownVariantIdx] = useState<number | null>(null);
   const [dimensionUnitFilter, setDimensionUnitFilter] = useState<"all" | "feet" | "inch" | "mm" | "cm">("all");
@@ -171,6 +175,14 @@ export default function AddProductScreen() {
   const [customThicknesses, setCustomThicknesses] = useState<string[]>([]);
   const [customFinishes, setCustomFinishes] = useState<string[]>([]);
   const [customMaterials, setCustomMaterials] = useState<string[]>([]);
+  const [customUsages, setCustomUsages] = useState<string[]>([]);
+  const [customLooks, setCustomLooks] = useState<string[]>([]);
+
+  // Inline "+ Custom" input state for chip selectors (Condition, GST, Dispatch SLA, Warranty, Return)
+  const [customChipField, setCustomChipField] = useState<
+    "condition" | "gst" | "dispatch" | "warranty" | "warrantyType" | "returnDays" | null
+  >(null);
+  const [customChipText, setCustomChipText] = useState("");
 
   const { data: dashboardData } = useQuery({
     queryKey: ["vendor-dashboard"],
@@ -196,6 +208,36 @@ export default function AddProductScreen() {
   const allThicknesses = Array.from(new Set([...CATALOG_THICKNESSES, ...customThicknesses]));
   const allFinishes = Array.from(new Set([...CATALOG_FINISHES, ...customFinishes]));
   const allMaterials = Array.from(new Set([...CATALOG_MATERIALS, ...customMaterials]));
+  const allUsages = Array.from(
+    new Set([
+      "Floor & Wall",
+      "Indoor",
+      "Outdoor",
+      "Bathroom",
+      "Kitchen",
+      "Commercial",
+      "Industrial",
+      "Roofing",
+      "Electrical",
+      "Plumbing",
+      ...customUsages,
+    ])
+  );
+  const allLooks = Array.from(
+    new Set([
+      "Modern / Solid",
+      "Marble",
+      "Wood",
+      "Stone",
+      "Terrazzo",
+      "Rustic",
+      "Metallic",
+      "Matte Textured",
+      "3D",
+      "Classic",
+      ...customLooks,
+    ])
+  );
 
   const createMutation = useMutation({
     mutationFn: createVendorProduct,
@@ -409,6 +451,16 @@ export default function AddProductScreen() {
       setMaterial(val);
       setCustomOptionInput("");
       setDropdownType(null);
+    } else if (dropdownType === "usage") {
+      setCustomUsages((prev) => Array.from(new Set([...prev, val])));
+      setUsage(val);
+      setCustomOptionInput("");
+      setDropdownType(null);
+    } else if (dropdownType === "look") {
+      setCustomLooks((prev) => Array.from(new Set([...prev, val])));
+      setLook(val);
+      setCustomOptionInput("");
+      setDropdownType(null);
     } else if (dropdownType === "variant_size" && dropdownVariantIdx !== null) {
       setCustomSizes((prev) => Array.from(new Set([...prev, val])));
       handleUpdateVariant(dropdownVariantIdx, "size", val);
@@ -484,9 +536,56 @@ export default function AddProductScreen() {
     setKeywords((prev) => prev.filter((k) => k !== tag));
   };
 
+  const applyCustomChipValue = (
+    field: "condition" | "gst" | "dispatch" | "warranty" | "warrantyType" | "returnDays"
+  ) => {
+    const val = customChipText.trim();
+    if (!val) {
+      Alert.alert("Validation", "Please enter a custom value.");
+      return;
+    }
+    if (field === "condition") setCondition(val);
+    else if (field === "gst") setGstRate(val.replace(/[^0-9.]/g, "") || "0");
+    else if (field === "dispatch") setDispatchLeadTime(val);
+    else if (field === "warranty") setWarrantyDuration(val);
+    else if (field === "warrantyType") setWarrantyType(val);
+    else if (field === "returnDays") setReturnPolicyDays(val.replace(/[^0-9]/g, "") || "0");
+    setCustomChipText("");
+    setCustomChipField(null);
+  };
+
+  const renderCustomChipEditor = (
+    field: "condition" | "gst" | "dispatch" | "warranty" | "warrantyType" | "returnDays",
+    placeholder: string,
+    numeric = false
+  ) => {
+    if (customChipField !== field) return null;
+    return (
+      <View style={[styles.addOptionInlineBox, { marginTop: 8 }]}>
+        <TextInput
+          style={styles.addOptionInput}
+          value={customChipText}
+          onChangeText={setCustomChipText}
+          placeholder={placeholder}
+          keyboardType={numeric ? "numeric" : "default"}
+        />
+        <TouchableOpacity style={styles.addOptionBtn} onPress={() => applyCustomChipValue(field)}>
+          <Check size={14} color="#FFFFFF" />
+          <Text style={styles.addOptionBtnText}>Apply</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   const handleSubmit = () => {
     if (!name.trim()) {
       Alert.alert("Validation Error", "Product title is required.");
+      return;
+    }
+
+    const pricingCheck = validateVendorPricing({ vendorRate: buyRate, mrp });
+    if (!pricingCheck.valid) {
+      Alert.alert("Pricing Error", pricingCheck.rateError || pricingCheck.mrpError || "Please check Aapka Rate & Company MRP.");
       return;
     }
 
@@ -509,7 +608,6 @@ export default function AddProductScreen() {
       unitOfSale,
       pricePerSqft: parseFloat(pricePerSqft) || 0,
       pricePerBox: parseFloat(pricePerBox) || 0,
-      mrp: parseFloat(mrp) || 0,
       stockBoxes: parseInt(stockBoxes, 10) || 0,
       description: description.trim(),
       size,
@@ -518,6 +616,8 @@ export default function AddProductScreen() {
       colorImages: Object.keys(colorImages).length > 0 ? colorImages : undefined,
       finish,
       material,
+      usage,
+      look,
       weightKg: parsedWeight,
       isBulky,
       images: allImages,
@@ -533,8 +633,10 @@ export default function AddProductScreen() {
       returnPolicyDays: parseInt(returnPolicyDays, 10) || undefined,
       videoUrl: videoUrl.trim() || undefined,
       // Extended CPO Engine Fields
-      buyRate: parseFloat(buyRate) || undefined,
-      costPrice: parseFloat(buyRate) || undefined,
+      buyRate: pricingCheck.vendorRate,
+      costPrice: pricingCheck.vendorRate,
+      vendorRate: pricingCheck.vendorRate,
+      mrp: pricingCheck.mrp,
       manufacturer: manufacturer.trim() || undefined,
       modelNumber: modelNumber.trim() || undefined,
       condition,
@@ -599,7 +701,7 @@ export default function AddProductScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stepperScroll}>
             {[
               { step: 1, label: "1. Info & Specs" },
-              { step: 2, label: "2. Rates & Margin" },
+              { step: 2, label: "2. Rates & Stock" },
               { step: 3, label: "3. Photos & Media" },
               { step: 4, label: "4. Variants Matrix" },
               { step: 5, label: "5. Shipping & Review" },
@@ -651,33 +753,56 @@ export default function AddProductScreen() {
           </View>
 
           {/* Condition & Country of Origin (CPO Parity) */}
-          <View style={[styles.twoCol, { marginTop: 12 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Condition</Text>
-              <View style={{ flexDirection: "row", gap: 6, marginTop: 4 }}>
-                {(["New", "Refurbished", "Used"] as const).map((c) => {
-                  const isSel = condition === c;
-                  return (
-                    <TouchableOpacity
-                      key={c}
-                      style={[styles.quickChip, isSel && styles.quickChipActive]}
-                      onPress={() => setCondition(c)}
-                    >
-                      <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{c}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+          <View style={{ marginTop: 12 }}>
+            <Text style={styles.inputLabel}>Condition</Text>
+            <View style={{ flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
+              {Array.from(new Set(["New", "Refurbished", "Used", condition])).map((c) => {
+                const isSel = condition === c;
+                return (
+                  <TouchableOpacity
+                    key={c}
+                    style={[styles.quickChip, isSel && styles.quickChipActive]}
+                    onPress={() => setCondition(c)}
+                  >
+                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{c}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity
+                style={[styles.quickChip, customChipField === "condition" && styles.quickChipActive]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "condition" ? null : "condition");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "condition" && styles.quickChipTextActive]}>+ Custom</Text>
+              </TouchableOpacity>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Country of Origin</Text>
-              <TextInput
-                style={styles.inputBox}
-                value={countryOfOrigin}
-                onChangeText={setCountryOfOrigin}
-                placeholder="India"
-              />
-            </View>
+            {renderCustomChipEditor("condition", "e.g. Open Box, Made to Order...")}
+          </View>
+
+          <View style={{ marginTop: 12 }}>
+            <Text style={styles.inputLabel}>Country of Origin</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4, marginBottom: 6 }} contentContainerStyle={{ gap: 6 }}>
+              {["India", "Italy", "Spain", "China", "Germany"].map((cnt) => {
+                const isSel = countryOfOrigin === cnt;
+                return (
+                  <TouchableOpacity
+                    key={cnt}
+                    style={[styles.quickChip, isSel && styles.quickChipActive]}
+                    onPress={() => setCountryOfOrigin(cnt)}
+                  >
+                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{cnt}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <TextInput
+              style={styles.inputBox}
+              value={countryOfOrigin}
+              onChangeText={setCountryOfOrigin}
+              placeholder="Type custom country (e.g. India)"
+            />
           </View>
 
           {/* Key Highlights Builder (CPO Parity) */}
@@ -1051,51 +1176,62 @@ export default function AddProductScreen() {
             <ChevronDown size={18} color="#64748B" />
           </TouchableOpacity>
 
-          {/* Pricing & Stock */}
-          {/* Live Profit Margin Banner (CPO Parity) */}
-          {marginPct !== null && (
-            <View style={[styles.marginBanner, marginPct >= 15 ? styles.marginBannerGood : styles.marginBannerLow, { marginTop: 14 }]}>
-              <TrendingUp size={16} color={marginPct >= 15 ? "#16A34A" : "#D97706"} />
-              <Text style={[styles.marginBannerText, { color: marginPct >= 15 ? "#166534" : "#92400E" }]}>
-                Estimated Margin: <Text style={{ fontWeight: "900" }}>₹{marginAmt.toFixed(1)} / {unitOfSale} ({marginPct}%)</Text>
-              </Text>
-            </View>
-          )}
-
-          <View style={[styles.twoCol, { marginTop: 8 }]}>
+          {/* 6. Usage / Application & 7. Look / Pattern */}
+          <View style={[styles.twoCol, { marginTop: 14 }]}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Buy Rate / Cost (₹/{unitOfSale})</Text>
-              <TextInput
-                style={styles.inputBox}
-                value={buyRate}
-                onChangeText={setBuyRate}
-                keyboardType="decimal-pad"
-                placeholder="520"
-              />
+              <Text style={styles.inputLabel}>Usage / Application</Text>
+              <TouchableOpacity
+                style={styles.dropdownSelectBox}
+                onPress={() => {
+                  setDropdownType("usage");
+                  setCustomOptionInput("");
+                  setDropdownSearch("");
+                }}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.dropdownSelectText, { flex: 1 }]} numberOfLines={1}>
+                  {usage || "Select Usage"}
+                </Text>
+                <ChevronDown size={16} color="#64748B" />
+              </TouchableOpacity>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Selling Rate (₹/{unitOfSale}) *</Text>
-              <TextInput
-                style={[styles.inputBox, { borderColor: "#F26522", backgroundColor: "#FFF7ED" }]}
-                value={pricePerBox}
-                onChangeText={setPricePerBox}
-                keyboardType="decimal-pad"
-                placeholder="750"
-              />
+              <Text style={styles.inputLabel}>Look / Pattern</Text>
+              <TouchableOpacity
+                style={styles.dropdownSelectBox}
+                onPress={() => {
+                  setDropdownType("look");
+                  setCustomOptionInput("");
+                  setDropdownSearch("");
+                }}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.dropdownSelectText, { flex: 1 }]} numberOfLines={1}>
+                  {look || "Select Look"}
+                </Text>
+                <ChevronDown size={16} color="#64748B" />
+              </TouchableOpacity>
             </View>
           </View>
 
-          <View style={styles.twoCol}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>List MRP (₹)</Text>
-              <TextInput
-                style={styles.inputBox}
-                value={mrp}
-                onChangeText={setMrp}
-                keyboardType="decimal-pad"
-                placeholder="950"
-              />
-            </View>
+          {/* Pricing & Stock */}
+          {/* Live Profit Margin Banner (CPO Parity) */}
+          <VendorPricingFields
+            vendorRate={buyRate}
+            mrp={mrp}
+            unitLabel={unitOfSale}
+            onChangeVendorRate={(val) => {
+              setBuyRate(val);
+              const check = validateVendorPricing({ vendorRate: val, mrp });
+              if (check.sellingPrice > 0) {
+                setPricePerBox(String(check.sellingPrice));
+                setPricePerSqft(String(check.sellingPrice));
+              }
+            }}
+            onChangeMrp={setMrp}
+          />
+
+          <View style={[styles.twoCol, { marginTop: 12 }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.inputLabel}>Stock Quantity ({unitOfSale}s) *</Text>
               <TextInput
@@ -1163,7 +1299,7 @@ export default function AddProductScreen() {
             
             <Text style={[styles.inputLabel, { marginTop: 8 }]}>GST Rate Slab (%)</Text>
             <View style={{ flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-              {["0", "5", "12", "18", "28"].map((rate) => {
+              {Array.from(new Set(["0", "5", "12", "18", "28", gstRate].filter(Boolean))).map((rate) => {
                 const isSel = gstRate === rate;
                 return (
                   <TouchableOpacity
@@ -1181,7 +1317,23 @@ export default function AddProductScreen() {
                   </TouchableOpacity>
                 );
               })}
+              <TouchableOpacity
+                style={[
+                  styles.quickChip,
+                  { paddingHorizontal: 12 },
+                  customChipField === "gst" && { backgroundColor: "#15803D", borderColor: "#15803D" },
+                ]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "gst" ? null : "gst");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "gst" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                  + Custom %
+                </Text>
+              </TouchableOpacity>
             </View>
+            {renderCustomChipEditor("gst", "Enter custom GST % (e.g. 3 or 14)", true)}
 
             <View style={{ marginTop: 10 }}>
               <Text style={styles.inputLabel}>HSN Code (Tax Invoice)</Text>
@@ -1267,7 +1419,7 @@ export default function AddProductScreen() {
 
             <Text style={[styles.inputLabel, { marginTop: 8 }]}>Dispatch SLA</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }} contentContainerStyle={{ gap: 6 }}>
-              {["Same Day", "24 Hours", "2-3 Days", "5-7 Days"].map((sla) => {
+              {Array.from(new Set(["Same Day", "24 Hours", "2-3 Days", "5-7 Days", dispatchLeadTime].filter(Boolean))).map((sla) => {
                 const isSel = dispatchLeadTime === sla;
                 return (
                   <TouchableOpacity
@@ -1279,7 +1431,17 @@ export default function AddProductScreen() {
                   </TouchableOpacity>
                 );
               })}
+              <TouchableOpacity
+                style={[styles.quickChip, customChipField === "dispatch" && styles.quickChipActive]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "dispatch" ? null : "dispatch");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "dispatch" && styles.quickChipTextActive]}>+ Custom</Text>
+              </TouchableOpacity>
             </ScrollView>
+            {renderCustomChipEditor("dispatch", "e.g. 4 Hours, 10-15 Days...")}
 
             <View style={[styles.twoCol, { marginTop: 10 }]}>
               <View style={{ flex: 1 }}>
@@ -1386,9 +1548,9 @@ export default function AddProductScreen() {
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#1E40AF" }}>Warranty & Return Policy</Text>
             </View>
 
-            <Text style={[styles.inputLabel, { marginTop: 8 }]}>Manufacturer Warranty</Text>
+            <Text style={[styles.inputLabel, { marginTop: 8 }]}>Warranty Duration</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }} contentContainerStyle={{ gap: 6 }}>
-              {["No Warranty", "6 Months", "1 Year", "2 Years", "5 Years", "10 Years"].map((w) => {
+              {Array.from(new Set(["No Warranty", "6 Months", "1 Year", "2 Years", "5 Years", "10 Years", warrantyDuration].filter(Boolean))).map((w) => {
                 const isSel = warrantyDuration === w;
                 return (
                   <TouchableOpacity
@@ -1403,14 +1565,66 @@ export default function AddProductScreen() {
                   </TouchableOpacity>
                 );
               })}
+              <TouchableOpacity
+                style={[
+                  styles.quickChip,
+                  customChipField === "warranty" && { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
+                ]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "warranty" ? null : "warranty");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "warranty" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                  + Custom
+                </Text>
+              </TouchableOpacity>
             </ScrollView>
+            {renderCustomChipEditor("warranty", "e.g. 18 Months, Lifetime...")}
+
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Warranty Type</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }} contentContainerStyle={{ gap: 6 }}>
+              {Array.from(new Set(["Manufacturer Warranty", "Seller Warranty", "Brand Replacement", "No Warranty", warrantyType].filter(Boolean))).map((wt) => {
+                const isSel = warrantyType === wt;
+                return (
+                  <TouchableOpacity
+                    key={wt}
+                    style={[
+                      styles.quickChip,
+                      isSel && { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
+                    ]}
+                    onPress={() => setWarrantyType(wt)}
+                  >
+                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "800" }]}>{wt}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity
+                style={[
+                  styles.quickChip,
+                  customChipField === "warrantyType" && { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
+                ]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "warrantyType" ? null : "warrantyType");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "warrantyType" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                  + Custom
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+            {renderCustomChipEditor("warrantyType", "e.g. On-Site Service Warranty...")}
 
             <Text style={[styles.inputLabel, { marginTop: 12 }]}>Return / Replacement Window</Text>
-            <View style={{ flexDirection: "row", gap: 6, marginTop: 4 }}>
+            <View style={{ flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
               {[
                 { label: "7 Days Replacement", val: "7" },
                 { label: "10 Days Return", val: "10" },
                 { label: "Non-Returnable", val: "0" },
+                ...(["7", "10", "0"].includes(returnPolicyDays)
+                  ? []
+                  : [{ label: `${returnPolicyDays} Days`, val: returnPolicyDays }]),
               ].map((r) => {
                 const isSel = returnPolicyDays === r.val;
                 return (
@@ -1426,7 +1640,22 @@ export default function AddProductScreen() {
                   </TouchableOpacity>
                 );
               })}
+              <TouchableOpacity
+                style={[
+                  styles.quickChip,
+                  customChipField === "returnDays" && { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
+                ]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "returnDays" ? null : "returnDays");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "returnDays" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                  + Custom Days
+                </Text>
+              </TouchableOpacity>
             </View>
+            {renderCustomChipEditor("returnDays", "Enter return days (e.g. 15 or 30)", true)}
           </View>
 
           {/* Primary Images URL & Upload */}
@@ -1715,6 +1944,10 @@ export default function AddProductScreen() {
                   ? "Select Material Thickness"
                   : dropdownType === "finish" || dropdownType === "variant_finish"
                   ? "Select Surface Finish"
+                  : dropdownType === "usage"
+                  ? "Select Usage / Application"
+                  : dropdownType === "look"
+                  ? "Select Look / Pattern"
                   : "Select Material"}
               </Text>
               <TouchableOpacity onPress={() => setDropdownType(null)}>
@@ -1929,6 +2162,48 @@ export default function AddProductScreen() {
                       >
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {m}
+                        </Text>
+                        {isSelected && <Check size={16} color="#052A51" />}
+                      </TouchableOpacity>
+                    );
+                  })
+              ) : dropdownType === "usage" ? (
+                allUsages
+                  .filter((u) => u.toLowerCase().includes(dropdownSearch.toLowerCase()))
+                  .map((u) => {
+                    const isSelected = usage === u;
+                    return (
+                      <TouchableOpacity
+                        key={u}
+                        style={[styles.dropdownItemRow, isSelected && styles.dropdownItemRowSelected]}
+                        onPress={() => {
+                          setUsage(u);
+                          setDropdownType(null);
+                        }}
+                      >
+                        <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
+                          {u}
+                        </Text>
+                        {isSelected && <Check size={16} color="#052A51" />}
+                      </TouchableOpacity>
+                    );
+                  })
+              ) : dropdownType === "look" ? (
+                allLooks
+                  .filter((l) => l.toLowerCase().includes(dropdownSearch.toLowerCase()))
+                  .map((l) => {
+                    const isSelected = look === l;
+                    return (
+                      <TouchableOpacity
+                        key={l}
+                        style={[styles.dropdownItemRow, isSelected && styles.dropdownItemRowSelected]}
+                        onPress={() => {
+                          setLook(l);
+                          setDropdownType(null);
+                        }}
+                      >
+                        <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
+                          {l}
                         </Text>
                         {isSelected && <Check size={16} color="#052A51" />}
                       </TouchableOpacity>

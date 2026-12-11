@@ -33,14 +33,13 @@ import {
   updatePlatformDeliveryStatus,
 } from "@/lib/actions/vendor";
 import {
-  bookShiprocketShipmentAction,
-  generateShiprocketAWBAction,
-  scheduleShiprocketPickupAction,
-  getShiprocketLabelAction,
-  cancelShiprocketShipmentAction,
-  getShiprocketRatesForSplitAction,
-  syncShiprocketStatusAction,
-} from "@/lib/actions/shiprocket";
+  bookDelhiveryShipmentAction,
+  getDelhiveryRatesForSplitAction,
+  scheduleDelhiveryPickupAction,
+  getDelhiveryLabelAction,
+  cancelDelhiveryShipmentAction,
+  syncDelhiveryStatusAction,
+} from "@/lib/actions/delhivery";
 import { useLiveSync, broadcastLiveEvent } from "@/lib/live-sync";
 import { formatPrice } from "@/lib/formatters";
 import { toast } from "sonner";
@@ -60,13 +59,13 @@ export default function AdminDeliveriesPage() {
   const [paymentCollected, setPaymentCollected] = useState(false);
   const [updating, setUpdating] = useState(false);
 
-  // Shiprocket Rates & Booking Modal
+  // Delhivery Serviceability & Mode Booking Modal
   const [rateModalSplit, setRateModalSplit] = useState<any | null>(null);
   const [loadingRates, setLoadingRates] = useState(false);
   const [ratesData, setRatesData] = useState<any | null>(null);
-  const [bookingCourierId, setBookingCourierId] = useState<number | null>(null);
+  const [bookingMode, setBookingMode] = useState<"Surface" | "Express" | null>(null);
 
-  // Shiprocket Live Tracking Modal
+  // Delhivery Live Tracking Modal
   const [trackingModalSplit, setTrackingModalSplit] = useState<any | null>(null);
   const [loadingTracking, setLoadingTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<any | null>(null);
@@ -118,41 +117,23 @@ export default function AdminDeliveriesPage() {
     }
   };
 
-  // ── Shiprocket Actions ──
+  // ── Delhivery Actions ──
 
   const handleOpenRatesModal = async (split: any) => {
     setRateModalSplit(split);
     setLoadingRates(true);
     setRatesData(null);
     try {
-      const rates = await getShiprocketRatesForSplitAction(split.id);
-      if (rates.success) {
+      const rates = await getDelhiveryRatesForSplitAction(split.id);
+      if (rates.serviceable || ("modes" in rates && rates.modes)) {
         setRatesData(rates);
       } else {
-        toast.error(rates.error || "Could not check Shiprocket serviceability");
+        toast.error(rates.error || "Could not check Delhivery serviceability");
       }
-    } catch (err: any) {
-      toast.error("Failed to fetch Shiprocket rates");
+    } catch {
+      toast.error("Failed to fetch Delhivery rates");
     } finally {
       setLoadingRates(false);
-    }
-  };
-
-  const handleBookShiprocket = async (splitId: string, courierId?: number) => {
-    setBookingCourierId(courierId || 0);
-    try {
-      const res = await bookShiprocketShipmentAction(splitId, courierId);
-      if (res.success) {
-        toast.success(res.message);
-        setRateModalSplit(null);
-        loadDeliveries();
-      } else {
-        toast.error(res.error || "Failed to book Shiprocket shipment");
-      }
-    } catch (err: any) {
-      toast.error("Booking failed");
-    } finally {
-      setBookingCourierId(null);
     }
   };
 
@@ -168,75 +149,94 @@ export default function AdminDeliveriesPage() {
       } else {
         toast.error(data.error || "Could not fetch tracking checkpoints");
       }
-    } catch (err) {
+    } catch {
       toast.error("Tracking lookup failed");
     } finally {
       setLoadingTracking(false);
     }
   };
 
-  const handleSchedulePickup = async (splitId: string) => {
+  const handleBookDelhivery = async (splitId: string, mode: "Surface" | "Express" = "Surface") => {
     setBusyActionSplitId(splitId);
+    setBookingMode(mode);
     try {
-      const res = await scheduleShiprocketPickupAction(splitId);
+      const res = await bookDelhiveryShipmentAction(splitId, mode);
       if (res.success) {
-        toast.success(res.message);
+        toast.success(res.message || "Delhivery shipment booked!");
+        setRateModalSplit(null);
         loadDeliveries();
       } else {
-        toast.error(res.error || "Failed to schedule pickup");
+        toast.error(res.error || "Failed to book Delhivery shipment");
       }
-    } catch (err) {
-      toast.error("Pickup scheduling failed");
+    } catch {
+      toast.error("Delhivery booking failed");
+    } finally {
+      setBusyActionSplitId(null);
+      setBookingMode(null);
+    }
+  };
+
+  const handleDelhiveryPickup = async (splitId: string) => {
+    setBusyActionSplitId(splitId);
+    try {
+      const res = await scheduleDelhiveryPickupAction(splitId);
+      if (res.success) {
+        toast.success(res.message);
+      } else {
+        toast.error(res.error || "Failed to schedule Delhivery pickup");
+      }
+    } catch {
+      toast.error("Delhivery pickup failed");
     } finally {
       setBusyActionSplitId(null);
     }
   };
 
-  const handlePrintLabel = async (splitId: string) => {
+  const handleDelhiveryLabel = async (splitId: string) => {
     setBusyActionSplitId(splitId);
     try {
-      const res = await getShiprocketLabelAction(splitId);
+      const res = await getDelhiveryLabelAction(splitId);
       if (res.success && res.labelUrl) {
         window.open(res.labelUrl, "_blank");
       } else {
-        toast.error(res.error || "Shipping label not available yet");
+        toast.error(res.error || "Delhivery label not available");
       }
-    } catch (err) {
+    } catch {
       toast.error("Label fetch failed");
     } finally {
       setBusyActionSplitId(null);
     }
   };
 
-  const handleSyncStatus = async (splitId: string) => {
+  const handleDelhiverySync = async (splitId: string) => {
     setBusyActionSplitId(splitId);
     try {
-      const res = await syncShiprocketStatusAction(splitId);
+      const res = await syncDelhiveryStatusAction(splitId);
       if (res.success) {
-        toast.success(`Synced! Status: ${res.currentStatus || res.fulfillmentStatus}`);
+        toast.success(`Delhivery Synced: ${res.currentStatus || res.fulfillmentStatus}`);
         loadDeliveries();
       } else {
-        toast.error(res.error || "Status sync failed");
+        toast.error(res.error || "Delhivery sync failed");
       }
-    } catch (err) {
+    } catch {
       toast.error("Sync failed");
     } finally {
       setBusyActionSplitId(null);
     }
   };
 
-  const handleCancelShipment = async (splitId: string) => {
-    if (!confirm("Are you sure you want to cancel this Shiprocket shipment?")) return;
+  const handleCancelDelhivery = async (splitId: string) => {
+    if (!confirm("Are you sure you want to cancel this Delhivery shipment?")) return;
     setBusyActionSplitId(splitId);
     try {
-      const res = await cancelShiprocketShipmentAction(splitId);
+      const res = await cancelDelhiveryShipmentAction(splitId);
       if (res.success) {
-        toast.success(res.message || "Shipment cancelled");
+        toast.success(res.message || "Delhivery shipment cancelled");
         loadDeliveries();
       } else {
         toast.error(res.error || "Cancellation failed");
       }
-    } catch (err) {
+    } catch {
       toast.error("Cancellation failed");
     } finally {
       setBusyActionSplitId(null);
@@ -249,7 +249,7 @@ export default function AdminDeliveriesPage() {
 
     const matchesTab =
       tab === "all" ||
-      (tab === "shiprocket" && provider === "shiprocket") ||
+      (tab === "delhivery" && provider === "delhivery") ||
       (tab === "ready" && status === "ready_for_pickup") ||
       (tab === "transit" && (status === "picked_up" || status === "dispatched")) ||
       (tab === "out" && status === "out_for_delivery") ||
@@ -272,7 +272,7 @@ export default function AdminDeliveriesPage() {
   const readyCount = deliveries.filter((d) => d.fulfillmentStatus?.toLowerCase() === "ready_for_pickup").length;
   const inTransitCount = deliveries.filter((d) => ["picked_up", "dispatched", "out_for_delivery"].includes(d.fulfillmentStatus?.toLowerCase())).length;
   const deliveredCount = deliveries.filter((d) => d.fulfillmentStatus?.toLowerCase() === "delivered").length;
-  const shiprocketCount = deliveries.filter((d) => d.thirdPartyProvider?.toLowerCase() === "shiprocket").length;
+  const delhiveryCount = deliveries.filter((d) => d.thirdPartyProvider?.toLowerCase() === "delhivery").length;
   const pendingCodTotal = deliveries
     .filter((d) => d.parentOrder?.paymentMethod === "COD" && !d.paymentCollected)
     .reduce((sum, d) => sum + (d.subtotal || 0), 0);
@@ -291,7 +291,7 @@ export default function AdminDeliveriesPage() {
                 Platform Logistics & Centralized Deliveries
               </h1>
               <p className="text-xs text-gray-500 mt-0.5">
-                Manage hyperlocal riders (In-house, Borzo, Porter) and Pan-India courier shipping via Shiprocket.
+                Centralized logistics, shipment booking, tracking, and pickups exclusively powered by Delhivery.
               </p>
             </div>
           </div>
@@ -312,16 +312,16 @@ export default function AdminDeliveriesPage() {
           <p className="text-[11px] text-gray-400 mt-0.5">On the road</p>
         </div>
 
+        <div className="bg-white rounded-2xl p-4 border border-red-200/80 bg-red-50/20 shadow-2xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-red-700">🚚 Delhivery</p>
+          <p className="text-2xl font-black text-red-800 mt-1">{delhiveryCount}</p>
+          <p className="text-[11px] text-red-600 mt-0.5">Surface & Express</p>
+        </div>
+
         <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs">
           <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Delivered</p>
           <p className="text-2xl font-black text-emerald-600 mt-1">{deliveredCount}</p>
           <p className="text-[11px] text-gray-400 mt-0.5">Doorstep complete</p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 border border-purple-200/80 bg-purple-50/20 shadow-2xs">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-purple-600">Shiprocket Couriers</p>
-          <p className="text-2xl font-black text-purple-700 mt-1">{shiprocketCount}</p>
-          <p className="text-[11px] text-purple-500 mt-0.5">Pan-India / Surface</p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-2xs col-span-2 lg:col-span-1">
@@ -338,7 +338,7 @@ export default function AdminDeliveriesPage() {
             { id: "all", label: "All Orders" },
             { id: "ready", label: "Ready for Pickup", count: readyCount },
             { id: "transit", label: "In Transit", count: inTransitCount },
-            { id: "shiprocket", label: "🚀 Shiprocket", count: shiprocketCount },
+            { id: "delhivery", label: "🚚 Delhivery", count: delhiveryCount },
             { id: "delivered", label: "Delivered", count: deliveredCount },
             { id: "cod_pending", label: "COD Pending" },
           ].map((t) => (
@@ -395,7 +395,8 @@ export default function AdminDeliveriesPage() {
             const parent = split.parentOrder;
             const status = split.fulfillmentStatus?.toLowerCase();
             const provider = split.thirdPartyProvider?.toLowerCase();
-            const isShiprocket = provider === "shiprocket";
+            const isDelhivery = provider === "delhivery";
+            const isLegacyCourier = Boolean(provider && provider !== "delhivery" && provider !== "in_house");
             const isBusy = busyActionSplitId === split.id;
 
             return (
@@ -418,16 +419,18 @@ export default function AdminDeliveriesPage() {
                       {/* Provider Badge */}
                       <span
                         className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                          isShiprocket
-                            ? "bg-purple-100 text-purple-800 border border-purple-200"
-                            : provider === "porter"
-                            ? "bg-orange-100 text-orange-800 border border-orange-200"
-                            : provider === "borzo"
-                            ? "bg-green-100 text-green-800 border border-green-200"
+                          isDelhivery
+                            ? "bg-red-100 text-red-900 border border-red-300"
+                            : isLegacyCourier
+                            ? "bg-gray-100 text-gray-700 border border-gray-300"
                             : "bg-blue-50 text-blue-700 border border-blue-200"
                         }`}
                       >
-                        {isShiprocket ? "🚀 Shiprocket" : provider === "porter" ? "🚚 Porter" : provider === "borzo" ? "🛵 Borzo" : "⚡ In-House"}
+                        {isDelhivery
+                          ? "🚚 Delhivery"
+                          : isLegacyCourier
+                          ? `Archive (${split.courierName || provider})`
+                          : "Unassigned / Pending"}
                       </span>
 
                       {/* Status Badge */}
@@ -505,14 +508,14 @@ export default function AdminDeliveriesPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Shiprocket Quick Action */}
-                      {isShiprocket ? (
+                      {/* Provider Quick Actions */}
+                      {isDelhivery ? (
                         <>
                           <button
                             type="button"
                             onClick={() => handleOpenTrackingModal(split)}
-                            className="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Live Courier Tracking Timeline"
+                            className="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                            title="Live Delhivery Tracking Timeline"
                           >
                             <Send size={12} />
                             <span>Track</span>
@@ -521,9 +524,9 @@ export default function AdminDeliveriesPage() {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handlePrintLabel(split.id)}
+                            onClick={() => handleDelhiveryLabel(split.id)}
                             className="px-2.5 py-1.5 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                            title="Print Shipping Label PDF"
+                            title="Print Delhivery Packing Slip Label"
                           >
                             <Printer size={12} />
                             <span>Label</span>
@@ -532,23 +535,45 @@ export default function AdminDeliveriesPage() {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleSyncStatus(split.id)}
-                            className="p-1.5 text-gray-500 hover:text-purple-700 hover:bg-purple-50 rounded-xl transition-colors cursor-pointer"
-                            title="Sync tracking status from Shiprocket"
+                            onClick={() => handleDelhiverySync(split.id)}
+                            className="p-1.5 text-gray-500 hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                            title="Sync tracking status from Delhivery"
                           >
                             <RefreshCw size={13} className={isBusy ? "animate-spin" : ""} />
                           </button>
                         </>
-                      ) : (
+                      ) : isLegacyCourier ? (
                         <button
                           type="button"
-                          onClick={() => handleOpenRatesModal(split)}
-                          className="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                          title="Check live courier rates and book via Shiprocket"
+                          onClick={() => handleOpenTrackingModal(split)}
+                          className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                          title="View Historical Shipment Record"
                         >
-                          <Zap size={12} />
-                          <span>Book Shiprocket</span>
+                          <Send size={12} />
+                          <span>History</span>
                         </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleBookDelhivery(split.id, "Surface")}
+                            className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                            title="Manifest & Book AWB via Delhivery"
+                          >
+                            <Truck size={12} />
+                            <span>{isBusy ? "Booking..." : "Book Delhivery"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenRatesModal(split)}
+                            className="px-2.5 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                            title="Check Delhivery pincode serviceability & mode rates"
+                          >
+                            <Zap size={12} />
+                            <span>Rates</span>
+                          </button>
+                        </>
                       )}
 
                       {/* Standard Manage Transit Button */}
@@ -661,7 +686,7 @@ export default function AdminDeliveriesPage() {
                             <Truck size={13} className="text-gray-400" />
                           </div>
                           <p className="text-gray-900 font-semibold mt-1">
-                            {split.courierName || (isShiprocket ? "Shiprocket Partner" : "IntriHub Logistics")}
+                            {split.courierName || (isDelhivery ? "Delhivery" : "Delhivery Logistics")}
                           </p>
                           <p className="text-gray-600 font-mono text-[11px]">
                             AWB / Ref: {split.trackingNumber || split.thirdPartyRef || "Not assigned"}
@@ -671,20 +696,20 @@ export default function AdminDeliveriesPage() {
                           )}
                         </div>
 
-                        {/* Shiprocket Extra Actions */}
-                        {isShiprocket && (
+                        {/* Delhivery Extra Actions */}
+                        {isDelhivery && (
                           <div className="pt-2 border-t border-gray-100 flex items-center gap-2 flex-wrap">
                             <button
                               type="button"
-                              onClick={() => handleSchedulePickup(split.id)}
-                              className="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-[10px] font-bold border border-purple-200 cursor-pointer"
+                              onClick={() => handleDelhiveryPickup(split.id)}
+                              className="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[10px] font-bold border border-red-200 cursor-pointer"
                             >
                               Request Pickup
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleCancelShipment(split.id)}
-                              className="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-[10px] font-bold border border-red-200 cursor-pointer"
+                              onClick={() => handleCancelDelhivery(split.id)}
+                              className="px-2 py-1 bg-gray-100 hover:bg-red-100 text-red-700 rounded-lg text-[10px] font-bold border border-gray-200 cursor-pointer"
                             >
                               Cancel Carrier
                             </button>
@@ -773,7 +798,7 @@ export default function AdminDeliveriesPage() {
                   type="text"
                   value={courierName}
                   onChange={(e) => setCourierName(e.target.value)}
-                  placeholder="e.g. Delhivery, Blue Dart, IntriHub Fleet"
+                  placeholder="e.g. Delhivery Surface, Delhivery Express"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 focus:bg-white focus:outline-hidden"
                 />
               </div>
@@ -830,21 +855,21 @@ export default function AdminDeliveriesPage() {
         </div>
       )}
 
-      {/* ── Shiprocket Rates & Live Booking Modal ── */}
+      {/* ── Delhivery Serviceability & Mode Booking Modal ── */}
       {rateModalSplit && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-                  <Zap size={16} />
+                <div className="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center font-bold">
+                  <Truck size={16} />
                 </div>
                 <div>
                   <h3 className="text-base font-black text-gray-900">
-                    Shiprocket Courier Rate Comparison
+                    Delhivery Serviceability & Booking
                   </h3>
                   <p className="text-xs text-gray-500">
-                    Order #{rateModalSplit.orderId} • Destination: {rateModalSplit.parentOrder?.deliveryPostalCode || "560001"}
+                    Order #{rateModalSplit.orderId} • Route: {ratesData?.originPincode || "Pickup"} → {rateModalSplit.parentOrder?.deliveryPostalCode || "Destination"}
                   </p>
                 </div>
               </div>
@@ -859,64 +884,59 @@ export default function AdminDeliveriesPage() {
 
             {loadingRates ? (
               <div className="py-12 text-center text-xs text-gray-400 space-y-2">
-                <RefreshCw size={24} className="mx-auto text-purple-600 animate-spin" />
-                <p>Querying Shiprocket courier network & rates...</p>
+                <RefreshCw size={24} className="mx-auto text-red-600 animate-spin" />
+                <p>Checking Delhivery pincode serviceability & freight rates...</p>
               </div>
-            ) : !ratesData || !ratesData.couriers || ratesData.couriers.length === 0 ? (
+            ) : !ratesData || !ratesData.serviceable ? (
               <div className="py-8 text-center text-xs text-gray-500">
-                <p className="font-semibold text-gray-700">No couriers available for this route</p>
-                <p className="text-gray-400 mt-1">Check the delivery pincode and package weight.</p>
+                <p className="font-semibold text-gray-700">
+                  {ratesData?.error || "Route not serviceable by Delhivery"}
+                </p>
+                <p className="text-gray-400 mt-1">Verify delivery pincode and COD eligibility.</p>
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="p-3 bg-purple-50 rounded-xl border border-purple-100 flex items-center justify-between text-xs">
+                <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-purple-900">Recommended Partner: </span>
-                    <span className="text-purple-700">{ratesData.recommendedCourierName}</span>
+                    <p className="font-bold text-emerald-900">
+                      ✅ Delhivery Serviceable ({ratesData.city || "Destination"} {ratesData.stateCode || ""})
+                    </p>
+                    <p className="text-[11px] text-emerald-700 mt-0.5">
+                      COD: {ratesData.codAvailable ? "Supported" : "Prepaid Only"} • Prepaid: {ratesData.prepaidAvailable ? "Yes" : "No"} • Zone: {ratesData.zone || "Standard"}
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={bookingCourierId !== null}
-                    onClick={() => handleBookShiprocket(rateModalSplit.id, ratesData.recommendedCourierId)}
-                    className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg shadow-2xs transition-colors cursor-pointer text-xs"
-                  >
-                    {bookingCourierId === ratesData.recommendedCourierId ? "Booking..." : "Book Best Partner"}
-                  </button>
                 </div>
 
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                    All Available Couriers ({ratesData.couriers.length})
+                    Select Delhivery Shipping Mode
                   </p>
-                  <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                    {ratesData.couriers.map((courier: any) => (
+                  <div className="space-y-2">
+                    {(ratesData.modes || []).map((option: any) => (
                       <div
-                        key={courier.courier_company_id}
-                        className="flex items-center justify-between p-3 rounded-xl border border-gray-200/80 hover:border-purple-300 hover:bg-purple-50/20 transition-all text-xs"
+                        key={option.mode}
+                        className="flex items-center justify-between p-3 rounded-xl border border-gray-200/80 hover:border-red-300 hover:bg-red-50/20 transition-all text-xs"
                       >
                         <div className="space-y-0.5">
-                          <p className="font-bold text-gray-900 flex items-center gap-1.5">
-                            <span>{courier.courier_name}</span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">
-                              {courier.call_courier_type || (courier.is_surface ? "Surface" : "Air")}
-                            </span>
-                          </p>
+                          <p className="font-bold text-gray-900">Delhivery {option.mode}</p>
                           <p className="text-[11px] text-gray-500">
-                            ETD: <strong className="text-gray-700">{courier.etd}</strong> • Rating: ⭐ {courier.rating}
+                            Zone: <strong className="text-gray-700">{option.zone || "Standard"}</strong> • Mode: {option.mode}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
                           <div className="text-right">
-                            <p className="text-sm font-black text-gray-900">₹{courier.rate}</p>
-                            <p className="text-[10px] text-gray-400">Est. Freight</p>
+                            <p className="text-sm font-black text-gray-900">
+                              {option.totalAmount > 0 ? `₹${option.totalAmount}` : "Contract Rate"}
+                            </p>
+                            <p className="text-[10px] text-gray-400">Freight</p>
                           </div>
                           <button
                             type="button"
-                            disabled={bookingCourierId !== null}
-                            onClick={() => handleBookShiprocket(rateModalSplit.id, courier.courier_company_id)}
-                            className="px-2.5 py-1.5 bg-gray-900 hover:bg-purple-700 text-white font-bold rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50"
+                            disabled={bookingMode !== null}
+                            onClick={() => handleBookDelhivery(rateModalSplit.id, option.mode)}
+                            className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            {bookingCourierId === courier.courier_company_id ? "Booking..." : "Select"}
+                            {bookingMode === option.mode ? "Booking..." : `Book ${option.mode}`}
                           </button>
                         </div>
                       </div>
@@ -929,18 +949,18 @@ export default function AdminDeliveriesPage() {
         </div>
       )}
 
-      {/* ── Shiprocket Live Tracking Modal ── */}
+      {/* ── Delhivery Live Tracking Modal ── */}
       {trackingModalSplit && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center font-bold">
                   <Truck size={16} />
                 </div>
                 <div>
                   <h3 className="text-base font-black text-gray-900">
-                    Live Consignment Tracking
+                    Delhivery Live Consignment Tracking
                   </h3>
                   <p className="text-xs text-gray-500 font-mono">
                     AWB: {trackingModalSplit.trackingNumber || trackingModalSplit.thirdPartyRef || "N/A"}
@@ -958,8 +978,8 @@ export default function AdminDeliveriesPage() {
 
             {loadingTracking ? (
               <div className="py-12 text-center text-xs text-gray-400 space-y-2">
-                <RefreshCw size={24} className="mx-auto text-purple-600 animate-spin" />
-                <p>Connecting to courier tracking network...</p>
+                <RefreshCw size={24} className="mx-auto text-red-600 animate-spin" />
+                <p>Connecting to Delhivery tracking network...</p>
               </div>
             ) : !trackingData ? (
               <div className="py-8 text-center text-xs text-gray-500">
@@ -970,7 +990,7 @@ export default function AdminDeliveriesPage() {
                 {/* Summary Banner */}
                 <div className="p-3.5 bg-gradient-to-br from-[#052a51] to-[#1a3d6d] rounded-2xl text-white space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500 text-white">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-500 text-white">
                       {trackingData.currentStatus || "In Transit"}
                     </span>
                     <span className="text-xs text-white/80 font-bold">
@@ -978,7 +998,7 @@ export default function AdminDeliveriesPage() {
                     </span>
                   </div>
                   <p className="text-xs text-white/90 font-medium pt-1">
-                    Courier: <strong>{trackingData.courierName || trackingModalSplit.courierName || "Courier Partner"}</strong>
+                    Courier: <strong>{trackingData.courierName || trackingModalSplit.courierName || "Delhivery"}</strong>
                   </p>
                   {(trackingData.origin || trackingData.destination) && (
                     <p className="text-[11px] text-white/70">
@@ -995,13 +1015,15 @@ export default function AdminDeliveriesPage() {
 
                   {(!trackingData.scans || trackingData.scans.length === 0) ? (
                     <p className="text-xs text-gray-400 italic py-2">
-                      Package registered with courier. Awaiting initial hub scan.
+                      {trackingData.historical
+                        ? "Historical consignment record preserved from prior carrier."
+                        : "Package registered with Delhivery. Awaiting initial hub scan."}
                     </p>
                   ) : (
-                    <div className="space-y-3 relative pl-3 border-l-2 border-purple-200">
+                    <div className="space-y-3 relative pl-3 border-l-2 border-red-200">
                       {trackingData.scans.map((scan: any, i: number) => (
                         <div key={i} className="relative space-y-0.5 text-xs">
-                          <div className="absolute -left-[19px] top-1 w-2.5 h-2.5 rounded-full bg-purple-600 border-2 border-white" />
+                          <div className="absolute -left-[19px] top-1 w-2.5 h-2.5 rounded-full bg-red-600 border-2 border-white" />
                           <p className="font-bold text-gray-900">{scan.activity}</p>
                           <div className="flex items-center gap-2 text-[11px] text-gray-500">
                             <span>{scan.date}</span>

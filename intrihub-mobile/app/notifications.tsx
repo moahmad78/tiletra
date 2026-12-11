@@ -1,34 +1,86 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Platform,
-  StatusBar,
   ActivityIndicator,
+  ScrollView,
+  Animated,
+  PanResponder,
 } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
   ArrowLeft,
   Bell,
-  Package,
-  Tag,
-  Info,
   CheckCheck,
-  ChevronRight,
+  ArrowUpRight,
+  Trash2,
+  Package,
+  CheckCircle2,
+  Box,
   Truck,
-  Check,
-  Sparkles,
+  Navigation,
+  Clock,
+  CalendarCheck,
+  AlarmClock,
+  AlertOctagon,
+  XCircle,
+  Timer,
+  RotateCcw,
+  BadgeCheck,
+  CornerDownLeft,
+  Tag,
+  ShoppingBag,
+  TrendingDown,
+  PackageCheck,
+  Ticket,
+  Layers,
+  Star,
+  MessageSquare,
+  ShieldCheck,
 } from "lucide-react-native";
 import { useNotificationStore } from "../src/store/notificationStore";
 import { AppNotification } from "../src/types";
-import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
+import { COLORS, SPACING, SHADOWS } from "../src/constants/theme";
 import { getImageUrl } from "../src/constants/config";
+import {
+  resolveNotificationTheme,
+  NotificationIconName,
+} from "../src/utils/notificationThemes";
 
-// Helper for relative timestamps
+type FilterKey = "all" | "orders" | "alerts" | "offers" | "account";
+
+const LUCIDE_ICON_MAP: Record<NotificationIconName, React.ComponentType<any>> = {
+  Package,
+  CheckCircle2,
+  Box,
+  Truck,
+  Navigation,
+  Clock,
+  CheckCheck,
+  CalendarCheck,
+  AlarmClock,
+  AlertOctagon,
+  XCircle,
+  Timer,
+  RotateCcw,
+  BadgeCheck,
+  CornerDownLeft,
+  Tag,
+  ShoppingBag,
+  TrendingDown,
+  PackageCheck,
+  Ticket,
+  Layers,
+  Star,
+  MessageSquare,
+  ShieldCheck,
+};
+
 function formatRelativeTime(dateString: string): string {
   try {
     const now = new Date();
@@ -49,280 +101,338 @@ function formatRelativeTime(dateString: string): string {
   }
 }
 
-// ── Flipkart-Style Thumbnail with Corner Indicator Badge ──
-function NotificationThumbnail({ item }: { item: AppNotification }) {
-  const [hasError, setHasError] = useState(false);
-
-  const isOrder =
-    item.type === "order" ||
-    item.type === "order_status" ||
-    item.type === "order_placed" ||
-    Boolean(item.orderId);
-
-  const isPromo =
-    item.type === "offer" ||
-    item.type === "promo" ||
-    item.type === "discount";
-
-  const renderFallbackIcon = () => {
-    if (isOrder) {
-      return (
-        <View style={[styles.iconCircle, { backgroundColor: "rgba(5, 42, 81, 0.08)" }]}>
-          <Package size={22} color={COLORS.primary} />
-        </View>
-      );
-    }
-    if (isPromo) {
-      return (
-        <View style={[styles.iconCircle, { backgroundColor: "rgba(242, 101, 34, 0.1)" }]}>
-          <Tag size={22} color={COLORS.accentOrange} />
-        </View>
-      );
-    }
-    return (
-      <View style={[styles.iconCircle, { backgroundColor: "rgba(5, 150, 105, 0.1)" }]}>
-        <Info size={22} color="#059669" />
-      </View>
-    );
-  };
-
-  const renderMiniBadge = () => {
-    if (isOrder) {
-      const lowerText = `${item.title || ""} ${item.message || ""}`.toLowerCase();
-      const isDelivered = lowerText.includes("delivered");
-      const isDispatched = lowerText.includes("dispatched") || lowerText.includes("out for delivery");
-
-      if (isDelivered) {
-        return (
-          <View style={[styles.miniBadge, { backgroundColor: "#10B981" }]}>
-            <Check size={9} color="#FFFFFF" strokeWidth={3} />
-          </View>
-        );
-      }
-      if (isDispatched) {
-        return (
-          <View style={[styles.miniBadge, { backgroundColor: "#3B82F6" }]}>
-            <Truck size={9} color="#FFFFFF" strokeWidth={2.5} />
-          </View>
-        );
-      }
-      return (
-        <View style={[styles.miniBadge, { backgroundColor: COLORS.primary }]}>
-          <Package size={9} color="#FFFFFF" strokeWidth={2.5} />
-        </View>
-      );
-    }
-
-    if (isPromo) {
-      return (
-        <View style={[styles.miniBadge, { backgroundColor: COLORS.accentOrange }]}>
-          <Tag size={9} color="#FFFFFF" strokeWidth={2.5} />
-        </View>
-      );
-    }
-
-    return (
-      <View style={[styles.miniBadge, { backgroundColor: "#059669" }]}>
-        <Info size={9} color="#FFFFFF" strokeWidth={2.5} />
-      </View>
-    );
-  };
-
-  if (item.image && !hasError) {
-    return (
-      <View style={styles.thumbnailWrapper}>
-        <Image
-          source={{ uri: getImageUrl(item.image) }}
-          style={styles.thumbnailImage}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          transition={200}
-          onError={() => setHasError(true)}
-        />
-        {renderMiniBadge()}
-      </View>
-    );
-  }
+function ModernNotificationCard({
+  item,
+  onPress,
+}: {
+  item: AppNotification;
+  onPress: () => void;
+}) {
+  const theme = resolveNotificationTheme(item);
+  const imageUri = item.image ? getImageUrl(item.image) : null;
+  const IconComponent = LUCIDE_ICON_MAP[theme.iconName] || ShieldCheck;
 
   return (
-    <View style={styles.thumbnailWrapper}>
-      {renderFallbackIcon()}
+    <TouchableOpacity
+      activeOpacity={0.88}
+      onPress={onPress}
+      style={[
+        styles.cardShell,
+        {
+          backgroundColor: theme.cardBg,
+          borderColor: item.isRead ? theme.borderColor : theme.accentColor,
+          borderWidth: item.isRead ? 1 : 1.75,
+        },
+        theme.variant === "receipt_mono" && { borderStyle: "dashed" },
+      ]}
+    >
+      {/* Full-Width Hero Visual Banner */}
+      <View style={styles.heroWrap}>
+        <LinearGradient
+          colors={theme.gradientColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+
+        {imageUri ? (
+          <>
+            <Image
+              source={{ uri: imageUri }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
+            <LinearGradient
+              colors={["rgba(10,15,28,0.28)", "rgba(10,15,28,0.84)"]}
+              style={StyleSheet.absoluteFill}
+            />
+          </>
+        ) : (
+          <>
+            <View style={styles.heroCircleOuter} />
+            <View style={styles.heroCircleInner} />
+            <View style={styles.heroRightVisual}>
+              <IconComponent size={34} color="rgba(255,255,255,0.24)" strokeWidth={1.75} />
+              <Text style={styles.heroWatermark} numberOfLines={1}>
+                {theme.watermark}
+              </Text>
+            </View>
+          </>
+        )}
+
+        {/* Top Bar: Lucide Eyebrow + Unread Indicator */}
+        <View style={styles.heroTopRow}>
+          <View style={styles.eyebrowPill}>
+            <IconComponent size={13} color="#FFFFFF" strokeWidth={2.2} />
+            <Text style={styles.eyebrowText} numberOfLines={1}>
+              {theme.eyebrow}
+            </Text>
+          </View>
+
+          {!item.isRead && (
+            <View style={styles.unreadPulse}>
+              <View
+                style={[styles.unreadPulseInner, { backgroundColor: theme.accentColor }]}
+              />
+            </View>
+          )}
+        </View>
+
+        {/* Bottom Hero Title Overlay */}
+        <View style={styles.heroBottomRow}>
+          <Text
+            style={[
+              styles.heroTitle,
+              {
+                color: theme.heroTitleColor,
+                fontFamily: theme.titleFont,
+                letterSpacing: theme.titleFont === "monospace" ? -0.4 : -0.5,
+              },
+            ]}
+            numberOfLines={2}
+          >
+            {item.title}
+          </Text>
+        </View>
+      </View>
+
+      {/* Variant-Specific Content Body */}
+      <View style={styles.cardBody}>
+        {theme.variant === "timeline_track" && (
+          <View style={styles.timelineRow}>
+            {[1, 2, 3, 4].map((step) => {
+              const active = (theme.progressStep || 2) >= step;
+              return (
+                <React.Fragment key={step}>
+                  <View
+                    style={[
+                      styles.timelineDot,
+                      {
+                        backgroundColor: active ? theme.accentColor : "#CBD5E1",
+                        transform: [{ scale: active ? 1.15 : 1 }],
+                      },
+                    ]}
+                  />
+                  {step < 4 && (
+                    <View
+                      style={[
+                        styles.timelineLine,
+                        {
+                          backgroundColor:
+                            (theme.progressStep || 2) > step ? theme.accentColor : "#E2E8F0",
+                        },
+                      ]}
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </View>
+        )}
+
+        <Text
+          style={[
+            styles.bodyMessage,
+            {
+              color: theme.bodyColor,
+              fontFamily: theme.bodyFont,
+            },
+          ]}
+          numberOfLines={3}
+        >
+          {item.message}
+        </Text>
+
+        {/* Footer: Tabular Timestamp + Distinct CTA Pill */}
+        <View style={styles.cardFooter}>
+          <View style={[styles.timeChip, { backgroundColor: theme.badgeBg }]}>
+            <Text style={[styles.timeChipText, { color: theme.badgeText }]}>
+              {formatRelativeTime(item.createdAt)}
+            </Text>
+          </View>
+
+          <View style={[styles.ctaButton, { backgroundColor: theme.accentColor }]}>
+            <Text style={styles.ctaButtonText}>{theme.ctaLabel}</Text>
+            <ArrowUpRight size={14} color="#FFFFFF" strokeWidth={2.3} />
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+function SwipeToRemoveRow({
+  onRemove,
+  children,
+}: {
+  onRemove: () => void;
+  children: React.ReactNode;
+}) {
+  const translateX = React.useRef(new Animated.Value(0)).current;
+  const isOpen = React.useRef(false);
+
+  const panResponder = React.useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) =>
+          Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onPanResponderMove: (_, g) => {
+          const base = isOpen.current ? -104 : 0;
+          const next = Math.min(0, Math.max(-220, base + g.dx));
+          translateX.setValue(next);
+        },
+        onPanResponderRelease: (_, g) => {
+          const base = isOpen.current ? -104 : 0;
+          const finalX = base + g.dx;
+          if (finalX < -150 || g.vx < -0.9) {
+            Animated.timing(translateX, {
+              toValue: -420,
+              duration: 180,
+              useNativeDriver: true,
+            }).start(() => onRemove());
+          } else if (finalX < -48) {
+            isOpen.current = true;
+            Animated.spring(translateX, {
+              toValue: -104,
+              useNativeDriver: true,
+              bounciness: 4,
+            }).start();
+          } else {
+            isOpen.current = false;
+            Animated.spring(translateX, {
+              toValue: 0,
+              useNativeDriver: true,
+              bounciness: 4,
+            }).start();
+          }
+        },
+      }),
+    [onRemove, translateX]
+  );
+
+  return (
+    <View style={styles.swipeRowWrap}>
+      <TouchableOpacity
+        style={styles.swipeDeleteAction}
+        onPress={onRemove}
+        activeOpacity={0.85}
+      >
+        <Trash2 size={22} color="#FFFFFF" strokeWidth={2.2} />
+        <Text style={styles.swipeDeleteText}>Remove</Text>
+      </TouchableOpacity>
+      <Animated.View
+        style={{ transform: [{ translateX }] }}
+        {...panResponder.panHandlers}
+      >
+        {children}
+      </Animated.View>
     </View>
   );
 }
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const {
-    notifications,
-    unreadCount,
-    isLoading,
-    fetchNotifications,
-    markAsRead,
-    markAllAsRead,
-  } = useNotificationStore();
+  const { notifications, unreadCount, isLoading, fetchNotifications, markAsRead, markAllAsRead, removeNotification } =
+    useNotificationStore();
+  const [filter, setFilter] = useState<FilterKey>("all");
 
   useEffect(() => {
     fetchNotifications();
-  }, []);
+  }, [fetchNotifications]);
+
+  const filteredNotifications = useMemo(() => {
+    if (filter === "all") return notifications;
+    return notifications.filter((n) => resolveNotificationTheme(n).categoryGroup === filter);
+  }, [notifications, filter]);
 
   const handleNotificationPress = (item: AppNotification) => {
-    markAsRead(item.id);
+    if (!item.isRead) {
+      markAsRead(item.id);
+    }
 
-    const link = (item.link || "").trim();
-    const textToScan = `${item.title || ""} ${item.message || ""} ${link}`;
+    const link = String(item.link || "");
+    const textToScan = `${item.title || ""} ${item.message || ""}`;
 
-    // ── 1. SPECIFIC ORDER PRIORITY (Flipkart: Order clicks go straight to Order Details) ──
-    // A) If orderId was directly resolved by the backend
     if (item.orderId && item.orderId !== "null" && item.orderId !== "undefined") {
-      const cleanOrderId = item.orderId.replace(/^[#\s]+/, "").trim();
-      if (cleanOrderId) {
-        router.push({
-          pathname: "/order/[id]",
-          params: { id: cleanOrderId },
-        });
-        return;
-      }
+      router.push({ pathname: "/order/[id]", params: { id: item.orderId } });
+      return;
     }
 
-    // B) If link points to a specific order (e.g. /order/IH-138885 or /orders/ORD-123456)
-    const orderLinkMatch = link.match(/\/orders?\/([a-zA-Z0-9_-]+)/i);
-    if (orderLinkMatch && orderLinkMatch[1]) {
-      const cleanId = orderLinkMatch[1].replace(/^[#\s]+/, "").trim();
-      const nonIds = ["all", "account", "history", "null", "undefined", "list"];
-      if (cleanId && !nonIds.includes(cleanId.toLowerCase())) {
-        router.push({
-          pathname: "/order/[id]",
-          params: { id: cleanId },
-        });
-        return;
-      }
+    const orderLinkMatch =
+      link.match(/\/orders?\/([a-zA-Z0-9_-]+)/i) ||
+      link.match(/order[:/]([a-zA-Z0-9_-]+)/i) ||
+      link.match(/[?&]orderId=([a-zA-Z0-9_-]+)/i);
+    if (orderLinkMatch?.[1]) {
+      router.push({ pathname: "/order/[id]", params: { id: orderLinkMatch[1].trim() } });
+      return;
     }
 
-    // C) Scan title and message for order ID (e.g. Order #IH-138885, Order #ORD-387512, #IH-123456)
     const textOrderMatch = textToScan.match(/(?:Order\s*#?|#)([A-Za-z0-9_-]+)/i);
-    if (textOrderMatch && textOrderMatch[1]) {
+    if (textOrderMatch?.[1]) {
       const cleanId = textOrderMatch[1].replace(/^[#\s]+/, "").trim();
-      const nonIds = [
-        "updated", "confirmed", "placed", "delivered", "cancelled",
-        "canceled", "processing", "dispatched", "refunded", "order", "status"
-      ];
+      const nonIds = ["updated", "confirmed", "placed", "delivered", "cancelled", "order", "status"];
       if (cleanId && !nonIds.includes(cleanId.toLowerCase()) && cleanId.length >= 3) {
-        router.push({
-          pathname: "/order/[id]",
-          params: { id: cleanId },
-        });
+        router.push({ pathname: "/order/[id]", params: { id: cleanId } });
         return;
       }
     }
 
-    // ── 2. PRODUCT PRIORITY (Flipkart: Product deal clicks go straight to PDP) ──
     if (item.productId && item.productId !== "null" && item.productId !== "undefined") {
-      router.push({
-        pathname: "/product/[id]",
-        params: { id: item.productId },
-      });
+      router.push({ pathname: "/product/[id]", params: { id: item.productId } });
       return;
     }
 
-    const productLinkMatch = link.match(/\/products?\/([a-zA-Z0-9_-]+)/i);
-    if (productLinkMatch && productLinkMatch[1]) {
-      const cleanProd = productLinkMatch[1].trim();
-      if (cleanProd && !["all", "null", "undefined"].includes(cleanProd.toLowerCase())) {
-        router.push({
-          pathname: "/product/[id]",
-          params: { id: cleanProd },
-        });
-        return;
-      }
-    }
-
-    // ── 3. CATEGORY / COLLECTION PRIORITY ──
-    const catLinkMatch =
-      link.match(/\/categor(?:y|ies)\/([a-zA-Z0-9_-]+)/i) ||
-      link.match(/[?&]category=([a-zA-Z0-9_-]+)/i);
-    if (catLinkMatch && catLinkMatch[1]) {
-      router.push({
-        pathname: "/category/[slug]",
-        params: { slug: catLinkMatch[1] },
-      });
-      return;
-    }
-
-    // ── 4. APP TAB & SECTION ROUTES ──
-    if (link.includes("/cart") || link.includes("/checkout")) {
+    if (link.includes("cart") || link.includes("checkout")) {
       router.push("/(tabs)/cart" as any);
       return;
     }
-    if ((link.includes("/profile") || link.includes("/account")) && !link.includes("/orders")) {
+    if ((link.includes("profile") || link.includes("account")) && !link.includes("orders")) {
       router.push("/(tabs)/profile" as any);
       return;
     }
-    if (link.includes("/support") || link.includes("/help")) {
-      router.push("/support" as any);
-      return;
-    }
-    if (link.includes("/wishlist")) {
+    if (link.includes("wishlist")) {
       router.push("/wishlist" as any);
       return;
     }
-    if (
-      link.includes("/orders") ||
-      item.type === "order_status" ||
-      item.type === "order" ||
-      item.type === "order_placed"
-    ) {
+    if (link.includes("orders")) {
       router.push("/(tabs)/orders" as any);
       return;
     }
-    if (
-      link.includes("/shop") ||
-      link.includes("/categories") ||
-      link.includes("/deals") ||
-      link.includes("/offers") ||
-      item.type === "offer" ||
-      item.type === "promo" ||
-      item.type === "discount"
-    ) {
+    if (link.includes("categories") || link.includes("offers") || link.includes("shop")) {
       router.push("/(tabs)/categories" as any);
       return;
     }
-    if (item.type === "support") {
-      router.push("/support" as any);
+    if (link.includes("notifications")) {
       return;
     }
 
-    // Default safe fallback
     router.push("/(tabs)/home" as any);
   };
 
-  const getActionLabel = (item: AppNotification) => {
-    const isOrder =
-      item.type === "order" ||
-      item.type === "order_status" ||
-      item.type === "order_placed" ||
-      Boolean(item.orderId);
-    if (isOrder) return "Track order";
-    if (item.productId || item.type === "offer" || item.type === "promo") return "View deal";
-    return "View details";
-  };
+  const filters: { key: FilterKey; label: string }[] = [
+    { key: "all", label: "All Updates" },
+    { key: "orders", label: "Orders & Live" },
+    { key: "alerts", label: "Alerts & Refunds" },
+    { key: "offers", label: "Offers & Drops" },
+    { key: "account", label: "Account" },
+  ];
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* Modern Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <ArrowLeft size={20} color={COLORS.text} />
+          <ArrowLeft size={20} color="#0F172A" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Notifications</Text>
+          <Text style={styles.headerTitle}>Inbox</Text>
           {unreadCount > 0 && (
-            <Text style={styles.headerSubtitle}>{unreadCount} unread</Text>
+            <Text style={styles.headerSubtitle}>{unreadCount} unread updates</Text>
           )}
         </View>
 
@@ -330,12 +440,37 @@ export default function NotificationsScreen() {
           <TouchableOpacity
             style={styles.markAllBtn}
             onPress={markAllAsRead}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
           >
-            <CheckCheck size={16} color={COLORS.primary} style={{ marginRight: 4 }} />
-            <Text style={styles.markAllText}>Mark all read</Text>
+            <CheckCheck size={15} color="#FFFFFF" style={{ marginRight: 5 }} />
+            <Text style={styles.markAllText}>Read all</Text>
           </TouchableOpacity>
         )}
+      </View>
+
+      {/* Filter Pills */}
+      <View style={styles.filterBarWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterBarContent}
+        >
+          {filters.map((f) => {
+            const active = filter === f.key;
+            return (
+              <TouchableOpacity
+                key={f.key}
+                onPress={() => setFilter(f.key)}
+                style={[styles.filterPill, active && styles.filterPillActive]}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {/* Notifications List */}
@@ -345,63 +480,28 @@ export default function NotificationsScreen() {
         </View>
       ) : (
         <FlatList
-          data={notifications}
+          data={filteredNotifications}
           keyExtractor={(item: AppNotification) => item.id}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           onRefresh={fetchNotifications}
           refreshing={isLoading}
           renderItem={({ item }: { item: AppNotification }) => (
-            <TouchableOpacity
-              style={[styles.notificationCard, !item.isRead && styles.unreadCard]}
-              onPress={() => handleNotificationPress(item)}
-              activeOpacity={0.8}
-            >
-              {/* Left Flipkart-Style Thumbnail or Icon */}
-              <NotificationThumbnail item={item} />
-
-              {/* Right Content */}
-              <View style={styles.cardContent}>
-                <View style={styles.titleRow}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
-                    <Text
-                      style={[styles.cardTitle, !item.isRead && styles.unreadTitle]}
-                      numberOfLines={1}
-                    >
-                      {item.title}
-                    </Text>
-                    {(item.title?.toLowerCase().includes("scheduled") ||
-                      item.message?.toLowerCase().includes("scheduled")) && (
-                      <View style={styles.scheduledBadge}>
-                        <Text style={styles.scheduledBadgeText}>SCHEDULED</Text>
-                      </View>
-                    )}
-                  </View>
-                  {!item.isRead && <View style={styles.unreadDot} />}
-                </View>
-
-                <Text style={styles.cardMessage} numberOfLines={3}>
-                  {item.message}
-                </Text>
-
-                <View style={styles.timeRow}>
-                  <Text style={styles.timeText}>{formatRelativeTime(item.createdAt)}</Text>
-                  <View style={styles.viewLinkRow}>
-                    <Text style={styles.viewLinkText}>{getActionLabel(item)}</Text>
-                    <ChevronRight size={13} color={COLORS.primary} />
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
+            <SwipeToRemoveRow onRemove={() => removeNotification(item.id)}>
+              <ModernNotificationCard
+                item={item}
+                onPress={() => handleNotificationPress(item)}
+              />
+            </SwipeToRemoveRow>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIconCircle}>
-                <Bell size={40} color={COLORS.textMuted} />
+                <Bell size={36} color="#64748B" />
               </View>
-              <Text style={styles.emptyTitle}>No Notifications Yet</Text>
-              <Text style={styles.emptySub}>
-                You're all caught up! Order status changes, delivery updates, and exclusive offers will appear here.
+              <Text style={styles.emptyTitle}>All caught up</Text>
+              <Text style={styles.emptySubtitle}>
+                Order tracking, alerts, and exclusive offers will appear here.
               </Text>
             </View>
           }
@@ -414,204 +514,302 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: "#F1F5F9",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.surface,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 52,
     paddingBottom: 14,
-    paddingHorizontal: SPACING.lg,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: "#E2E8F0",
   },
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surfaceSecondary,
-    alignItems: "center",
+    borderRadius: 19,
+    backgroundColor: "#F1F5F9",
     justifyContent: "center",
-    marginRight: 12,
+    alignItems: "center",
   },
   headerTitleContainer: {
     flex: 1,
+    marginLeft: 12,
+  },
+  headerBrandRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  headerLogo: {
+    width: 88,
+    height: 24,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: COLORS.primary,
+    fontSize: 20,
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    color: "#0F172A",
+    letterSpacing: -0.4,
   },
   headerSubtitle: {
-    fontSize: 11.5,
-    color: COLORS.accentOrange,
-    fontWeight: "700",
-    marginTop: 1,
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#F26522",
+    marginTop: 2,
   },
   markAllBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(5, 42, 81, 0.06)",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: RADIUS.full,
+    paddingVertical: 8,
+    paddingHorizontal: 13,
+    borderRadius: 999,
+    backgroundColor: "#003478",
   },
   markAllText: {
-    fontSize: 11.5,
-    fontWeight: "700",
-    color: COLORS.primary,
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#FFFFFF",
+  },
+  filterBarWrap: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  filterBarContent: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 10,
+    gap: 8,
+  },
+  filterPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: "#F1F5F9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  filterPillActive: {
+    backgroundColor: "#0F172A",
+    borderColor: "#0F172A",
+  },
+  filterPillText: {
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#475569",
+  },
+  filterPillTextActive: {
+    color: "#FFFFFF",
   },
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
     justifyContent: "center",
+    alignItems: "center",
   },
   listContent: {
     padding: SPACING.md,
-    paddingBottom: 40,
+    paddingBottom: 44,
+    gap: 16,
   },
-  notificationCard: {
-    flexDirection: "row",
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    padding: 13,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "flex-start",
-  },
-  unreadCard: {
-    backgroundColor: "#F8FAFC",
-    borderColor: "rgba(5, 42, 81, 0.16)",
-    borderLeftWidth: 3.5,
-    borderLeftColor: COLORS.primary,
-  },
-  thumbnailWrapper: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.sm,
-    marginRight: 12,
-    position: "relative",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  thumbnailImage: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.sm,
-    backgroundColor: "#F3F4F6",
-    borderWidth: 1,
-    borderColor: "rgba(0, 0, 0, 0.08)",
-  },
-  miniBadge: {
-    position: "absolute",
-    bottom: -3,
-    right: -3,
-    width: 18,
-    height: 18,
-    borderRadius: RADIUS.full,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: "#FFFFFF",
+  cardShell: {
+    borderRadius: 22,
+    overflow: "hidden",
     ...SHADOWS.sm,
   },
-  iconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: RADIUS.sm,
+  heroWrap: {
+    height: 128,
+    padding: 15,
+    justifyContent: "space-between",
+    overflow: "hidden",
+  },
+  heroCircleOuter: {
+    position: "absolute",
+    right: -30,
+    top: -34,
+    width: 144,
+    height: 144,
+    borderRadius: 72,
+    borderWidth: 18,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  heroCircleInner: {
+    position: "absolute",
+    right: 26,
+    bottom: -44,
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  heroRightVisual: {
+    position: "absolute",
+    right: 14,
+    bottom: 8,
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  heroWatermark: {
+    fontSize: 34,
+    lineHeight: 36,
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    color: "rgba(255,255,255,0.16)",
+    letterSpacing: -1.5,
+  },
+  heroTopRow: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 8,
+  },
+  logoPill: {
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  logoImage: {
+    width: 78,
+    height: 20,
+  },
+  eyebrowPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: "rgba(15,23,42,0.38)",
+    flexShrink: 1,
+  },
+  eyebrowText: {
+    fontSize: 10,
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#FFFFFF",
+    letterSpacing: 0.7,
+  },
+  unreadPulse: {
+    marginLeft: "auto",
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  unreadPulseInner: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  heroBottomRow: {
+    paddingRight: 78,
+  },
+  heroTitle: {
+    fontSize: 19,
+    lineHeight: 24,
+  },
+  cardBody: {
+    padding: 15,
+    gap: 10,
+  },
+  timelineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 2,
+  },
+  timelineDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  timelineLine: {
+    flex: 1,
+    height: 3,
+    marginHorizontal: 4,
+    borderRadius: 2,
+  },
+  bodyMessage: {
+    fontSize: 13.5,
+    lineHeight: 19,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 2,
+  },
+  timeChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  timeChipText: {
+    fontSize: 11,
+    fontFamily: "PlusJakartaSans_700Bold",
+  },
+  ctaButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  ctaButtonText: {
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#FFFFFF",
+  },
+  swipeRowWrap: {
+    position: "relative",
     justifyContent: "center",
   },
-  cardContent: {
-    flex: 1,
-  },
-  titleRow: {
-    flexDirection: "row",
+  swipeDeleteAction: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 96,
+    borderRadius: 22,
+    backgroundColor: "#DC2626",
+    justifyContent: "center",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 4,
+    gap: 6,
   },
-  cardTitle: {
-    fontSize: 13.5,
-    fontWeight: "600",
-    color: COLORS.text,
-    flex: 1,
-  },
-  unreadTitle: {
-    fontWeight: "800",
-    color: COLORS.primary,
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.accentOrange,
-    marginLeft: 6,
-  },
-  scheduledBadge: {
-    backgroundColor: "#7C3AED",
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 3,
-  },
-  scheduledBadgeText: {
+  swipeDeleteText: {
+    fontSize: 12,
+    fontFamily: "PlusJakartaSans_700Bold",
     color: "#FFFFFF",
-    fontSize: 8,
-    fontWeight: "900",
-    letterSpacing: 0.5,
-  },
-  cardMessage: {
-    fontSize: 12.5,
-    color: COLORS.textSecondary,
-    lineHeight: 18,
-    marginBottom: 8,
-  },
-  timeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  timeText: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-  },
-  viewLinkRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  viewLinkText: {
-    fontSize: 11.5,
-    fontWeight: "700",
-    color: COLORS.primary,
-    marginRight: 2,
   },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SPACING.xl,
     paddingTop: 80,
+    paddingHorizontal: 32,
   },
   emptyIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.05)",
-    alignItems: "center",
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: "#E2E8F0",
     justifyContent: "center",
+    alignItems: "center",
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: COLORS.primary,
-    marginBottom: 8,
+    fontSize: 18,
+    fontFamily: "PlusJakartaSans_800ExtraBold",
+    color: "#0F172A",
   },
-  emptySub: {
+  emptySubtitle: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    fontFamily: "PlusJakartaSans_400Regular",
+    color: "#64748B",
     textAlign: "center",
+    marginTop: 6,
     lineHeight: 19,
   },
 });

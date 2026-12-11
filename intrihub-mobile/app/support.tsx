@@ -11,7 +11,7 @@ import {
   TextInput,
   Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
   ArrowLeft,
@@ -88,10 +88,16 @@ const FAQ_DATA: FAQItem[] = [
 
 export default function CustomerSupportScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, isAuthenticated, logout } = useAuthStore();
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>("1");
   const [queryText, setQueryText] = useState("");
   const [sendingQuery, setSendingQuery] = useState(false);
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
 
   const handleWhatsApp = () => {
     Linking.openURL("https://wa.me/917090120211?text=Hello%20Intrihub%20Support,%20I%20need%20assistance%20with%20my%20order/product.");
@@ -158,9 +164,9 @@ export default function CustomerSupportScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <ArrowLeft size={20} color={COLORS.textWhite} />
         </TouchableOpacity>
@@ -365,7 +371,7 @@ export default function CustomerSupportScreen() {
           <Text style={styles.footerVersion}>IntriHub Customer Support • Every Material. Every Space.</Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -377,7 +383,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: COLORS.primary,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingBottom: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

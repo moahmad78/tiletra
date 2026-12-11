@@ -85,8 +85,8 @@ export default function VendorEarningsScreen() {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Commission</Text>
-              <Text style={styles.statVal}>{commissionRate}%</Text>
+              <Text style={styles.statLabel}>Settlements</Text>
+              <Text style={styles.statVal}>{payouts.length}</Text>
             </View>
           </View>
         </View>

@@ -350,7 +350,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-white/50">
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <p className="font-semibold text-white/80">© 2026 IntriHub Private Limited. All rights reserved.</p>
+            <p className="font-semibold text-white/80">© 2026 IntriHub Pvt Ltd. All rights reserved.</p>
           </div>
           <div className="flex items-center gap-4 flex-wrap justify-center">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>

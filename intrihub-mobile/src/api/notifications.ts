@@ -53,3 +53,14 @@ export async function markAllNotificationsAsRead(): Promise<boolean> {
     return false;
   }
 }
+
+export async function deleteNotification(id: string): Promise<boolean> {
+  try {
+    const { data } = await apiClient.delete<{ success: boolean }>(
+      `/api/mobile/notifications/${id}`
+    );
+    return data?.success || false;
+  } catch {
+    return false;
+  }
+}

@@ -22,7 +22,7 @@ import { useVendorAuth } from "@/lib/vendor-auth";
 const FAQS = [
   {
     q: "How do vendor order splits and payouts work?",
-    a: "When a customer places an order containing items from your store, a separate Vendor Order Split is automatically created with your net earnings (Order Subtotal minus platform commission). Payouts are reconciled and disbursed to your registered bank account or UPI ID every Tuesday and Friday.",
+    a: "When a customer places an order containing items from your store, a separate Vendor Order Split is automatically created with your exact item rate payout. Payouts are reconciled and disbursed to your registered bank account or UPI ID every Tuesday and Friday.",
   },
   {
     q: "How do I update stock or pause product listings?",

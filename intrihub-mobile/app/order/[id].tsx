@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -34,10 +35,13 @@ import {
   Navigation,
   Star,
   Edit3,
+  ExternalLink,
 } from "lucide-react-native";
 import { getOrderDetails } from "../../src/api/orders";
+import { apiClient } from "../../src/api/client";
 import { socketService } from "../../src/store/socketStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { getImageUrl } from "../../src/constants/config";
 import { downloadInvoicePDFDirect, shareInvoicePDF } from "../../src/utils/pdfInvoiceGenerator";
 import { WriteReviewModal } from "../../src/components/WriteReviewModal";
 
@@ -62,7 +66,13 @@ const getCleanPhone = (phone?: string | null) => {
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [reviewItem, setReviewItem] = useState<{ productId: string; productName: string; orderId: string } | null>(null);
@@ -87,6 +97,18 @@ export default function OrderDetailScreen() {
   }, [id]);
 
   const order = data?.order;
+
+  const { data: liveTracking } = useQuery({
+    queryKey: ["mobile-order-tracking", order?.id, order?.trackingNumber],
+    queryFn: async () => {
+      const res = await apiClient.get("/api/shipping/track", {
+        params: { orderId: order!.id, awb: order!.trackingNumber || undefined },
+      });
+      return res.data;
+    },
+    enabled: Boolean(order?.id && order?.trackingNumber),
+    staleTime: 60 * 1000,
+  });
 
   if (isLoading) {
     return (
@@ -220,7 +242,7 @@ IntriHub — Every Material. Every Space.`;
   return (
     <View style={styles.container}>
       {/* Navbar */}
-      <View style={styles.navbar}>
+      <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()}>
           <ArrowLeft size={22} color={COLORS.textWhite} />
         </TouchableOpacity>
@@ -308,16 +330,41 @@ IntriHub — Every Material. Every Space.`;
             })}
           </View>
 
-          {/* Courier Info if Dispatched */}
+          {/* Courier Info & Live Tracking if Dispatched */}
           {order.trackingNumber ? (
             <View style={styles.courierBox}>
-              <Truck size={18} color={COLORS.primary} />
-              <View style={{ marginLeft: 10 }}>
-                <Text style={styles.courierName}>
-                  Courier: {order.courierName || "Intrihub Logistics"}
-                </Text>
-                <Text style={styles.trackingNum}>Tracking No: {order.trackingNumber}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                <Truck size={18} color={COLORS.primary} />
+                <View style={{ marginLeft: 10, flex: 1 }}>
+                  <Text style={styles.courierName}>
+                    Courier: {liveTracking?.courierName || order.courierName || "Delhivery"}
+                  </Text>
+                  <Text style={styles.trackingNum}>AWB / Tracking No: {order.trackingNumber}</Text>
+                  {liveTracking?.currentStatus ? (
+                    <Text style={styles.trackingStatusText}>
+                      Live Status: {liveTracking.currentStatus}
+                      {liveTracking?.scans?.[0]?.location ? ` • ${liveTracking.scans[0].location}` : ""}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
+              <TouchableOpacity
+                style={styles.trackPortalBtn}
+                activeOpacity={0.8}
+                onPress={() => {
+                  const courierStr = (liveTracking?.courierName || order.courierName || "").toLowerCase();
+                  const awb = encodeURIComponent(order.trackingNumber!);
+                  const url = courierStr.includes("shadowfax")
+                    ? `https://track.shadowfax.in/#/track/${awb}`
+                    : courierStr.includes("shiprocket")
+                    ? `https://shiprocket.co/tracking/${awb}`
+                    : `https://www.delhivery.com/track/package/${awb}`;
+                  Linking.openURL(url);
+                }}
+              >
+                <Text style={styles.trackPortalBtnText}>Track</Text>
+                <ExternalLink size={12} color="#FFFFFF" />
+              </TouchableOpacity>
             </View>
           ) : null}
         </View>
@@ -426,10 +473,12 @@ IntriHub — Every Material. Every Space.`;
             <Text style={styles.sectionHeading}>Items in this Order ({order.items?.length || 0})</Text>
           </View>
 
-          {order.items?.map((item: any) => (
+          {order.items?.map((item: any) => {
+            const rawImg = item.image || item.product?.images?.[0];
+            return (
             <View key={item.id} style={styles.itemRow}>
-              {item.image ? (
-                <Image source={{ uri: item.image }} style={styles.itemThumb} contentFit="cover" />
+              {rawImg ? (
+                <Image source={{ uri: getImageUrl(rawImg) }} style={styles.itemThumb} contentFit="cover" />
               ) : (
                 <View style={styles.thumbPlaceholder}>
                   <Package size={20} color={COLORS.textMuted} />
@@ -464,7 +513,8 @@ IntriHub — Every Material. Every Space.`;
                 )}
               </View>
             </View>
-          ))}
+            );
+          })}
         </View>
 
         {/* Payment Summary */}
@@ -835,10 +885,12 @@ const styles = StyleSheet.create({
   courierBox: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     backgroundColor: COLORS.surfaceSecondary,
-    padding: 10,
+    padding: 12,
     borderRadius: RADIUS.sm,
     marginTop: 10,
+    gap: 8,
   },
   courierName: {
     fontSize: 12,
@@ -849,6 +901,27 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: COLORS.primary,
     fontWeight: "600",
+    marginTop: 1,
+  },
+  trackingStatusText: {
+    fontSize: 11,
+    color: COLORS.success,
+    fontWeight: "700",
+    marginTop: 3,
+  },
+  trackPortalBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADIUS.sm,
+  },
+  trackPortalBtnText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
   },
   sectionHeadingRow: {
     flexDirection: "row",

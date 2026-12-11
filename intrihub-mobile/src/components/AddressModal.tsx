@@ -9,6 +9,10 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+  useWindowDimensions,
 } from "react-native";
 import Svg, { Path, Circle } from "react-native-svg";
 import {
@@ -35,7 +39,10 @@ import {
   ArrowRight,
 } from "lucide-react-native";
 import * as Location from "expo-location";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Address } from "../types";
+
+const GUEST_ADDRESSES_KEY = "intrihub_guest_addresses";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
 import { useAuthStore } from "../store/authStore";
 import { useLocationStore } from "../store/locationStore";
@@ -74,7 +81,7 @@ interface AddressModalProps {
 }
 
 export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, onSelectAddress }) => {
-  const { user, selectedAddress, setSelectedAddress } = useAuthStore();
+  const { user, selectedAddress, setSelectedAddress, isAuthenticated } = useAuthStore();
   const [savedAddresses, setSavedAddresses] = useState<Address[]>(user?.addresses || []);
   const [loadingAddresses, setLoadingAddresses] = useState(false);
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -110,6 +117,62 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
   const [isSearchingAddress, setIsSearchingAddress] = useState(false);
   const [showAddressPredictions, setShowAddressPredictions] = useState(false);
   const addressSearchDebounceRef = useRef<any>(null);
+
+  // Keyboard avoidance and auto-scroll state
+  const { height: windowHeight } = useWindowDimensions();
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const fieldYRef = useRef<Record<string, number>>({});
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  const scrollFieldIntoView = (key: string) => {
+    const targetY = fieldYRef.current[key];
+    if (typeof targetY !== "number") return;
+    setTimeout(() => {
+      scrollViewRef.current?.scrollTo({
+        y: Math.max(0, targetY - 24),
+        animated: true,
+      });
+    }, 120);
+  };
+
+  const modalCardHeightStyle =
+    keyboardVisible && keyboardHeight > 0
+      ? Platform.OS === "ios"
+        ? {
+            height: Math.max(260, windowHeight - keyboardHeight - 56),
+            maxHeight: Math.max(260, windowHeight - keyboardHeight - 56),
+          }
+        : {
+            // Android Modal already resizes for the keyboard; use % of the resized container
+            height: "94%" as const,
+            maxHeight: "94%" as const,
+          }
+      : {
+          height: Math.round(windowHeight * 0.86),
+          maxHeight: Math.round(windowHeight * 0.86),
+        };
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => {
+        setKeyboardVisible(true);
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => {
+        setKeyboardVisible(false);
+        setKeyboardHeight(0);
+      }
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const handleAddressSearchChange = (text: string) => {
     setAddressSearchQuery(text);
@@ -216,67 +279,89 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
           }
         };
 
-        // 1. Fetch addresses from /api/addresses
-        try {
-          const res = await apiClient.get("/api/addresses");
-          if (res.data?.success && Array.isArray(res.data.addresses)) {
-            res.data.addresses.forEach(addAddressIfDistinct);
-          }
-        } catch (apiErr) {
-          console.warn("AddressModal /api/addresses fetch notice:", apiErr);
-        }
-
-        // 2. Fetch past orders to include previous delivery addresses
-        try {
-          const ordersRes = await getOrders(1, 10);
-          if (ordersRes?.success && Array.isArray(ordersRes.orders)) {
-            for (const ord of ordersRes.orders) {
-              const sAddr: any = ord.shippingAddress;
-              const streetVal = ord.deliveryStreet || sAddr?.street || sAddr?.line1 || sAddr?.area || "";
-              const pinVal = ord.deliveryPostalCode || sAddr?.postalCode || sAddr?.pincode || "";
-              const houseVal = ord.deliveryHouseNumber || sAddr?.houseNumber || sAddr?.flatNumber || "";
-              const areaVal = ord.deliveryArea || sAddr?.area || sAddr?.line2 || "";
-              const landmarkVal = ord.deliveryLandmark || sAddr?.landmark || "";
-              const cityVal = ord.deliveryCity || sAddr?.city || "Bengaluru";
-              const stateVal = ord.deliveryState || sAddr?.state || "Karnataka";
-              const nameVal = ord.deliveryName || sAddr?.fullName || ord.customerName;
-              const phoneVal = ord.deliveryPhone || sAddr?.phone || ord.customerPhone;
-              const formattedVal =
-                ord.deliveryAddress ||
-                sAddr?.formattedAddress ||
-                [houseVal, streetVal, areaVal, cityVal, pinVal ? `PIN: ${pinVal}` : null]
-                  .filter(Boolean)
-                  .join(", ");
-
-              if (streetVal || areaVal || houseVal || formattedVal) {
-                addAddressIfDistinct({
-                  id: `order_addr_${ord.id}`,
-                  label: (sAddr?.label as string) || "Home",
-                  fullName: nameVal,
-                  phone: phoneVal,
-                  houseNumber: houseVal || null,
-                  buildingName: ord.deliveryBuildingName || sAddr?.buildingName || null,
-                  street: streetVal || formattedVal,
-                  area: areaVal || null,
-                  landmark: landmarkVal || null,
-                  city: cityVal,
-                  state: stateVal,
-                  country: "India",
-                  pincode: pinVal || "560001",
-                  postalCode: pinVal || "560001",
-                  formattedAddress: formattedVal,
-                  source: "ORDER",
-                });
-              }
+        // 1. Fetch addresses from /api/addresses (only if authenticated)
+        if (isAuthenticated) {
+          try {
+            const res = await apiClient.get("/api/addresses");
+            if (res.data?.success && Array.isArray(res.data.addresses)) {
+              res.data.addresses.forEach(addAddressIfDistinct);
+            }
+          } catch (apiErr: any) {
+            if (!apiErr?.message?.includes("refresh token") && apiErr?.response?.status !== 401) {
+              console.warn("AddressModal /api/addresses fetch notice:", apiErr?.message || apiErr);
             }
           }
-        } catch (orderErr) {
-          console.warn("AddressModal getOrders fetch notice:", orderErr);
+
+          // 2. Fetch past orders to include previous delivery addresses
+          try {
+            const ordersRes = await getOrders(1, 10);
+            if (ordersRes?.success && Array.isArray(ordersRes.orders)) {
+              for (const ord of ordersRes.orders) {
+                const sAddr: any = ord.shippingAddress;
+                const streetVal = ord.deliveryStreet || sAddr?.street || sAddr?.line1 || sAddr?.area || "";
+                const pinVal = ord.deliveryPostalCode || sAddr?.postalCode || sAddr?.pincode || "";
+                const houseVal = ord.deliveryHouseNumber || sAddr?.houseNumber || sAddr?.flatNumber || "";
+                const areaVal = ord.deliveryArea || sAddr?.area || sAddr?.line2 || "";
+                const landmarkVal = ord.deliveryLandmark || sAddr?.landmark || "";
+                const cityVal = ord.deliveryCity || sAddr?.city || "Bengaluru";
+                const stateVal = ord.deliveryState || sAddr?.state || "Karnataka";
+                const nameVal = ord.deliveryName || sAddr?.fullName || ord.customerName;
+                const phoneVal = ord.deliveryPhone || sAddr?.phone || ord.customerPhone;
+                const formattedVal =
+                  ord.deliveryAddress ||
+                  sAddr?.formattedAddress ||
+                  [houseVal, streetVal, areaVal, cityVal, pinVal ? `PIN: ${pinVal}` : null]
+                    .filter(Boolean)
+                    .join(", ");
+
+                if (streetVal || areaVal || houseVal || formattedVal) {
+                  addAddressIfDistinct({
+                    id: `order_addr_${ord.id}`,
+                    label: (sAddr?.label as string) || "Home",
+                    fullName: nameVal,
+                    phone: phoneVal,
+                    houseNumber: houseVal || null,
+                    buildingName: ord.deliveryBuildingName || sAddr?.buildingName || null,
+                    street: streetVal || formattedVal,
+                    area: areaVal || null,
+                    landmark: landmarkVal || null,
+                    city: cityVal,
+                    state: stateVal,
+                    country: "India",
+                    pincode: pinVal || "560001",
+                    postalCode: pinVal || "560001",
+                    formattedAddress: formattedVal,
+                    source: "ORDER",
+                  });
+                }
+              }
+            }
+          } catch (orderErr: any) {
+            if (!orderErr?.message?.includes("refresh token") && orderErr?.response?.status !== 401) {
+              console.warn("AddressModal getOrders fetch notice:", orderErr?.message || orderErr);
+            }
+          }
         }
 
         // 3. User addresses from local auth store
         if (user?.addresses && Array.isArray(user.addresses)) {
           user.addresses.forEach(addAddressIfDistinct);
+        }
+
+        // 4. Guest / offline locally saved addresses + currently selected location
+        try {
+          const guestRaw = await AsyncStorage.getItem(GUEST_ADDRESSES_KEY);
+          if (guestRaw) {
+            const guestList = JSON.parse(guestRaw);
+            if (Array.isArray(guestList)) {
+              guestList.forEach(addAddressIfDistinct);
+            }
+          }
+        } catch {}
+
+        const currentSelected = useAuthStore.getState().selectedAddress;
+        if (currentSelected) {
+          addAddressIfDistinct(currentSelected);
         }
 
         if (isMounted) {
@@ -571,32 +656,34 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
         setEditingAddress(null);
         setIsAddingNew(false);
       } else {
-        // ── CREATE NEW MODE (POST /api/addresses) ──
-        try {
-          const res = await apiClient.post("/api/addresses", {
-            label: addressPayload.label,
-            fullName: addressPayload.fullName,
-            phone: addressPayload.phone,
-            houseNumber: addressPayload.houseNumber,
-            street: addressPayload.street,
-            area: addressPayload.area,
-            landmark: addressPayload.landmark,
-            city: addressPayload.city,
-            state: addressPayload.state,
-            pincode: addressPayload.pincode,
-            postalCode: addressPayload.postalCode,
-            latitude: addressPayload.latitude,
-            longitude: addressPayload.longitude,
-            accuracy: addressPayload.accuracy,
-            source: addressPayload.source,
-            deliveryInstructions: addressPayload.deliveryInstructions,
-            isDefault: addressPayload.isDefault,
-          });
-          if (res.data?.success && res.data.address?.id) {
-            addressPayload.id = res.data.address.id;
+        // ── CREATE NEW MODE (POST /api/addresses when logged in, local AsyncStorage for guests) ──
+        if (isAuthenticated) {
+          try {
+            const res = await apiClient.post("/api/addresses", {
+              label: addressPayload.label,
+              fullName: addressPayload.fullName,
+              phone: addressPayload.phone,
+              houseNumber: addressPayload.houseNumber,
+              street: addressPayload.street,
+              area: addressPayload.area,
+              landmark: addressPayload.landmark,
+              city: addressPayload.city,
+              state: addressPayload.state,
+              pincode: addressPayload.pincode,
+              postalCode: addressPayload.postalCode,
+              latitude: addressPayload.latitude,
+              longitude: addressPayload.longitude,
+              accuracy: addressPayload.accuracy,
+              source: addressPayload.source,
+              deliveryInstructions: addressPayload.deliveryInstructions,
+              isDefault: addressPayload.isDefault,
+            });
+            if (res.data?.success && res.data.address?.id) {
+              addressPayload.id = res.data.address.id;
+            }
+          } catch (syncErr) {
+            console.warn("Could not sync address to /api/addresses:", syncErr);
           }
-        } catch (syncErr) {
-          console.warn("Could not sync address to /api/addresses:", syncErr);
         }
 
         const updatedAddresses = [
@@ -604,6 +691,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
           ...savedAddresses.filter((a) => a.id !== addressPayload.id),
         ];
         setSavedAddresses(updatedAddresses);
+
+        if (!isAuthenticated) {
+          try {
+            await AsyncStorage.setItem(GUEST_ADDRESSES_KEY, JSON.stringify(updatedAddresses.slice(0, 10)));
+          } catch {}
+        }
 
         const currentUser = useAuthStore.getState().user;
         if (currentUser) {
@@ -623,8 +716,16 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.modalCard}>
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <View
+          style={[
+            styles.modalCard,
+            modalCardHeightStyle,
+          ]}
+        >
           {/* Mobile Top Drag Indicator */}
           <View style={styles.dragHandleWrap}>
             <View style={styles.dragHandle} />
@@ -668,7 +769,19 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.content}
+            contentContainerStyle={[
+              styles.scrollContent,
+              isAddingNew && {
+                paddingBottom: keyboardVisible ? 36 : 80,
+              },
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
             {isAddingNew ? (
               <View style={styles.form}>
                 {/* 1. Google Maps Verified Location Card */}
@@ -709,7 +822,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 ) : null}
 
                 {/* 2. Primary Doorstep Input */}
-                <View style={styles.field}>
+                <View
+                  style={styles.field}
+                  onLayout={(e) => {
+                    fieldYRef.current.house = e.nativeEvent.layout.y;
+                  }}
+                >
                   <Text style={styles.inputLabel}>Flat / House / Building *</Text>
                   <TextInput
                     style={styles.input}
@@ -717,11 +835,17 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     placeholderTextColor={COLORS.textTertiary}
                     value={houseNumber}
                     onChangeText={setHouseNumber}
+                    onFocus={() => scrollFieldIntoView("house")}
                   />
                 </View>
 
                 {/* 3. Nearby Landmark */}
-                <View style={styles.field}>
+                <View
+                  style={styles.field}
+                  onLayout={(e) => {
+                    fieldYRef.current.landmark = e.nativeEvent.layout.y;
+                  }}
+                >
                   <Text style={styles.inputLabel}>Nearby Landmark (Optional)</Text>
                   <TextInput
                     style={styles.input}
@@ -729,6 +853,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     placeholderTextColor={COLORS.textTertiary}
                     value={landmark}
                     onChangeText={setLandmark}
+                    onFocus={() => scrollFieldIntoView("landmark")}
                   />
                 </View>
 
@@ -766,7 +891,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 </View>
 
                 {/* 5. Contact Details (Compact Row) */}
-                <View style={styles.fieldRow}>
+                <View
+                  style={styles.fieldRow}
+                  onLayout={(e) => {
+                    fieldYRef.current.contact = e.nativeEvent.layout.y;
+                  }}
+                >
                   <View style={styles.fieldHalf}>
                     <Text style={styles.inputLabel}>Recipient Name *</Text>
                     <TextInput
@@ -775,6 +905,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                       placeholderTextColor={COLORS.textTertiary}
                       value={fullName}
                       onChangeText={setFullName}
+                      onFocus={() => scrollFieldIntoView("contact")}
                     />
                   </View>
                   <View style={styles.fieldHalf}>
@@ -787,6 +918,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                       maxLength={10}
                       value={phone}
                       onChangeText={setPhone}
+                      onFocus={() => scrollFieldIntoView("contact")}
                     />
                   </View>
                 </View>
@@ -808,7 +940,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 </TouchableOpacity>
 
                 {showManualAreaEdit && (
-                  <View style={styles.manualAreaBox}>
+                  <View
+                    style={styles.manualAreaBox}
+                    onLayout={(e) => {
+                      fieldYRef.current.manualArea = e.nativeEvent.layout.y;
+                    }}
+                  >
                     <View style={styles.field}>
                       <Text style={styles.inputLabel}>Street / Road</Text>
                       <TextInput
@@ -817,6 +954,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                         placeholderTextColor={COLORS.textTertiary}
                         value={street}
                         onChangeText={setStreet}
+                        onFocus={() => scrollFieldIntoView("manualArea")}
                       />
                     </View>
                     <View style={styles.field}>
@@ -827,6 +965,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                         placeholderTextColor={COLORS.textTertiary}
                         value={area}
                         onChangeText={setArea}
+                        onFocus={() => scrollFieldIntoView("manualArea")}
                       />
                     </View>
                     <View style={styles.fieldRow}>
@@ -838,6 +977,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                           placeholderTextColor={COLORS.textTertiary}
                           value={city}
                           onChangeText={setCity}
+                          onFocus={() => scrollFieldIntoView("manualArea")}
                         />
                       </View>
                       <View style={styles.fieldHalf}>
@@ -850,6 +990,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                           maxLength={6}
                           value={pincode}
                           onChangeText={setPincode}
+                          onFocus={() => scrollFieldIntoView("manualArea")}
                         />
                       </View>
                     </View>
@@ -1141,7 +1282,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
             </View>
           )}
         </View>
-      </View>
+      </KeyboardAvoidingView>
 
       {/* Interactive Google Map Picker Modal */}
       <MapPickerModal
@@ -1179,6 +1320,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xl,
     borderTopRightRadius: RADIUS.xl,
     maxHeight: "92%",
+    flexShrink: 1,
   },
   header: {
     flexDirection: "row",
@@ -1223,11 +1365,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   content: {
+    flex: 1,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
   },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
+  },
   form: {
-    paddingBottom: SPACING.xxl,
+    paddingBottom: SPACING.lg,
   },
   googleMapsCard: {
     backgroundColor: "#F8FAFC",

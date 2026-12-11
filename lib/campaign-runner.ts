@@ -1,5 +1,10 @@
 import { prisma as rawPrisma } from "@/lib/prisma";
-import { sendNotification, PlatformTarget } from "@/lib/notification-service";
+import {
+  sendNotification,
+  isKolkataQuietHours,
+  PlatformTarget,
+} from "@/lib/notification-service";
+import { getNextKolkataActiveTime } from "@/lib/cart-reminder-runner";
 import { resolveAudienceUserIds } from "@/lib/campaign-audience";
 import { checkPendingExpoReceipts } from "@/lib/push-notifications";
 
@@ -87,6 +92,10 @@ export async function dispatchCampaign(
               body: campaign.body,
               imageUrl: campaign.imageUrl,
               target: campaign.target || "offers",
+              data: {
+                ...(campaign.ctaLabel ? { ctaLabel: campaign.ctaLabel } : {}),
+                ...(campaign.accentColor ? { accentColor: campaign.accentColor } : {}),
+              },
               campaignId: campaign.id,
               platformFilter,
               sentByAdminId: options?.sentByAdminId || campaign.createdBy || undefined,
@@ -94,9 +103,9 @@ export async function dispatchCampaign(
 
             if (result.status === "sent") {
               stats.sent++;
-              // Fetch token platform to update split counts
+              // Fetch active token platform to update split counts
               const userTokens = await prisma.deviceToken.findMany({
-                where: { userId },
+                where: { userId, isActive: true },
                 select: { platform: true },
               });
               const hasAndroid = userTokens.some((t: any) => t.platform === "android");
@@ -181,10 +190,24 @@ export async function processScheduledCampaigns(): Promise<{
       // Handle recurrence idempotently after successful send
       if (campaign.recurrence && campaign.recurrence !== "none") {
         const baseDate = campaign.scheduledAt || new Date();
-        const nextDate = new Date(baseDate);
+        let nextDate = new Date(baseDate);
 
         if (campaign.recurrence === "daily") {
           nextDate.setDate(nextDate.getDate() + 1);
+        } else if (
+          campaign.recurrence === "every_12h" ||
+          campaign.recurrence === "12h" ||
+          campaign.recurrence === "12_hours"
+        ) {
+          nextDate.setTime(nextDate.getTime() + 12 * 60 * 60 * 1000);
+          const settings = await prisma.storeSettings
+            .findFirst({ select: { quietHoursStart: true, quietHoursEnd: true } })
+            .catch(() => null);
+          const qStart = settings?.quietHoursStart ?? "21:00";
+          const qEnd = settings?.quietHoursEnd ?? "08:00";
+          if (isKolkataQuietHours(qStart, qEnd, nextDate)) {
+            nextDate = new Date(getNextKolkataActiveTime(qEnd, nextDate).getTime() + 5 * 60 * 1000);
+          }
         } else if (campaign.recurrence === "weekly") {
           nextDate.setDate(nextDate.getDate() + 7);
         } else if (campaign.recurrence === "yearly") {

@@ -268,7 +268,7 @@ export default function InvoiceModal({
             <div className="invoice-avoid-break border-t-2 border-gray-200 pt-4 flex flex-row justify-between items-end text-xs">
               <div className="text-[11px] text-gray-500 leading-relaxed max-w-xs">
                 <p className="font-bold text-gray-800 mb-0.5">Terms & Notes:</p>
-                <p>• Computer-generated tax invoice verified by IntriHub.</p>
+                <p>• Computer-generated tax invoice verified by IntriHub Pvt Ltd.</p>
                 <p>• Every Material. Every Space. • www.intrihub.com</p>
               </div>
 
@@ -291,7 +291,11 @@ export default function InvoiceModal({
                 {/* Digital Signature */}
                 <div className="text-center w-44">
                   <div className="border border-dashed border-slate-400 rounded-md p-2 bg-slate-50">
-                    <p className="font-serif italic font-bold text-base text-[#052a51]">INTRIHUB</p>
+                    <img
+                      src="/logo/intrihub-signature.png"
+                      alt="IntriHub Authorized Signature"
+                      className="h-10 w-auto mx-auto object-contain"
+                    />
                     <p className="text-[9px] font-extrabold text-emerald-600 uppercase mt-0.5">✔ Digitally Signed</p>
                   </div>
                   <p className="text-[10px] text-gray-600 font-semibold mt-1">Authorized Signatory</p>
@@ -301,7 +305,7 @@ export default function InvoiceModal({
 
             {/* Footer */}
             <div className="invoice-avoid-break mt-8 pt-4 border-t border-gray-100 text-center text-[10px] text-gray-400 space-y-0.5">
-              <p>This is an official computer-generated tax invoice verified by IntriHub.</p>
+              <p>This is an official computer-generated tax invoice verified by IntriHub Pvt Ltd.</p>
               <p>Every Material. Every Space. • www.intrihub.com • Support: support@intrihub.com</p>
             </div>
           </div>

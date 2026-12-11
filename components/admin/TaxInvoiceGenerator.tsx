@@ -158,7 +158,7 @@ const INITIAL_INVOICE: InvoiceData = {
   paymentMethod: "Online (UPI / NetBanking)",
   paymentStatus: "Paid",
 
-  sellerName: "IntriHub Quick-Commerce Pvt Ltd",
+  sellerName: "IntriHub Pvt Ltd",
   sellerGstin: "29AAAAA0000A1Z5",
   sellerPhone: "+91 7090120211",
   sellerEmail: "support@intrihub.com",
@@ -197,7 +197,7 @@ const INITIAL_INVOICE: InvoiceData = {
   taxMode: "exclusive",
   isInterState: false,
 
-  terms: "1. Computer-generated official tax invoice verified by IntriHub.\n2. Goods once delivered cannot be returned without physical QC verification.\n3. All disputes subject to Bengaluru jurisdiction.\n4. Every Material. Every Space. • www.intrihub.com\n5. Issued under Rule 46 of the CGST Rules, 2017.",
+  terms: "1. Computer-generated official tax invoice verified by IntriHub Pvt Ltd.\n2. Goods once delivered cannot be returned without physical QC verification.\n3. All disputes subject to Bengaluru jurisdiction.\n4. Every Material. Every Space. • www.intrihub.com\n5. Issued under Rule 46 of the CGST Rules, 2017.",
   notes: "Direct-to-site express delivery completed via IntriHub heavy cargo fleet.",
   showSignature: true,
 };
@@ -1760,7 +1760,7 @@ Every Material. Every Space. • www.intrihub.com`;
                       <p className="font-bold text-[#052a51] uppercase mb-0.5">Bank & Remittance Details:</p>
                       <div className="grid grid-cols-2 gap-1 text-[10px]">
                         <div>Bank: <b>HDFC Bank Ltd.</b></div>
-                        <div>A/c Name: <b>IntriHub Quick-Commerce Pvt Ltd</b></div>
+                        <div>A/c Name: <b>IntriHub Pvt Ltd</b></div>
                         <div>A/c No: <b className="font-mono">50200088921456</b></div>
                         <div>IFSC: <b className="font-mono">HDFC0001234 (Begur Branch)</b></div>
                       </div>
@@ -1825,8 +1825,12 @@ Every Material. Every Space. • www.intrihub.com`;
                     {/* Authorized Signatory Stamp Box */}
                     {invoice.showSignature && (
                       <div className="p-2.5 border border-dashed border-slate-300 rounded-lg text-center w-full max-w-[200px] bg-slate-50/50">
-                        <p className="text-[9px] text-gray-400 uppercase font-semibold">For IntriHub Quick-Commerce</p>
-                        <p className="text-xs font-black text-[#052a51] italic mt-0.5 tracking-wider">INTRIHUB</p>
+                        <p className="text-[9px] text-gray-400 uppercase font-semibold">For IntriHub Pvt Ltd</p>
+                        <img
+                          src="/logo/intrihub-signature.png"
+                          alt="IntriHub Authorized Signature"
+                          className="h-10 w-auto mx-auto my-0.5 object-contain"
+                        />
                         <p className="text-[9px] text-emerald-600 font-bold flex items-center justify-center gap-1 mt-0.5">
                           <CheckCircle2 size={10} />
                           <span>DIGITALLY SIGNED</span>
@@ -1843,7 +1847,7 @@ Every Material. Every Space. • www.intrihub.com`;
                 <div className="invoice-avoid-break pt-2 border-t border-slate-200 text-center text-[9px] text-gray-400 space-y-0.5">
                   <p>Tax Invoice issued under Rule 46 of the Central Goods and Services Tax Rules, 2017.</p>
                   <p>
-                    Every Material. Every Space. • IntriHub Quick-Commerce Pvt Ltd • Begur, Bommanahalli, Bengaluru 560068 • www.intrihub.com
+                    Every Material. Every Space. • IntriHub Pvt Ltd • Begur, Bommanahalli, Bengaluru 560068 • www.intrihub.com
                   </p>
                 </div>
               </div>

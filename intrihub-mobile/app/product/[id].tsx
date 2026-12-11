@@ -14,7 +14,9 @@ import {
   Share,
 } from "react-native";
 import { Image } from "expo-image";
+import { getDiscountPercent } from "../../src/utils/pricing";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -85,7 +87,7 @@ const ProductGallery = React.memo(function ProductGallery({
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomModalVisible, setZoomModalVisible] = useState(false);
   const [zoomInitialIndex, setZoomInitialIndex] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<any>(null);
 
   const handleScrollEnd = (e: any) => {
     const offsetX = e.nativeEvent.contentOffset.x;
@@ -281,7 +283,13 @@ const FormattedDescription = React.memo(function FormattedDescription({
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 6 : 48
+  );
   const { addItem, getItemCount } = useCartStore();
   const { isWishlisted, toggleWishlist } = useWishlistStore();
 
@@ -368,12 +376,10 @@ export default function ProductDetailScreen() {
   let mrp: number | null = null;
   if (existingMrp !== null && Number(existingMrp) > price) {
     mrp = Number(existingMrp);
-  } else {
-    mrp = Math.round(price * 1.3);
   }
 
-  const hasDiscount = mrp !== null && mrp > price;
-  const discountPercent = hasDiscount && mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  const discountPercent = mrp !== null ? getDiscountPercent(mrp, price) : 0;
+  const hasDiscount = discountPercent > 0;
   const unitSuffix = product ? getPriceUnitSuffix(product) : "";
 
   const formattedPrice = "₹" + price.toLocaleString("en-IN");
@@ -803,7 +809,7 @@ export default function ProductDetailScreen() {
   return (
     <View style={styles.container}>
       {/* Top Floating Navbar */}
-      <View style={styles.navbar}>
+      <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.navIconBtn}
           onPress={() => router.back()}

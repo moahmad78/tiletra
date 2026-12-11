@@ -1,7 +1,41 @@
 import { PrismaClient } from "@prisma/client";
+import { assertSnapshotUpdateAllowed } from "./pricing-server";
+
+function createPrismaClient() {
+  const base = new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
+  });
+
+  return base.$extends({
+    query: {
+      orderItem: {
+        update({ args, query }) {
+          assertSnapshotUpdateAllowed("OrderItem", args.data as Record<string, unknown>);
+          return query(args);
+        },
+        updateMany({ args, query }) {
+          assertSnapshotUpdateAllowed("OrderItem", args.data as Record<string, unknown>);
+          return query(args);
+        },
+      },
+      vendorOrderSplit: {
+        update({ args, query }) {
+          assertSnapshotUpdateAllowed("VendorOrderSplit", args.data as Record<string, unknown>);
+          return query(args);
+        },
+        updateMany({ args, query }) {
+          assertSnapshotUpdateAllowed("VendorOrderSplit", args.data as Record<string, unknown>);
+          return query(args);
+        },
+      },
+    },
+  });
+}
+
+type ExtendedPrismaClient = ReturnType<typeof createPrismaClient>;
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  prisma: ExtendedPrismaClient | undefined;
 };
 
 // Database Connection Security Check in Production
@@ -27,11 +61,7 @@ if (process.env.NODE_ENV === "production") {
   }
 }
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-  });
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 // Retain single Prisma instance across all server actions & route modules to prevent connection pool exhaustion
 globalForPrisma.prisma = prisma;

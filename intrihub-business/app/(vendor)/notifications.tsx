@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -7,34 +7,236 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  Animated,
+  PanResponder,
+  RefreshControl,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import {
   ArrowLeft,
   ChevronRight,
-  Bell,
-  Clock,
-  User,
   CheckCircle2,
   Trash2,
   CheckCheck,
+  ArrowUpRight,
 } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { fetchVendorOrders } from "../../src/api/vendor";
-import RotatingOrderItemImage from "../../src/components/RotatingOrderItemImage";
 import {
   useNotificationStore,
   NotificationItem,
 } from "../../src/store/notificationStore";
+import { getBusinessNotificationTheme } from "../../src/utils/notificationThemes";
+
+const SWIPE_DELETE_THRESHOLD = -88;
+
+interface SwipeableCardProps {
+  item: NotificationItem;
+  resolvedImage?: string;
+  onPress: () => void;
+  onDelete: () => void;
+  onAccept: () => void;
+  onReject: () => void;
+}
+
+function SwipeableBusinessNotifCard({
+  item,
+  resolvedImage,
+  onPress,
+  onDelete,
+  onAccept,
+  onReject,
+}: SwipeableCardProps) {
+  const translateX = useRef(new Animated.Value(0)).current;
+  const theme = getBusinessNotificationTheme(item.notifType, item.type);
+  const IconComp = theme.Icon;
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) =>
+        Math.abs(gestureState.dx) > 12 &&
+        Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.4,
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dx < 0) {
+          translateX.setValue(Math.max(gestureState.dx, -140));
+        }
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx <= SWIPE_DELETE_THRESHOLD) {
+          Animated.timing(translateX, {
+            toValue: -420,
+            duration: 180,
+            useNativeDriver: true,
+          }).start(() => onDelete());
+        } else {
+          Animated.spring(translateX, {
+            toValue: 0,
+            useNativeDriver: true,
+            bounciness: 6,
+          }).start();
+        }
+      },
+    })
+  ).current;
+
+  return (
+    <View style={styles.swipeContainer}>
+      <View style={styles.swipeDeleteBackdrop}>
+        <Trash2 size={18} color="#FFFFFF" />
+        <Text style={styles.swipeDeleteText}>Remove</Text>
+      </View>
+
+      <Animated.View
+        style={{ transform: [{ translateX }] }}
+        {...panResponder.panHandlers}
+      >
+        <TouchableOpacity
+          activeOpacity={0.92}
+          onPress={onPress}
+          style={[
+            styles.notifCard,
+            {
+              backgroundColor: item.isRead ? "#FFFFFF" : theme.cardBg,
+              borderColor: item.isRead ? "#E2E8F0" : theme.borderColor,
+              borderLeftColor: theme.accentColor,
+            },
+          ]}
+        >
+          {/* Top Row: Category Pill (Lucide icon, no logo) + Timestamp + Unread Dot */}
+          <View style={styles.cardTopRow}>
+            <View
+              style={[
+                styles.categoryBadge,
+                { backgroundColor: theme.badgeBg },
+              ]}
+            >
+              <IconComp size={13} color={theme.accentColor} />
+              <Text
+                style={[styles.categoryBadgeText, { color: theme.badgeText }]}
+              >
+                {theme.label}
+              </Text>
+            </View>
+
+            <View style={styles.topRightMeta}>
+              <Text style={styles.timestampText}>{item.timestamp}</Text>
+              {!item.isRead && (
+                <View
+                  style={[
+                    styles.unreadDot,
+                    { backgroundColor: theme.accentColor },
+                  ]}
+                />
+              )}
+            </View>
+          </View>
+
+          {/* Content Row: Title/Body + Optional Item Image */}
+          <View style={styles.contentRow}>
+            <View style={styles.textColumn}>
+              <Text
+                style={[
+                  styles.cardTitle,
+                  item.isRead && styles.cardTitleRead,
+                ]}
+                numberOfLines={2}
+              >
+                {item.title}
+              </Text>
+              <Text style={styles.cardBody} numberOfLines={3}>
+                {item.body}
+              </Text>
+
+              {(item.orderId || item.amount) && (
+                <View style={styles.metaChipsRow}>
+                  {item.orderId ? (
+                    <View style={styles.metaChip}>
+                      <Text style={styles.metaChipText}>#{item.orderId}</Text>
+                    </View>
+                  ) : null}
+                  {item.amount ? (
+                    <View
+                      style={[
+                        styles.metaChip,
+                        { backgroundColor: "#ECFDF5" },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.metaChipText, { color: "#047857" }]}
+                      >
+                        {item.amount}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              )}
+            </View>
+
+            {resolvedImage ? (
+              <Image
+                source={{ uri: resolvedImage }}
+                style={styles.itemThumbnail}
+                resizeMode="cover"
+              />
+            ) : null}
+          </View>
+
+          {/* Footer / Quick Actions */}
+          {item.actions?.type === "two_buttons" ? (
+            <View style={styles.twoBtnRow}>
+              <TouchableOpacity
+                style={styles.rejectBtn}
+                onPress={onReject}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.rejectBtnText}>
+                  {item.actions.secondaryText || "Reject"}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.acceptBtn,
+                  { backgroundColor: theme.accentColor },
+                ]}
+                onPress={onAccept}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.acceptBtnText}>
+                  {item.actions.primaryText || "Accept Order"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.cardFooter}>
+              <Text style={styles.swipeHintText}>Swipe left to remove</Text>
+              <View
+                style={[
+                  styles.ctaPill,
+                  { backgroundColor: theme.accentColor },
+                ]}
+              >
+                <Text style={styles.ctaPillText}>{theme.ctaLabel}</Text>
+                <ArrowUpRight size={13} color="#FFFFFF" />
+              </View>
+            </View>
+          )}
+        </TouchableOpacity>
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+
   const { data: ordersData } = useQuery({
     queryKey: ["vendor-orders", "all"],
     queryFn: () => fetchVendorOrders("all"),
   });
   const orders = ordersData?.orders || [];
+
   const {
     notifications,
     unreadCount,
@@ -43,17 +245,50 @@ export default function NotificationsScreen() {
     removeNotification,
     clearAll,
     initNotifications,
+    syncFromServer,
   } = useNotificationStore();
 
   useEffect(() => {
-    initNotifications();
-  }, [initNotifications]);
+    initNotifications().then(() => {
+      syncFromServer();
+    });
+  }, [initNotifications, syncFromServer]);
+
+  useFocusEffect(
+    useCallback(() => {
+      syncFromServer();
+    }, [syncFromServer])
+  );
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await syncFromServer();
+    setRefreshing(false);
+  }, [syncFromServer]);
+
+  const resolveItemImage = (item: NotificationItem): string | undefined => {
+    if (item.image) return item.image;
+    if (item.images && item.images.length > 0) return item.images[0];
+    if (item.orderId && Array.isArray(orders)) {
+      const matched = orders.find(
+        (o: any) =>
+          String(o.id) === String(item.orderId) ||
+          String(o.orderNumber) === String(item.orderId)
+      );
+      const firstImg =
+        (matched as any)?.items?.[0]?.product?.images?.[0] ||
+        (matched as any)?.items?.[0]?.image ||
+        (matched as any)?.imageUrl;
+      if (firstImg) return String(firstImg);
+    }
+    return undefined;
+  };
 
   const handleAccept = (item: NotificationItem) => {
     markAsRead(item.id);
     Alert.alert(
       "Order Accepted",
-      `Order #${item.orderId || "item"} accepted successfully! Inventory allocated.`
+      `Order #${item.orderId || "item"} accepted successfully!`
     );
     removeNotification(item.id);
   };
@@ -62,19 +297,40 @@ export default function NotificationsScreen() {
     markAsRead(item.id);
     Alert.alert(
       "Order Rejected",
-      `Order #${item.orderId || "item"} marked as out of stock.`
+      `Order #${item.orderId || "item"} marked as rejected.`
     );
     removeNotification(item.id);
   };
 
-  const handleOpenOrder = (item: NotificationItem) => {
+  const handleOpenNotification = (item: NotificationItem) => {
     markAsRead(item.id);
+    const dl = (item.deepLink || "").toLowerCase();
+    const nt = (item.notifType || "").toUpperCase();
+
+    if (dl.includes("earning") || dl.includes("payout") || nt.startsWith("PAYOUT")) {
+      router.push("/(vendor)/earnings" as any);
+      return;
+    }
+    if (dl.includes("product") || nt.includes("STOCK") || nt.startsWith("PRODUCT")) {
+      router.push("/(vendor)/products" as any);
+      return;
+    }
+    if (dl.includes("support") || nt === "SUPPORT_MESSAGE") {
+      router.push("/(vendor)/support" as any);
+      return;
+    }
+    if (dl.includes("profile") || dl.includes("kyc") || dl.includes("slot") || nt === "KYC_STATUS" || nt === "SLOT_FULL") {
+      router.push("/(vendor)/profile" as any);
+      return;
+    }
     if (item.orderId) {
       router.push({
         pathname: "/(vendor)/orders",
         params: { orderId: item.orderId },
       } as any);
+      return;
     }
+    router.push("/(vendor)/orders" as any);
   };
 
   const handleClearAll = () => {
@@ -90,7 +346,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-      {/* Header */}
+      {/* Clean Header — No Logo */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backBtn}
@@ -100,11 +356,11 @@ export default function NotificationsScreen() {
           <ArrowLeft size={22} color="#0F172A" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Notifications</Text>
+          <Text style={styles.headerTitle}>Inbox</Text>
           <Text style={styles.headerSubtitle}>
             {unreadCount > 0
-              ? `${unreadCount} unread · ${notifications.length} alerts`
-              : `${notifications.length} alerts · all caught up`}
+              ? `${unreadCount} unread · ${notifications.length} updates`
+              : `${notifications.length} updates · all caught up`}
           </Text>
         </View>
 
@@ -136,6 +392,9 @@ export default function NotificationsScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollList}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         {notifications.length === 0 ? (
           <View style={styles.emptyContainer}>
@@ -149,169 +408,15 @@ export default function NotificationsScreen() {
           </View>
         ) : (
           notifications.map((item) => (
-            <TouchableOpacity
+            <SwipeableBusinessNotifCard
               key={item.id}
-              activeOpacity={0.92}
-              onPress={() => handleOpenOrder(item)}
-              style={[
-                styles.notifCard,
-                { borderLeftColor: item.accentColor },
-                item.isRead && styles.notifCardRead,
-              ]}
-            >
-              {/* Card Top Row: App Icon + App Name + Badge + Unread Indicator + Timestamp */}
-              <View style={styles.cardTopRow}>
-                <View style={styles.iconWrapper}>
-                  <Image
-                    source={require("../../assets/intri-icon.png")}
-                    style={styles.appIcon}
-                    resizeMode="contain"
-                  />
-                  {/* Small icon overlay at bottom-right of app icon */}
-                  {item.iconOverlay === "bell" && (
-                    <View
-                      style={[
-                        styles.iconOverlayBadge,
-                        { backgroundColor: "#F97316" },
-                      ]}
-                    >
-                      <Bell size={8} color="#FFFFFF" />
-                    </View>
-                  )}
-                  {item.iconOverlay === "clock" && (
-                    <View
-                      style={[
-                        styles.iconOverlayBadge,
-                        { backgroundColor: "#EAB308" },
-                      ]}
-                    >
-                      <Clock size={8} color="#FFFFFF" />
-                    </View>
-                  )}
-                  {item.iconOverlay === "user" && (
-                    <View
-                      style={[
-                        styles.iconOverlayBadge,
-                        { backgroundColor: "#10B981" },
-                      ]}
-                    >
-                      <User size={8} color="#FFFFFF" />
-                    </View>
-                  )}
-                </View>
-
-                <View style={styles.appNameContainer}>
-                  <Text style={styles.appName}>IntriHub Business</Text>
-                  {item.badge && (
-                    <View style={styles.urgentBadge}>
-                      <Text
-                        style={[
-                          styles.urgentBadgeText,
-                          { color: item.badge.color },
-                        ]}
-                      >
-                        {item.badge.icon} {item.badge.text}
-                      </Text>
-                    </View>
-                  )}
-                  {!item.isRead && <View style={styles.unreadDot} />}
-                </View>
-
-                <Text style={styles.timestamp}>{item.timestamp}</Text>
-              </View>
-
-              {/* Card Content Row: Title + Body + Rotating Item Thumbnail */}
-              {(() => {
-                const matchedOrder = orders.find(
-                  (o: any) => o.orderId === item.orderId || o.splitId === item.orderId
-                );
-                const itemImages =
-                  item.images && item.images.length > 0
-                    ? item.images
-                    : matchedOrder?.images ||
-                      (matchedOrder?.items
-                        ? matchedOrder.items.flatMap((it: any) => it.images || (it.image ? [it.image] : []))
-                        : item.image
-                        ? [item.image]
-                        : []);
-
-                return (
-                  <View style={styles.cardBodyContainer}>
-                    {(item.orderId || (itemImages && itemImages.length > 0)) ? (
-                      <View style={{ marginRight: 10, alignSelf: "flex-start", marginTop: 2 }}>
-                        <RotatingOrderItemImage
-                          images={itemImages}
-                          fallbackImage={item.image}
-                          size={52}
-                          borderRadius={10}
-                        />
-                      </View>
-                    ) : null}
-
-                    <View
-                      style={{
-                        flex: 1,
-                        paddingRight: item.actions?.type === "chevron" ? 8 : 0,
-                      }}
-                    >
-                      <Text
-                        style={[
-                          styles.cardTitle,
-                          item.isRead && styles.cardTitleRead,
-                        ]}
-                      >
-                        {item.title}
-                      </Text>
-                      <Text style={styles.cardBody}>{item.body}</Text>
-                    </View>
-
-                    {item.actions?.type === "chevron" && (
-                      <View style={styles.chevronWrapper}>
-                        <ChevronRight size={18} color="#94A3B8" />
-                      </View>
-                    )}
-                  </View>
-                );
-              })()}
-
-              {/* Action Buttons: 2 Buttons (Reject / Accept) */}
-              {item.actions?.type === "two_buttons" && (
-                <View style={styles.twoButtonsRow}>
-                  <TouchableOpacity
-                    style={styles.rejectBtn}
-                    onPress={() => handleReject(item)}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.rejectBtnText}>
-                      {item.actions.secondaryText || "Reject"}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.acceptBtn}
-                    onPress={() => handleAccept(item)}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.acceptBtnText}>
-                      {item.actions.primaryText || "Accept"}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {/* Action Button: Single Button (View Order & Pack) */}
-              {item.actions?.type === "single_button" && (
-                <TouchableOpacity
-                  style={styles.singleBtn}
-                  onPress={() => handleOpenOrder(item)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.singleBtnText}>
-                    {item.actions.primaryText}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
+              item={item}
+              resolvedImage={resolveItemImage(item)}
+              onPress={() => handleOpenNotification(item)}
+              onDelete={() => removeNotification(item.id)}
+              onAccept={() => handleAccept(item)}
+              onReject={() => handleReject(item)}
+            />
           ))
         )}
       </ScrollView>
@@ -327,35 +432,35 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 14,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#E2E8F0",
   },
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     backgroundColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
   },
   headerCenter: {
     flex: 1,
-    marginLeft: 12,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "700",
+    fontSize: 19,
+    fontWeight: "800",
     color: "#0F172A",
-    fontFamily: "PlusJakartaSans_700Bold",
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontSize: 12,
     color: "#64748B",
-    fontFamily: "PlusJakartaSans_400Regular",
+    marginTop: 2,
+    fontWeight: "500",
   },
   headerActions: {
     flexDirection: "row",
@@ -365,222 +470,228 @@ const styles = StyleSheet.create({
   markAllReadBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    gap: 5,
     backgroundColor: "#E0F2FE",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
   },
   markAllReadText: {
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#0284C7",
-    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   clearBtn: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: 10,
     backgroundColor: "#F1F5F9",
     alignItems: "center",
     justifyContent: "center",
   },
   scrollList: {
-    padding: 16,
-    gap: 14,
-  },
-  notifCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderLeftWidth: 4.5,
     padding: 14,
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
+    paddingBottom: 32,
   },
-  notifCardRead: {
-    backgroundColor: "#F8FAFC",
-    opacity: 0.85,
-    borderLeftWidth: 3,
-    shadowOpacity: 0.02,
-    elevation: 1,
-  },
-  cardTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  iconWrapper: {
+  swipeContainer: {
+    marginBottom: 12,
+    borderRadius: 16,
+    overflow: "hidden",
     position: "relative",
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "visible",
   },
-  appIcon: {
-    width: 34,
-    height: 34,
-  },
-  iconOverlayBadge: {
+  swipeDeleteBackdrop: {
     position: "absolute",
-    bottom: -3,
-    right: -3,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: "#FFFFFF",
-  },
-  appNameContainer: {
-    flex: 1,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "#DC2626",
+    borderRadius: 16,
     flexDirection: "row",
     alignItems: "center",
-    marginLeft: 10,
+    justifyContent: "flex-end",
+    paddingRight: 22,
     gap: 6,
   },
-  appName: {
+  swipeDeleteText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
     fontSize: 13,
-    fontWeight: "700",
-    color: "#1E293B",
-    fontFamily: "PlusJakartaSans_700Bold",
   },
-  urgentBadge: {
-    backgroundColor: "#FEF2F2",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+  notifCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    padding: 14,
+    shadowColor: "#0F172A",
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  urgentBadgeText: {
-    fontSize: 11,
-    fontWeight: "700",
-    fontFamily: "PlusJakartaSans_700Bold",
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#EF4444",
-  },
-  timestamp: {
-    fontSize: 12,
-    color: "#94A3B8",
-    fontFamily: "PlusJakartaSans_400Regular",
-  },
-  cardBodyContainer: {
+  cardTopRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 10,
   },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: "#0F172A",
-    marginBottom: 4,
-    fontFamily: "PlusJakartaSans_700Bold",
-  },
-  cardTitleRead: {
-    color: "#475569",
-    fontWeight: "600",
-  },
-  cardBody: {
-    fontSize: 13,
-    color: "#475569",
-    lineHeight: 18,
-    fontFamily: "PlusJakartaSans_400Regular",
-  },
-  chevronWrapper: {
-    paddingLeft: 4,
-  },
-  twoButtonsRow: {
+  categoryBadge: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  categoryBadgeText: {
+    fontSize: 10.5,
+    fontWeight: "800",
+    letterSpacing: 0.4,
+  },
+  topRightMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  timestampText: {
+    fontSize: 11.5,
+    color: "#64748B",
+    fontWeight: "500",
+  },
+  unreadDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  contentRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  textColumn: {
+    flex: 1,
+  },
+  cardTitle: {
+    fontSize: 15.5,
+    fontWeight: "800",
+    color: "#0F172A",
+    lineHeight: 20,
+    marginBottom: 4,
+  },
+  cardTitleRead: {
+    fontWeight: "700",
+    color: "#334155",
+  },
+  cardBody: {
+    fontSize: 13.5,
+    color: "#475569",
+    lineHeight: 19,
+  },
+  itemThumbnail: {
+    width: 62,
+    height: 62,
+    borderRadius: 12,
+    backgroundColor: "#E2E8F0",
+  },
+  metaChipsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 8,
+  },
+  metaChip: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  metaChipText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#334155",
+  },
+  cardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(148, 163, 184, 0.18)",
+  },
+  swipeHintText: {
+    fontSize: 11,
+    color: "#94A3B8",
+    fontWeight: "500",
+  },
+  ctaPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  ctaPillText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  twoBtnRow: {
+    flexDirection: "row",
     gap: 10,
-    marginTop: 2,
+    marginTop: 12,
   },
   rejectBtn: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 9,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#CBD5E1",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
   },
   rejectBtnText: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#64748B",
-    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#475569",
   },
   acceptBtn: {
-    flex: 1,
-    paddingVertical: 10,
+    flex: 1.4,
+    paddingVertical: 9,
     borderRadius: 10,
-    backgroundColor: "#052A51",
     alignItems: "center",
-    justifyContent: "center",
   },
   acceptBtnText: {
     fontSize: 13,
     fontWeight: "700",
     color: "#FFFFFF",
-    fontFamily: "PlusJakartaSans_700Bold",
-  },
-  singleBtn: {
-    width: "100%",
-    paddingVertical: 11,
-    borderRadius: 10,
-    backgroundColor: "#EFF6FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 2,
-  },
-  singleBtnText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#2563EB",
-    fontFamily: "PlusJakartaSans_700Bold",
   },
   emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 80,
-    paddingHorizontal: 24,
+    paddingTop: 80,
+    paddingHorizontal: 32,
   },
   emptyIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#DCFCE7",
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "#ECFDF5",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "800",
     color: "#0F172A",
     marginBottom: 6,
-    fontFamily: "PlusJakartaSans_700Bold",
   },
   emptySubtitle: {
     fontSize: 14,
     color: "#64748B",
     textAlign: "center",
     lineHeight: 20,
-    fontFamily: "PlusJakartaSans_400Regular",
   },
 });

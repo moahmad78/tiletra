@@ -6,6 +6,11 @@ import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { recordHardDeleteRedirect } from "@/lib/redirects";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { safeSlugify } from "@/lib/validators";
+import { calcSellingPrice } from "@/lib/pricing";
+import {
+  resolveAndValidateProductPricing,
+  recordPriceAuditAndCheckAbuse,
+} from "@/lib/pricing-server";
 
 export type CreateProductInput = {
   name: string;
@@ -26,6 +31,7 @@ export type CreateProductInput = {
   videos?: string[];
   unitOfSale?: string;
   sellingUnit?: string;
+  vendorRate?: number | null;
   baseUnit?: string | null;
   conversionRatio?: number | null;
   piecesPerUnit?: number | null;
@@ -607,7 +613,10 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
 // ---------------- Admin Mutations ----------------
 
-export async function createProduct(input: CreateProductInput) {
+export async function createProduct(
+  input: CreateProductInput,
+  options?: { authorizedVendorId?: string }
+) {
   try {
     const { resolveVendorContext } = await import("@/lib/vendor-workspace-auth");
     const workspaceContext = await resolveVendorContext();
@@ -630,7 +639,12 @@ export async function createProduct(input: CreateProductInput) {
 
     const isCpo = workspaceContext?.actor.type === "CPO" || !!cpoSession;
     const isAdmin = workspaceContext?.actor.type === "ADMIN" || !!adminSession;
-    const isVendor = workspaceContext?.actor.type === "VENDOR";
+    const isAuthorizedVendorCall = Boolean(
+      options?.authorizedVendorId &&
+      input.vendorId &&
+      input.vendorId === options.authorizedVendorId
+    );
+    const isVendor = workspaceContext?.actor.type === "VENDOR" || isAuthorizedVendorCall;
     const isTestMode = process.env.NODE_ENV === "test" || process.env.ALLOW_SYSTEM_MUTATIONS === "true";
 
     if (!isCpo && !isAdmin && !isVendor && !isTestMode) {
@@ -735,9 +749,42 @@ export async function createProduct(input: CreateProductInput) {
 
     const cat = await prisma.category.findUnique({ where: { slug: input.categorySlug } });
 
+    const rawVendorRate =
+      (input as any).vendorRate ??
+      (input as any).buyRate ??
+      input.costPrice ??
+      (primaryVariant as any).vendorRate;
+    const rawMrp = input.mrp ?? primaryVariant.mrp;
+
+    let resolvedPricing: Awaited<ReturnType<typeof resolveAndValidateProductPricing>> | null = null;
+    if (rawVendorRate !== undefined && rawVendorRate !== null && Number(rawVendorRate) > 0) {
+      resolvedPricing = await resolveAndValidateProductPricing({
+        db: prisma,
+        vendorRate: Number(rawVendorRate),
+        mrp: Number(rawMrp ?? 0),
+        categoryId: cat?.id || input.categoryId,
+        categorySlug: input.categorySlug,
+      });
+    } else if (isVendor) {
+      return { success: false, error: "Rate daalna zaroori hai" };
+    }
+
+    const effectiveSellingPrice = resolvedPricing
+      ? resolvedPricing.sellingPrice
+      : Number(primaryVariant.pricePerSqft || primaryVariant.price || primaryVariant.pricePerBox || 100);
+    const effectiveMrp = resolvedPricing
+      ? resolvedPricing.mrp
+      : input.mrp !== undefined && input.mrp !== null
+        ? Number(input.mrp)
+        : null;
+    const effectiveApprovalStatus = resolvedPricing?.pendingReview
+      ? "pending"
+      : input.approvalStatus || "pending";
+
     // Approval status is already set from the workspace context
 
-    const newProduct = await prisma.product.create({
+    const newProduct = await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
       data: {
         name: input.name,
         slug,
@@ -763,7 +810,11 @@ export async function createProduct(input: CreateProductInput) {
         decimalPrecision: Number(input.decimalPrecision || 0),
         finish: primaryVariant.finish || "Standard",
         size: primaryVariant.size || "Standard",
-        pricePerSqft: Number(primaryVariant.pricePerSqft || primaryVariant.price || primaryVariant.pricePerBox || 100),
+        pricePerSqft: effectiveSellingPrice,
+        vendorRate: resolvedPricing ? resolvedPricing.vendorRate : null,
+        sellingPrice: resolvedPricing ? resolvedPricing.sellingPrice : null,
+        pendingReview: resolvedPricing ? resolvedPricing.pendingReview : false,
+        reviewReason: resolvedPricing ? resolvedPricing.reviewReason : null,
         thickness: input.thickness || primaryVariant.thickness || "Standard",
         usage: "Interior / Project",
         look: input.name,
@@ -783,7 +834,7 @@ export async function createProduct(input: CreateProductInput) {
         videos: Array.isArray(input.videos) ? input.videos : [],
         description: input.description,
         shortDescription: input.shortDescription || null,
-        mrp: input.mrp !== undefined && input.mrp !== null ? Number(input.mrp) : null,
+        mrp: effectiveMrp,
         rating: input.manualRating !== undefined && input.manualRating !== null ? Number(input.manualRating) : 0,
         reviewCount: input.manualReviewCount !== undefined && input.manualReviewCount !== null ? Number(input.manualReviewCount) : 0,
         manualRating: input.manualRating !== undefined && input.manualRating !== null ? Number(input.manualRating) : null,
@@ -807,7 +858,7 @@ export async function createProduct(input: CreateProductInput) {
             },
         vendor: input.vendorId ? { connect: { id: input.vendorId } } : undefined,
         status: input.status || "active",
-        approvalStatus: input.approvalStatus || "pending",
+        approvalStatus: effectiveApprovalStatus,
         rejectionReason: input.rejectionReason || null,
         coverageRate: input.coverageRate !== undefined && input.coverageRate !== null ? Number(input.coverageRate) : (primaryVariant.sqftPerBox ? Number(primaryVariant.sqftPerBox) : null),
         piecesPerBox: input.piecesPerBox !== undefined && input.piecesPerBox !== null ? Number(input.piecesPerBox) : (primaryVariant.piecesPerBox ? Number(primaryVariant.piecesPerBox) : null),
@@ -882,11 +933,37 @@ export async function createProduct(input: CreateProductInput) {
               ...(v.tags ? { tags: v.tags } : (input.tags ? { tags: input.tags } : {})),
               ...(v.showAutoDiscount !== undefined ? { showAutoDiscount: v.showAutoDiscount } : (input.showAutoDiscount !== undefined ? { showAutoDiscount: input.showAutoDiscount } : {})),
             },
-            mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : null,
+            mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : effectiveMrp,
             weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : 2.5,
-            price: v.price !== undefined && v.price !== null ? Number(v.price) : Number(v.pricePerBox || primaryVariant.pricePerBox || 0),
-            pricePerBox: Number(v.pricePerBox || v.price || primaryVariant.pricePerBox || 0),
-            pricePerSqft: Number(v.pricePerSqft || primaryVariant.pricePerSqft || 0),
+            vendorRate: resolvedPricing
+              ? Number((v as any).vendorRate || resolvedPricing.vendorRate)
+              : null,
+            sellingPrice: resolvedPricing
+              ? calcSellingPrice(
+                  Number((v as any).vendorRate || resolvedPricing.vendorRate),
+                  resolvedPricing.marginPct
+                )
+              : null,
+            price: resolvedPricing
+              ? calcSellingPrice(
+                  Number((v as any).vendorRate || resolvedPricing.vendorRate),
+                  resolvedPricing.marginPct
+                )
+              : v.price !== undefined && v.price !== null
+                ? Number(v.price)
+                : Number(v.pricePerBox || primaryVariant.pricePerBox || 0),
+            pricePerBox: resolvedPricing
+              ? calcSellingPrice(
+                  Number((v as any).vendorRate || resolvedPricing.vendorRate),
+                  resolvedPricing.marginPct
+                )
+              : Number(v.pricePerBox || v.price || primaryVariant.pricePerBox || 0),
+            pricePerSqft: resolvedPricing
+              ? calcSellingPrice(
+                  Number((v as any).vendorRate || resolvedPricing.vendorRate),
+                  resolvedPricing.marginPct
+                )
+              : Number(v.pricePerSqft || primaryVariant.pricePerSqft || 0),
             sqftPerBox: Number(v.sqftPerBox || primaryVariant.sqftPerBox || 1),
             piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : 4,
             stockBoxes: Number(v.stockBoxes ?? 50),
@@ -930,6 +1007,30 @@ export async function createProduct(input: CreateProductInput) {
           },
         },
       },
+    });
+
+      if (resolvedPricing) {
+        await recordPriceAuditAndCheckAbuse({
+          tx,
+          productId: created.id,
+          changedById:
+            input.createdByAdminId ||
+            (input as any).createdByCpoId ||
+            input.vendorId ||
+            "system",
+          changedByRole: isAdmin ? "admin" : isVendor ? "vendor" : "system",
+          vendorId: input.vendorId || null,
+          oldVendorRate: null,
+          newVendorRate: resolvedPricing.vendorRate,
+          oldMrp: null,
+          newMrp: resolvedPricing.mrp,
+          oldSellingPrice: null,
+          newSellingPrice: resolvedPricing.sellingPrice,
+          reason: resolvedPricing.reviewReason || "Product created",
+        });
+      }
+
+      return created;
     });
 
     await invalidateHomepageProductsCache();
@@ -1440,21 +1541,97 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
     };
     updateData.editHistory = [...currentHistory.slice(-20), historyEntry];
 
-    const updated = await prisma.product.update({
-      where: { id },
-      data: updateData,
-      include: {
-        variants: true,
-        attributes: true,
-        priceTiers: true,
-        vendor: {
-          select: {
-            id: true,
-            businessName: true,
-            status: true,
+    const incomingVendorRate =
+      (input as any).vendorRate !== undefined
+        ? Number((input as any).vendorRate)
+        : (input as any).buyRate !== undefined
+          ? Number((input as any).buyRate)
+          : input.costPrice !== undefined && input.costPrice !== null
+            ? Number(input.costPrice)
+            : existing.vendorRate !== null
+              ? Number(existing.vendorRate)
+              : null;
+    const incomingMrp =
+      input.mrp !== undefined && input.mrp !== null
+        ? Number(input.mrp)
+        : existing.mrp ?? null;
+
+    let updatePricingResolved: Awaited<ReturnType<typeof resolveAndValidateProductPricing>> | null = null;
+    if (incomingVendorRate !== null && incomingVendorRate > 0) {
+      updatePricingResolved = await resolveAndValidateProductPricing({
+        db: prisma,
+        vendorRate: incomingVendorRate,
+        mrp: Number(incomingMrp ?? 0),
+        categoryId: updateData.categoryId ?? existing.categoryId,
+        categorySlug: updateData.categorySlug ?? existing.categorySlug,
+        existingVendorRate: existing.vendorRate ? Number(existing.vendorRate) : null,
+      });
+      updateData.vendorRate = updatePricingResolved.vendorRate;
+      updateData.sellingPrice = updatePricingResolved.sellingPrice;
+      updateData.mrp = updatePricingResolved.mrp;
+      updateData.pricePerSqft = updatePricingResolved.sellingPrice;
+      updateData.pendingReview = updatePricingResolved.pendingReview;
+      updateData.reviewReason = updatePricingResolved.reviewReason;
+      if (updatePricingResolved.pendingReview && !isSuperRole) {
+        updateData.approvalStatus = "pending";
+      }
+      if (updateData.variants?.create && Array.isArray(updateData.variants.create)) {
+        updateData.variants.create = updateData.variants.create.map((v: any) => {
+          const vRate = Number(v.vendorRate || updatePricingResolved!.vendorRate);
+          const vSell = calcSellingPrice(vRate, updatePricingResolved!.marginPct);
+          return {
+            ...v,
+            vendorRate: vRate,
+            sellingPrice: vSell,
+            price: vSell,
+            pricePerBox: vSell,
+            pricePerSqft: vSell,
+            mrp: v.mrp ?? updatePricingResolved!.mrp,
+          };
+        });
+      }
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const saved = await tx.product.update({
+        where: { id },
+        data: updateData,
+        include: {
+          variants: true,
+          attributes: true,
+          priceTiers: true,
+          vendor: {
+            select: {
+              id: true,
+              businessName: true,
+              status: true,
+            },
           },
         },
-      },
+      });
+
+      if (updatePricingResolved) {
+        await recordPriceAuditAndCheckAbuse({
+          tx,
+          productId: id,
+          changedById:
+            adminOrCpoId ||
+            workspaceContext?.vendorId ||
+            existing.vendorId ||
+            "system",
+          changedByRole: isSuperRole ? "admin" : "vendor",
+          vendorId: existing.vendorId || null,
+          oldVendorRate: existing.vendorRate ? Number(existing.vendorRate) : null,
+          newVendorRate: updatePricingResolved.vendorRate,
+          oldMrp: existing.mrp ?? null,
+          newMrp: updatePricingResolved.mrp,
+          oldSellingPrice: existing.sellingPrice ? Number(existing.sellingPrice) : null,
+          newSellingPrice: updatePricingResolved.sellingPrice,
+          reason: updatePricingResolved.reviewReason || "Product updated",
+        });
+      }
+
+      return saved;
     });
 
     await invalidateHomepageProductsCache();
@@ -2240,6 +2417,59 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
     }
     if (input.stock !== undefined) {
       productUpdateData.inStock = Number(input.stock) > 0;
+    }
+
+    const effectiveRate =
+      input.buyRate !== undefined && input.buyRate !== null
+        ? Number(input.buyRate)
+        : product.vendorRate !== null
+          ? Number(product.vendorRate)
+          : null;
+    const effectiveQuickMrp =
+      input.mrp !== undefined && input.mrp !== null
+        ? Number(input.mrp)
+        : product.mrp ?? null;
+
+    if (effectiveRate !== null && effectiveRate > 0) {
+      const quickResolved = await resolveAndValidateProductPricing({
+        db: prisma,
+        vendorRate: effectiveRate,
+        mrp: Number(effectiveQuickMrp ?? 0),
+        categoryId: product.categoryId,
+        categorySlug: product.categorySlug,
+        existingVendorRate: product.vendorRate ? Number(product.vendorRate) : null,
+      });
+      productUpdateData.vendorRate = quickResolved.vendorRate;
+      productUpdateData.sellingPrice = quickResolved.sellingPrice;
+      productUpdateData.mrp = quickResolved.mrp;
+      productUpdateData.pricePerSqft = quickResolved.sellingPrice;
+      productUpdateData.pendingReview = quickResolved.pendingReview;
+      productUpdateData.reviewReason = quickResolved.reviewReason;
+      if (quickResolved.pendingReview) {
+        productUpdateData.approvalStatus = "pending";
+      }
+      input.saleRate = quickResolved.sellingPrice;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.product.update({
+          where: { id: productId },
+          data: productUpdateData,
+        });
+        await recordPriceAuditAndCheckAbuse({
+          tx,
+          productId,
+          changedById: product.vendorId || "vendor",
+          changedByRole: "vendor",
+          vendorId: product.vendorId || null,
+          oldVendorRate: product.vendorRate ? Number(product.vendorRate) : null,
+          newVendorRate: quickResolved.vendorRate,
+          oldMrp: product.mrp ?? null,
+          newMrp: quickResolved.mrp,
+          oldSellingPrice: product.sellingPrice ? Number(product.sellingPrice) : null,
+          newSellingPrice: quickResolved.sellingPrice,
+          reason: quickResolved.reviewReason || "Quick rate & stock update",
+        });
+      });
     }
 
     // Update variants

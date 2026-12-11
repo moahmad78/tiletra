@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { getAuthenticatedAdmin, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
+import { validateVendorPricing } from "@/lib/pricing";
 
 function sanitizeImageUrl(url: any): string {
   if (!url || typeof url !== "string") return "/placeholders/product.svg";
@@ -122,8 +123,11 @@ export async function POST(req: NextRequest) {
 
       const brand = r.brandname || r.brand || "Intrihub Assured";
       const tagline = r.captiontagline || r.caption || r.tagline || "";
-      const sellingPrice = parseFloat(r.sellingprice || r.price || r.priceperbox || "0");
-      const mrpPrice = parseFloat(r.mrpprice || r.mrp || (sellingPrice * 1.25).toString());
+      // PRD Auto-Pricing: ignore any CSV sellingPrice column; derive solely from vendorRate + mrp
+      const vendorRate = parseFloat(r.vendorrate || r.buyrate || r.rate || "0");
+      const mrpPrice = parseFloat(r.mrpprice || r.mrp || "0");
+      const pricingCheck = validateVendorPricing({ vendorRate, mrp: mrpPrice });
+      const sellingPrice = pricingCheck.sellingPrice;
       const stock = parseInt(r.stockqty || r.stock || r.stockboxes || "50", 10);
       const unit = r.unit || r.unitofsale || "piece";
       const material = r.material || "Standard";
@@ -202,7 +206,11 @@ export async function POST(req: NextRequest) {
 
       const rowErrors: string[] = [];
       if (!name) rowErrors.push("Product Name is missing");
-      if (isNaN(sellingPrice) || sellingPrice <= 0) rowErrors.push("Valid Selling Price is required");
+      if (!pricingCheck.valid) {
+        rowErrors.push(
+          `${pricingCheck.rateError || pricingCheck.mrpError} (Max Rate: ₹${pricingCheck.maxVendorRate}, Min MRP: ₹${pricingCheck.minMrp})`
+        );
+      }
       if (isNaN(stock) || stock < 0) rowErrors.push("Stock must be a non-negative number");
 
       if (rowErrors.length > 0) {
@@ -218,6 +226,8 @@ export async function POST(req: NextRequest) {
           images,
           attributes,
           specs: specsObj,
+          vendorRate: pricingCheck.vendorRate,
+          mrp: pricingCheck.mrp,
           isBestseller: false,
           isNew: true,
           isTrending: false,

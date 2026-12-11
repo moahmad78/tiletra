@@ -131,9 +131,6 @@ export default function VendorSidebar({
           </div>
           <div className="mt-2.5 flex items-center justify-between">
             {getStatusBadge()}
-            <span className="text-[10px] font-medium text-white/60">
-              Fee: {vendor.commissionRate}%
-            </span>
           </div>
         </div>
       )}

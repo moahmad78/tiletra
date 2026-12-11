@@ -7,6 +7,7 @@ import {
 } from "@/lib/semver";
 import {
   sendExpoPushNotification,
+  buildStandardPushPayload,
   deactivateStaleDeviceTokens,
   resolveTokenAppType,
   isTokenActive,
@@ -17,8 +18,8 @@ export const UPDATE_CHANNEL_ID = "app_update_ring_v1";
 export const OFFICIAL_RINGTONE_SOUND = "ring.mp3";
 
 const MIN_CUSTOM_UI_VERSION = {
-  customer: "1.2.21",
-  business: "1.0.36",
+  customer: "1.3.1",
+  business: "1.1.1",
 } as const;
 
 // 50-minute cooldown prevents skipping an hourly run due to second-level cron jitter
@@ -92,9 +93,17 @@ export async function runHourlyAppUpdateReminder(options?: {
     ...DEFAULT_APP_VERSION_SETTINGS.customer.android,
     ...(storedConfig.customer?.android || {}),
   };
+  const customerIos = {
+    ...DEFAULT_APP_VERSION_SETTINGS.customer.ios,
+    ...(storedConfig.customer?.ios || {}),
+  };
   const businessAndroid = {
     ...DEFAULT_APP_VERSION_SETTINGS.business.android,
     ...(storedConfig.business?.android || {}),
+  };
+  const businessIos = {
+    ...DEFAULT_APP_VERSION_SETTINGS.business.ios,
+    ...(storedConfig.business?.ios || {}),
   };
 
   // Collect registered tokens across DeviceToken (primary), MobilePushToken, and User.pushToken
@@ -103,7 +112,16 @@ export async function runHourlyAppUpdateReminder(options?: {
       where: {
         platform: { notIn: ["web", "ios_voip"] },
       },
-      select: { userId: true, role: true, platform: true, token: true, appVersion: true, lastSeenAt: true },
+      select: {
+        userId: true,
+        role: true,
+        platform: true,
+        token: true,
+        appVersion: true,
+        lastSeenAt: true,
+        appType: true,
+        isActive: true,
+      },
     }),
     prisma.mobilePushToken.findMany({
       select: {
@@ -121,43 +139,56 @@ export async function runHourlyAppUpdateReminder(options?: {
   ]);
 
   const tokenMap = new Map<string, CandidateToken>();
+  const knownDeviceTokens = new Set<string>();
+  const activeUserApps = new Set<string>();
 
   for (const row of deviceTokens) {
+    knownDeviceTokens.add(row.token);
+    if (!row.isActive) continue;
     if (!isExpoToken(row.token)) continue;
     if (!isTokenActive(row)) continue;
+    const appType = resolveTokenAppType(row);
+    const targetApp: "customer" | "business" = appType === "business" ? "business" : "customer";
+    activeUserApps.add(`${row.userId}:${targetApp}`);
     tokenMap.set(row.token, {
       userId: row.userId,
       token: row.token,
       role: row.role,
       platform: row.platform || "android",
       appVersion: row.appVersion || null,
-      appType: resolveTokenAppType(row),
+      appType,
     });
   }
 
-  // Fallback migration reads (only added if token not already registered in DeviceToken)
+  // Fallback migration reads (never resurrect deactivated DeviceTokens or override active DeviceToken apps)
   for (const row of mobileTokens) {
-    if (!isExpoToken(row.token) || tokenMap.has(row.token)) continue;
+    if (!isExpoToken(row.token) || knownDeviceTokens.has(row.token) || tokenMap.has(row.token)) continue;
     if (!isTokenActive({ lastSeenAt: (row as any).updatedAt })) continue;
+    const appType = resolveTokenAppType({ role: row.user?.role });
+    const targetApp: "customer" | "business" = appType === "business" ? "business" : "customer";
+    if (activeUserApps.has(`${row.userId}:${targetApp}`)) continue;
     tokenMap.set(row.token, {
       userId: row.userId,
       token: row.token,
       role: row.user?.role || "customer",
       platform: row.platform || "android",
       appVersion: null,
-      appType: resolveTokenAppType({ role: row.user?.role }),
+      appType,
     });
   }
 
   for (const row of usersWithToken) {
-    if (!isExpoToken(row.pushToken) || tokenMap.has(row.pushToken)) continue;
+    if (!isExpoToken(row.pushToken) || knownDeviceTokens.has(row.pushToken) || tokenMap.has(row.pushToken)) continue;
+    const appType = resolveTokenAppType({ role: row.role });
+    const targetApp: "customer" | "business" = appType === "business" ? "business" : "customer";
+    if (activeUserApps.has(`${row.id}:${targetApp}`)) continue;
     tokenMap.set(row.pushToken, {
       userId: row.id,
       token: row.pushToken,
       role: row.role || "customer",
       platform: "android",
       appVersion: null,
-      appType: resolveTokenAppType({ role: row.role }),
+      appType,
     });
   }
 
@@ -176,12 +207,20 @@ export async function runHourlyAppUpdateReminder(options?: {
     body: string;
   }
 
+  const getPlatformConfig = (targetApp: "customer" | "business", platform: string) => {
+    const isIos = platform.toLowerCase().includes("ios");
+    if (targetApp === "business") {
+      return isIos ? businessIos : businessAndroid;
+    }
+    return isIos ? customerIos : customerAndroid;
+  };
+
   const outdatedTargets: DispatchTarget[] = [];
   const updatedDeviceUsersByApp = new Set<string>();
 
   for (const candidate of allCandidates) {
     const targetApp: "customer" | "business" = candidate.appType === "business" ? "business" : "customer";
-    const platformConfig = targetApp === "business" ? businessAndroid : customerAndroid;
+    const platformConfig = getPlatformConfig(targetApp, candidate.platform);
     const latestVersion = (platformConfig.latestVersion || "").trim();
     if (
       candidate.appVersion &&
@@ -196,19 +235,19 @@ export async function runHourlyAppUpdateReminder(options?: {
   for (const candidate of allCandidates) {
     const targetApp: "customer" | "business" = candidate.appType === "business" ? "business" : "customer";
     const appName: "IntriHub" | "IntriHub Business" = targetApp === "business" ? "IntriHub Business" : "IntriHub";
-    const platformConfig = targetApp === "business" ? businessAndroid : customerAndroid;
+    const platformConfig = getPlatformConfig(targetApp, candidate.platform);
     const latestVersion = (platformConfig.latestVersion || "").trim();
 
-    if (!includeUpdated && updatedDeviceUsersByApp.has(`${candidate.userId}:${targetApp}`)) {
-      if (
-        !candidate.appVersion ||
-        (isValidSemver(candidate.appVersion) &&
-          isValidSemver(latestVersion) &&
-          compareSemver(candidate.appVersion, latestVersion) >= 0)
-      ) {
-        skippedUpToDate++;
-        continue;
-      }
+    const isTokenUpToDate = Boolean(
+      candidate.appVersion &&
+        isValidSemver(candidate.appVersion) &&
+        isValidSemver(latestVersion) &&
+        compareSemver(candidate.appVersion, latestVersion) >= 0
+    );
+
+    if (!includeUpdated && (isTokenUpToDate || updatedDeviceUsersByApp.has(`${candidate.userId}:${targetApp}`))) {
+      skippedUpToDate++;
+      continue;
     }
 
     const packageName = targetApp === "business" ? "com.intrihub.business" : "com.intrihub.app";
@@ -298,28 +337,29 @@ export async function runHourlyAppUpdateReminder(options?: {
         const tokens = chunk.map((c) => c.token);
 
         const targetChannel = sample.targetApp === "business" ? "orders_high_importance" : UPDATE_CHANNEL_ID;
-        const pushRes = await sendExpoPushNotification({
+        const bannerImage = "https://www.intrihub.com/images/banners/banner-slide-1.jpg";
+        const standardPayload = buildStandardPushPayload({
           to: tokens,
           title: sample.title,
           body: sample.body,
           priority: "high",
           channelId: targetChannel,
           sound: OFFICIAL_RINGTONE_SOUND,
+          imageUrl: bannerImage,
+          ctaLabel: "Update Now",
+          ctaUrl: sample.storeUrl,
           data: {
             type: UPDATE_NOTIFICATION_TYPE,
-            customLayout: "update_banner_v1",
             appName: sample.appName,
-            title: sample.title,
-            body: sample.body,
             ctaLabel: "Update Now",
-            timestampLabel: "now",
             storeUrl: sample.storeUrl,
             webUrl: sample.webUrl,
             version: sample.latestVersion,
-            channelId: targetChannel,
-            sound: OFFICIAL_RINGTONE_SOUND,
           },
+          forceLegacy: !sample.supportsCustomRemoteViews,
+          dataOnly: sample.supportsCustomRemoteViews,
         });
+        const pushRes = await sendExpoPushNotification(standardPayload);
 
         if (pushRes.success) {
           if (sample.supportsCustomRemoteViews) {

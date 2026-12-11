@@ -118,7 +118,7 @@ export default function VendorPayoutsPage() {
             {formatPrice(payoutSummary?.lifetimePaidOut ?? stats?.totalRevenue ?? 0)}
           </h3>
           <p className="text-[11px] text-emerald-600 font-semibold mt-1">
-            Platform Commission: {vendor?.commissionRate ?? 15}%
+            Direct Bank Settlement
           </p>
         </div>
       </div>

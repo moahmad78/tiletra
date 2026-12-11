@@ -217,7 +217,7 @@ export default function VendorApplyForm() {
                   <h4 className="text-xs font-black uppercase tracking-wider text-white">Weekly Assured Payouts</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed">
-                  Transparent platform commissions with prompt weekly settlements.
+                  Assured rate payouts with prompt weekly settlements.
                 </p>
               </div>
 
@@ -237,7 +237,7 @@ export default function VendorApplyForm() {
                   <h4 className="text-xs font-black uppercase tracking-wider text-white">Vendor Onboarding Desk</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed mb-2.5">
-                  Have questions about seller commission, logistics coverage, or catalog onboarding?
+                  Have questions about seller payouts, logistics coverage, or catalog onboarding?
                 </p>
                 <a
                   href="mailto:vendor@intrihub.com?subject=New%20Vendor%20Application%20Inquiry"

@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -93,6 +94,7 @@ export default function BusinessLoginScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
+  const otpInputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
@@ -420,23 +422,15 @@ export default function BusinessLoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Header Hero with Official Intrihub Brand Logo */}
+        {/* Clean Minimal Brand Header */}
         <View style={styles.headerHero}>
-          <View style={styles.logoBadgeBox}>
-            <Image
-              source={require("../../assets/intri-web-logo.png")}
-              style={styles.brandWebLogo}
-              contentFit="contain"
-            />
-          </View>
-
-          <View style={styles.badgeContainer}>
-            <Building2 size={13} color={COLORS.accentOrange} />
-            <Text style={styles.badgeText}>BUSINESS PORTAL</Text>
-          </View>
-
+          <Image
+            source={require("../../assets/intri-web-logo.png")}
+            style={styles.brandWebLogo}
+            contentFit="contain"
+          />
           <Text style={styles.brandSubtitle}>
-            Vendor Operations & Store Management Console
+            Sign in to manage orders, catalog & payouts
           </Text>
         </View>
 
@@ -544,19 +538,11 @@ export default function BusinessLoginScreen() {
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <>
-                    <Text style={styles.primaryBtnText}>Continue to Login</Text>
+                    <Text style={styles.primaryBtnText}>Continue</Text>
                     <ArrowRight size={18} color="#FFFFFF" />
                   </>
                 )}
               </TouchableOpacity>
-
-              {/* Access Note */}
-              <View style={styles.accessNote}>
-                <ShieldCheck size={16} color="#10B981" />
-                <Text style={styles.accessNoteText}>
-                  Restricted Access: Whitelisted vendor partners & store managers only.
-                </Text>
-              </View>
             </View>
           ) : step === "password" ? (
             <View>
@@ -647,11 +633,23 @@ export default function BusinessLoginScreen() {
                 </Text>
               )}
 
-              <View style={[styles.inputWrapper, isLocked && styles.inputWrapperDisabled]}>
+              <Pressable
+                onPress={() => otpInputRef.current?.focus()}
+                style={[styles.inputWrapper, isLocked && styles.inputWrapperDisabled]}
+              >
                 <Lock size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
                 <TextInput
-                  style={[styles.input, { letterSpacing: 8, fontSize: 20, fontWeight: "700" }]}
-                  placeholder="••••••"
+                  ref={otpInputRef}
+                  style={[
+                    styles.input,
+                    {
+                      letterSpacing: otp.length > 0 ? 6 : 2,
+                      fontSize: 18,
+                      fontWeight: "700",
+                      color: "#0F172A",
+                    },
+                  ]}
+                  placeholder="Enter 6-digit OTP"
                   placeholderTextColor={COLORS.textTertiary}
                   value={otp}
                   onChangeText={(val) => {
@@ -659,10 +657,13 @@ export default function BusinessLoginScreen() {
                     setError("");
                   }}
                   keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoComplete="sms-otp"
+                  autoFocus
                   maxLength={6}
                   editable={!isLocked}
                 />
-              </View>
+              </Pressable>
 
               <TouchableOpacity
                 style={[styles.primaryBtn, isLocked && styles.primaryBtnDisabled]}
@@ -827,7 +828,7 @@ export default function BusinessLoginScreen() {
               <Text style={styles.actionTitle}>Want to Sell on Intrihub?</Text>
               <Text style={styles.actionDesc}>Apply as a Vendor Partner in 2 minutes</Text>
             </View>
-            <ChevronRight size={18} color="rgba(255, 255, 255, 0.6)" />
+            <ChevronRight size={18} color="#94A3B8" />
           </TouchableOpacity>
 
           {/* Customer Executive Desk Card */}
@@ -836,14 +837,14 @@ export default function BusinessLoginScreen() {
             onPress={() => router.push("/(auth)/support" as any)}
             activeOpacity={0.85}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: "rgba(16, 185, 129, 0.14)" }]}>
-              <Headphones size={20} color="#10B981" />
+            <View style={[styles.actionIconBox, { backgroundColor: "#ECFDF5" }]}>
+              <Headphones size={20} color="#059669" />
             </View>
             <View style={styles.actionInfo}>
               <Text style={styles.actionTitle}>Partner & Executive Desk</Text>
               <Text style={styles.actionDesc}>Call +91 7090120211 / 24/7 Helpline</Text>
             </View>
-            <ChevronRight size={18} color="rgba(255, 255, 255, 0.6)" />
+            <ChevronRight size={18} color="#94A3B8" />
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -854,7 +855,7 @@ export default function BusinessLoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#052A51",
+    backgroundColor: "#F8FAFC",
   },
   scrollContent: {
     paddingHorizontal: 20,
@@ -862,51 +863,42 @@ const styles = StyleSheet.create({
   },
   headerHero: {
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 24,
+    paddingTop: 12,
   },
   logoBadgeBox: {
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
-    ...SHADOWS.card,
   },
   brandWebLogo: {
-    width: 165,
-    height: 42,
+    width: 170,
+    height: 44,
   },
   badgeContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
-    gap: 6,
-    borderWidth: 1,
-    borderColor: "rgba(234, 88, 12, 0.35)",
+    display: "none",
   },
   badgeText: {
-    color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.8,
   },
   brandSubtitle: {
-    color: "rgba(255, 255, 255, 0.75)",
-    fontSize: 12,
+    color: "#64748B",
+    fontSize: 13.5,
+    fontWeight: "500",
     textAlign: "center",
-    marginTop: 8,
+    marginTop: 10,
   },
   formCard: {
     width: "100%",
     backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 22,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
   },
   lockoutBanner: {
     backgroundColor: "#FEF2F2",
@@ -1056,6 +1048,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    height: "100%",
+    paddingVertical: 0,
+    textAlignVertical: "center",
+    includeFontPadding: false,
     fontSize: 15,
     color: COLORS.text,
   },
@@ -1160,16 +1156,16 @@ const styles = StyleSheet.create({
   actionCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.09)",
-    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
+    borderColor: "#E2E8F0",
   },
   actionIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
@@ -1178,13 +1174,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionTitle: {
-    color: "#FFFFFF",
+    color: "#0F172A",
     fontSize: 14,
     fontWeight: "700",
   },
   actionDesc: {
-    color: "rgba(255, 255, 255, 0.7)",
-    fontSize: 11,
+    color: "#64748B",
+    fontSize: 12,
     marginTop: 2,
   },
   unapprovedContainer: {

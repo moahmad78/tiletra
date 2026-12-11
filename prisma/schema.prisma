@@ -116,6 +116,7 @@ model Category {
   calculatorInputType String @default("area") // area | length | none
   attributeSchema Json?      // Dynamic specifications schema e.g. [{ name, type, options, required, unit }]
   order           Int        @default(0)
+  marginPct       Decimal    @default(10.00) @db.Decimal(5, 2)
   parentId        String?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -174,6 +175,10 @@ model Product {
   // Pricing
   pricePerSqft      Float              @default(45) // Equivalent reference price
   mrp               Float?             // List price / MRP in INR
+  vendorRate        Decimal?           @db.Decimal(12, 2)
+  sellingPrice      Decimal?           @db.Decimal(12, 2)
+  pendingReview     Boolean            @default(false)
+  reviewReason      String?
   wastageFactor     Float?             @default(1.1)
   hasVariants       Boolean            @default(false)
   gstRate           Float?             @default(18)
@@ -257,6 +262,7 @@ model Product {
   orderItems        OrderItem[]
   recentlyViewed    RecentlyViewed[]
   wishlistItems     WishlistItem[]
+  priceAuditLogs    PriceAuditLog[]
 
   @@index([categorySlug])
   @@index([vendorId])
@@ -302,6 +308,8 @@ model ProductVariant {
   weightKg       Float?      @default(2.5) // in kilograms
   mrp            Float?      // MRP in INR for variant
   price          Float?      // Direct selling price for variant
+  vendorRate     Decimal?    @db.Decimal(12, 2)
+  sellingPrice   Decimal?    @db.Decimal(12, 2)
   pricePerSqft   Float       @default(0) // Equivalent Reference Price
   pricePerBox    Float       @default(0) // Variant Selling Unit Price
   sqftPerBox     Float       @default(1) // Conversion ratio / coverage
@@ -442,6 +450,8 @@ model Order {
   trackingNumber         String?
   internalNotes          String?
   estimatedDelivery      String          @default("Within 60 Minutes")
+  pricingExpiresAt       DateTime?
+  pricingVersion         Int             @default(2)
 
   // Scheduled Delivery
   isScheduled            Boolean         @default(false)
@@ -560,6 +570,14 @@ model OrderItem {
   totalPrice     Float
   image          String          @default("")
   vendorId       String?
+
+  // Immutable Pricing Snapshot (v2)
+  vendorRate       Decimal?      @db.Decimal(12, 2)
+  sellingPrice     Decimal?      @db.Decimal(12, 2)
+  mrp              Decimal?      @db.Decimal(12, 2)
+  commissionAmount Decimal?      @db.Decimal(12, 2)
+  marginPctApplied Decimal?      @db.Decimal(5, 2)
+  pricingVersion   Int           @default(1)
 
   order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product        Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
@@ -790,6 +808,7 @@ model StoreSettings {
   backInStockEnabled           Boolean  @default(true)
   priceDropEnabled             Boolean  @default(true)
   automationTemplates          Json?
+  minMarginAfterCouponPct      Decimal  @default(5.00) @db.Decimal(5, 2)
   updatedAt             DateTime @updatedAt
 }
 
@@ -1023,6 +1042,8 @@ model Vendor {
   // Authentication Method (Admin-Configurable: otp vs password)
   loginMethod         String             @default("otp") // otp | password
   passwordHash        String?
+  pricingFlagged      Boolean            @default(false)
+  pricingFlagReason   String?
 
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
@@ -1075,6 +1096,9 @@ model VendorOrderSplit {
   commissionRate       Float     @default(15.0)
   commissionAmount     Float     @default(0)
   vendorPayoutAmount   Float     @default(0)
+  vendorPayoutSubtotal Decimal?  @db.Decimal(12, 2)
+  marginPctApplied     Decimal?  @db.Decimal(5, 2)
+  pricingVersion       Int       @default(1)
   deliveryMethod       String    @default("self") // self | platform (captured at order creation)
   fulfillmentStatus    String    @default("processing") // processing | confirmed | ready_for_pickup | picked_up | dispatched | out_for_delivery | delivered | cancelled | returned
   paymentCollected     Boolean   @default(false)  // true once cash/online payment is collected
@@ -1664,21 +1688,23 @@ model FestivalEvent {
 }
 
 model NotificationLog {
-  id            String    @id @default(cuid())
-  userId        String
-  recipient     String?   // token or phone
-  type          String    // cart_reminder | offer_campaign | price_drop | back_in_stock | direct_support | order_update
-  campaignId    String?
-  cartVersion   Int?
-  platform      String?   // android | ios | web | multiple
-  status        String    @default("sent") // sent | delivered | skipped | failed | opened
-  receiptStatus String?   // ok | error | DeviceNotRegistered | etc.
-  skipReason    String?   // quiet_hours | daily_cap_reached | preferences_disabled | paused | invalid_cart | stale | no_tokens
-  payload       Json?
-  error         String?
-  sentByAdminId String?
-  createdAt     DateTime  @default(now())
-  openedAt      DateTime?
+  id                  String    @id @default(cuid())
+  userId              String
+  recipient           String?   // token or phone
+  type                String    // cart_reminder | offer_campaign | price_drop | back_in_stock | direct_support | order_update
+  campaignId          String?
+  cartVersion         Int?
+  platform            String?   // android | ios | web | multiple
+  status              String    @default("sent") // sent | delivered | skipped | failed | opened
+  receiptStatus       String?   // ok | error | DeviceNotRegistered | etc.
+  skipReason          String?   // quiet_hours | daily_cap_reached | preferences_disabled | paused | invalid_cart | stale | no_tokens
+  payload             Json?
+  tickets             Json?     // [{ ticketId, token }] for durable Expo receipt polling
+  inAppNotificationId String?   // Linked Notification.id for inbox read/open sync
+  error               String?
+  sentByAdminId       String?
+  createdAt           DateTime  @default(now())
+  openedAt            DateTime?
 
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   campaign      Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
@@ -1686,6 +1712,7 @@ model NotificationLog {
   @@index([userId, createdAt])
   @@index([type])
   @@index([campaignId])
+  @@index([status, receiptStatus, createdAt])
 }
 
 model TranslationCache {
@@ -1699,4 +1726,25 @@ model TranslationCache {
 
   @@index([targetLang])
   @@index([hash])
+}
+
+model PriceAuditLog {
+  id              String   @id @default(cuid())
+  productId       String
+  variantId       String?
+  changedById     String
+  changedByRole   String   // vendor | admin | system | migration
+  oldVendorRate   Decimal? @db.Decimal(12, 2)
+  newVendorRate   Decimal? @db.Decimal(12, 2)
+  oldMrp          Decimal? @db.Decimal(12, 2)
+  newMrp          Decimal? @db.Decimal(12, 2)
+  oldSellingPrice Decimal? @db.Decimal(12, 2)
+  newSellingPrice Decimal? @db.Decimal(12, 2)
+  reason          String?
+  createdAt       DateTime @default(now())
+
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([changedById, createdAt])
 }

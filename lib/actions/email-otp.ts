@@ -7,7 +7,7 @@ import { renderOtpEmailHtml } from "@/lib/email-templates";
 
 export { deliverEmail, getFormattedFromEmail, maskEmail };
 
-const OTP_EXPIRY_MINUTES = 10; // 10 minutes standard per security & OTP configuration requirement
+const OTP_EXPIRY_MINUTES = 5; // 5 minutes expiry per security requirement
 
 export type OtpPurpose = "customer" | "admin" | "vendor" | "business";
 
@@ -373,6 +373,7 @@ export async function sendEmailOtp(
     purpose,
     minutes: OTP_EXPIRY_MINUTES,
     language: resolvedLang || "en",
+    expiresAtMs: expiresAt.getTime(),
   });
 
   // Deliver Email through configured provider

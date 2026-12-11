@@ -7,6 +7,10 @@ export interface OrderAlertData {
   customerPhone?: string;
   totalAmount?: number;
   itemsCount?: number;
+  itemName?: string;
+  image?: string;
+  images?: string[];
+  createdAt?: string;
   isAutoAccepted: boolean;
   requiresManualApproval: boolean;
   warning?: string;

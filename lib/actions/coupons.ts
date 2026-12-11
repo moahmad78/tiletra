@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
 import { requireAdminAction } from "@/lib/admin-guard";
+import { checkCouponMarginFloor, DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT } from "@/lib/pricing";
 
 export async function getCoupons() {
   try {
@@ -16,7 +17,11 @@ export async function getCoupons() {
   }
 }
 
-export async function validateCoupon(code: string, orderTotal: number) {
+export async function validateCoupon(
+  code: string,
+  orderTotal: number,
+  items?: Array<{ sellingPrice: number; vendorRate: number; qty: number }>
+) {
   try {
     const coupon = await prisma.coupon.findUnique({
       where: { code: code.toUpperCase().trim() },
@@ -56,6 +61,33 @@ export async function validateCoupon(code: string, orderTotal: number) {
       }
     } else {
       discount = coupon.value;
+    }
+
+    if (items && items.length > 0) {
+      const settings = await prisma.storeSettings.findUnique({
+        where: { id: "default-settings" },
+        select: { minMarginAfterCouponPct: true },
+      });
+      const minMarginPct = settings?.minMarginAfterCouponPct
+        ? Number(settings.minMarginAfterCouponPct)
+        : DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT;
+
+      const totalSelling = items.reduce((sum, it) => sum + it.sellingPrice * it.qty, 0);
+      const totalVendorRate = items.reduce((sum, it) => sum + it.vendorRate * it.qty, 0);
+      if (totalVendorRate > 0 && totalSelling > 0) {
+        const check = checkCouponMarginFloor({
+          sellingPrice: totalSelling,
+          vendorRate: totalVendorRate,
+          couponDiscount: discount,
+          minMarginAfterCouponPct: minMarginPct,
+        });
+        if (!check.allowed) {
+          return {
+            valid: false,
+            error: `This coupon exceeds the allowed discount limit (max ₹${check.maxAllowedDiscount.toLocaleString("en-IN")})`,
+          };
+        }
+      }
     }
 
     return {

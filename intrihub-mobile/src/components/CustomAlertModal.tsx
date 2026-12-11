@@ -68,7 +68,7 @@ export default function CustomAlertModal() {
 
   if (!currentAlert) return null;
 
-  const handleClose = (callback?: () => void) => {
+  const handleClose = (callback?: (() => void) | Function) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
@@ -86,8 +86,8 @@ export default function CustomAlertModal() {
       }),
     ]).start(() => {
       hideAlert();
-      if (callback) {
-        callback();
+      if (typeof callback === "function") {
+        (callback as any)();
       } else if (currentAlert.onDismiss) {
         currentAlert.onDismiss();
       }

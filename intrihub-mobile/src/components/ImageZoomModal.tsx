@@ -12,6 +12,7 @@ import {
   StatusBar,
   ScrollView,
 } from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
 import {
   X,
@@ -259,7 +260,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.modalBackdrop}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <ExpoStatusBar style="light" />
 
         {/* Top Header Bar */}
         <View style={styles.headerBar}>

@@ -166,12 +166,23 @@ function RootLayout() {
         console.log("⚡ [BIZ SOCKET] new-order received:", data);
         queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
         queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
+        const itemImages = Array.isArray(data?.images)
+          ? data.images
+          : Array.isArray(data?.items)
+            ? data.items.map((i: any) => i?.product?.images?.[0] || i?.image).filter(Boolean)
+            : data?.imageUrl || data?.image
+              ? [String(data.imageUrl || data.image)]
+              : [];
         useOrderAlertStore.getState().triggerAlert({
           orderId: String(data?.orderId || data?.id || "NEW"),
           splitId: data?.splitId,
           customerName: data?.customerName || "Customer",
           totalAmount: Number(data?.total || data?.totalAmount) || 0,
           itemsCount: Number(data?.itemsCount || data?.items?.length) || 1,
+          itemName: data?.itemName || data?.items?.[0]?.productName || data?.items?.[0]?.name,
+          image: itemImages[0],
+          images: itemImages,
+          createdAt: data?.createdAt,
           isAutoAccepted: Boolean(data?.isAutoAccepted),
           requiresManualApproval: !data?.isAutoAccepted,
           warning: data?.warning,
@@ -182,12 +193,21 @@ function RootLayout() {
         console.log("⚡ [BIZ SOCKET] order-alert received:", data);
         queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
         queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
+        const itemImages = Array.isArray(data?.images)
+          ? data.images
+          : data?.imageUrl || data?.image
+            ? [String(data.imageUrl || data.image)]
+            : [];
         useOrderAlertStore.getState().triggerAlert({
           orderId: String(data?.orderId || data?.id || "NEW"),
           splitId: data?.splitId,
           customerName: data?.customerName || "Customer",
           totalAmount: Number(data?.total || data?.totalAmount) || 0,
           itemsCount: Number(data?.itemsCount || data?.items?.length) || 1,
+          itemName: data?.itemName,
+          image: itemImages[0],
+          images: itemImages,
+          createdAt: data?.createdAt,
           isAutoAccepted: false,
           requiresManualApproval: true,
           warning: data?.warning,

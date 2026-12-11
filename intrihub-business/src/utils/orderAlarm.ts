@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { NativeModules, Platform } from "react-native";
 import * as Haptics from "expo-haptics";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { isRunningInExpoGo } from "expo";
@@ -97,9 +97,35 @@ export async function playOrderAlarm(
 }
 
 /**
+ * Starts the dedicated native Android STREAM_ALARM MediaPlayer loop with watchdog
+ * so notifications from other apps cannot interrupt the incoming order ring.
+ */
+export function startNativeOrderAlarm(): void {
+  if (Platform.OS !== "android") return;
+  try {
+    NativeModules.OrderAlarmModule?.startAlarm?.();
+  } catch (e) {
+    console.warn("Failed to start native order alarm:", e);
+  }
+}
+
+/**
+ * Stops the dedicated native Android STREAM_ALARM MediaPlayer loop.
+ */
+export function stopNativeOrderAlarm(): void {
+  if (Platform.OS !== "android") return;
+  try {
+    NativeModules.OrderAlarmModule?.stopAlarm?.();
+  } catch (e) {
+    console.warn("Failed to stop native order alarm:", e);
+  }
+}
+
+/**
  * Dismisses all active alarm notifications once the order is accepted or dismissed.
  */
 export async function dismissOrderAlarm(): Promise<void> {
+  stopNativeOrderAlarm();
   if (!Notifications || Platform.OS === "web") return;
   try {
     await Notifications.dismissAllNotificationsAsync();

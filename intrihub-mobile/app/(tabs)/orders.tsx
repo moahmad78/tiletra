@@ -13,6 +13,7 @@ import {
 import { Image } from "expo-image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Package, ChevronRight, Clock, CheckCircle2, Truck, AlertCircle } from "lucide-react-native";
 import { getOrders } from "../../src/api/orders";
 import { useAuthStore } from "../../src/store/authStore";
@@ -24,9 +25,15 @@ import { useTranslation } from "../../src/store/i18nStore";
 
 export default function OrdersScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuthStore();
   const { t } = useTranslation();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 48
+  );
 
   const {
     data,
@@ -86,7 +93,7 @@ export default function OrdersScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <Text style={styles.headerTitle}>{t("orders.title") || "My Orders"}</Text>
       </View>
 
@@ -100,7 +107,9 @@ export default function OrdersScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => {
+                refetch();
+              }}
               colors={[COLORS.primary]}
             />
           }

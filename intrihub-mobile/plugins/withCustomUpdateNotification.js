@@ -173,7 +173,10 @@ const NOTIFICATION_RICH_EXPANDED_XML = `<?xml version="1.0" encoding="utf-8"?>
     android:layout_height="wrap_content"
     android:background="@drawable/bg_update_card"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
 
   <!-- Header Row: Logo + App Name + Time -->
   <LinearLayout
@@ -222,20 +225,20 @@ const NOTIFICATION_RICH_EXPANDED_XML = `<?xml version="1.0" encoding="utf-8"?>
       android:id="@+id/tv_expanded_title"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="8dp"
+      android:layout_marginTop="5dp"
       android:ellipsize="end"
-      android:maxLines="2"
+      android:maxLines="1"
       android:textColor="@color/update_title_text"
-      android:textSize="15sp"
+      android:textSize="14sp"
       android:textStyle="bold" />
 
   <TextView
       android:id="@+id/tv_expanded_body"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="3dp"
+      android:layout_marginTop="2dp"
       android:ellipsize="end"
-      android:maxLines="4"
+      android:maxLines="2"
       android:textColor="@color/update_brand_text"
       android:textSize="12sp" />
 
@@ -252,7 +255,7 @@ const NOTIFICATION_RICH_EXPANDED_XML = `<?xml version="1.0" encoding="utf-8"?>
   <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="10dp"
+      android:layout_marginTop="6dp"
       android:gravity="center_vertical"
       android:orientation="horizontal">
 
@@ -450,24 +453,19 @@ import java.util.TimeZone
 class IntriHubFirebaseMessagingService : ExpoFirebaseMessagingService() {
 
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
+    wakeUpScreen()
     try {
       val payload = extractPayloadJson(remoteMessage.data)
 
-      val type = payload.optString("type", remoteMessage.data["type"] ?: "").trim()
-      val hasCustomFlags = type.isNotBlank() ||
-        payload.has("accentColor") ||
-        payload.has("countdownEndsAt") ||
-        payload.has("ctaLabel") ||
-        payload.has("imageUrl") ||
-        remoteMessage.data.containsKey("imageUrl") ||
-        remoteMessage.data.containsKey("target")
-
-      if (hasCustomFlags) {
+      val type = payload.optString("type", remoteMessage.data["type"] ?: "").trim().uppercase()
+      if (type == "APP_UPDATE" || payload.has("countdownEndsAt")) {
         showRichNativeNotification(payload, remoteMessage)
         return
       }
 
-      super.onMessageReceived(remoteMessage)
+      // All 24 customer notification types (including item-image & promo pushes)
+      // render via our full-width compact per-type styled RemoteViews + original ringtone.
+      showStandardNotification(payload, remoteMessage)
     } catch (t: Throwable) {
       try {
         showFallbackNotification(remoteMessage)
@@ -479,10 +477,46 @@ class IntriHubFirebaseMessagingService : ExpoFirebaseMessagingService() {
     }
   }
 
+  private fun wakeUpScreen() {
+    try {
+      val pm = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager ?: return
+      @Suppress("DEPRECATION")
+      val wl = pm.newWakeLock(
+        android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+        "\${packageName}:NotifWakeLock"
+      )
+      wl.acquire(4500L)
+    } catch (_: Throwable) {}
+  }
+
+  private fun isJsonObjectString(value: String?): Boolean {
+    if (value.isNullOrBlank()) return false
+    val trimmed = value.trim()
+    return trimmed.startsWith("{") && trimmed.endsWith("}")
+  }
+
+  private fun resolveHumanReadableBody(payload: JSONObject, remoteMessage: RemoteMessage, fallback: String): String {
+    val candidates = listOf(
+      remoteMessage.notification?.body,
+      remoteMessage.data["notifText"],
+      payload.optString("notifText", ""),
+      remoteMessage.data["message"],
+      payload.optString("message", ""),
+      payload.optString("body", ""),
+      remoteMessage.data["body"]
+    )
+    for (candidate in candidates) {
+      if (!candidate.isNullOrBlank() && !isJsonObjectString(candidate)) {
+        return candidate.replace(Regex("""\\s{2,}"""), " ").trim()
+      }
+    }
+    return fallback
+  }
+
   private fun extractPayloadJson(data: Map<String, String>): JSONObject {
     val merged = JSONObject()
     val rawBody = data["body"]
-    if (!rawBody.isNullOrBlank()) {
+    if (!rawBody.isNullOrBlank() && isJsonObjectString(rawBody)) {
       try {
         val parsed = JSONObject(rawBody)
         val keys = parsed.keys()
@@ -510,12 +544,8 @@ class IntriHubFirebaseMessagingService : ExpoFirebaseMessagingService() {
     }
     val cleanTitle = rawTitle.replace(Regex("""\\s{2,}"""), " ").trim()
 
-    val rawBody = payload.optString("body", "").ifBlank {
-      payload.optString("message", "").ifBlank {
-        remoteMessage.notification?.body ?: "Tap to view update"
-      }
-    }
-    val cleanBody = rawBody.replace(Regex("""\\s{2,}"""), " ").trim()
+    val rawBody = resolveHumanReadableBody(payload, remoteMessage, "Tap to view update")
+    val cleanBody = rawBody
 
     val type = payload.optString("type", "").trim().uppercase()
     val isAppUpdate = type == "APP_UPDATE"
@@ -656,9 +686,199 @@ class IntriHubFirebaseMessagingService : ExpoFirebaseMessagingService() {
     NotificationManagerCompat.from(this).notify(notificationId, builder.build())
   }
 
+  private fun showStandardNotification(payload: JSONObject, remoteMessage: RemoteMessage) {
+    val isBusiness = packageName.contains("business")
+    val defaultAppName = if (isBusiness) "IntriHub Business" else "IntriHub"
+
+    val title = (remoteMessage.notification?.title
+      ?: remoteMessage.data["title"]
+      ?: payload.optString("title", "")).ifBlank { defaultAppName }
+      .replace(Regex("""\\s{2,}"""), " ")
+      .trim()
+
+    val body = resolveHumanReadableBody(payload, remoteMessage, "You have a new update.")
+    val rawChannelId = payload.optString("channelId", remoteMessage.data["channelId"] ?: "").ifBlank { "default_ring_v2" }
+    val channelId = when (rawChannelId) {
+      "user_success_v1" -> "user_success_ring_v2"
+      "user_alert_v1" -> "user_alert_ring_v2"
+      "user_arrival_v1" -> "user_arrival_ring_v2"
+      "user_promo_v1" -> "user_promo_ring_v2"
+      "default_v1" -> "default_ring_v2"
+      else -> rawChannelId
+    }
+    val rawDeepLink = payload.optString("deepLink", "").ifBlank {
+      payload.optString("target", "").ifBlank { payload.optString("ctaUrl", "") }
+    }
+    val schemeNormalizedDeepLink = if (packageName.endsWith(".qa") && rawDeepLink.startsWith("intrihub://")) {
+      "intrihub-qa://" + rawDeepLink.removePrefix("intrihub://")
+    } else {
+      rawDeepLink
+    }
+    val logId = payload.optString("logId", "").ifBlank { payload.optString("notificationId", "") }
+    val inAppNotificationId = payload.optString("inAppNotificationId", "")
+
+    val finalDeepLink = if (schemeNormalizedDeepLink.isNotBlank()) {
+      val builder = Uri.parse(schemeNormalizedDeepLink).buildUpon()
+      if (logId.isNotBlank() && !schemeNormalizedDeepLink.contains("notifLogId=")) {
+        builder.appendQueryParameter("notifLogId", logId)
+      }
+      if (inAppNotificationId.isNotBlank() && !schemeNormalizedDeepLink.contains("inAppNotificationId=")) {
+        builder.appendQueryParameter("inAppNotificationId", inAppNotificationId)
+      }
+      builder.build().toString()
+    } else ""
+
+    val notificationId = (System.currentTimeMillis() % 100000).toInt()
+    val launchIntent = if (finalDeepLink.isNotBlank()) {
+      Intent(Intent.ACTION_VIEW, Uri.parse(finalDeepLink)).apply {
+        setPackage(packageName)
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      }
+    } else {
+      packageManager.getLaunchIntentForPackage(packageName)?.apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      }
+    }
+
+    if (launchIntent != null && logId.isNotBlank()) {
+      launchIntent.putExtra("logId", logId)
+    }
+    if (launchIntent != null && inAppNotificationId.isNotBlank()) {
+      launchIntent.putExtra("inAppNotificationId", inAppNotificationId)
+    }
+
+    val pendingIntent = if (launchIntent != null) {
+      val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      } else {
+        PendingIntent.FLAG_UPDATE_CURRENT
+      }
+      PendingIntent.getActivity(this, notificationId, launchIntent, flags)
+    } else null
+
+    val notifType = payload.optString("type", "").uppercase(Locale.US)
+    val styleMeta = when (notifType) {
+      "ORDER_PLACED" -> Triple("#0284C7", "monospace", "Receipt")
+      "ORDER_ACCEPTED" -> Triple("#059669", "sans-serif-black", "Accepted")
+      "ORDER_PACKED" -> Triple("#4F46E5", "serif", "Packed")
+      "ORDER_DISPATCHED" -> Triple("#2563EB", "sans-serif-condensed", "Track")
+      "ORDER_OUT_FOR_DELIVERY" -> Triple("#EA580C", "sans-serif-black", "Live Map")
+      "ORDER_ARRIVING_SOON" -> Triple("#D97706", "sans-serif-black", "5m Away")
+      "ORDER_DELIVERED" -> Triple("#10B981", "serif", "Summary")
+      "SCHEDULED_CONFIRMED" -> Triple("#0D9488", "serif", "Slot")
+      "SCHEDULED_REMINDER" -> Triple("#0284C7", "monospace", "1h Left")
+      "PAYMENT_FAILED" -> Triple("#DC2626", "sans-serif-black", "Retry")
+      "ORDER_CANCELLED" -> Triple("#EF4444", "monospace", "Details")
+      "ORDER_DELAYED" -> Triple("#C2410C", "sans-serif-condensed", "New ETA")
+      "REFUND_INITIATED" -> Triple("#7E22CE", "monospace", "Refund")
+      "REFUND_COMPLETED" -> Triple("#047857", "sans-serif-black", "Credited")
+      "RETURN_STATUS" -> Triple("#334155", "serif", "Pickup")
+      "PROMO_OFFER" -> Triple("#E11D48", "sans-serif-black", "20% Off")
+      "CART_ABANDONED" -> Triple("#F97316", "sans-serif-black", "Checkout")
+      "WISHLIST_PRICE_DROP" -> Triple("#7C3AED", "sans-serif-black", "Grab")
+      "BACK_IN_STOCK" -> Triple("#0F766E", "serif", "Order")
+      "COUPON_EXPIRING" -> Triple("#CA8A04", "monospace", "Apply")
+      "NEW_ARRIVALS" -> Triple("#1E293B", "serif", "Explore")
+      "REVIEW_REQUEST" -> Triple("#B45309", "serif", "Rate")
+      "SUPPORT_REPLY" -> Triple("#0EA5E9", "sans-serif-medium", "Reply")
+      else -> Triple("#003478", "sans-serif-black", "Open")
+    }
+    val accentColor = try {
+      android.graphics.Color.parseColor(styleMeta.first)
+    } catch (_: Throwable) {
+      ContextCompat.getColor(this, R.color.notification_icon_color)
+    }
+    ensureNotificationChannel(
+      channelId,
+      Uri.parse("android.resource://$packageName/raw/ring"),
+      accentColor
+    )
+    val logoBitmap = try {
+      BitmapFactory.decodeResource(resources, R.drawable.ic_update_intri_mark)
+    } catch (_: Throwable) {
+      null
+    }
+
+    val styledTitle = android.text.SpannableString(title).apply {
+      setSpan(android.text.style.ForegroundColorSpan(accentColor), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      setSpan(android.text.style.TypefaceSpan(styleMeta.second), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    val styledBody = android.text.SpannableString(body).apply {
+      setSpan(android.text.style.TypefaceSpan(styleMeta.second), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    val cardBgRes = when (notifType) {
+      "ORDER_ACCEPTED", "ORDER_DELIVERED", "SCHEDULED_CONFIRMED", "REFUND_COMPLETED", "BACK_IN_STOCK" -> R.drawable.bg_card_green
+      "PAYMENT_FAILED", "ORDER_CANCELLED", "PROMO_OFFER" -> R.drawable.bg_card_red
+      "ORDER_OUT_FOR_DELIVERY", "ORDER_ARRIVING_SOON", "ORDER_DELAYED", "CART_ABANDONED", "COUPON_EXPIRING", "REVIEW_REQUEST" -> R.drawable.bg_card_orange
+      "ORDER_PACKED", "REFUND_INITIATED", "WISHLIST_PRICE_DROP" -> R.drawable.bg_card_purple
+      "NEW_ARRIVALS" -> R.drawable.bg_card_dark
+      else -> R.drawable.bg_card_blue
+    }
+    val ctaBgRes = when (notifType) {
+      "ORDER_ACCEPTED", "ORDER_DELIVERED", "SCHEDULED_CONFIRMED", "REFUND_COMPLETED", "BACK_IN_STOCK" -> R.drawable.bg_cta_green
+      "PAYMENT_FAILED", "ORDER_CANCELLED", "PROMO_OFFER" -> R.drawable.bg_cta_red
+      "ORDER_OUT_FOR_DELIVERY", "ORDER_DELAYED", "CART_ABANDONED" -> R.drawable.bg_cta_orange
+      "ORDER_PACKED", "REFUND_INITIATED", "WISHLIST_PRICE_DROP" -> R.drawable.bg_cta_purple
+      "ORDER_ARRIVING_SOON", "COUPON_EXPIRING", "REVIEW_REQUEST" -> R.drawable.bg_cta_gold
+      else -> R.drawable.bg_cta_blue
+    }
+
+    val customCard = RemoteViews(packageName, R.layout.notification_app_update).apply {
+      setInt(R.id.update_card_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+      setImageViewResource(R.id.iv_update_logo, R.drawable.ic_update_intri_mark)
+      setTextViewText(R.id.tv_app_name, "$defaultAppName • \${notifType.ifBlank { "UPDATE" }}")
+      setTextColor(R.id.tv_app_name, accentColor)
+      setTextViewText(R.id.tv_time_label, "now")
+      setTextViewText(R.id.tv_update_title, styledTitle)
+      setTextViewText(R.id.btn_update_now, styleMeta.third)
+      setInt(R.id.btn_update_now, "setBackgroundResource", ctaBgRes)
+    }
+
+    val imageUrl = payload.optString("imageUrl", "")
+      .ifBlank { remoteMessage.data["imageUrl"] ?: (remoteMessage.notification?.imageUrl?.toString() ?: "") }
+    val itemBitmap = downloadBitmap(imageUrl)
+
+    val expandedCard = RemoteViews(packageName, R.layout.notification_rich_expanded).apply {
+      setImageViewResource(R.id.iv_expanded_logo, R.drawable.ic_update_intri_mark)
+      setTextViewText(R.id.tv_expanded_title, styledTitle)
+      setTextViewText(R.id.tv_expanded_body, styledBody)
+      if (itemBitmap != null) {
+        setImageViewBitmap(R.id.iv_expanded_banner, itemBitmap)
+        setViewVisibility(R.id.iv_expanded_banner, View.VISIBLE)
+      } else {
+        setViewVisibility(R.id.iv_expanded_banner, View.GONE)
+      }
+      setTextViewText(R.id.btn_expanded_cta, styleMeta.third)
+      setInt(R.id.btn_expanded_cta, "setBackgroundResource", ctaBgRes)
+    }
+
+    val builder = NotificationCompat.Builder(this, channelId)
+      .setSmallIcon(R.drawable.notification_icon)
+      .setColor(accentColor)
+      .setContentTitle(styledTitle)
+      .setContentText(styledBody)
+      .setCustomBigContentView(expandedCard)
+      .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setAutoCancel(true)
+      .setContentIntent(pendingIntent)
+
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+      return
+    }
+
+    NotificationManagerCompat.from(this).notify(notificationId, builder.build())
+  }
+
   private fun showFallbackNotification(remoteMessage: RemoteMessage) {
     val title = remoteMessage.notification?.title ?: remoteMessage.data["title"] ?: "IntriHub"
-    val body = remoteMessage.notification?.body ?: remoteMessage.data["body"] ?: ""
+    val body = resolveHumanReadableBody(JSONObject(), remoteMessage, "You have a new update.")
     val channelId = DEFAULT_PROMO_CHANNEL_ID
 
     val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
@@ -726,8 +946,15 @@ class IntriHubFirebaseMessagingService : ExpoFirebaseMessagingService() {
       .setUsage(AudioAttributes.USAGE_NOTIFICATION)
       .build()
 
-    val name = if (channelId == DEFAULT_UPDATE_CHANNEL_ID) "App Updates & Important Alerts" else "Offers & Announcements"
-    val desc = if (channelId == DEFAULT_UPDATE_CHANNEL_ID) "IntriHub app updates" else "Special offers and promotions"
+    val name = when {
+      channelId == DEFAULT_UPDATE_CHANNEL_ID -> "App Updates & Important Alerts"
+      channelId.startsWith("user_success") -> "Order Confirmations & Deliveries"
+      channelId.startsWith("user_alert") -> "Order & Payment Alerts"
+      channelId.startsWith("user_arrival") -> "Delivery Partner Arriving"
+      channelId.startsWith("user_promo") -> "Discounts & Exclusive Offers"
+      else -> "IntriHub Updates"
+    }
+    val desc = "IntriHub notifications with official ringtone"
 
     val channel = NotificationChannel(channelId, name, NotificationManager.IMPORTANCE_HIGH).apply {
       description = desc
@@ -767,6 +994,18 @@ function syncKeepNotificationSounds(rawDir) {
     "@drawable/bg_update_cta",
     "@layout/notification_app_update",
     "@layout/notification_rich_expanded",
+    "@drawable/bg_card_blue",
+    "@drawable/bg_card_green",
+    "@drawable/bg_card_red",
+    "@drawable/bg_card_orange",
+    "@drawable/bg_card_purple",
+    "@drawable/bg_card_dark",
+    "@drawable/bg_cta_blue",
+    "@drawable/bg_cta_green",
+    "@drawable/bg_cta_red",
+    "@drawable/bg_cta_orange",
+    "@drawable/bg_cta_purple",
+    "@drawable/bg_cta_gold",
   ];
   let existingTokens = [];
   if (fs.existsSync(keepPath)) {
@@ -794,10 +1033,40 @@ function applyNativeFiles({ projectRoot, androidRoot, packageName }) {
   writeFileIfChanged(path.join(resRoot, "drawable", "bg_update_card.xml"), BG_CARD_XML);
   writeFileIfChanged(path.join(resRoot, "drawable", "bg_update_badge.xml"), BG_BADGE_XML);
   writeFileIfChanged(path.join(resRoot, "drawable", "bg_update_cta.xml"), BG_CTA_XML);
+  const cardThemes = [
+    ["bg_card_blue", "#EFF6FF", "#93C5FD"],
+    ["bg_card_green", "#ECFDF5", "#6EE7B7"],
+    ["bg_card_red", "#FEF2F2", "#FCA5A5"],
+    ["bg_card_orange", "#FFF7ED", "#FDBA74"],
+    ["bg_card_purple", "#FAF5FF", "#D8B4FE"],
+    ["bg_card_dark", "#0F172A", "#334155"],
+  ];
+  for (const [name, fill, stroke] of cardThemes) {
+    writeFileIfChanged(
+      path.join(resRoot, "drawable", `${name}.xml`),
+      `<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n  <solid android:color="${fill}" />\n  <stroke android:width="1dp" android:color="${stroke}" />\n  <corners android:radius="20dp" />\n</shape>\n`
+    );
+  }
+  const ctaThemes = [
+    ["bg_cta_blue", "#0284C7"],
+    ["bg_cta_green", "#059669"],
+    ["bg_cta_red", "#DC2626"],
+    ["bg_cta_orange", "#EA580C"],
+    ["bg_cta_purple", "#7C3AED"],
+    ["bg_cta_gold", "#D97706"],
+  ];
+  for (const [name, fill] of ctaThemes) {
+    writeFileIfChanged(
+      path.join(resRoot, "drawable", `${name}.xml`),
+      `<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">\n  <solid android:color="${fill}" />\n  <corners android:radius="999dp" />\n</shape>\n`
+    );
+  }
   writeFileIfChanged(path.join(resRoot, "layout", "notification_app_update.xml"), NOTIFICATION_LAYOUT_XML);
   writeFileIfChanged(path.join(resRoot, "layout", "notification_rich_expanded.xml"), NOTIFICATION_RICH_EXPANDED_XML);
 
-  const logoSrc = path.join(projectRoot, "assets", "notification-update-mark.png");
+  const logoSrc = fs.existsSync(path.join(projectRoot, "assets", "notification-update-mark.png"))
+    ? path.join(projectRoot, "assets", "notification-update-mark.png")
+    : path.join(projectRoot, "assets", "icon.png");
   if (fs.existsSync(logoSrc)) {
     const logoDest = path.join(resRoot, "drawable-xxhdpi", "ic_update_intri_mark.png");
     fs.mkdirSync(path.dirname(logoDest), { recursive: true });

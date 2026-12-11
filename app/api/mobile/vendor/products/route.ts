@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
       maxOrderQuantity,
       costPrice,
       buyRate,
+      vendorRate,
       dispatchLeadTime,
       warrantyType,
       isFragile,
@@ -100,35 +101,62 @@ export async function POST(req: NextRequest) {
       return mobileApiResponse({ success: false, error: "Please enter a valid product name" }, 400);
     }
 
-    const numPrice = Number(pricePerSqft || pricePerBox || 100);
-    const numMrp = mrp ? Number(mrp) : numPrice * 1.25;
-    const numStock = stockBoxes ? Number(stockBoxes) : 50;
+    const explicitSqft =
+      pricePerSqft !== undefined && pricePerSqft !== null && pricePerSqft !== ""
+        ? Number(pricePerSqft)
+        : 0;
+    const explicitBox =
+      pricePerBox !== undefined && pricePerBox !== null && pricePerBox !== ""
+        ? Number(pricePerBox)
+        : 0;
+    const numSqftPerBox = sqftPerBox ? Number(sqftPerBox) : 16;
+    const resolvedBoxPrice =
+      explicitBox > 0
+        ? explicitBox
+        : explicitSqft > 0
+          ? explicitSqft * numSqftPerBox
+          : 100;
+    const numPrice = explicitSqft > 0 ? explicitSqft : resolvedBoxPrice;
+    const resolvedVendorRate =
+      vendorRate !== undefined && vendorRate !== null && vendorRate !== ""
+        ? Number(vendorRate)
+        : buyRate !== undefined && buyRate !== null && buyRate !== ""
+          ? Number(buyRate)
+          : costPrice !== undefined && costPrice !== null && costPrice !== ""
+            ? Number(costPrice)
+            : 0;
+
+    const numMrp = mrp ? Number(mrp) : 0;
+    const numStock = stockBoxes !== undefined && stockBoxes !== null && stockBoxes !== "" ? Number(stockBoxes) : 50;
     const rawImgList = Array.isArray(images) ? images : images ? [images] : [];
     const colorImgs = colorImages && typeof colorImages === "object" ? Object.values(colorImages).filter((x): x is string => typeof x === "string" && Boolean(x)) : [];
     const imgList = Array.from(new Set([...rawImgList, ...colorImgs]));
-    const numSqftPerBox = sqftPerBox ? Number(sqftPerBox) : 16;
 
     const incomingVariants = Array.isArray(body.variants) && body.variants.length > 0
-      ? body.variants.map((v: any) => ({
-          size: v.size || size || "600x600mm",
-          finish: v.finish || finish || "Glossy",
-          color: v.color || look || "Standard",
-          pricePerSqft: Number(v.pricePerSqft) || numPrice,
-          pricePerBox: Number(v.pricePerBox) || (numPrice * numSqftPerBox),
-          sqftPerBox: numSqftPerBox,
-          stockBoxes: Number(v.stockBoxes) || numStock,
-          mrp: Number(v.mrp) || numMrp,
-          thickness: v.thickness || thickness || "9mm",
-          image: v.image || (v.color && colorImages && colorImages[v.color]) || undefined,
-          lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,
-        }))
+      ? body.variants.map((v: any) => {
+          const vSqft = Number(v.pricePerSqft) || numPrice;
+          const vBox = Number(v.pricePerBox) || (explicitBox > 0 ? explicitBox : vSqft * numSqftPerBox);
+          return {
+            size: v.size || size || "600x600mm",
+            finish: v.finish || finish || "Glossy",
+            color: v.color || look || "Standard",
+            pricePerSqft: vSqft,
+            pricePerBox: vBox,
+            sqftPerBox: numSqftPerBox,
+            stockBoxes: v.stockBoxes !== undefined && v.stockBoxes !== "" ? Number(v.stockBoxes) : numStock,
+            mrp: Number(v.mrp) || numMrp,
+            thickness: v.thickness || thickness || "9mm",
+            image: v.image || (v.color && colorImages && colorImages[v.color]) || undefined,
+            lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,
+          };
+        })
       : [
           {
             size: size || "600x600mm",
             finish: finish || "Glossy",
             color: look || (body.selectedColors && body.selectedColors[0]) || "Standard",
             pricePerSqft: numPrice,
-            pricePerBox: numPrice * numSqftPerBox,
+            pricePerBox: resolvedBoxPrice,
             sqftPerBox: numSqftPerBox,
             stockBoxes: numStock,
             mrp: numMrp,
@@ -143,6 +171,7 @@ export async function POST(req: NextRequest) {
       categoryId: categoryId || undefined,
       categorySlug: categorySlug || "general",
       categoryName: categoryName || "General",
+      vendorRate: resolvedVendorRate > 0 ? resolvedVendorRate : undefined,
       mrp: numMrp,
       unitOfSale: unitOfSale || "box",
       material: material || "Standard",

@@ -18,6 +18,7 @@ import {
 import { Image } from "expo-image";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Search,
   X,
@@ -36,9 +37,15 @@ import { useTranslation } from "../../src/store/i18nStore";
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ focus?: string; autoFocus?: string; q?: string }>();
-  const inputRef = useRef<TextInput>(null);
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
+  const inputRef = useRef<any>(null);
 
   const [searchQuery, setSearchQuery] = useState(params?.q || "");
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery.trim());
@@ -199,7 +206,7 @@ export default function CategoriesScreen() {
   return (
     <View style={styles.container}>
       {/* Top Search Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.searchBar}
           activeOpacity={1}
@@ -263,7 +270,7 @@ export default function CategoriesScreen() {
 
         {/* Live Search Suggestions Dropdown Overlay */}
         {showSuggestions && searchQuery.trim().length >= 1 && (
-          <View style={[styles.suggestionsDropdown, SHADOWS.lg]}>
+          <View style={[styles.suggestionsDropdown, SHADOWS.lg, { top: topPadding + 48 }]}>
             {/* Matching Categories Single Horizontal Row (Takes minimal vertical space) */}
             {matchingCategories.length > 0 && (
               <View style={styles.matchingCatSection}>

@@ -349,7 +349,7 @@ export function getInvoiceHtml(order: any): string {
       <div style="width: 100%; margin-top: 16px; display: flex; justify-content: space-between; align-items: flex-end;">
         <div style="font-size: 11px; color: #64748b; line-height: 16px; max-width: 340px;">
           <div style="font-weight: 700; color: #0f172a; margin-bottom: 2px;">Terms & Notes:</div>
-          <div>• Computer-generated tax invoice verified by IntriHub.</div>
+          <div>• Computer-generated tax invoice verified by IntriHub Pvt Ltd.</div>
           <div>• Every Material. Every Space. • www.intrihub.com</div>
         </div>
 
@@ -371,7 +371,7 @@ export function getInvoiceHtml(order: any): string {
 
           <div style="margin-top: 16px; text-align: center; width: 170px; margin-left: auto;">
             <div class="signature-box">
-              <div style="font-family: cursive, sans-serif; font-size: 18px; color: #052a51; font-weight: bold;">INTRIHUB</div>
+              <img src="https://www.intrihub.com/logo/intrihub-signature.png" alt="IntriHub Authorized Signature" style="height: 38px; width: auto; max-width: 150px; object-fit: contain; display: block; margin: 0 auto;" />
               <div style="font-size: 9px; color: #16a34a; font-weight: 800; text-transform: uppercase; margin-top: 2px;">✔ Digitally Signed</div>
             </div>
             <div style="font-size: 10px; color: #475569; font-weight: 600; margin-top: 4px;">Authorized Signatory</div>
@@ -380,7 +380,7 @@ export function getInvoiceHtml(order: any): string {
       </div>
 
       <div class="footer">
-        <div>This is an official computer-generated tax invoice verified by IntriHub.</div>
+        <div>This is an official computer-generated tax invoice verified by IntriHub Pvt Ltd.</div>
         <div>Every Material. Every Space. • www.intrihub.com • Support: support@intrihub.com</div>
       </div>
     </div>

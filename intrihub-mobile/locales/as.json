@@ -49,7 +49,7 @@
     "adminPortal": "এডমিন পোৰ্টেল"
   },
   "auth": {
-    "login": "Login",
+    "login": "লগইন",
     "logout": "Log Out",
     "loginTitle": "Login to Continue",
     "loginSubtitle": "Choose how you'd like to continue. Your orders and saved addresses will be linked to your account.",

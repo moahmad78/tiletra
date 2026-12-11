@@ -3,7 +3,7 @@
     "name": "Intrihub Business",
     "slug": "intrihub-business",
     "owner": "sahil_sheikh78",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "intrihub-biz",
@@ -36,7 +36,7 @@
     },
     "android": {
       "package": "com.intrihub.business",
-      "versionCode": 45,
+      "versionCode": 49,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
@@ -110,6 +110,7 @@
       "./plugins/withCustomUpdateNotification"
     ],
     "extra": {
+      "appType": "business",
       "router": {},
       "eas": {
         "projectId": "107f8b28-48ac-4c6a-b065-8d24f2427724"

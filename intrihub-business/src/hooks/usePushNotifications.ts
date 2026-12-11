@@ -74,12 +74,17 @@ export async function registerDevicePushToken(attempt = 1): Promise<string | nul
     const appVersion =
       Application.nativeApplicationVersion ||
       Constants.expoConfig?.version ||
-      "1.0.36";
+      "1.1.1";
+
+    const appType =
+      (Constants.expoConfig?.extra as any)?.appType ||
+      (Application.applicationId?.endsWith(".qa") ? "business_qa" : "business");
 
     const res = await apiClient.post("/api/mobile/push-token", {
       token,
       platform: Platform.OS,
       appVersion,
+      appType,
     });
 
     if (res.data?.success) {
@@ -148,11 +153,21 @@ export function usePushNotifications() {
 
       if (data?.orderId || data?.id) {
         const targetOrderId = String(data.orderId || data.id);
+        const itemImages = Array.isArray(data?.images)
+          ? data.images
+          : data?.imageUrl || data?.image
+            ? [String(data.imageUrl || data.image)]
+            : [];
         triggerOrderAlertSafely({
           orderId: targetOrderId,
           splitId: data.splitId ? String(data.splitId) : undefined,
           customerName: data.customerName ? String(data.customerName) : undefined,
           totalAmount: data.amount || data.totalAmount ? Number(data.amount || data.totalAmount) : undefined,
+          itemsCount: data.itemsCount ? Number(data.itemsCount) : undefined,
+          itemName: data.itemName ? String(data.itemName) : undefined,
+          image: itemImages[0],
+          images: itemImages,
+          createdAt: data.createdAt ? String(data.createdAt) : undefined,
           isAutoAccepted,
           requiresManualApproval,
           warning: data.warning ? String(data.warning) : undefined,
@@ -174,15 +189,20 @@ export function usePushNotifications() {
         useNotificationStore.getState().addNotification({
           title:
             notification.request.content.title ||
-            (requiresManualApproval ? "New Order Received! 🛍️" : "Store Notification"),
+            (requiresManualApproval ? "New Order Received!" : "Store Notification"),
           body:
             notification.request.content.body ||
             (data?.orderId ? `Order #${data.orderId} update` : "You have a new update."),
           orderId: data?.orderId ? String(data.orderId) : data?.id ? String(data.id) : undefined,
+          productId: data?.productId ? String(data.productId) : undefined,
+          image: data?.imageUrl ? String(data.imageUrl) : data?.image ? String(data.image) : undefined,
+          notifType: data?.type ? String(data.type) : undefined,
+          deepLink: data?.deepLink ? String(data.deepLink) : undefined,
           amount: data?.amount || data?.totalAmount ? `₹${data.amount || data.totalAmount}` : undefined,
           type: requiresManualApproval ? "approval_required" : isAutoAccepted ? "auto_accepted" : "general",
           accentColor: requiresManualApproval ? "#EF4444" : "#3B82F6",
         });
+        useNotificationStore.getState().syncFromServer().catch(() => {});
       } catch (e) {
         console.warn("Failed to add notification to notificationStore:", e);
       }
@@ -191,6 +211,10 @@ export function usePushNotifications() {
     const handleNotificationResponse = (response: any) => {
       console.log("Push notification response handled:", response);
       const data = (response?.notification?.request?.content?.data || {}) as Record<string, any>;
+
+      if (data?.logId) {
+        apiClient.post("/api/mobile/notifications/open", { logId: String(data.logId) }).catch(() => {});
+      }
 
       // Handle App Update link
       if (data?.storeUrl || data?.type === "app_update") {
@@ -203,6 +227,35 @@ export function usePushNotifications() {
         return;
       }
 
+      // Handle explicit deepLink (e.g. intrihub-biz://order/123, intrihub-biz://earnings, intrihub-biz://products)
+      const deepLink = String(data?.deepLink || "");
+      if (deepLink && !data?.orderId && !data?.id) {
+        try {
+          if (deepLink.includes("earnings") || deepLink.includes("payout")) {
+            router.push("/(vendor)/earnings" as any);
+            return;
+          }
+          if (deepLink.includes("product") || deepLink.includes("inventory") || deepLink.includes("stock")) {
+            router.push("/(vendor)/products" as any);
+            return;
+          }
+          if (deepLink.includes("support")) {
+            router.push("/(vendor)/support" as any);
+            return;
+          }
+          if (deepLink.includes("profile") || deepLink.includes("kyc") || deepLink.includes("slot")) {
+            router.push("/(vendor)/profile" as any);
+            return;
+          }
+          if (deepLink.includes("order") || deepLink.includes("return")) {
+            router.push("/(vendor)/orders" as any);
+            return;
+          }
+        } catch (e) {
+          console.error("Error routing deepLink:", e);
+        }
+      }
+
       // If it's an order notification, trigger the in-app alert modal & alarm upon entering
       if (data?.orderId || data?.id) {
         const targetOrderId = String(data.orderId || data.id);
@@ -210,11 +263,21 @@ export function usePushNotifications() {
         const requiresManualApproval =
           data?.requiresManualApproval === true || data?.type === "PENDING_VENDOR_APPROVAL";
 
+        const itemImages = Array.isArray(data?.images)
+          ? data.images
+          : data?.imageUrl || data?.image
+            ? [String(data.imageUrl || data.image)]
+            : [];
         triggerOrderAlertSafely({
           orderId: targetOrderId,
           splitId: data.splitId ? String(data.splitId) : undefined,
           customerName: data.customerName ? String(data.customerName) : undefined,
           totalAmount: data.amount || data.totalAmount ? Number(data.amount || data.totalAmount) : undefined,
+          itemsCount: data.itemsCount ? Number(data.itemsCount) : undefined,
+          itemName: data.itemName ? String(data.itemName) : undefined,
+          image: itemImages[0],
+          images: itemImages,
+          createdAt: data.createdAt ? String(data.createdAt) : undefined,
           isAutoAccepted,
           requiresManualApproval,
           warning: data.warning ? String(data.warning) : undefined,

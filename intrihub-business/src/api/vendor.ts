@@ -70,12 +70,13 @@ export async function createVendorProduct(data: {
   brand?: string;
   manufacturer?: string;
   modelNumber?: string;
-  condition?: "New" | "Refurbished" | "Used";
+  condition?: string;
   countryOfOrigin?: string;
   minOrderQuantity?: number;
   maxOrderQuantity?: number;
   costPrice?: number;
   buyRate?: number;
+  vendorRate?: number;
   dispatchLeadTime?: string;
   warrantyType?: string;
   isFragile?: boolean;

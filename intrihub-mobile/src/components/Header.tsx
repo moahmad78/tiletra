@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Animated,
   Image as RNImage,
 } from "react-native";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +20,7 @@ import { useAuthStore } from "../store/authStore";
 import { useNotificationStore } from "../store/notificationStore";
 import { useTranslation } from "../store/i18nStore";
 import { AnimatedSearchPlaceholder } from "./AnimatedSearchPlaceholder";
+import { AddressModal } from "./AddressModal";
 
 interface HeaderProps {
   showSearch?: boolean;
@@ -36,6 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { t, isRTL } = useTranslation();
   const { selectedAddress, isAuthenticated } = useAuthStore();
   const { unreadCount, fetchUnreadCount } = useNotificationStore();
+  const [localAddressModalVisible, setLocalAddressModalVisible] = useState(false);
 
   const shakeAnim = useRef(new Animated.Value(0)).current;
 
@@ -75,13 +78,33 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [unreadCount]);
 
-  const addressLabel = selectedAddress
-    ? `${selectedAddress.city} - ${selectedAddress.pincode}`
-    : t("address.selectDeliveryLocation") || "Select Delivery Location";
+  const addressLabel = (() => {
+    const fallbackTitle =
+      t("address.selectDeliveryLocation") &&
+      !t("address.selectDeliveryLocation").startsWith("address.")
+        ? t("address.selectDeliveryLocation")
+        : "Select Delivery Location";
+
+    if (!selectedAddress) {
+      return fallbackTitle;
+    }
+
+    const parts = [
+      selectedAddress.houseNumber,
+      selectedAddress.buildingName,
+      selectedAddress.area || selectedAddress.street,
+    ].filter(Boolean);
+
+    if (parts.length > 0) {
+      return parts.join(", ");
+    }
+
+    return selectedAddress.formattedAddress || fallbackTitle;
+  })();
 
   const topPadding = Math.max(
     insets.top + (Platform.OS === "android" ? 6 : 4),
-    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 6 : 14
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 6 : 44
   );
 
   const bellColor = unreadCount > 0 ? COLORS.accentOrange : COLORS.primary;
@@ -89,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <View style={styles.outerContainer}>
       {/* Ensure dark status bar icons on top white canvas */}
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <ExpoStatusBar style="dark" />
 
       <LinearGradient
         colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#0C3C6E", "#052A51"]}
@@ -115,14 +138,14 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Location Selector Pill */}
           <TouchableOpacity
             style={styles.locationPill}
-            onPress={onAddressPress || (() => router.push("/(tabs)/profile"))}
+            onPress={onAddressPress || (() => setLocalAddressModalVisible(true))}
             activeOpacity={0.8}
           >
-            <MapPin size={13} color={COLORS.accentOrange} />
-            <Text style={styles.locationText} numberOfLines={1}>
+            <MapPin size={13} color={COLORS.accentOrange} style={{ flexShrink: 0 }} />
+            <Text style={styles.locationText} numberOfLines={1} ellipsizeMode="tail">
               {addressLabel}
             </Text>
-            <ChevronDown size={13} color={COLORS.primary} />
+            <ChevronDown size={13} color={COLORS.primary} style={{ flexShrink: 0 }} />
           </TouchableOpacity>
 
           {/* Notification Bell Icon with unread count badge + Shake Animation */}
@@ -180,6 +203,17 @@ export const Header: React.FC<HeaderProps> = ({
           </TouchableOpacity>
         )}
       </LinearGradient>
+
+      {!onAddressPress && (
+        <AddressModal
+          visible={localAddressModalVisible}
+          onClose={() => setLocalAddressModalVisible(false)}
+          onSelectAddress={(addr) => {
+            useAuthStore.getState().setSelectedAddress(addr);
+            setLocalAddressModalVisible(false);
+          }}
+        />
+      )}
     </View>
   );
 };
@@ -218,6 +252,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
+    gap: 5,
     backgroundColor: "rgba(5, 42, 81, 0.07)",
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -227,11 +262,10 @@ const styles = StyleSheet.create({
     borderColor: "rgba(5, 42, 81, 0.12)",
   },
   locationText: {
+    flex: 1,
     color: COLORS.primary,
     fontSize: 11,
     fontWeight: "700",
-    marginHorizontal: 4,
-    flexShrink: 1,
   },
   notifButton: {
     padding: 4,

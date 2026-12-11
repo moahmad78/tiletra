@@ -23,15 +23,20 @@ export default function AdminNotificationsPage() {
   const [activeTab, setActiveTab] = useState<"send" | "logs">("send");
 
   // Send Form State
-  const [target, setTarget] = useState<"user" | "vendor" | "all_users" | "all_vendors">("all_users");
+  const [target, setTarget] = useState<"all" | "user" | "vendor" | "all_users" | "all_vendors">("all");
   const [userId, setUserId] = useState("");
   const [vendorId, setVendorId] = useState("");
-  const [type, setType] = useState("PROMO_OFFER");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [deepLink, setDeepLink] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [type, setType] = useState("ACCOUNT_UPDATE");
+  const [title, setTitle] = useState("🚀 New IntriHub Update Released!");
+  const [body, setBody] = useState(
+    "We've released version 1.3.1 (Customer) & 1.1.1 (Business) with 60-min express deliveries, speed improvements, and bug fixes. Update now on Play Store!"
+  );
+  const [deepLink, setDeepLink] = useState("market://details?id=com.intrihub.app");
+  const [imageUrl, setImageUrl] = useState("https://www.intrihub.com/images/banners/banner-slide-1.jpg");
+  const [ctaLabel, setCtaLabel] = useState("Update Now");
+  const [countdownMinutes, setCountdownMinutes] = useState("");
   const [sending, setSending] = useState(false);
+  const [broadcasting, setBroadcasting] = useState(false);
 
   // Logs State
   const [logs, setLogs] = useState<any[]>([]);
@@ -101,18 +106,16 @@ export default function AdminNotificationsPage() {
           body: body.trim(),
           deepLink: deepLink.trim() || undefined,
           imageUrl: imageUrl.trim() || undefined,
+          ctaLabel: ctaLabel.trim() || undefined,
+          countdownMinutes: countdownMinutes.trim() ? Number(countdownMinutes.trim()) : undefined,
           adminId: "super_admin",
         }),
       });
 
       const data = await res.json();
       if (data.success) {
-        const count = data.result?.sentCount ?? 1;
+        const count = data.sentCount ?? data.result?.sentCount ?? 1;
         toast.success(`Push notification dispatched successfully to ${count} recipient(s)!`);
-        setTitle("");
-        setBody("");
-        setDeepLink("");
-        setImageUrl("");
         if (activeTab === "logs") {
           fetchLogs();
         }
@@ -124,6 +127,68 @@ export default function AdminNotificationsPage() {
     } finally {
       setSending(false);
     }
+  };
+
+  const handleBroadcastUpdate = async () => {
+    if (
+      !confirm(
+        "Are you sure you want to broadcast the App Update push notification (v1.3.1 Customer & v1.1.1 Business) to outdated devices (excluding users already on the latest version)?"
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setBroadcasting(true);
+      const res = await fetch("/api/admin/notifications/broadcast-update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: true, includeUpdated: false }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        const total = (data.result?.dispatchedCustomDataOnly || 0) + (data.result?.dispatchedLegacy || 0);
+        toast.success(`🚀 App Update Push dispatched to ${total} active app devices!`);
+        if (activeTab === "logs") {
+          fetchLogs();
+        }
+      } else {
+        toast.error(data.error || "Failed to broadcast update notification");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Error broadcasting update notification");
+    } finally {
+      setBroadcasting(false);
+    }
+  };
+
+  const loadAppUpdateTemplate = () => {
+    setTarget("all");
+    setType("ACCOUNT_UPDATE");
+    setTitle("🚀 New IntriHub Update Released!");
+    setBody(
+      "We've released version 1.3.1 (Customer) & 1.1.1 (Business) with 60-min express deliveries, speed improvements, and bug fixes. Update now on Play Store!"
+    );
+    setDeepLink("market://details?id=com.intrihub.app");
+    setCtaLabel("Update Now");
+    setImageUrl("https://www.intrihub.com/images/banners/banner-slide-1.jpg");
+    setCountdownMinutes("");
+    toast.info("App Update template loaded! You can customize and click Dispatch.");
+  };
+
+  const loadFlashSaleTemplate = () => {
+    setTarget("all_users");
+    setType("PROMO_OFFER");
+    setTitle("⚡ Flash Sale: 20% Off Ceramic Tiles Today!");
+    setBody(
+      "Premium Vitrified Glazed Tiles at warehouse prices. Fast 60-min delivery across Bangalore. Limited time offer!"
+    );
+    setDeepLink("/category/tiles");
+    setCtaLabel("Shop Now");
+    setImageUrl("https://www.intrihub.com/images/banners/banner-slide-1.jpg");
+    setCountdownMinutes("60");
+    toast.info("Flash Sale template loaded!");
   };
 
   return (
@@ -167,14 +232,78 @@ export default function AdminNotificationsPage() {
         </div>
       </div>
 
+      {/* APP UPDATE ANNOUNCEMENT BANNER */}
+      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-blue-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 uppercase tracking-wider">
+            🚀 Play Store Release
+          </div>
+          <h2 className="text-xl font-extrabold tracking-tight">
+            IntriHub App Update Broadcast (v1.3.1 Customer & v1.1.1 Business)
+          </h2>
+          <p className="text-sm text-blue-200 max-w-2xl">
+            Notify all registered mobile devices with the official notification ringtone (<code className="text-amber-300">ring.mp3</code>), standard NotificationCompat layout, and direct Play Store update link.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <button
+            type="button"
+            onClick={handleBroadcastUpdate}
+            disabled={broadcasting}
+            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-white shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            {broadcasting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Broadcasting...
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4" />
+                ⚡ Instant Push to All
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={loadAppUpdateTemplate}
+            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            Load In Form
+          </button>
+        </div>
+      </div>
+
       {activeTab === "send" ? (
         /* TAB 1: SEND NOTIFICATION */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
-              Manual Push Dispatch Form
-            </h2>
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-amber-500" />
+                Manual Push Dispatch Form
+              </h2>
+            </div>
+
+            {/* Quick Templates Bar */}
+            <div className="flex items-center gap-2 mb-5 overflow-x-auto pb-1 text-xs border-b border-slate-100 pb-3">
+              <span className="font-bold text-slate-500 whitespace-nowrap">Quick Presets:</span>
+              <button
+                type="button"
+                onClick={loadAppUpdateTemplate}
+                className="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold border border-blue-200 transition-colors whitespace-nowrap flex items-center gap-1"
+              >
+                🚀 App Update (v1.3.1 / v1.1.1)
+              </button>
+              <button
+                type="button"
+                onClick={loadFlashSaleTemplate}
+                className="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold border border-amber-200 transition-colors whitespace-nowrap flex items-center gap-1"
+              >
+                ⚡ 20% Off Tiles
+              </button>
+            </div>
 
             <form onSubmit={handleSendPush} className="space-y-5">
               {/* Target Selector */}
@@ -182,7 +311,23 @@ export default function AdminNotificationsPage() {
                 <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
                   Recipient Audience
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTarget("all")}
+                    className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
+                      target === "all"
+                        ? "border-primary bg-primary/5 text-primary ring-1 ring-primary"
+                        : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1">
+                      <Users className="w-4 h-4" />
+                      <Store className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-bold">Everyone (All Apps)</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => setTarget("all_users")}
@@ -357,6 +502,37 @@ export default function AdminNotificationsPage() {
                 </div>
               </div>
 
+              {/* Action Button & Countdown Options */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
+                    Action CTA Button (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={ctaLabel}
+                    onChange={(e) => setCtaLabel(e.target.value)}
+                    placeholder="e.g. Shop Now, Update Now, Claim Deal"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
+                    Countdown Timer (Minutes, Optional)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1440"
+                    value={countdownMinutes}
+                    onChange={(e) => setCountdownMinutes(e.target.value)}
+                    placeholder="e.g. 15, 60 (native chronometer)"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
               {/* Submit Button */}
               <button
                 type="submit"
@@ -378,33 +554,102 @@ export default function AdminNotificationsPage() {
             </form>
           </div>
 
-          {/* Right Preview Card */}
+          {/* Right Preview Card - Standard Android Amazon/Flipkart/Uber Style */}
           <div className="space-y-4">
-            <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                Device Lock-Screen Preview
-              </h3>
-              <div className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/60 space-y-2">
-                <div className="flex items-center justify-between">
+            <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-sm border border-slate-800">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  Android Native Notification (Amazon / Flipkart Style)
+                </h3>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                  NotificationCompat
+                </span>
+              </div>
+
+              {/* Standard Android Notification Card */}
+              <div className="bg-slate-800/90 rounded-2xl p-4 border border-slate-700/80 shadow-md space-y-3">
+                {/* 1. Header: Small Monochrome Icon + App Name + Subtext + Time */}
+                <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-md bg-primary flex items-center justify-center text-[10px] font-black">
-                      IH
+                    <div
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-white"
+                      style={{ backgroundColor: target.includes("vendor") ? "#F26522" : "#003478" }}
+                    >
+                      <Bell className="w-2.5 h-2.5" />
                     </div>
-                    <span className="text-xs font-semibold text-slate-300">IntriHub</span>
+                    <span className="font-semibold text-slate-200">
+                      {target.includes("vendor") ? "IntriHub Business" : "IntriHub"}
+                    </span>
+                    <span className="text-slate-400">• now</span>
                   </div>
-                  <span className="text-[10px] text-slate-400">now</span>
+
+                  {countdownMinutes && Number(countdownMinutes) > 0 && (
+                    <span className="text-[11px] font-mono text-amber-400 bg-amber-950/70 px-2 py-0.5 rounded-md border border-amber-800/60 flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-amber-400" />
+                      {countdownMinutes}:00
+                    </span>
+                  )}
                 </div>
-                <p className="text-sm font-bold text-white leading-tight">
-                  {title.trim() || "Notification Title Preview"}
-                </p>
-                <p className="text-xs text-slate-300 line-clamp-3">
-                  {body.trim() || "Your message body text will appear here on customer and vendor lock-screens."}
-                </p>
+
+                {/* 2. Main Content Row: Text on Left, Full-Colour Large Square Logo on Right */}
+                <div className="flex items-start justify-between gap-3 pt-0.5">
+                  <div className="flex-1 space-y-1">
+                    <p className="text-sm font-bold text-white leading-snug">
+                      {title.trim() || "⚡ Flash Sale: 20% Off Ceramic Tiles Today!"}
+                    </p>
+                    <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+                      {body.trim() ||
+                        "Premium Vitrified Glazed Tiles at warehouse prices. Fast 60-min delivery across Bangalore."}
+                    </p>
+                  </div>
+
+                  {/* Bundled Square Large Logo (Full Colour, Not Tinted, Not Circular Cropped) */}
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/10 shrink-0 border border-slate-600/50 flex items-center justify-center p-0.5 shadow-sm">
+                    <img
+                      src="/logo/intri-icon.png"
+                      alt="IntriHub Logo"
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Optional Expanded BigPictureStyle High-Res Banner */}
                 {imageUrl && (
-                  <div className="mt-2 rounded-lg overflow-hidden h-28 bg-slate-700/50">
-                    <img src={imageUrl} alt="banner" className="w-full h-full object-cover" />
+                  <div className="rounded-xl overflow-hidden border border-slate-700/70 max-h-48 bg-slate-900/60">
+                    <img
+                      src={imageUrl}
+                      alt="Banner Preview"
+                      className="w-full h-full object-cover max-h-48"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                    />
                   </div>
                 )}
+
+                {/* 4. Optional Native Action Button (CTA) */}
+                {(ctaLabel.trim() || type === "ACCOUNT_UPDATE") && (
+                  <div className="pt-1 flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700/80 text-white border border-slate-600 hover:bg-slate-700 shadow-sm"
+                    >
+                      <span>{ctaLabel.trim() || "Update Now"}</span>
+                      <ExternalLink className="w-3 h-3 text-slate-400" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>Renders natively via NotificationCompat.Builder</span>
+                <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" /> Standard OEM Safe
+                </span>
               </div>
             </div>
 

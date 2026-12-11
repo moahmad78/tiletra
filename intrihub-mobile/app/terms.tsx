@@ -8,6 +8,7 @@ import {
   Platform,
   StatusBar,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ArrowLeft, FileText, ShieldCheck, Users, AlertTriangle, Scale, Ban, Building2 } from "lucide-react-native";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
@@ -22,11 +23,17 @@ import {
 
 export default function TermsOfUseScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => router.back()}

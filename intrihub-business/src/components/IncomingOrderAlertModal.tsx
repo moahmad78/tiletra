@@ -16,7 +16,7 @@ import { Bell, X, Package, Clock } from "lucide-react-native";
 import { WebView } from "react-native-webview";
 import { useOrderAlertStore } from "../store/orderAlertStore";
 import { updateVendorOrderStatus, rejectVendorOrder } from "../api/vendor";
-import { dismissOrderAlarm } from "../utils/orderAlarm";
+import { dismissOrderAlarm, startNativeOrderAlarm, stopNativeOrderAlarm } from "../utils/orderAlarm";
 import { socketService } from "../store/socketStore";
 import { apiClient } from "../api/client";
 import RotatingOrderItemImage from "./RotatingOrderItemImage";
@@ -32,15 +32,26 @@ export default function IncomingOrderAlertModal() {
   const countdownIntervalRef = useRef<any>(null);
   const webAudioRef = useRef<any>(null);
 
-  // 1. Countdown timer effect (10 min acceptance SLA)
+  // 1. Countdown timer effect (10 min acceptance SLA, synced to createdAt when available)
   useEffect(() => {
     if (isOpen && alert) {
-      setCountdownSeconds(600);
+      let initialSeconds = 600;
+      if (alert.createdAt) {
+        const createdMs = new Date(alert.createdAt).getTime();
+        if (!Number.isNaN(createdMs)) {
+          const elapsedSec = Math.floor((Date.now() - createdMs) / 1000);
+          if (elapsedSec > 0 && elapsedSec < 600) {
+            initialSeconds = Math.max(15, 600 - elapsedSec);
+          }
+        }
+      }
+      setCountdownSeconds(initialSeconds);
       countdownIntervalRef.current = setInterval(() => {
         setCountdownSeconds((prev) => {
           if (prev <= 1) {
             clearInterval(countdownIntervalRef.current);
             stopRinging();
+            stopNativeOrderAlarm();
             dismissOrderAlarm();
             closeAlert();
             return 0;
@@ -113,14 +124,19 @@ export default function IncomingOrderAlertModal() {
         ])
       ).start();
 
+      if (Platform.OS !== "web" && (isRinging || alert?.requiresManualApproval !== false)) {
+        startNativeOrderAlarm();
+      }
+
       const triggerHaptic = () => {
         try {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         } catch {}
       };
       triggerHaptic();
-      ringingIntervalRef.current = setInterval(triggerHaptic, 1500);
+      ringingIntervalRef.current = setInterval(triggerHaptic, 3500);
     } else {
+      stopNativeOrderAlarm();
       if (webAudioRef.current) {
         try {
           webAudioRef.current.pause();
@@ -131,6 +147,7 @@ export default function IncomingOrderAlertModal() {
     }
 
     return () => {
+      stopNativeOrderAlarm();
       if (ringingIntervalRef.current) {
         clearInterval(ringingIntervalRef.current);
         ringingIntervalRef.current = null;
@@ -330,20 +347,27 @@ export default function IncomingOrderAlertModal() {
           {/* Soft Cream Order Details Box */}
           <View style={styles.orderInfoBox}>
             <RotatingOrderItemImage
-              images={(alert as any).images || ((alert as any).itemImages || ((alert as any).image ? [(alert as any).image] : []))}
-              fallbackImage={(alert as any).image}
-              size={54}
-              borderRadius={10}
+              images={alert.images || (alert.image ? [alert.image] : [])}
+              fallbackImage={alert.image}
+              size={64}
+              borderRadius={12}
             />
             <View style={styles.boxTextContent}>
               <Text style={styles.boxItemsPrice} numberOfLines={1}>
-                {alert.itemsCount || 12} items • ₹{(alert.totalAmount || 4850).toLocaleString("en-IN")}
+                {Number(alert.itemsCount || 1)}{" "}
+                {Number(alert.itemsCount || 1) === 1 ? "item" : "items"} • ₹
+                {Number(alert.totalAmount || 0).toLocaleString("en-IN")}
               </Text>
+              {alert.itemName ? (
+                <Text style={styles.boxCustomerName} numberOfLines={1}>
+                  {alert.itemName}
+                </Text>
+              ) : null}
               <Text style={styles.boxCustomerName} numberOfLines={1}>
-                {alert.customerName || "Amit Verma"}
+                {alert.customerName || "Customer"}
               </Text>
               <Text style={styles.boxCustomerAddress} numberOfLines={1}>
-                {alert.warning || "HSR Layout, Bangalore"}
+                {alert.warning || "Tap Accept Order before timer expires"}
               </Text>
             </View>
           </View>

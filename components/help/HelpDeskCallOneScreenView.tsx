@@ -132,18 +132,10 @@ export default function HelpDeskCallOneScreenView({
   }
 
   // Tracking link helper
-  const courier = (order.courierName || "").toLowerCase();
   const trackingNumber = order.trackingNumber || "";
-  let trackingUrl = null;
-  if (trackingNumber) {
-    if (courier.includes("delhivery")) {
-      trackingUrl = `https://www.delhivery.com/track/package/${trackingNumber}`;
-    } else if (courier.includes("bluedart")) {
-      trackingUrl = `https://www.bluedart.com/tracking`;
-    } else if (courier.includes("shadowfax")) {
-      trackingUrl = `https://tracker.shadowfax.in/#/track?orderId=${trackingNumber}`;
-    }
-  }
+  const trackingUrl = trackingNumber
+    ? `https://www.delhivery.com/track/package/${trackingNumber}`
+    : null;
 
   // Other orders from this customer
   const otherOrders = allCustomerOrders.filter((o) => o.id !== order.id);

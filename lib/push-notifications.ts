@@ -46,7 +46,8 @@ export function resolveTokenAppType(tokenRecord: {
   appType?: string | null;
   role?: string | null;
   appVersion?: string | null;
-}): "user" | "business" {
+}): "user" | "business" | "user_qa" {
+  if (tokenRecord.appType === "user_qa") return "user_qa";
   if (tokenRecord.appType === "business") return "business";
   if (tokenRecord.appType === "user") return "user";
   const version = (tokenRecord.appVersion || "").trim();
@@ -69,6 +70,7 @@ export function isTokenActive(tokenRecord: { lastSeenAt?: Date | string | null }
 // Queue for asynchronous Expo receipt checks
 interface PendingReceipt {
   ticketId: string;
+  token: string;
   tokenSuffix: string;
   userId?: string;
   enqueuedAt: number;
@@ -141,7 +143,15 @@ export async function checkPendingExpoReceipts(): Promise<void> {
             "🚨 [Expo Push FATAL] MismatchSenderId: Project FCM credentials do not match google-services.json!"
           );
         } else if (errType === "DeviceNotRegistered") {
-          console.warn(`[Expo Push] DeviceNotRegistered for token ending in ...${item.tokenSuffix}. Cleaning up.`);
+          console.warn(`[Expo Push] DeviceNotRegistered for token ending in ...${item.tokenSuffix}. Deactivating exact token.`);
+          if (item.token) {
+            await prisma.deviceToken
+              .updateMany({
+                where: { token: item.token, isActive: true },
+                data: { isActive: false },
+              })
+              .catch((err: any) => console.warn("[Expo Push] Failed to deactivate dead token:", err));
+          }
         }
       } else if (receipt.status === "ok") {
         console.log(`[Expo Push Receipt OK] ticketId=${item.ticketId} token=...${item.tokenSuffix}`);
@@ -232,6 +242,7 @@ export async function sendExpoPushNotification(payload: ExpoPushPayload): Promis
           if (ticket.id && pendingReceiptsQueue.length < MAX_RECEIPTS_QUEUE) {
             pendingReceiptsQueue.push({
               ticketId: ticket.id,
+              token: targetToken,
               tokenSuffix,
               userId: payload.userId,
               enqueuedAt: Date.now(),
@@ -382,6 +393,7 @@ export async function notifyAdminPush(params: {
       where: {
         role: { in: ["admin", "superadmin", "cpo"] },
         isActive: true,
+        appType: { not: "user_qa" },
       },
       select: { token: true, userId: true },
     });
@@ -459,104 +471,38 @@ export async function notifyVendorPush(params: {
       }
     }
 
-    // 2. Fetch registered tokens for vendor (Primary: DeviceToken with appType: 'business' & active)
-    const deviceTokens = await prisma.deviceToken.findMany({
-      where: {
-        userId: targetUserId,
-        platform: { not: "ios_voip" },
+    // 2. Delegate to unified notification service (pure data-only *_ring_v2 / new_order_ring_v3 + item image + Inbox)
+    const { notify } = await import("@/lib/notifications/service");
+    const resolvedOrderId = params.orderId || params.data?.orderId;
+    const notifType = params.isAutoAccepted ? "ORDER_AUTO_ACCEPTED" : "ORDER_NEW";
+
+    await notify({
+      type: notifType as any,
+      userId: targetUserId,
+      vendorId: targetVendorId,
+      orderId: resolvedOrderId ? String(resolvedOrderId) : undefined,
+      title: params.title,
+      body: params.body,
+      deepLink: `intrihub-biz://order/${resolvedOrderId || ""}`,
+      ignoreQuietHours: true,
+      ignoreFrequencyCap: true,
+      targetAppType: "business",
+      data: {
+        ...(params.data || {}),
+        type: params.isAutoAccepted
+          ? "ORDER_AUTO_ACCEPTED"
+          : params.requiresManualApproval
+          ? "PENDING_VENDOR_APPROVAL"
+          : params.data?.type || "ORDER_NEW",
+        orderId: resolvedOrderId,
+        isNewOrder: params.isNewOrder ?? true,
+        isAutoAccepted: params.isAutoAccepted,
+        requiresManualApproval: params.requiresManualApproval,
+        totalAmount: params.totalAmount,
+        amount: params.totalAmount ?? params.data?.amount,
+        screen: "/(vendor)/orders",
       },
-      select: { token: true, role: true, appVersion: true, lastSeenAt: true },
     });
-
-    // Filter strictly for business appType and non-stale (<60 days)
-    const activeBusinessTokens = deviceTokens.filter((r: any) => {
-      const isBiz = resolveTokenAppType(r) === "business";
-      const active = isTokenActive(r);
-      return isBiz && active;
-    });
-
-    let rawTokens: string[] = activeBusinessTokens.map((r: { token: string }) => r.token);
-
-    // Fallback migration read: If no active business tokens found in DeviceToken, check legacy tables
-    if (rawTokens.length === 0) {
-      const [mobilePushTokens, userRecord] = await Promise.all([
-        (prisma as any).mobilePushToken.findMany({
-          where: { userId: targetUserId },
-          select: { token: true },
-        }),
-        (prisma as any).user.findUnique({
-          where: { id: targetUserId },
-          select: { pushToken: true },
-        }),
-      ]);
-      rawTokens = [
-        ...(userRecord?.pushToken ? [userRecord.pushToken] : []),
-        ...mobilePushTokens.map((r: { token: string }) => r.token),
-      ];
-    }
-
-    const tokens = Array.from(new Set(rawTokens)).filter(
-      (t) => typeof t === "string" && (t.startsWith("ExponentPushToken[") || t.startsWith("ExpoPushToken["))
-    );
-
-    if (tokens.length > 0) {
-      const isLoudRing =
-        (params.isNewOrder && !params.isAutoAccepted) || params.requiresManualApproval;
-      const sound = isLoudRing ? "ring.mp3" : "default";
-      const channelId = isLoudRing
-        ? "new_order_ring_v1"
-        : params.isAutoAccepted
-        ? "default_chime_v1"
-        : params.data?.channelId || "orders_high_importance";
-
-      await sendExpoPushNotification({
-        to: tokens,
-        userId: targetUserId,
-        title: params.title,
-        body: params.body,
-        sound,
-        priority: "high",
-        channelId,
-        data: {
-          ...params.data,
-          type: params.isAutoAccepted
-            ? "ORDER_AUTO_ACCEPTED"
-            : params.requiresManualApproval
-            ? "PENDING_VENDOR_APPROVAL"
-            : params.data?.type || "ORDER_NEW",
-          orderId: params.orderId || params.data?.orderId,
-          isNewOrder: params.isNewOrder ?? true,
-          isAutoAccepted: params.isAutoAccepted,
-          requiresManualApproval: params.requiresManualApproval,
-          channelId,
-          sound,
-          screen: "/(vendor)/orders",
-          deepLink: `intrihub-biz://order/${params.orderId || params.data?.orderId || ""}`,
-        },
-      });
-
-      // Audit tracking in NotificationLog
-      try {
-        await prisma.notificationLog.create({
-          data: {
-            userId: targetUserId,
-            recipient: tokens[0],
-            type: params.isAutoAccepted ? "ORDER_AUTO_ACCEPTED" : "ORDER_NEW",
-            platform: tokens.length > 1 ? "multiple" : "android",
-            status: "sent",
-            payload: {
-              title: params.title,
-              body: params.body,
-              channelId,
-              sound,
-              orderId: params.orderId || params.data?.orderId,
-            },
-          },
-        });
-      } catch (logErr) {
-        console.warn("[notifyVendorPush] Failed to write NotificationLog:", logErr);
-      }
-    }
   } catch (e) {
     console.error("notifyVendorPush error:", e);
   }
@@ -581,8 +527,8 @@ export async function sendPushToUser(
 
     // 1. Fetch customer tokens (Primary: DeviceToken with appType: 'user' & active)
     const deviceTokens = await prisma.deviceToken.findMany({
-      where: { userId },
-      select: { token: true, role: true, appVersion: true, lastSeenAt: true },
+      where: { userId, isActive: true },
+      select: { token: true, role: true, appType: true, appVersion: true, lastSeenAt: true },
     });
 
     // Filter strictly for customer user appType and non-stale (<60 days)
@@ -780,36 +726,72 @@ export async function sendCustomerOrderStatusPush(
     ? template.getBody({ orderId, totalFormatted, courierInfo, trackingInfo })
     : `Status update on order #${orderId}`;
 
-  const channelId =
-    status === "CONFIRMED" || status === "DELIVERED"
-      ? "user_success_v1"
-      : status === "DISPATCHED"
-      ? "user_arrival_v1"
-      : "default_v1";
-
   const catalogType =
     status === "CONFIRMED"
-      ? "ORDER_PLACED"
+      ? "ORDER_ACCEPTED"
       : status === "PACKED"
       ? "ORDER_PACKED"
       : status === "DISPATCHED"
       ? "ORDER_DISPATCHED"
       : "ORDER_DELIVERED";
 
-  await sendPushToUser(userId, {
+  const { notify } = await import("@/lib/notifications/service");
+  await notify({
+    type: catalogType as any,
+    userId,
+    orderId,
     title,
     body,
-    sound: "default",
-    channelId,
-    priority: "high",
+    deepLink: `intrihub://order/${orderId}`,
+    ignoreQuietHours: true,
+    ignoreFrequencyCap: true,
+    targetAppType: "user",
     data: {
       orderId,
       status,
       type: catalogType,
       screen: `/order/${orderId}`,
-      deepLink: `intrihub://order/${orderId}`,
     },
   });
+
+  // Also send transactional email for CONFIRMED, DISPATCHED (with tracking), and DELIVERED
+  if (status === "CONFIRMED" || status === "DISPATCHED" || status === "DELIVERED") {
+    try {
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        select: {
+          customerEmail: true,
+          customerName: true,
+          total: true,
+          courierName: true,
+          trackingNumber: true,
+          estimatedDelivery: true,
+          items: {
+            select: { productName: true, boxQuantity: true, totalPrice: true },
+            take: 5,
+          },
+        },
+      });
+      const recipient = order?.customerEmail?.trim();
+      if (recipient && recipient.includes("@") && !recipient.endsWith(".local")) {
+        const { renderOrderStatusEmailHtml } = await import("@/lib/email-templates");
+        const { deliverEmail } = await import("@/lib/mail");
+        const { subject, html } = renderOrderStatusEmailHtml({
+          orderId,
+          stage: status,
+          customerName: order?.customerName,
+          total: extra?.total ?? order?.total,
+          courierName: extra?.courierName ?? order?.courierName,
+          trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
+          estimatedDelivery: order?.estimatedDelivery,
+          items: order?.items,
+        });
+        await deliverEmail({ to: recipient, subject, html });
+      }
+    } catch (emailErr) {
+      console.warn("[sendCustomerOrderStatusPush] Order email send skipped/failed:", emailErr);
+    }
+  }
 }
 
 /**

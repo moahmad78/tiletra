@@ -97,15 +97,15 @@ export default function OrderTrackingModal({
             {order.trackingNumber && (
               <div className="pt-1 flex items-center justify-between text-xs text-white/90 flex-wrap gap-2">
                 <p className="text-white/70">
-                  Courier: <strong>{order.courierName || "Shiprocket Partner"}</strong> · AWB: <strong>{order.trackingNumber}</strong>
+                  Courier: <strong>{order.courierName || "Delhivery"}</strong> · AWB: <strong>{order.trackingNumber}</strong>
                 </p>
                 <a
-                  href={`https://shiprocket.co/tracking/${order.trackingNumber}`}
+                  href={`https://www.delhivery.com/track/package/${order.trackingNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
+                  className="px-2 py-0.5 rounded bg-red-500 hover:bg-red-400 text-white font-bold text-[10px] inline-flex items-center gap-1 transition-colors"
                 >
-                  <span>Live Courier Tracking</span>
+                  <span>🚚 Live Delhivery Tracking</span>
                   <ExternalLink size={10} />
                 </a>
               </div>

@@ -14,6 +14,8 @@ import {
 import { useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import {
   Building2,
   TrendingUp,
@@ -27,23 +29,56 @@ import {
   ArrowUpRight,
   Bell,
 } from "lucide-react-native";
-import { fetchVendorDashboard, updateVendorStatus } from "../../src/api/vendor";
+import {
+  fetchVendorDashboard,
+  fetchVendorOrders,
+  rejectVendorOrder,
+  updateVendorOrderStatus,
+  updateVendorStatus,
+} from "../../src/api/vendor";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { useTranslation } from "../../src/store/i18nStore";
 import { useNotificationStore } from "../../src/store/notificationStore";
+import { socketService } from "../../src/store/socketStore";
+import { getNewOrderBadge, isNewOrderForVendor } from "../../src/utils/orderStatus";
 
 export default function VendorDashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
+  const [busySplitId, setBusySplitId] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ["vendor-dashboard"],
     queryFn: fetchVendorDashboard,
   });
 
-  const { unreadCount, shakeNonce, initNotifications } = useNotificationStore();
+  const {
+    data: ordersData,
+    refetch: refetchOrders,
+    isRefetching: isRefetchingOrders,
+  } = useQuery({
+    queryKey: ["vendor-orders", "all"],
+    queryFn: () => fetchVendorOrders("all"),
+  });
+
+  useEffect(() => {
+    const unsubNew = socketService.subscribe("new-order", () => {
+      refetch();
+      refetchOrders();
+    });
+    const unsubStatus = socketService.subscribe("order-status-updated", () => {
+      refetch();
+      refetchOrders();
+    });
+    return () => {
+      unsubNew();
+      unsubStatus();
+    };
+  }, [refetch, refetchOrders]);
+
+  const { unreadCount, shakeNonce, initNotifications, syncFromServer } = useNotificationStore();
   const shakeAnim = useRef(new Animated.Value(0)).current;
 
   const triggerBellShake = useCallback(() => {
@@ -60,8 +95,10 @@ export default function VendorDashboardScreen() {
   }, [shakeAnim]);
 
   useEffect(() => {
-    initNotifications();
-  }, [initNotifications]);
+    initNotifications().then(() => {
+      syncFromServer();
+    });
+  }, [initNotifications, syncFromServer]);
 
   // Shake the bell whenever a new notification arrives
   useEffect(() => {
@@ -70,15 +107,19 @@ export default function VendorDashboardScreen() {
     }
   }, [shakeNonce, triggerBellShake]);
 
-  // Initial bell ringing animation if unread alerts are pending
+  // Periodic shake burst while unread alerts are pending (draws vendor attention)
   useEffect(() => {
-    if (unreadCount > 0) {
-      const timer = setTimeout(() => {
-        triggerBellShake();
-      }, 700);
-      return () => clearTimeout(timer);
+    if (unreadCount <= 0) {
+      shakeAnim.setValue(0);
+      return;
     }
-  }, []);
+    triggerBellShake();
+    const interval = setInterval(triggerBellShake, 3500);
+    return () => {
+      clearInterval(interval);
+      shakeAnim.setValue(0);
+    };
+  }, [unreadCount, triggerBellShake, shakeAnim]);
 
   // Periodic subtle jiggle if vendor has unread alerts
   useEffect(() => {
@@ -98,6 +139,57 @@ export default function VendorDashboardScreen() {
   const stats = data?.stats;
   const vendor = data?.vendor;
   const recentOrders = data?.recentOrders || [];
+  const allOrders = ordersData?.orders || [];
+  const newOrders = allOrders.filter((o) => isNewOrderForVendor(o.fulfillmentStatus));
+
+  const quickActionMutation = useMutation({
+    mutationFn: ({ splitId, status }: { splitId: string; status: string }) =>
+      updateVendorOrderStatus(splitId, status),
+    onMutate: ({ splitId }) => setBusySplitId(splitId),
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
+      Alert.alert(
+        vars.status === "confirmed" ? "Order Accepted" : "Order Marked Ready",
+        vars.status === "confirmed"
+          ? "Order accepted! Please pack items and mark Ready for Pickup."
+          : "Order marked ready for pickup."
+      );
+    },
+    onError: (err: any) => {
+      Alert.alert("Error", err?.message || "Failed to update order status");
+    },
+    onSettled: () => setBusySplitId(null),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (splitId: string) => rejectVendorOrder(splitId, "vendor_declined"),
+    onMutate: (splitId) => setBusySplitId(splitId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
+      Alert.alert("Order Rejected", "The order has been rejected.");
+    },
+    onError: (err: any) => {
+      Alert.alert("Error", err?.message || "Failed to reject order");
+    },
+    onSettled: () => setBusySplitId(null),
+  });
+
+  const handleRejectNewOrder = (splitId: string, orderId: string) => {
+    Alert.alert(
+      "Reject Order?",
+      `Are you sure you want to reject Order #${orderId}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Reject",
+          style: "destructive",
+          onPress: () => rejectMutation.mutate(splitId),
+        },
+      ]
+    );
+  };
 
   const statusMutation = useMutation({
     mutationFn: (newOnline: boolean) => updateVendorStatus({ isOnline: newOnline }),
@@ -143,12 +235,19 @@ export default function VendorDashboardScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Top App Bar */}
-      <View style={styles.topBar}>
+      <ExpoStatusBar style="dark" />
+      {/* Top App Bar (White Gradient matching User App so logo is crystal clear) */}
+      <LinearGradient
+        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#DCE6F2"]}
+        locations={[0, 0.55, 0.82, 1.0]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.topBar}
+      >
         {vendor?.logo ? (
           <Image
             source={{ uri: vendor.logo }}
-            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: "#E2E8F0" }}
+            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: "#CBD5E1" }}
             contentFit="cover"
           />
         ) : (
@@ -168,21 +267,22 @@ export default function VendorDashboardScreen() {
             style={[
               styles.topBarTogglePill,
               {
-                backgroundColor: isOnline ? "rgba(22, 163, 74, 0.22)" : "rgba(220, 38, 38, 0.22)",
-                borderColor: isOnline ? "#4ADE80" : "#F87171",
+                backgroundColor: isOnline ? "#ECFDF5" : "#FEF2F2",
+                borderColor: isOnline ? "#86EFAC" : "#FCA5A5",
               },
             ]}
           >
             <View
               style={[
                 styles.topBarToggleDot,
-                { backgroundColor: isOnline ? "#22C55E" : "#EF4444" },
+                { backgroundColor: isOnline ? "#16A34A" : "#DC2626" },
               ]}
             />
             <Text
               style={[
                 styles.topBarToggleText,
                 { color: isOnline ? "#86EFAC" : "#FCA5A5" },
+                { color: isOnline ? "#15803D" : "#B91C1C" },
               ]}
             >
               {isOnline ? "ONLINE" : "OFFLINE"}
@@ -191,9 +291,9 @@ export default function VendorDashboardScreen() {
               value={isOnline}
               onValueChange={handleToggleOnline}
               disabled={isUpdatingOnline}
-              trackColor={{ false: "#475569", true: "#16A34A" }}
-              thumbColor={isOnline ? "#FFFFFF" : "#E2E8F0"}
-              ios_backgroundColor="#475569"
+              trackColor={{ false: "#CBD5E1", true: "#16A34A" }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#CBD5E1"
               style={styles.topBarSwitch}
             />
           </View>
@@ -205,7 +305,7 @@ export default function VendorDashboardScreen() {
             activeOpacity={0.85}
           >
             <Animated.View style={{ transform: [{ rotate: bellRotation }] }}>
-              <Bell size={19} color="#FFFFFF" />
+              <Bell size={19} color={unreadCount > 0 ? COLORS.accentOrange : COLORS.primary} />
             </Animated.View>
             {unreadCount > 0 && (
               <View style={styles.notifBadge}>
@@ -216,25 +316,34 @@ export default function VendorDashboardScreen() {
             )}
           </TouchableOpacity>
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={COLORS.accentOrange} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching || isRefetchingOrders}
+            onRefresh={() => {
+              refetch();
+              refetchOrders();
+            }}
+            tintColor={COLORS.accentOrange}
+          />
+        }
         showsVerticalScrollIndicator={false}
       >
         {/* 4-Grid Operational Stats */}
         <View style={styles.statsGrid}>
           <TouchableOpacity
             style={styles.statBox}
-            onPress={() => router.push("/(vendor)/orders" as any)}
+            onPress={() => router.push("/(vendor)/orders?filter=new" as any)}
             activeOpacity={0.85}
           >
             <View style={[styles.statIconCircle, { backgroundColor: "rgba(245, 158, 11, 0.15)" }]}>
               <Clock size={20} color={COLORS.accentAmber} />
             </View>
             <Text style={styles.statNumber}>{stats?.pendingOrders || 0}</Text>
-            <Text style={styles.statTitle}>{t("orders.pending") || "Pending Orders"}</Text>
+            <Text style={styles.statTitle}>Active Orders</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -273,6 +382,107 @@ export default function VendorDashboardScreen() {
             <Text style={styles.statTitle}>{t("vendor.outOfStock") || "Low Stock Items"}</Text>
           </TouchableOpacity>
         </View>
+
+        {/* New Orders Section (Accept Pending & Newly Confirmed) */}
+        <View style={styles.sectionHeader}>
+          <View style={styles.newOrdersTitleRow}>
+            <Text style={styles.sectionTitle}>New Orders</Text>
+            <View
+              style={[
+                styles.newOrdersCountBadge,
+                { backgroundColor: newOrders.length > 0 ? "#EA580C" : "#94A3B8" },
+              ]}
+            >
+              <Text style={styles.newOrdersCountText}>{newOrders.length}</Text>
+            </View>
+          </View>
+          <TouchableOpacity onPress={() => router.push("/(vendor)/orders?filter=new" as any)}>
+            <Text style={styles.viewAllText}>View New</Text>
+          </TouchableOpacity>
+        </View>
+
+        {newOrders.length === 0 ? (
+          <View style={styles.newOrdersEmptyBanner}>
+            <CheckCircle2 size={18} color={COLORS.accentGreen} />
+            <Text style={styles.newOrdersEmptyText}>
+              No new or accept-pending orders right now
+            </Text>
+          </View>
+        ) : (
+          newOrders.slice(0, 5).map((order) => {
+            const badge = getNewOrderBadge(order.fulfillmentStatus);
+            const isBusy = busySplitId === order.splitId;
+            return (
+              <TouchableOpacity
+                key={`new-${order.splitId}`}
+                style={[styles.orderCard, styles.newOrderCardAccent]}
+                onPress={() =>
+                  router.push({
+                    pathname: "/(vendor)/order/[id]",
+                    params: { id: order.splitId },
+                  } as any)
+                }
+                activeOpacity={0.85}
+              >
+                <View style={styles.orderCardHeader}>
+                  <View style={styles.orderCardHeaderLeft}>
+                    <Text style={styles.orderIdText} numberOfLines={1}>
+                      Order #{order.orderId}
+                    </Text>
+                    <Text style={styles.customerName} numberOfLines={1}>
+                      {order.customerName} • {order.itemsCount} item(s) • ₹
+                      {order.vendorPayoutAmount?.toLocaleString("en-IN")}
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.statusPill,
+                      { backgroundColor: badge.bg, borderColor: badge.border },
+                    ]}
+                  >
+                    <Text
+                      style={[styles.statusPillText, { color: badge.textColor }]}
+                      numberOfLines={1}
+                    >
+                      {badge.label}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.newOrderActionsRow}>
+                  {badge.needsAcceptance && (
+                    <TouchableOpacity
+                      style={styles.rejectQuickBtn}
+                      disabled={isBusy}
+                      onPress={() => handleRejectNewOrder(order.splitId, order.orderId)}
+                    >
+                      <Text style={styles.rejectQuickBtnText}>Reject</Text>
+                    </TouchableOpacity>
+                  )}
+                  <TouchableOpacity
+                    style={[
+                      styles.acceptQuickBtn,
+                      { backgroundColor: badge.needsAcceptance ? "#EA580C" : COLORS.accentBlue },
+                    ]}
+                    disabled={isBusy}
+                    onPress={() =>
+                      quickActionMutation.mutate({
+                        splitId: order.splitId,
+                        status: badge.nextStatus,
+                      })
+                    }
+                  >
+                    {isBusy ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <Text style={styles.acceptQuickBtnText}>{badge.actionLabel}</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        )}
 
         {/* Recent Orders Section */}
         <View style={styles.sectionHeader}>
@@ -338,7 +548,7 @@ export default function VendorDashboardScreen() {
           ))
         )}
       </ScrollView>
-    </View>
+    </View >
   );
 }
 
@@ -436,27 +646,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
     paddingTop: 50,
-    paddingBottom: SPACING.lg,
+    paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
   },
   webLogoBadge: {
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    borderRadius: 7,
-    alignItems: "center",
+    backgroundColor: "transparent",
+    alignItems: "flex-start",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
   },
   webHeaderLogo: {
-    width: 114,
-    height: 33,
+    width: 128,
+    height: 36,
   },
   topBarTogglePill: {
     flexDirection: "row",
@@ -510,7 +713,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "rgba(255, 255, 255, 0.12)",
+    backgroundColor: "#EFF6FF",
+    borderWidth: 1,
+    borderColor: "#DBEAFE",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -741,6 +946,79 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "800",
     color: COLORS.accentOrange,
+  },
+  newOrdersTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  newOrdersCountBadge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  newOrdersCountText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  newOrdersEmptyBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#F0FDF4",
+    borderColor: "#BBF7D0",
+    borderWidth: 1,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm + 2,
+    marginBottom: SPACING.lg,
+  },
+  newOrdersEmptyText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#166534",
+    flex: 1,
+  },
+  newOrderCardAccent: {
+    borderColor: "#FDBA74",
+    borderLeftWidth: 4,
+    borderLeftColor: "#EA580C",
+  },
+  newOrderActionsRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: SPACING.sm,
+  },
+  rejectQuickBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    backgroundColor: "#FEF2F2",
+  },
+  rejectQuickBtnText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#DC2626",
+  },
+  acceptQuickBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+    minWidth: 112,
+    alignItems: "center",
+  },
+  acceptQuickBtnText: {
+    fontSize: 12,
+    fontWeight: "800",
+    color: "#FFFFFF",
   },
 
 });

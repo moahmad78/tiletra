@@ -4,7 +4,11 @@ import {
   getNotificationMeta,
 } from "./catalog";
 import { isKolkataQuietHours, getKolkataStartOfDay } from "@/lib/notification-service";
-import { toAbsoluteHttpsUrl } from "@/lib/push-notifications";
+import {
+  toAbsoluteHttpsUrl,
+  buildStandardPushPayload,
+  sendExpoPushNotification,
+} from "@/lib/push-notifications";
 import * as crypto from "crypto";
 
 const prisma = rawPrisma as any;
@@ -146,8 +150,9 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
   const expiresAt = new Date(Date.now() + ttl * 1000).toISOString();
   const notificationId = params.dedupeKey || `notif_${crypto.randomUUID()}`;
 
-  // 2. Preference & Quiet Hours Check (Orders always bypass; promos strictly checked)
-  if (targetUserId && meta.category === "promo") {
+  // 2. Preference & Quiet Hours Check (Orders always bypass; manual admin sends bypass; promos strictly checked)
+  const isManualAdmin = Boolean(params.sentByAdminId);
+  if (targetUserId && meta.category === "promo" && !isManualAdmin) {
     // A. User Preferences
     try {
       const pref = await prisma.notificationPreference.findUnique({
@@ -254,53 +259,35 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     }
   }
 
-  // 5. Construct standardized PRD v1 payload
-  const standardPayload = {
-    type: params.type,
-    notificationId,
-    orderId: data.orderId || data.id,
-    deepLink,
-    expiresAt,
-    v: 1,
-    ...data,
-  };
-
-  const resolvedImageUrl = toAbsoluteHttpsUrl(params.imageUrl);
-
-  const messages = validTokens.map((to) => ({
-    to,
+  // 5. Construct standardized payload using buildStandardPushPayload
+  const standardPush = buildStandardPushPayload({
+    to: validTokens,
     title,
     body,
+    imageUrl: params.imageUrl,
+    deepLink,
+    channelId: meta.channelId || "default_v1",
     sound: meta.sound || "default",
     priority: meta.priority || "high",
-    channelId: meta.channelId || "default_v1",
-    ttl,
+    expiresAt,
+    countdownEndsAt: Date.now() + ttl * 1000,
     data: {
-      ...standardPayload,
-      ...(resolvedImageUrl ? { imageUrl: resolvedImageUrl } : {}),
+      type: params.type,
+      notificationId,
+      orderId: data.orderId || data.id,
+      deepLink,
+      expiresAt,
+      v: 1,
+      ...data,
     },
-    ...(resolvedImageUrl ? { image: resolvedImageUrl, mutableContent: true } : {}),
-  }));
+    userId: targetUserId,
+    dataOnly: true,
+  });
 
-  // 6. Dispatch to Expo Push API in batches of 100
+  // 6. Dispatch via unified sendExpoPushNotification
   try {
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      "Accept-Encoding": "gzip, deflate",
-      "Content-Type": "application/json",
-    };
-    if (process.env.EXPO_ACCESS_TOKEN) {
-      headers["Authorization"] = `Bearer ${process.env.EXPO_ACCESS_TOKEN}`;
-    }
-
-    const res = await fetch("https://exp.host/--/api/v2/push/send", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(messages),
-      signal: AbortSignal.timeout(8000),
-    });
-
-    const responseData = await res.json().catch(() => ({}));
+    const expoResult = await sendExpoPushNotification(standardPush);
+    const responseData = expoResult.ticket || {};
 
     // Process tickets and enqueue for receipt verification
     if (responseData && responseData.data) {
@@ -338,8 +325,8 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     processExpoReceipts().catch(() => {});
 
     return {
-      success: res.ok,
-      status: res.ok ? "sent" : "failed",
+      success: expoResult.success,
+      status: expoResult.success ? "sent" : "failed",
       logId: logRecord?.id,
       tokensCount: validTokens.length,
       ticket: responseData,

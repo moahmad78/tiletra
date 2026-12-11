@@ -6,6 +6,12 @@ import { requireAdminAction } from "@/lib/admin-guard";
 import { validateDeliverySchedule } from "@/lib/delivery-slots";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { isWithinOperatingHours } from "@/lib/delivery/operating-hours";
+import { calcSellingPrice, DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT } from "@/lib/pricing";
+import {
+  buildOrderItemPricingSnapshot,
+  checkCouponMarginFloor,
+  getCategoryMarginPct,
+} from "@/lib/pricing-server";
 import Razorpay from "razorpay";
 import crypto from "crypto";
 
@@ -93,6 +99,7 @@ export async function createOrder(input: CreateOrderInput) {
     const order = await prisma.$transaction(async (tx) => {
       // 1. Recalculate Prices Server-Side & Perform Atomic Stock Verification / Decrement
       let calculatedSubtotal = 0;
+      let totalVendorRateForOrder = 0;
       const verifiedItems: Array<{
         productId: string;
         productName: string;
@@ -103,6 +110,12 @@ export async function createOrder(input: CreateOrderInput) {
         totalPrice: number;
         image: string;
         vendorId?: string | null;
+        vendorRate?: number | null;
+        sellingPrice?: number | null;
+        mrp?: number | null;
+        commissionAmount?: number | null;
+        marginPctApplied?: number | null;
+        pricingVersion?: number;
       }> = [];
 
       // Step A: Pre-check inventory across all items for Automatic Acceptance vs Manual Fallback
@@ -142,11 +155,30 @@ export async function createOrder(input: CreateOrderInput) {
         let itemImage = item.image || "";
 
         let itemVendorId: string | null = null;
+        let itemVendorRate: number | null = null;
+        let itemMrp: number | null = null;
+        let itemMarginPct = 10;
+        let itemPricingVersion = 1;
+        let itemCommissionAmount: number | null = null;
 
         if (item.variantId && item.variantId !== "default") {
           const variant = await tx.productVariant.findUnique({
             where: { id: item.variantId },
-            include: { product: { select: { name: true, id: true, images: true, vendorId: true } } },
+            include: {
+              product: {
+                select: {
+                  name: true,
+                  id: true,
+                  images: true,
+                  vendorId: true,
+                  vendorRate: true,
+                  sellingPrice: true,
+                  mrp: true,
+                  categoryId: true,
+                  categorySlug: true,
+                },
+              },
+            },
           });
 
           if (variant) {
@@ -155,10 +187,37 @@ export async function createOrder(input: CreateOrderInput) {
               item.productId = variant.product.id;
             }
 
-            // Server-derived price (cannot be manipulated by client)
-            pricePerBox =
-              Number((variant as any).price || variant.pricePerBox || 0) ||
-              (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : pricePerBox);
+            itemMarginPct = await getCategoryMarginPct(
+              tx,
+              variant.product?.categoryId,
+              variant.product?.categorySlug
+            );
+
+            const vRateNum = variant.vendorRate
+              ? Number(variant.vendorRate)
+              : variant.product?.vendorRate
+                ? Number(variant.product.vendorRate)
+                : 0;
+
+            if (vRateNum > 0) {
+              itemVendorRate = vRateNum;
+              itemMrp = variant.mrp ?? variant.product?.mrp ?? null;
+              pricePerBox = calcSellingPrice(vRateNum, itemMarginPct);
+              const snap = buildOrderItemPricingSnapshot({
+                vendorRate: vRateNum,
+                mrp: itemMrp ?? pricePerBox,
+                marginPct: itemMarginPct,
+                qty: boxQty,
+              });
+              itemCommissionAmount = snap.commissionAmount;
+              itemPricingVersion = 2;
+              totalVendorRateForOrder += vRateNum * boxQty;
+            } else {
+              // Legacy v1 fallback
+              pricePerBox =
+                Number((variant as any).price || variant.pricePerBox || 0) ||
+                (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : pricePerBox);
+            }
             if (variant.product?.name) productName = variant.product.name;
             variantDetails =
               (variant as any).variantName ||
@@ -195,11 +254,37 @@ export async function createOrder(input: CreateOrderInput) {
         } else if (item.productId) {
           const product = await tx.product.findUnique({
             where: { id: item.productId },
-            select: { name: true, pricePerSqft: true, vendorId: true },
+            select: {
+              name: true,
+              pricePerSqft: true,
+              vendorId: true,
+              vendorRate: true,
+              sellingPrice: true,
+              mrp: true,
+              categoryId: true,
+              categorySlug: true,
+            },
           });
           if (product) {
             itemVendorId = product.vendorId || null;
-            pricePerBox = product.pricePerSqft || pricePerBox;
+            itemMarginPct = await getCategoryMarginPct(tx, product.categoryId, product.categorySlug);
+            const pRateNum = product.vendorRate ? Number(product.vendorRate) : 0;
+            if (pRateNum > 0) {
+              itemVendorRate = pRateNum;
+              itemMrp = product.mrp ?? null;
+              pricePerBox = calcSellingPrice(pRateNum, itemMarginPct);
+              const snap = buildOrderItemPricingSnapshot({
+                vendorRate: pRateNum,
+                mrp: itemMrp ?? pricePerBox,
+                marginPct: itemMarginPct,
+                qty: boxQty,
+              });
+              itemCommissionAmount = snap.commissionAmount;
+              itemPricingVersion = 2;
+              totalVendorRateForOrder += pRateNum * boxQty;
+            } else {
+              pricePerBox = product.pricePerSqft || pricePerBox;
+            }
             productName = product.name;
           }
         }
@@ -217,6 +302,12 @@ export async function createOrder(input: CreateOrderInput) {
           totalPrice: itemTotal,
           image: itemImage,
           vendorId: itemVendorId,
+          vendorRate: itemVendorRate,
+          sellingPrice: pricePerBox,
+          mrp: itemMrp,
+          commissionAmount: itemCommissionAmount,
+          marginPctApplied: itemPricingVersion === 2 ? itemMarginPct : null,
+          pricingVersion: itemPricingVersion,
         });
       }
 
@@ -240,6 +331,25 @@ export async function createOrder(input: CreateOrderInput) {
               }
             } else {
               calculatedDiscount = coupon.value;
+            }
+
+            if (totalVendorRateForOrder > 0) {
+              const marginSettings = await tx.storeSettings.findUnique({
+                where: { id: "default-settings" },
+                select: { minMarginAfterCouponPct: true },
+              });
+              const minMarginAfterPct = marginSettings?.minMarginAfterCouponPct
+                ? Number(marginSettings.minMarginAfterCouponPct)
+                : DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT;
+              const couponCheck = checkCouponMarginFloor({
+                sellingPrice: calculatedSubtotal,
+                vendorRate: totalVendorRateForOrder,
+                couponDiscount: calculatedDiscount,
+                minMarginAfterCouponPct: minMarginAfterPct,
+              });
+              if (!couponCheck.allowed) {
+                throw new Error("Coupon cannot be applied because it exceeds platform margin floor.");
+              }
             }
 
             // Atomically increment coupon usage count
@@ -490,6 +600,11 @@ export async function createOrder(input: CreateOrderInput) {
           autoAccept: boolean;
           totalWeightKg: number;
           hasBulkyItem: boolean;
+          v2VendorPayoutSubtotal: number;
+          v2CommissionAmount: number;
+          v2MarginPctSum: number;
+          v2ItemCount: number;
+          hasV2Items: boolean;
         }
       >();
 
@@ -509,11 +624,23 @@ export async function createOrder(input: CreateOrderInput) {
             autoAccept: vInfo.autoAcceptOrders,
             totalWeightKg: 0,
             hasBulkyItem: false,
+            v2VendorPayoutSubtotal: 0,
+            v2CommissionAmount: 0,
+            v2MarginPctSum: 0,
+            v2ItemCount: 0,
+            hasV2Items: false,
           };
           const itemWeight = (vInfo.weightKg || 2.5) * (item.boxQuantity || 1);
           current.subtotal += item.totalPrice;
           current.totalWeightKg += itemWeight;
           if (vInfo.isBulky) current.hasBulkyItem = true;
+          if (item.pricingVersion === 2 && item.vendorRate) {
+            current.hasV2Items = true;
+            current.v2VendorPayoutSubtotal += item.vendorRate * item.boxQuantity;
+            current.v2CommissionAmount += item.commissionAmount || 0;
+            current.v2MarginPctSum += item.marginPctApplied || 10;
+            current.v2ItemCount += 1;
+          }
           vendorSubtotals.set(vInfo.vendorId, current);
         }
       }
@@ -687,6 +814,8 @@ export async function createOrder(input: CreateOrderInput) {
           confirmedAt: parentConfirmedAt,
           readyBy: parentReadyBy,
           cancelWindowExpiresAt: parentCancelWindowExpiresAt,
+          pricingExpiresAt: input.paymentMethod !== "COD" ? new Date(Date.now() + 15 * 60 * 1000) : null,
+          pricingVersion: verifiedItems.some((i) => i.pricingVersion === 2) ? 2 : 1,
           estimatedDelivery:
             finalIsScheduled && finalDeliverySlot ? `Scheduled: ${finalDeliverySlot}` : currentEstDelivery,
 
@@ -732,6 +861,12 @@ export async function createOrder(input: CreateOrderInput) {
               totalPrice: item.totalPrice,
               image: item.image || "",
               vendorId: item.vendorId || null,
+              vendorRate: item.vendorRate ?? null,
+              sellingPrice: item.sellingPrice ?? item.pricePerBox,
+              mrp: item.mrp ?? null,
+              commissionAmount: item.commissionAmount ?? null,
+              marginPctApplied: item.marginPctApplied ?? null,
+              pricingVersion: item.pricingVersion ?? 1,
             })),
           },
         },
@@ -798,9 +933,15 @@ export async function createOrder(input: CreateOrderInput) {
           initialVehicle = "3-wheeler";
         }
 
-        const effectiveCommissionRate = vData.commissionRate || 15;
-        const commissionAmount = Number(((vData.subtotal * effectiveCommissionRate) / 100).toFixed(2));
-        const vendorPayoutAmount = Number((vData.subtotal - commissionAmount).toFixed(2));
+        const isV2Split = vData.hasV2Items;
+        const avgMarginPct = isV2Split && vData.v2ItemCount > 0 ? Number((vData.v2MarginPctSum / vData.v2ItemCount).toFixed(2)) : null;
+        const effectiveCommissionRate = isV2Split && avgMarginPct ? avgMarginPct : (vData.commissionRate || 15);
+        const commissionAmount = isV2Split
+          ? Number(vData.v2CommissionAmount.toFixed(2))
+          : Number(((vData.subtotal * effectiveCommissionRate) / 100).toFixed(2));
+        const vendorPayoutAmount = isV2Split
+          ? Number(vData.v2VendorPayoutSubtotal.toFixed(2))
+          : Number((vData.subtotal - commissionAmount).toFixed(2));
 
         await tx.vendorOrderSplit.create({
           data: {
@@ -810,6 +951,9 @@ export async function createOrder(input: CreateOrderInput) {
             commissionRate: effectiveCommissionRate,
             commissionAmount: commissionAmount,
             vendorPayoutAmount: vendorPayoutAmount,
+            vendorPayoutSubtotal: isV2Split ? vendorPayoutAmount : null,
+            marginPctApplied: avgMarginPct,
+            pricingVersion: isV2Split ? 2 : 1,
             deliveryMethod: vData.deliveryMethod || "self",
             fulfillmentStatus: evalResult.status,
             paymentCollected: finalPaymentCollected,

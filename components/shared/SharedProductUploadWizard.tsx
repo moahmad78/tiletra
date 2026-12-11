@@ -49,6 +49,8 @@ import UnifiedVariantManager from "@/components/shared/UnifiedVariantManager";
 import ColorRadioSelector from "@/components/shared/ColorRadioSelector";
 import ProductWebsitePreviewModal from "@/components/shared/ProductWebsitePreviewModal";
 import { createProduct, checkDuplicateProduct } from "@/lib/actions/products";
+import { calcSellingPrice } from "@/lib/pricing";
+import VendorPricingFields from "@/components/vendor/VendorPricingFields";
 import { getCategories, createCustomCategory } from "@/lib/actions/categories";
 import { getVendorProfile, getActiveVendorsForSelection } from "@/lib/actions/vendor";
 import type { Category } from "@/lib/data/categories";
@@ -1711,6 +1713,7 @@ export default function SharedProductUploadWizard({
         unitOfSale,
         hasVariants: isMultiVariety || formattedVariants.length > 1,
         mrp: mrpNum > 0 ? mrpNum : null,
+        vendorRate: costNum > 0 ? costNum : null,
         costPrice: costNum > 0 ? costNum : null,
         tags: selectedTags,
         customBadgeText: customBadgeText.trim() || null,
@@ -2712,7 +2715,24 @@ export default function SharedProductUploadWizard({
             </h3>
 
             {/* 3-Tier Financial Pricing Grid: MRP, BUY Rate, SALE Rate */}
+            {!isAdminOrCpo ? (
+              <div className="mb-4">
+                <VendorPricingFields
+                  vendorRate={costPrice}
+                  mrp={mrp}
+                  unitLabel={unitOfSale || "unit"}
+                  onChangeVendorRate={(v) => {
+                    setCostPrice(v);
+                    const calc = calcSellingPrice(Number(v));
+                    if (calc > 0) setSellingPrice(String(calc));
+                  }}
+                  onChangeMrp={setMrp}
+                />
+              </div>
+            ) : null}
             <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+              {isAdminOrCpo && (
+                <>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700 flex items-center justify-between">
                   <span>1. MRP (Max Retail) ₹</span>
@@ -2770,6 +2790,8 @@ export default function SharedProductUploadWizard({
                   <span className="text-[10px] text-emerald-600 font-bold block">{discountPercent}% OFF MRP</span>
                 )}
               </div>
+                </>
+              )}
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">

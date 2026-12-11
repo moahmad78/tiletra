@@ -7,11 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
+  StatusBar,
   Linking,
   ActivityIndicator,
   AppState,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   Bell,
@@ -30,7 +32,13 @@ import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
 
 export default function NotificationSettingsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { isAuthenticated, user } = useAuthStore();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -112,7 +120,7 @@ export default function NotificationSettingsScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => router.back()}

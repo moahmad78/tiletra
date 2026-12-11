@@ -184,6 +184,7 @@
     "photoLabel": "Profile Photo"
   },
   "auth": {
+    "login": "Login",
     "loginTitle": "Login to Continue",
     "loginSubtitle": "Choose how you'd like to continue. Your orders and saved addresses will be linked to your account.",
     "enterPhone": "Enter Phone Number",
@@ -225,6 +226,7 @@
     "title": "Delivery Addresses",
     "addNew": "Add New Address",
     "editAddress": "Edit Address",
+    "selectDeliveryLocation": "Select Delivery Location",
     "flatHouse": "Flat / House / Building / Site No.",
     "streetArea": "Street / Area / Locality",
     "city": "City",

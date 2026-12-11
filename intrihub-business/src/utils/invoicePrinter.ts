@@ -33,12 +33,12 @@ export function generateOrderInvoiceHtml(order: any, customSettings?: any): stri
   const orderId = order?.orderNumber || order?.id?.slice(-8).toUpperCase() || "ORD-0000";
   const orderDate = order?.createdAt
     ? new Date(order.createdAt).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
     : new Date().toLocaleDateString("en-IN");
 
   const customerName = order?.deliveryName || order?.customerName || "Valued Customer";
@@ -140,8 +140,8 @@ export function generateOrderInvoiceHtml(order: any, customSettings?: any): stri
   const sigText = settings.invoiceSignatureText || "INTRIHUB";
   const sigTitle = settings.invoiceSignatureTitle || "Authorized Signatory";
   const digitalBadge = settings.invoiceDigitalBadge || "✔ Digitally Signed";
-  const termsText = settings.invoiceTermsNotes || "• Computer-generated tax invoice verified by IntriHub.\n• Every Material. Every Space. • www.intrihub.com";
-  const footerTagline = settings.invoiceFooterTagline || "Every Material. Every Space. • This is an official computer-generated tax invoice verified by IntriHub.";
+  const termsText = settings.invoiceTermsNotes || "• Computer-generated tax invoice verified by IntriHub Pvt Ltd.\n• Every Material. Every Space. • www.intrihub.com";
+  const footerTagline = settings.invoiceFooterTagline || "Every Material. Every Space. • This is an official computer-generated tax invoice verified by IntriHub Pvt Ltd.";
   const watermarkUrl = settings.invoiceWatermarkUrl || "https://www.intrihub.com/logo/intri-web-logo.png";
 
   const termsListHtml = termsText
@@ -152,11 +152,11 @@ export function generateOrderInvoiceHtml(order: any, customSettings?: any): stri
   const items = order?.items || [];
   const itemsRows = items.length > 0
     ? items
-        .map((item: any, idx: number) => {
-          const qty = item.boxQuantity || item.quantity || 1;
-          const price = item.pricePerBox || item.price || 0;
-          const lineTotal = item.totalPrice || qty * price;
-          return `
+      .map((item: any, idx: number) => {
+        const qty = item.boxQuantity || item.quantity || 1;
+        const price = item.pricePerBox || item.price || 0;
+        const lineTotal = item.totalPrice || qty * price;
+        return `
         <tr>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #475569; text-align: center;">${idx + 1}</td>
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #0f172a; font-weight: 600;">
@@ -168,8 +168,8 @@ export function generateOrderInvoiceHtml(order: any, customSettings?: any): stri
           <td style="padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #0f172a; font-weight: 700; text-align: right;">₹${lineTotal.toLocaleString("en-IN")}</td>
         </tr>
       `;
-        })
-        .join("")
+      })
+      .join("")
     : `
       <tr>
         <td colspan="5" style="padding: 16px; text-align: center; color: #64748b; font-size: 12px;">Standard Order Package</td>
@@ -391,7 +391,7 @@ export function generateOrderInvoiceHtml(order: any, customSettings?: any): stri
 
           <div style="margin-top: 16px; text-align: center; width: 170px; margin-left: auto;">
             <div class="signature-box">
-              <div style="font-family: cursive, sans-serif; font-size: 18px; color: #052a51; font-weight: bold;">${sigText}</div>
+              <img src="${settings.invoiceSignatureImageUrl || "https://www.intrihub.com/logo/intrihub-signature.png"}" alt="${sigText}" style="height: 38px; width: auto; max-width: 150px; object-fit: contain; display: block; margin: 0 auto;" />
               <div style="font-size: 9px; color: #16a34a; font-weight: 800; text-transform: uppercase; margin-top: 2px;">${digitalBadge}</div>
             </div>
             <div style="font-size: 10px; color: #475569; font-weight: 600; margin-top: 4px;">${sigTitle}</div>

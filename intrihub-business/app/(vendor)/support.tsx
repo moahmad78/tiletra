@@ -53,7 +53,7 @@ const VENDOR_FAQS: FAQItem[] = [
     icon: CreditCard,
     question: "How and when do I receive payment for delivered orders?",
     answer:
-      "Payouts are calculated after deducting the platform commission rate (e.g. 15%) and transferred directly to your registered bank account / UPI ID based on your settlement schedule (1, 3, or 7 days post-delivery).",
+      "Payouts are calculated from your exact item rate (Aapko milega) and transferred directly to your registered bank account / UPI ID based on your settlement schedule (1, 3, or 7 days post-delivery).",
   },
   {
     id: "2",
@@ -83,7 +83,7 @@ const VENDOR_FAQS: FAQItem[] = [
     id: "5",
     category: "GST & Invoices",
     icon: FileText,
-    question: "Where can I view monthly platform commission and GST invoices?",
+    question: "Where can I view monthly payout statements and GST invoices?",
     answer:
       "Digital tax invoices and payout statements are generated automatically for every settlement cycle and can be downloaded anytime from your Earnings statement or requested via our finance desk.",
   },

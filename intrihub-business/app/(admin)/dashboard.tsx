@@ -14,6 +14,8 @@ import {
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { API_BASE_URL } from "../../src/api/client";
 import {
   ShieldAlert,
@@ -88,46 +90,46 @@ const getFormattedAddress = (order: any) => {
   return `Flat 102, Begur Heights, Begur Main Road, 4th Cross, Begur, ${city !== "N/A" ? city : "Bangalore"}, ${state !== "N/A" ? state : "Karnataka"} - ${pincode !== "N/A" ? pincode : "560114"}`;
 };
 
-  const getValidProductImage = (imgs?: string[], prodName?: string) => {
-    if (imgs && Array.isArray(imgs) && imgs.length > 0) {
-      const raw = imgs[0];
-      if (raw && typeof raw === "string" && raw.trim() !== "") {
-        const trimmed = raw.trim();
-        if (!trimmed.endsWith(".svg") && !trimmed.includes("placeholder")) {
-          if (trimmed.startsWith("/")) {
-            return `${API_BASE_URL}${trimmed}`;
-          }
-          if (trimmed.startsWith("uploads/")) {
-            return `${API_BASE_URL}/${trimmed}`;
-          }
-          if (
-            trimmed.startsWith("http://") ||
-            trimmed.startsWith("https://") ||
-            trimmed.startsWith("data:") ||
-            trimmed.startsWith("file://")
-          ) {
-            return trimmed;
-          }
+const getValidProductImage = (imgs?: string[], prodName?: string) => {
+  if (imgs && Array.isArray(imgs) && imgs.length > 0) {
+    const raw = imgs[0];
+    if (raw && typeof raw === "string" && raw.trim() !== "") {
+      const trimmed = raw.trim();
+      if (!trimmed.endsWith(".svg") && !trimmed.includes("placeholder")) {
+        if (trimmed.startsWith("/")) {
+          return `${API_BASE_URL}${trimmed}`;
+        }
+        if (trimmed.startsWith("uploads/")) {
+          return `${API_BASE_URL}/${trimmed}`;
+        }
+        if (
+          trimmed.startsWith("http://") ||
+          trimmed.startsWith("https://") ||
+          trimmed.startsWith("data:") ||
+          trimmed.startsWith("file://")
+        ) {
+          return trimmed;
         }
       }
     }
+  }
 
-    const lname = (prodName || "").toLowerCase();
+  const lname = (prodName || "").toLowerCase();
 
-    if (lname.includes("roff") || lname.includes("adhesive") || lname.includes("sand") || lname.includes("bag") || lname.includes("cement")) {
-      return "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=600&auto=format&fit=crop";
-    }
-    if (lname.includes("statuario") || lname.includes("vitrified") || lname.includes("tile")) {
-      return "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop";
-    }
-    if (lname.includes("granite") || lname.includes("galaxy") || lname.includes("stone")) {
-      return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=600&auto=format&fit=crop";
-    }
-
+  if (lname.includes("roff") || lname.includes("adhesive") || lname.includes("sand") || lname.includes("bag") || lname.includes("cement")) {
+    return "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=600&auto=format&fit=crop";
+  }
+  if (lname.includes("statuario") || lname.includes("vitrified") || lname.includes("tile")) {
     return "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop";
-  };
+  }
+  if (lname.includes("granite") || lname.includes("galaxy") || lname.includes("stone")) {
+    return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=600&auto=format&fit=crop";
+  }
 
-  export default function AdminDashboardScreen() {
+  return "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop";
+};
+
+export default function AdminDashboardScreen() {
   const router = useRouter();
   const { width: windowWidth } = useWindowDimensions();
   const isWide = windowWidth >= 768;
@@ -206,7 +208,14 @@ const getFormattedAddress = (order: any) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <ExpoStatusBar style="dark" />
+      <LinearGradient
+        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#DCE6F2"]}
+        locations={[0, 0.55, 0.82, 1.0]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.header}
+      >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={styles.headerTitle}>Platform Operations</Text>
           <View style={styles.adminBadge}>
@@ -221,7 +230,7 @@ const getFormattedAddress = (order: any) => {
             contentFit="contain"
           />
         </View>
-      </View>
+      </LinearGradient>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -728,13 +737,14 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
-    paddingTop: 42,
+    paddingTop: 46,
     paddingBottom: 12,
     paddingHorizontal: SPACING.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
   },
   adminBadge: {
     flexDirection: "row",
@@ -754,19 +764,16 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "900",
-    color: COLORS.textWhite,
+    color: COLORS.primary,
   },
   webLogoBadge: {
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 8,
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   webHeaderLogo: {
-    width: 76,
-    height: 20,
+    width: 96,
+    height: 26,
   },
   headerBrandLogo: {
     width: 36,

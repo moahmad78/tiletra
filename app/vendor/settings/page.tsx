@@ -620,7 +620,7 @@ export default function VendorSettingsPage() {
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
-              Seller Commission: <strong className="text-emerald-700">{vendor?.commissionRate}%</strong> · Contact: {shopData.contactPhone || vendor?.contactPhone}
+              Verified Seller · Contact: {shopData.contactPhone || vendor?.contactPhone}
             </p>
           </div>
         </div>

@@ -12,7 +12,7 @@ import {
   TextInput,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ShoppingCart,
@@ -39,6 +39,7 @@ import { printOrderInvoice } from "../../src/utils/invoicePrinter";
 import { useTranslation } from "../../src/store/i18nStore";
 import { socketService } from "../../src/store/socketStore";
 import RotatingOrderItemImage from "../../src/components/RotatingOrderItemImage";
+import { getNewOrderBadge, isNewOrderForVendor } from "../../src/utils/orderStatus";
 
 const STATUS_OPTIONS = [
   { label: "Confirmed", value: "confirmed" },
@@ -67,18 +68,34 @@ const getCleanPhone = (phone?: string | null) => {
 
 export default function VendorOrdersScreen() {
   const router = useRouter();
+  const { filter } = useLocalSearchParams<{ filter?: string }>();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(
+    typeof filter === "string" && filter ? filter : "all"
+  );
   const [selectedSplit, setSelectedSplit] = useState<VendorOrderSplit | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [newStatus, setNewStatus] = useState("confirmed");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [courierName, setCourierName] = useState("");
 
+  useEffect(() => {
+    if (typeof filter === "string" && filter) {
+      setStatusFilter(filter);
+    }
+  }, [filter]);
+
+  const queryStatus = statusFilter === "new" ? "all" : statusFilter;
+
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ["vendor-orders", statusFilter],
-    queryFn: () => fetchVendorOrders(statusFilter),
+    queryKey: ["vendor-orders", queryStatus],
+    queryFn: () => fetchVendorOrders(queryStatus),
+  });
+
+  const { data: allOrdersData } = useQuery({
+    queryKey: ["vendor-orders", "all"],
+    queryFn: () => fetchVendorOrders("all"),
   });
 
   // Real-time Socket.IO auto-refetch for live order sync
@@ -138,7 +155,14 @@ export default function VendorOrdersScreen() {
     },
   });
 
-  const orders = data?.orders || [];
+  const rawOrders = data?.orders || [];
+  const orders =
+    statusFilter === "new"
+      ? rawOrders.filter((o) => isNewOrderForVendor(o.fulfillmentStatus))
+      : rawOrders;
+  const newOrdersCount = (allOrdersData?.orders || []).filter((o) =>
+    isNewOrderForVendor(o.fulfillmentStatus)
+  ).length;
 
   const handleOpenStatusModal = (order: VendorOrderSplit) => {
     setSelectedSplit(order);
@@ -199,7 +223,9 @@ export default function VendorOrdersScreen() {
             ) : null}
           </View>
           {(() => {
-            const statusInfo = getFulfillmentStatusInfo(item.fulfillmentStatus);
+            const statusInfo = isNewOrderForVendor(item.fulfillmentStatus)
+              ? getNewOrderBadge(item.fulfillmentStatus)
+              : getFulfillmentStatusInfo(item.fulfillmentStatus);
             return (
               <View
                 style={[
@@ -225,8 +251,8 @@ export default function VendorOrdersScreen() {
                 item.images && item.images.length > 0
                   ? item.images
                   : item.items
-                  ? item.items.flatMap((it: any) => it.images || (it.image ? [it.image] : []))
-                  : []
+                    ? item.items.flatMap((it: any) => it.images || (it.image ? [it.image] : []))
+                    : []
               }
               fallbackImage={item.items?.[0]?.image}
               size={42}
@@ -270,12 +296,34 @@ export default function VendorOrdersScreen() {
             <Printer size={16} color="#EA580C" />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.updateStatusBtn}
-            onPress={() => handleOpenStatusModal(item)}
-          >
-            <Text style={styles.updateStatusBtnText}>Update Status</Text>
-          </TouchableOpacity>
+          {isNewOrderForVendor(item.fulfillmentStatus) ? (
+            (() => {
+              const badge = getNewOrderBadge(item.fulfillmentStatus);
+              return (
+                <TouchableOpacity
+                  style={[
+                    styles.updateStatusBtn,
+                    { backgroundColor: badge.needsAcceptance ? "#EA580C" : COLORS.accentBlue },
+                  ]}
+                  onPress={() =>
+                    updateStatusMutation.mutate({
+                      splitId: item.splitId,
+                      status: badge.nextStatus,
+                    })
+                  }
+                >
+                  <Text style={styles.updateStatusBtnText}>{badge.actionLabel}</Text>
+                </TouchableOpacity>
+              );
+            })()
+          ) : (
+            <TouchableOpacity
+              style={styles.updateStatusBtn}
+              onPress={() => handleOpenStatusModal(item)}
+            >
+              <Text style={styles.updateStatusBtnText}>Update Status</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
@@ -322,8 +370,13 @@ export default function VendorOrdersScreen() {
       </View>
 
       {/* Status Filter Tabs */}
-      <View style={styles.tabsWrapper}>
-        {["all", "pending", "confirmed", "ready", "dispatched", "delivered"].map((tab) => (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={styles.tabsWrapper}
+      >
+        {["all", "new", "pending", "confirmed", "ready", "dispatched", "delivered"].map((tab) => (
           <TouchableOpacity
             key={tab}
             style={[styles.tabChip, statusFilter === tab && styles.tabChipActive]}
@@ -335,11 +388,11 @@ export default function VendorOrdersScreen() {
                 statusFilter === tab && styles.tabChipTextActive,
               ]}
             >
-              {tab.toUpperCase()}
+              {tab === "new" && newOrdersCount > 0 ? `NEW (${newOrdersCount})` : tab.toUpperCase()}
             </Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
       {isLoading ? (
         <View style={styles.centerContainer}>
@@ -407,78 +460,78 @@ export default function VendorOrdersScreen() {
                 ))}
               </View>
 
-            {newStatus === "dispatched" ? (
-              <View style={styles.dispatchFields}>
-                <Text style={styles.label}>Select Courier / Transport Partner *</Text>
-                
-                {/* Selectable Courier Partners Grid */}
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.courierScroll}>
-                  <View style={styles.courierChipsRow}>
-                    {COURIER_PARTNERS.map((cp) => {
-                      const isSelected = courierName.toLowerCase() === cp.name.toLowerCase() || courierName.toLowerCase().startsWith(cp.name.toLowerCase().split(" ")[0]);
-                      return (
-                        <TouchableOpacity
-                          key={cp.id}
-                          style={[
-                            styles.courierChip,
-                            isSelected && styles.courierChipSelected,
-                          ]}
-                          onPress={() => setCourierName(cp.name)}
-                          activeOpacity={0.8}
-                        >
-                          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                            <Truck size={13} color={isSelected ? "#FFFFFF" : cp.badgeColor} />
-                            <Text
-                              style={[
-                                styles.courierChipText,
-                                isSelected && styles.courierChipTextSelected,
-                              ]}
-                            >
-                              {cp.name}
-                            </Text>
-                          </View>
-                          {cp.tag ? (
-                            <View
-                              style={[
-                                styles.courierTagBadge,
-                                { backgroundColor: isSelected ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.05)" },
-                              ]}
-                            >
+              {newStatus === "dispatched" ? (
+                <View style={styles.dispatchFields}>
+                  <Text style={styles.label}>Select Courier / Transport Partner *</Text>
+
+                  {/* Selectable Courier Partners Grid */}
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.courierScroll}>
+                    <View style={styles.courierChipsRow}>
+                      {COURIER_PARTNERS.map((cp) => {
+                        const isSelected = courierName.toLowerCase() === cp.name.toLowerCase() || courierName.toLowerCase().startsWith(cp.name.toLowerCase().split(" ")[0]);
+                        return (
+                          <TouchableOpacity
+                            key={cp.id}
+                            style={[
+                              styles.courierChip,
+                              isSelected && styles.courierChipSelected,
+                            ]}
+                            onPress={() => setCourierName(cp.name)}
+                            activeOpacity={0.8}
+                          >
+                            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                              <Truck size={13} color={isSelected ? "#FFFFFF" : cp.badgeColor} />
                               <Text
                                 style={[
-                                  styles.courierTagText,
-                                  isSelected && { color: "#FFFFFF" },
+                                  styles.courierChipText,
+                                  isSelected && styles.courierChipTextSelected,
                                 ]}
                               >
-                                {cp.tag}
+                                {cp.name}
                               </Text>
                             </View>
-                          ) : null}
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-                </ScrollView>
+                            {cp.tag ? (
+                              <View
+                                style={[
+                                  styles.courierTagBadge,
+                                  { backgroundColor: isSelected ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.05)" },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.courierTagText,
+                                    isSelected && { color: "#FFFFFF" },
+                                  ]}
+                                >
+                                  {cp.tag}
+                                </Text>
+                              </View>
+                            ) : null}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </ScrollView>
 
-                <Text style={[styles.label, { marginTop: 10 }]}>Courier / Transport Name (Customizable)</Text>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="e.g. VRL Logistics, Delhivery, Own Truck"
-                  placeholderTextColor="#94A3B8"
-                  value={courierName}
-                  onChangeText={setCourierName}
-                />
+                  <Text style={[styles.label, { marginTop: 10 }]}>Courier / Transport Name (Customizable)</Text>
+                  <TextInput
+                    style={styles.modalInput}
+                    placeholder="e.g. VRL Logistics, Delhivery, Own Truck"
+                    placeholderTextColor="#94A3B8"
+                    value={courierName}
+                    onChangeText={setCourierName}
+                  />
 
-                <Text style={styles.label}>Tracking / LR / Bilty Number</Text>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="e.g. VRL-98726354 / KA-01-AB-1234"
-                  placeholderTextColor="#94A3B8"
-                  value={trackingNumber}
-                  onChangeText={setTrackingNumber}
-                />
-              </View>
-            ) : null}
+                  <Text style={styles.label}>Tracking / LR / Bilty Number</Text>
+                  <TextInput
+                    style={styles.modalInput}
+                    placeholder="e.g. VRL-98726354 / KA-01-AB-1234"
+                    placeholderTextColor="#94A3B8"
+                    value={trackingNumber}
+                    onChangeText={setTrackingNumber}
+                  />
+                </View>
+              ) : null}
 
               <TouchableOpacity
                 style={[
@@ -495,8 +548,8 @@ export default function VendorOrdersScreen() {
                     {newStatus === "dispatched"
                       ? "Confirm & Dispatch Order"
                       : newStatus === selectedSplit?.fulfillmentStatus
-                      ? `Order is ${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}`
-                      : `Save as "${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}"`}
+                        ? `Order is ${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}`
+                        : `Save as "${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}"`}
                   </Text>
                 )}
               </TouchableOpacity>

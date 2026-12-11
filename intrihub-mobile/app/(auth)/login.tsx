@@ -13,8 +13,10 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
 import * as AuthSession from "expo-auth-session";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import Svg, { Path } from "react-native-svg";
 import { ArrowLeft, ShieldCheck, Mail, ArrowRight, RotateCw, Lock, ChevronLeft, Eye, EyeOff, KeyRound } from "lucide-react-native";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
@@ -25,6 +27,23 @@ import { registerCustomerPushToken } from "../../src/hooks/usePushNotifications"
 
 // maybeCompleteAuthSession is still needed to finalise any in-flight auth sessions
 WebBrowser.maybeCompleteAuthSession();
+
+function getOAuthRedirectUrl(): string {
+  const expoGoHost =
+    (Constants.expoGoConfig as { debuggerHost?: string } | null)?.debuggerHost ||
+    Constants.expoConfig?.hostUri;
+  const isExpoGo =
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+    Boolean(Constants.expoGoConfig);
+
+  if (isExpoGo) {
+    const made = AuthSession.makeRedirectUri({ path: "oauth" });
+    if (made.startsWith("exp://")) return made;
+    if (expoGoHost) return `exp://${expoGoHost}/--/oauth`;
+  }
+
+  return AuthSession.makeRedirectUri({ scheme: "intrihub", path: "oauth" });
+}
 
 function GoogleIcon() {
   return (
@@ -51,7 +70,13 @@ function GoogleIcon() {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, isAuthenticated, setUser } = useAuthStore();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? 44 : 48
+  );
 
   const [step, setStep] = useState<"input" | "otp" | "password">("input");
   const [email, setEmail] = useState("");
@@ -259,10 +284,7 @@ export default function LoginScreen() {
         return;
       }
 
-      const redirectUrl = AuthSession.makeRedirectUri({
-        scheme: "intrihub",
-        path: "oauth",
-      });
+      const redirectUrl = getOAuthRedirectUrl();
       const authUrl = `https://www.intrihub.com/api/auth/google?intent=mobile&redirect_to=${encodeURIComponent(
         redirectUrl
       )}`;
@@ -316,10 +338,7 @@ export default function LoginScreen() {
       console.error("Google login error:", e);
       // Final fallback to system browser
       try {
-        const redirectUrl = AuthSession.makeRedirectUri({
-          scheme: "intrihub",
-          path: "oauth",
-        });
+        const redirectUrl = getOAuthRedirectUrl();
         const authUrl = `https://www.intrihub.com/api/auth/google?intent=mobile&redirect_to=${encodeURIComponent(
           redirectUrl
         )}`;
@@ -345,7 +364,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]} keyboardShouldPersistTaps="handled">
         {/* Top Header Row */}
         <View style={styles.topNav}>
           <TouchableOpacity

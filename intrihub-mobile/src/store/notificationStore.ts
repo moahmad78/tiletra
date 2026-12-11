@@ -5,6 +5,7 @@ import {
   getUnreadNotificationCount,
   markNotificationAsRead,
   markAllNotificationsAsRead,
+  deleteNotification,
 } from "../api/notifications";
 
 interface NotificationState {
@@ -15,6 +16,7 @@ interface NotificationState {
   fetchNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
+  removeNotification: (id: string) => Promise<void>;
   incrementUnreadCount: () => void;
   addNewNotification: (notif: AppNotification) => void;
 }
@@ -71,6 +73,23 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       unreadCount: 0,
     });
     await markAllNotificationsAsRead();
+  },
+
+  removeNotification: async (id: string) => {
+    const previous = get().notifications;
+    const prevUnread = get().unreadCount;
+    const target = previous.find((n) => n.id === id);
+    if (!target) return;
+
+    set({
+      notifications: previous.filter((n) => n.id !== id),
+      unreadCount: target.isRead ? prevUnread : Math.max(0, prevUnread - 1),
+    });
+
+    const ok = await deleteNotification(id);
+    if (!ok) {
+      set({ notifications: previous, unreadCount: prevUnread });
+    }
   },
 
   incrementUnreadCount: () => {

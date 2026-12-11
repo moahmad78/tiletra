@@ -164,7 +164,7 @@ export async function POST(req: NextRequest) {
     if (broadcastPush) {
       broadcastResult = await runHourlyAppUpdateReminder({
         force: true,
-        includeUpdated: true,
+        includeUpdated: Boolean(body?.includeUpdated),
       });
       void OFFICIAL_RINGTONE_SOUND;
       void UPDATE_CHANNEL_ID;

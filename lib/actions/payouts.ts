@@ -19,17 +19,20 @@ export async function getVendorPayoutSummary(vendorId: string) {
       orderBy: { deliveredAt: "desc" },
     });
 
-    const readyForPayoutAmount = unsettledDeliveredSplits.reduce(
-      (sum, s) => sum + (s.vendorPayoutAmount || 0),
-      0
-    );
+    const readyForPayoutAmount = unsettledDeliveredSplits.reduce((sum, s) => {
+      const amt =
+        s.pricingVersion === 2 && s.vendorPayoutSubtotal !== null
+          ? Number(s.vendorPayoutSubtotal)
+          : s.vendorPayoutAmount || 0;
+      return sum + amt;
+    }, 0);
 
     // B. In-Progress Orders (Pending delivery or COD collection)
     const inProgressSplits = await prisma.vendorOrderSplit.findMany({
       where: {
         vendorId,
         OR: [
-          { fulfillmentStatus: { notIn: ["delivered", "cancelled"] } },
+          { fulfillmentStatus: { notIn: ["delivered", "cancelled", "returned"] } },
           { fulfillmentStatus: "delivered", paymentCollected: false },
         ],
         payoutId: null,
@@ -37,6 +40,9 @@ export async function getVendorPayoutSummary(vendorId: string) {
     });
 
     const inProgressEstimatedPayout = inProgressSplits.reduce((sum, s) => {
+      if (s.pricingVersion === 2 && s.vendorPayoutSubtotal !== null) {
+        return sum + Number(s.vendorPayoutSubtotal);
+      }
       const estimated = s.vendorPayoutAmount > 0
         ? s.vendorPayoutAmount
         : s.subtotal - (s.subtotal * (s.commissionRate || 15)) / 100;
@@ -112,7 +118,13 @@ export async function generateWeeklyPayoutBatches() {
     const periodStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
     for (const [vendorId, splits] of splitsByVendor.entries()) {
-      const totalAmount = splits.reduce((sum, s) => sum + (s.vendorPayoutAmount || 0), 0);
+      const totalAmount = splits.reduce((sum, s) => {
+        const amt =
+          s.pricingVersion === 2 && s.vendorPayoutSubtotal !== null
+            ? Number(s.vendorPayoutSubtotal)
+            : s.vendorPayoutAmount || 0;
+        return sum + amt;
+      }, 0);
 
       if (totalAmount <= 0) continue;
 

@@ -1,122 +1,125 @@
 {
-  "expo": {
-    "name": "Intrihub",
-    "slug": "intrihub",
-    "owner": "sahil_sheikh78",
-    "version": "1.3.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "scheme": "intrihub",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
-    },
-    "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "com.intrihub.app",
-      "buildNumber": "2",
-      "config": {
-        "usesNonExemptEncryption": false
-      },
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Intrihub requires access to your camera to take and upload photos for profile verification and support requests.",
-        "NSPhotoLibraryUsageDescription": "Intrihub requires access to your photo library to select and upload images for products, profiles, and order assistance.",
-        "NSLocationWhenInUseUsageDescription": "Intrihub requires your location while using the app to accurately calculate delivery times and dispatch materials to your construction site or address.",
-        "UIBackgroundModes": [
-          "remote-notification",
-          "remote-notification"
-        ]
-      },
-      "entitlements": {
-        "aps-environment": "production"
-      }
-    },
-    "android": {
-      "package": "com.intrihub.app",
-      "versionCode": 41,
-      "blockedPermissions": [
-        "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.READ_MEDIA_VIDEO"
-      ],
-      "config": {
-        "googleMaps": {
-          "apiKey": ""
-        }
-      },
-      "googleServicesFile": "./google-services.json",
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
-      },
-      "permissions": [
-        "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE",
-        "INTERNET",
-        "POST_NOTIFICATIONS",
-        "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE",
-        "INTERNET",
-        "POST_NOTIFICATIONS"
-      ]
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "single",
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      "expo-router",
-      "expo-secure-store",
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/notification-icon.png",
-          "color": "#F26522",
-          "sounds": [
-            "./assets/sounds/ring.mp3"
-          ]
-        }
-      ],
-      "expo-font",
-      "expo-web-browser",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "extraProguardRules": "-keep class expo.modules.location.** { *; }\n-keep class expo.modules.print.** { *; }\n-keep class expo.modules.haptics.** { *; }"
-          }
-        }
-      ],
-      "expo-asset",
-      "expo-image",
-      "expo-sharing",
-      "expo-splash-screen",
-      "expo-status-bar",
-      "./plugins/withNotificationServiceExtension",
-      "./plugins/withCustomUpdateNotification"
-    ],
-    "experiments": {
-      "typedRoutes": true
-    },
-    "extra": {
-      "googleMapsApiKey": "",
-      "eas": {
-        "projectId": "7c786f97-0217-4a68-b51f-14499a3311a2"
-      }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/7c786f97-0217-4a68-b51f-14499a3311a2",
-      "enabled": true,
-      "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
-    }
-  }
+    "expo":  {
+                 "name":  "Intrihub",
+                 "slug":  "intrihub",
+                 "version":  "1.3.1",
+                 "orientation":  "portrait",
+                 "icon":  "./assets/icon.png",
+                 "scheme":  "intrihub",
+                 "userInterfaceStyle":  "light",
+                 "ios":  {
+                             "supportsTablet":  false,
+                             "bundleIdentifier":  "com.intrihub.app",
+                             "buildNumber":  "2",
+                             "config":  {
+                                            "usesNonExemptEncryption":  false
+                                        },
+                             "infoPlist":  {
+                                               "ITSAppUsesNonExemptEncryption":  false,
+                                               "NSCameraUsageDescription":  "Intrihub requires access to your camera to take and upload photos for profile verification and support requests.",
+                                               "NSPhotoLibraryUsageDescription":  "Intrihub requires access to your photo library to select and upload images for products, profiles, and order assistance.",
+                                               "NSLocationWhenInUseUsageDescription":  "Intrihub requires your location while using the app to accurately calculate delivery times and dispatch materials to your construction site or address.",
+                                               "UIBackgroundModes":  [
+                                                                         "remote-notification",
+                                                                         "remote-notification"
+                                                                     ]
+                                           },
+                             "entitlements":  {
+                                                  "aps-environment":  "production"
+                                              }
+                         },
+                 "android":  {
+                                 "package":  "com.intrihub.app",
+                                 "versionCode":  43,
+                                 "blockedPermissions":  [
+                                                            "android.permission.READ_MEDIA_IMAGES",
+                                                            "android.permission.READ_MEDIA_VIDEO",
+                                                            "android.permission.READ_MEDIA_IMAGES",
+                                                            "android.permission.READ_MEDIA_VIDEO"
+                                                        ],
+                                 "config":  {
+                                                "googleMaps":  {
+                                                                   "apiKey":  ""
+                                                               }
+                                            },
+                                 "googleServicesFile":  "./google-services.json",
+                                 "adaptiveIcon":  {
+                                                      "foregroundImage":  "./assets/adaptive-icon.png",
+                                                      "backgroundColor":  "#FFFFFF"
+                                                  },
+                                 "permissions":  [
+                                                     "RECEIVE_BOOT_COMPLETED",
+                                                     "VIBRATE",
+                                                     "INTERNET",
+                                                     "POST_NOTIFICATIONS",
+                                                     "RECEIVE_BOOT_COMPLETED",
+                                                     "VIBRATE",
+                                                     "INTERNET",
+                                                     "POST_NOTIFICATIONS",
+                                                     "WAKE_LOCK"
+                                                 ]
+                             },
+                 "web":  {
+                             "bundler":  "metro",
+                             "output":  "single",
+                             "favicon":  "./assets/favicon.png"
+                         },
+                 "plugins":  [
+                                 "expo-router",
+                                 "expo-secure-store",
+                                 [
+                                     "expo-notifications",
+                                     {
+                                         "icon":  "./assets/notification-icon.png",
+                                         "color":  "#F26522",
+                                         "sounds":  [
+                                                        "./assets/sounds/ring.mp3"
+                                                    ]
+                                     }
+                                 ],
+                                 "expo-font",
+                                 "expo-web-browser",
+                                 [
+                                     "expo-build-properties",
+                                     {
+                                         "android":  {
+                                                         "extraProguardRules":  "-keep class expo.modules.location.** { *; }\n-keep class expo.modules.print.** { *; }\n-keep class expo.modules.haptics.** { *; }"
+                                                     }
+                                     }
+                                 ],
+                                 "expo-asset",
+                                 "expo-image",
+                                 "expo-sharing",
+                                 [
+                                     "expo-splash-screen",
+                                     {
+                                         "image":  "./assets/splash.png",
+                                         "resizeMode":  "contain",
+                                         "backgroundColor":  "#FFFFFF"
+                                     }
+                                 ],
+                                 "expo-localization",
+                                 "expo-status-bar",
+                                 "./plugins/withNotificationServiceExtension",
+                                 "./plugins/withCustomUpdateNotification"
+                             ],
+                 "experiments":  {
+                                     "typedRoutes":  true
+                                 },
+                 "extra":  {
+                               "googleMapsApiKey":  "",
+                               "eas":  {
+                                           "projectId":  "7c786f97-0217-4a68-b51f-14499a3311a2"
+                                       }
+                           },
+                 "runtimeVersion":  {
+                                        "policy":  "appVersion"
+                                    },
+                 "updates":  {
+                                 "url":  "https://u.expo.dev/7c786f97-0217-4a68-b51f-14499a3311a2",
+                                 "enabled":  true,
+                                 "checkAutomatically":  "ON_LOAD",
+                                 "fallbackToCacheTimeout":  0
+                             }
+             }
 }

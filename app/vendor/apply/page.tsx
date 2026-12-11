@@ -7,7 +7,7 @@ import { BASE_SITE_URL, getCanonicalUrl } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Become a Vendor Partner",
   description:
-    "Join Bangalore's fastest growing building and interior materials quick-commerce marketplace. Direct customer reach, transparent margins, and weekly automated settlements.",
+    "Join Bangalore's fastest growing building and interior materials quick-commerce marketplace. Direct customer reach, assured payouts, and weekly automated settlements.",
   alternates: {
     canonical: getCanonicalUrl("/vendor/apply"),
   },

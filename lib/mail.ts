@@ -20,12 +20,12 @@ export function getFormattedFromEmail(): string {
     getSanitizedEnv("SMTP_USER", getSanitizedEnv("EMAIL_SERVER_USER", "info@intrihub.com"))
   );
   if (!envFrom) {
-    return "IntriHub <info@intrihub.com>";
+    return "IntriHub Pvt Ltd <info@intrihub.com>";
   }
   if (envFrom.includes("<") && envFrom.includes(">")) {
     return envFrom;
   }
-  return `IntriHub <${envFrom}>`;
+  return `IntriHub Pvt Ltd <${envFrom}>`;
 }
 
 /**

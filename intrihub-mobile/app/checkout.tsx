@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   MapPin,
@@ -28,7 +29,7 @@ import {
 import { useCartStore } from "../src/store/cartStore";
 import { useAuthStore } from "../src/store/authStore";
 import { createCheckoutOrder, verifyCheckoutPayment } from "../src/api/orders";
-import RazorpayCheckout from "react-native-razorpay";
+import { openRazorpay } from "../src/utils/razorpay";
 import { AddressModal } from "../src/components/AddressModal";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
 import { getImageUrl, API_BASE_URL } from "../src/constants/config";
@@ -37,8 +38,14 @@ import { useTranslation } from "../src/store/i18nStore";
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { user, selectedAddress, setSelectedAddress } = useAuthStore();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
   const { items, getSubtotal, getDeliveryFee, getTotal, clearCart } = useCartStore();
 
   const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
@@ -202,8 +209,8 @@ export default function CheckoutScreen() {
           };
 
           try {
-            // Open Native Razorpay Checkout Modal
-            const paymentData: any = await RazorpayCheckout.open(options);
+            // Open Native Razorpay Checkout Modal (or graceful fallback in Expo Go)
+            const paymentData: any = await openRazorpay(options);
 
             // Verify real cryptographic signature on backend
             const verifyRes = await verifyCheckoutPayment({
@@ -325,7 +332,7 @@ export default function CheckoutScreen() {
   return (
     <View style={styles.container}>
       {/* Navbar */}
-      <View style={styles.navbar}>
+      <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <ArrowLeft size={22} color={COLORS.textWhite} />
         </TouchableOpacity>

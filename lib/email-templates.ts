@@ -8,14 +8,17 @@ export interface OtpEmailOptions {
   purpose?: string;
   minutes?: number;
   language?: string;
+  expiresAtMs?: number;
 }
 
 export function renderOtpEmailHtml({
   otp,
   purpose = "login",
-  minutes = 10,
+  minutes = 5,
   language = "en",
+  expiresAtMs,
 }: OtpEmailOptions): string {
+  const resolvedExpiresAt = expiresAtMs || Date.now() + minutes * 60 * 1000;
   const digits = (otp || "000000").replace(/\D/g, "").slice(0, 6).split("");
   // Ensure we have 6 boxes
   while (digits.length < 6) {
@@ -35,11 +38,11 @@ export function renderOtpEmailHtml({
     ? "ನಿಮ್ಮ Intrihub ಖಾತೆಗೆ ಸುರಕ್ಷಿತವಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕೆಳಗಿನ 6-ಅಂಕಿಯ ಕೋಡ್ ಬಳಸಿ."
     : "Use the 6-digit code below to securely sign into your Intrihub account.";
 
-  const expireText = isHindi
-    ? `यह कोड <strong style="color: #0284C7; font-weight: 800;">${minutes} मिनट</strong> में समाप्त हो जाएगा।`
+  const expirePrefix = isHindi
+    ? "यह कोड समाप्त होगा:"
     : isKannada
-    ? `ಈ ಕೋಡ್ <strong style="color: #0284C7; font-weight: 800;">${minutes} ನಿಮಿಷಗಳಲ್ಲಿ</strong> ಮುಕ್ತಾಯಗೊಳ್ಳುತ್ತದೆ.`
-    : `This code will expire in <strong style="color: #0284C7; font-weight: 800;">${minutes} minutes</strong>.`;
+    ? "ಈ ಕೋಡ್ ಮುಕ್ತಾಯಗೊಳ್ಳುವ ಸಮಯ:"
+    : "This code will expire in";
 
   const securityWarn = isHindi
     ? "सुरक्षा के लिए, यह कोड कभी किसी के साथ साझा न करें।"
@@ -52,10 +55,10 @@ export function renderOtpEmailHtml({
   const badge3 = isHindi ? "सिर्फ आपके<br />उपयोग के लिए" : isKannada ? "ನಿಮ್ಮ ಬಳಕೆಗೆ ಮಾತ್ರ" : "This code is<br />for your use only";
 
   const footerOfficial = isHindi
-    ? "IntriHub की एकमात्र आधिकारिक वेबसाइट <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a> है। हम किसी अन्य मिलती-जुलती वेबसाइट से संबद्ध नहीं हैं।"
+    ? "IntriHub Pvt Ltd की एकमात्र आधिकारिक वेबसाइट <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a> है। हम किसी अन्य मिलती-जुलती वेबसाइट से संबद्ध नहीं हैं।"
     : isKannada
-    ? "IntriHub ನ ಏಕೈಕ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a>. ನಾವು ಬೇರೆ ಯಾವುದೇ ವೆಬ್‌ಸೈಟ್‌ನೊಂದಿಗೆ ಸಂಯೋಜಿತವಾಗಿಲ್ಲ."
-    : "IntriHub&apos;s only official website is <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a>.<br />We are not affiliated with any other website using a similar name.";
+    ? "IntriHub Pvt Ltd ನ ಏಕೈಕ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a>. ನಾವು ಬೇರೆ ಯಾವುದೇ ವೆಬ್‌ಸೈಟ್‌ನೊಂದಿಗೆ ಸಂಯೋಜಿತವಾಗಿಲ್ಲ."
+    : "IntriHub Pvt Ltd&apos;s only official website is <a href=\"https://www.intrihub.com\" target=\"_blank\" style=\"color: #38BDF8; font-weight: 700; text-decoration: none;\">www.intrihub.com</a>.<br />We are not affiliated with any other website using a similar name.";
 
   const footerIgnore = isHindi
     ? "यदि आपने इस सत्यापन कोड का अनुरोध नहीं किया है, तो आप इस ईमेल को सुरक्षित रूप से अनदेखा कर सकते हैं।"
@@ -93,12 +96,12 @@ export function renderOtpEmailHtml({
         <!-- Main Card Container -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px; width: 100%; background-color: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(5, 42, 81, 0.12); border: 1px solid #E2E8F0;">
           
-          <!-- 1. Hero Navy Header with 3D Visual Graphic Banner -->
+          <!-- 1. Hero Navy Header with 3D Visual Graphic Banner (Updated with New Logo) -->
           <tr>
             <td align="center" style="background-color: #08294D; padding: 0; line-height: 0; border-top-left-radius: 20px; border-top-right-radius: 20px; overflow: hidden;">
               <img
-                src="https://www.intrihub.com/images/email/otp-hero-banner.jpg"
-                alt="IntriHub QuickCommerce - Your Login Verification Code: Use the 6-digit code below to securely sign into your Intrihub account."
+                src="https://www.intrihub.com/images/email/otp-hero-banner.jpg?v=4"
+                alt="IntriHub Pvt Ltd - Your Login Verification Code: Use the 6-digit code below to securely sign into your Intrihub account."
                 width="480"
                 style="display: block; width: 100%; max-width: 480px; height: auto; border: 0; outline: none; text-decoration: none; border-top-left-radius: 20px; border-top-right-radius: 20px; background-color: #08294D; color: #FFFFFF; font-size: 15px; font-weight: bold; text-align: center; line-height: 1.4;"
               />
@@ -135,10 +138,17 @@ export function renderOtpEmailHtml({
                     </div>
                   </td>
                   <td style="padding: 14px 16px 14px 12px; vertical-align: middle;">
-                    <div style="font-size: 13px; font-weight: 600; color: #0369A1; line-height: 1.4;">
-                      ${expireText}
+                    <div style="font-size: 13px; font-weight: 600; color: #0369A1; line-height: 1.5;">
+                      ${expirePrefix}
+                      <img
+                        src="https://www.intrihub.com/api/otp-timer?expiresAt=${resolvedExpiresAt}"
+                        alt="${minutes} minutes"
+                        width="132"
+                        height="22"
+                        style="display: inline-block; vertical-align: middle; border: 0; margin-left: 4px;"
+                      />
                     </div>
-                    <div style="font-size: 12px; color: #0C4A6E; line-height: 1.4; margin-top: 2px;">
+                    <div style="font-size: 12px; color: #0C4A6E; line-height: 1.4; margin-top: 4px;">
                       ${securityWarn}
                     </div>
                   </td>
@@ -203,4 +213,200 @@ export function renderOtpEmailHtml({
 </body>
 </html>
   `.trim();
+}
+
+export type OrderEmailStage = "CONFIRMED" | "DISPATCHED" | "DELIVERED";
+
+export interface OrderStatusEmailOptions {
+  orderId: string;
+  stage: OrderEmailStage;
+  customerName?: string | null;
+  total?: number | null;
+  courierName?: string | null;
+  trackingNumber?: string | null;
+  estimatedDelivery?: string | null;
+  items?: Array<{ productName: string; boxQuantity?: number; totalPrice?: number }>;
+}
+
+const ORDER_STAGE_CONFIG: Record<
+  OrderEmailStage,
+  {
+    badge: string;
+    badgeBg: string;
+    badgeColor: string;
+    title: string;
+    subtitle: string;
+    ctaLabel: string;
+    ctaColor: string;
+    stepIndex: number;
+  }
+> = {
+  CONFIRMED: {
+    badge: "ORDER CONFIRMED",
+    badgeBg: "#DCFCE7",
+    badgeColor: "#15803D",
+    title: "Your Order is Confirmed!",
+    subtitle:
+      "Thank you for ordering with IntriHub. Your store partner has accepted your order and started preparing your materials.",
+    ctaLabel: "View Order Status",
+    ctaColor: "#052A51",
+    stepIndex: 2,
+  },
+  DISPATCHED: {
+    badge: "OUT FOR DELIVERY",
+    badgeBg: "#FFEDD5",
+    badgeColor: "#C2410C",
+    title: "Your Order is On the Way!",
+    subtitle:
+      "Your materials have been dispatched and are currently in transit to your delivery site.",
+    ctaLabel: "Track Order Live",
+    ctaColor: "#EA580C",
+    stepIndex: 3,
+  },
+  DELIVERED: {
+    badge: "ORDER DELIVERED",
+    badgeBg: "#DBEAFE",
+    badgeColor: "#1D4ED8",
+    title: "Order Delivered Successfully!",
+    subtitle:
+      "Your IntriHub order has been safely delivered. Thank you for building with us!",
+    ctaLabel: "View Order & Invoice",
+    ctaColor: "#16A34A",
+    stepIndex: 4,
+  },
+};
+
+export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
+  subject: string;
+  html: string;
+} {
+  const cfg = ORDER_STAGE_CONFIG[opts.stage];
+  const customer = (opts.customerName || "Valued Customer").trim();
+  const trackUrl = `https://www.intrihub.com/open-app/order/${encodeURIComponent(opts.orderId)}?orderId=${encodeURIComponent(opts.orderId)}`;
+  const totalStr =
+    typeof opts.total === "number" && opts.total > 0
+      ? `₹${opts.total.toLocaleString("en-IN")}`
+      : null;
+
+  const subjectMap: Record<OrderEmailStage, string> = {
+    CONFIRMED: `Order #${opts.orderId} Confirmed — IntriHub Pvt Ltd`,
+    DISPATCHED: `Out for Delivery: Track Order #${opts.orderId} — IntriHub Pvt Ltd`,
+    DELIVERED: `Order #${opts.orderId} Delivered — IntriHub Pvt Ltd`,
+  };
+
+  const steps = ["Placed", "Confirmed", "Dispatched", "Delivered"];
+  const stepperHtml = steps
+    .map((label, idx) => {
+      const stepNum = idx + 1;
+      const done = stepNum <= cfg.stepIndex;
+      const dotBg = done ? "#052A51" : "#E2E8F0";
+      const dotColor = done ? "#FFFFFF" : "#64748B";
+      const textColor = done ? "#052A51" : "#94A3B8";
+      return `
+        <td align="center" style="width:25%;vertical-align:top;padding:4px;">
+          <div style="width:26px;height:26px;line-height:26px;border-radius:13px;background:${dotBg};color:${dotColor};font-size:12px;font-weight:800;margin:0 auto 4px auto;">${done ? "✓" : stepNum}</div>
+          <div style="font-size:11px;font-weight:700;color:${textColor};">${label}</div>
+        </td>
+      `;
+    })
+    .join("");
+
+  const trackingBlock =
+    opts.stage === "DISPATCHED" && (opts.courierName || opts.trackingNumber)
+      ? `
+        <div style="margin-top:14px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;text-align:left;">
+          <div style="font-size:11px;font-weight:800;color:#C2410C;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">Live Dispatch & Tracking</div>
+          ${opts.courierName ? `<div style="font-size:13px;color:#1E293B;margin-bottom:2px;"><strong>Carrier:</strong> ${opts.courierName}</div>` : ""}
+          ${opts.trackingNumber ? `<div style="font-size:13px;color:#1E293B;"><strong>LR / Tracking ID:</strong> <span style="font-family:monospace;font-weight:800;color:#052A51;">${opts.trackingNumber}</span></div>` : ""}
+        </div>
+      `
+      : "";
+
+  const itemsHtml =
+    opts.items && opts.items.length > 0
+      ? `
+        <div style="margin-top:14px;border-top:1px solid #E2E8F0;padding-top:10px;">
+          <div style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;margin-bottom:6px;">Items in this Order</div>
+          ${opts.items
+            .slice(0, 5)
+            .map(
+              (item) => `
+                <div style="font-size:13px;color:#1E293B;padding:3px 0;">
+                  • <strong>${item.productName}</strong>${item.boxQuantity ? ` × ${item.boxQuantity}` : ""}${typeof item.totalPrice === "number" ? ` — ₹${item.totalPrice.toLocaleString("en-IN")}` : ""}
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      `
+      : "";
+
+  const deliveredStamp =
+    opts.stage === "DELIVERED"
+      ? `
+        <div style="margin-top:16px;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;text-align:center;">
+          <img src="https://www.intrihub.com/logo/intrihub-signature.png" alt="IntriHub Verified" style="height:34px;width:auto;display:block;margin:0 auto 4px auto;" />
+          <div style="font-size:11px;font-weight:700;color:#16A34A;">✔ Verified Delivery • Authorized Signatory</div>
+        </div>
+      `
+      : "";
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${subjectMap[opts.stage]}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F1F5F9;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
+          <tr>
+            <td align="center" style="background:linear-gradient(180deg,#FFFFFF 0%,#F0F5FA 100%);padding:22px 20px;border-bottom:1px solid #E2E8F0;">
+              <img src="https://www.intrihub.com/logo/intri-web-logo.png" alt="IntriHub" style="height:38px;width:auto;display:block;" />
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:26px 24px 22px 24px;text-align:center;">
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:${cfg.badgeBg};color:${cfg.badgeColor};font-size:11px;font-weight:800;letter-spacing:0.6px;">${cfg.badge}</span>
+              <h1 style="margin:14px 0 8px 0;font-size:22px;font-weight:900;color:#052A51;">${cfg.title}</h1>
+              <p style="margin:0 0 18px 0;font-size:14px;line-height:1.55;color:#475569;">Hi <strong>${customer}</strong>, ${cfg.subtitle}</p>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px 0;">
+                <tr>${stepperHtml}</tr>
+              </table>
+
+              <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;text-align:left;">
+                <div style="font-size:12px;color:#64748B;font-weight:700;">ORDER ID</div>
+                <div style="font-size:16px;font-weight:900;color:#052A51;margin-top:2px;">#${opts.orderId}</div>
+                ${totalStr ? `<div style="margin-top:8px;font-size:14px;color:#1E293B;"><strong>Order Total:</strong> ${totalStr}</div>` : ""}
+                ${opts.estimatedDelivery && opts.stage !== "DELIVERED" ? `<div style="margin-top:4px;font-size:13px;color:#475569;"><strong>Estimated Delivery:</strong> ${opts.estimatedDelivery}</div>` : ""}
+                ${trackingBlock}
+                ${itemsHtml}
+                ${deliveredStamp}
+              </div>
+
+              <div style="margin-top:22px;">
+                <a href="${trackUrl}" target="_blank" style="display:inline-block;padding:13px 28px;border-radius:10px;background-color:${cfg.ctaColor};color:#FFFFFF;font-size:14px;font-weight:800;text-decoration:none;">${cfg.ctaLabel} →</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#05203C;padding:18px 20px;text-align:center;">
+              <p style="margin:0 0 6px 0;font-size:12px;color:#94A3B8;">IntriHub Pvt Ltd • Every Material. Every Space. • <a href="https://www.intrihub.com" style="color:#38BDF8;text-decoration:none;font-weight:700;">www.intrihub.com</a></p>
+              <p style="margin:0;font-size:11px;color:#64748B;">Need help? Contact support@intrihub.com or call +91 7090120211</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  return { subject: subjectMap[opts.stage], html };
 }

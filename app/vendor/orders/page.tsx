@@ -462,17 +462,19 @@ export default function VendorOrdersPage() {
                   <div className="flex items-center gap-4 flex-wrap justify-between md:justify-end">
                     <div className="text-right">
                       <p className="text-[10px] text-gray-400 uppercase font-bold">
-                        {split.fulfillmentStatus?.toLowerCase() === "delivered" ? "Finalized Payout" : "Estimated Payout"}
+                        {split.fulfillmentStatus?.toLowerCase() === "delivered" ? "Finalized Payout" : "Aapko Milega"}
                       </p>
                       <p className="text-sm font-black text-emerald-600">
                         {formatPrice(
-                          split.vendorPayoutAmount > 0
-                            ? split.vendorPayoutAmount
-                            : split.subtotal - (split.subtotal * (split.commissionRate || 15)) / 100
+                          split.vendorPayoutSubtotal && Number(split.vendorPayoutSubtotal) > 0
+                            ? Number(split.vendorPayoutSubtotal)
+                            : split.vendorPayoutAmount > 0
+                              ? split.vendorPayoutAmount
+                              : split.subtotal
                         )}
                       </p>
                       <p className="text-[10px] text-gray-400">
-                        Subtotal: {formatPrice(split.subtotal)} (-{split.commissionRate}%)
+                        Order Value: {formatPrice(split.subtotal)}
                       </p>
                     </div>
 

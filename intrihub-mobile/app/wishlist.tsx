@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Platform, StatusBar } from "react-native";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Heart, ShoppingBag } from "lucide-react-native";
 import { ProductCard } from "../src/components/ProductCard";
 import { useWishlistStore } from "../src/store/wishlistStore";
@@ -8,12 +9,18 @@ import { Product } from "../src/types";
 
 export default function WishlistScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { items } = useWishlistStore();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { trackShiprocketShipment } from "@/lib/delivery/shiprocket";
+import { trackDelhiveryShipment } from "@/lib/delivery/delhivery";
 
 /**
- * Real-time Order & Shipment Tracking API
+ * Real-time Order & Shipment Tracking API (Delhivery Exclusive + Legacy Preservation)
  *
  * GET /api/shipping/track?awb=...
  * GET /api/shipping/track?orderId=...
@@ -18,30 +18,50 @@ export async function GET(req: NextRequest) {
 
     let targetAwb = awb;
     let targetShipmentId: string | undefined;
-    let localSplit: any = null;
+    let localSplit: {
+      id: string;
+      fulfillmentStatus: string | null;
+      courierName: string | null;
+      trackingNumber: string | null;
+      thirdPartyRef: string | null;
+      thirdPartyProvider: string | null;
+    } | null = null;
+    let parentOrder: { orderStatus: string | null; courierName: string | null; trackingNumber: string | null } | null = null;
 
-    if (!targetAwb && splitId) {
+    if (splitId) {
       localSplit = await prisma.vendorOrderSplit.findUnique({
         where: { id: splitId },
       });
       if (localSplit) {
-        targetAwb = localSplit.trackingNumber || undefined;
+        targetAwb = targetAwb || localSplit.trackingNumber || undefined;
         targetShipmentId = localSplit.thirdPartyRef || undefined;
       }
-    } else if (!targetAwb && orderId) {
-      const order = await prisma.order.findUnique({
+    } else if (orderId) {
+      parentOrder = await prisma.order.findUnique({
         where: { id: orderId },
+        select: { orderStatus: true, courierName: true, trackingNumber: true },
       });
-      if (order?.trackingNumber) {
-        targetAwb = order.trackingNumber;
-      } else {
-        localSplit = await prisma.vendorOrderSplit.findFirst({
-          where: { orderId },
+      if (!targetAwb && parentOrder?.trackingNumber) {
+        targetAwb = parentOrder.trackingNumber;
+      }
+      localSplit = await prisma.vendorOrderSplit.findFirst({
+        where: { orderId },
+      });
+      if (localSplit) {
+        targetAwb = targetAwb || localSplit.trackingNumber || undefined;
+        targetShipmentId = localSplit.thirdPartyRef || undefined;
+      }
+    } else if (targetAwb) {
+      localSplit = await prisma.vendorOrderSplit.findFirst({
+        where: {
+          OR: [{ trackingNumber: targetAwb }, { thirdPartyRef: targetAwb }],
+        },
+      });
+      if (!localSplit) {
+        parentOrder = await prisma.order.findFirst({
+          where: { trackingNumber: targetAwb },
+          select: { orderStatus: true, courierName: true, trackingNumber: true },
         });
-        if (localSplit) {
-          targetAwb = localSplit.trackingNumber || undefined;
-          targetShipmentId = localSplit.thirdPartyRef || undefined;
-        }
       }
     }
 
@@ -55,7 +75,33 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const trackingResult = await trackShiprocketShipment(targetAwb || targetShipmentId!);
+    const provider = (localSplit?.thirdPartyProvider || "").toLowerCase();
+    const isLegacyNonDelhivery =
+      Boolean(provider) && provider !== "delhivery" && provider !== "in_house";
+
+    // Preserve historical orders already shipped under legacy couriers without calling removed APIs
+    if (isLegacyNonDelhivery) {
+      return NextResponse.json({
+        success: true,
+        historical: true,
+        provider,
+        awb: targetAwb || targetShipmentId,
+        courierName: localSplit?.courierName || parentOrder?.courierName || "Historical Courier",
+        currentStatus: localSplit?.fulfillmentStatus || parentOrder?.orderStatus || "Dispatched",
+        scans: [],
+        split: localSplit
+          ? {
+              id: localSplit.id,
+              fulfillmentStatus: localSplit.fulfillmentStatus,
+              courierName: localSplit.courierName,
+              trackingNumber: localSplit.trackingNumber,
+              thirdPartyProvider: localSplit.thirdPartyProvider,
+            }
+          : undefined,
+      });
+    }
+
+    const trackingResult = await trackDelhiveryShipment(targetAwb || targetShipmentId!);
 
     return NextResponse.json({
       ...trackingResult,
@@ -65,13 +111,15 @@ export async function GET(req: NextRequest) {
             fulfillmentStatus: localSplit.fulfillmentStatus,
             courierName: localSplit.courierName,
             trackingNumber: localSplit.trackingNumber,
+            thirdPartyProvider: localSplit.thirdPartyProvider,
           }
         : undefined,
     });
-  } catch (error: any) {
-    console.error("[Shipping Track API Error]:", error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Failed to retrieve shipment tracking";
+    console.error("[Shipping Track API Error]:", msg);
     return NextResponse.json(
-      { success: false, error: error?.message || "Failed to retrieve shipment tracking" },
+      { success: false, error: msg },
       { status: 500 }
     );
   }

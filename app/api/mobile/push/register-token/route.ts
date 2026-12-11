@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const { token, platform = "android", deviceId, appVersion } = body;
+    const { token, platform = "android", deviceId, appVersion, appType } = body;
 
     if (!token || typeof token !== "string") {
       return mobileApiResponse({ success: false, error: "Push token is required" }, 400);
@@ -29,8 +29,9 @@ export async function POST(req: NextRequest) {
       role: user.role,
       token: token.trim(),
       platform,
-      appVersion,
-      deviceId,
+      appVersion: appVersion ? String(appVersion).trim() : undefined,
+      deviceId: deviceId ? String(deviceId).trim() : undefined,
+      appType: appType ? String(appType).trim() : undefined,
     });
 
     if (!res.success) {

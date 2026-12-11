@@ -5,7 +5,7 @@ export type AlertType = "success" | "error" | "warning" | "info" | "confirm";
 
 export interface AlertButtonConfig {
   text?: string;
-  onPress?: () => void;
+  onPress?: (() => void) | ((value?: string) => any) | Function;
   style?: "default" | "cancel" | "destructive";
   isPreferred?: boolean;
 }

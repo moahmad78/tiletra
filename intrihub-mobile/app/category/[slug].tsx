@@ -11,6 +11,7 @@ import {
   StatusBar,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react-native";
 import { ProductCard } from "../../src/components/ProductCard";
@@ -20,6 +21,12 @@ import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
 export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
+  );
 
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
   const [activeSort, setActiveSort] = useState<"popular" | "price_asc" | "price_desc" | "rating">("popular");
@@ -51,7 +58,7 @@ export default function CategoryScreen() {
   return (
     <View style={styles.container}>
       {/* Top Navbar */}
-      <View style={styles.navbar}>
+      <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <ArrowLeft size={22} color={COLORS.textWhite} />
         </TouchableOpacity>

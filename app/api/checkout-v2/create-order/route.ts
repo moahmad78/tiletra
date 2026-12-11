@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Razorpay from "razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { calcSellingPrice } from "@/lib/pricing";
+import { getCategoryMarginPct } from "@/lib/pricing-server";
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -78,11 +80,25 @@ export async function POST(request: NextRequest) {
             );
           }
 
-          unitPrice =
-            Number((variant as any).price || variant.pricePerBox || 0) ||
-            (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : 0) ||
-            variant.product?.pricePerSqft ||
-            0;
+          const vRate = variant.vendorRate
+            ? Number(variant.vendorRate)
+            : variant.product?.vendorRate
+              ? Number(variant.product.vendorRate)
+              : 0;
+          if (vRate > 0) {
+            const marginPct = await getCategoryMarginPct(
+              prisma,
+              variant.product?.categoryId,
+              variant.product?.categorySlug
+            );
+            unitPrice = calcSellingPrice(vRate, marginPct);
+          } else {
+            unitPrice =
+              Number((variant as any).price || variant.pricePerBox || 0) ||
+              (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : 0) ||
+              variant.product?.pricePerSqft ||
+              0;
+          }
           unitWeight = variant.weightKg || (variant.sqftPerBox ? (variant.sqftPerBox || 1) * 2 : 2.0);
           title = `${variant.product?.name || "Product"} - ${variant.attributeValue || variant.color || "Standard"}`;
           sku = variant.id;
@@ -90,7 +106,7 @@ export async function POST(request: NextRequest) {
           if (item.pricePerBox && Math.abs(Number(item.pricePerBox) - unitPrice) > 0.01) {
             return NextResponse.json(
               {
-                error: `Price has changed for "${variant.product?.name || "item"}". Please review your updated order total.`,
+                error: `Is item ka price update hua hai ("${variant.product?.name || "item"}"). Please review your updated order total.`,
                 priceUpdated: true,
                 oldPrice: Number(item.pricePerBox),
                 newPrice: unitPrice,
@@ -105,7 +121,13 @@ export async function POST(request: NextRequest) {
         });
 
         if (product) {
-          unitPrice = product.pricePerSqft || 0;
+          const pRate = product.vendorRate ? Number(product.vendorRate) : 0;
+          if (pRate > 0) {
+            const marginPct = await getCategoryMarginPct(prisma, product.categoryId, product.categorySlug);
+            unitPrice = calcSellingPrice(pRate, marginPct);
+          } else {
+            unitPrice = product.pricePerSqft || 0;
+          }
           title = product.name;
         }
       }

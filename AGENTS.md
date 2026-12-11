@@ -15,3 +15,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **ACTIVE WORKING DIRECTORY:** 
   - Website / Web Customer Portal (`app/`, `components/`, `lib/`, `docs/`, `scripts/`, `public/`, etc.) for SEO Build Sprint.
 
+# Release AAB Output Rule
+- Whenever a Play Store release `.aab` is built for `intrihub-mobile` or `intrihub-business`, save it directly in `D:\Intrihub\release\` (no subfolders, no duplicate copies) and remove the previous `.aab` for that app so `D:\Intrihub\release\` only contains the latest mobile and business `.aab` files.
+

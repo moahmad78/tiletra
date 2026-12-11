@@ -26,18 +26,17 @@ export interface AppVersionSettings {
 export const DEFAULT_APP_VERSION_SETTINGS: AppVersionSettings = {
   customer: {
     android: {
-      latestVersion: "1.2.20",
-      latestVersionCode: 39,
+      latestVersion: "1.3.1",
+      latestVersionCode: 42,
       minSupportedVersion: "1.2.0",
       minSupportedVersionCode: 30,
       forceUpdate: false,
       storeUrl: "https://play.google.com/store/apps/details?id=com.intrihub.app",
-      message: "A fresh update of IntriHub is available with instant order notifications, language persistence, live delivery tracking, and performance fixes.",
+      message: "A fresh update of IntriHub is available with high-clarity notification style, live deal countdowns, and performance fixes.",
       title: "New Update Available! 🚀",
       releaseNotes: [
-        "Instant order status notifications & sound chimes",
-        "Language selection persistence fix",
-        "Live tracking & delivery partner updates",
+        "Brand-new notification style with deal banners & countdown timers",
+        "Faster 1-tap checkout and order tracking deep links",
         "Performance & stability improvements",
       ],
     },
@@ -55,13 +54,13 @@ export const DEFAULT_APP_VERSION_SETTINGS: AppVersionSettings = {
   },
   business: {
     android: {
-      latestVersion: "1.0.35",
-      latestVersionCode: 43,
+      latestVersion: "1.1.1",
+      latestVersionCode: 46,
       minSupportedVersion: "1.0.10",
       minSupportedVersionCode: 25,
       forceUpdate: false,
       storeUrl: "https://play.google.com/store/apps/details?id=com.intrihub.business",
-      message: "Update Intrihub Business for instant loud order sirens, live 10-minute SLA countdown, and background notification stability.",
+      message: "Update Intrihub Business for instant high-priority order alerts, loud chimes, and smooth order fulfillment.",
       title: "Business Update Available! 📦",
       releaseNotes: [
         "Loud looping siren alert for incoming customer orders",

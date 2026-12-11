@@ -1,5 +1,5 @@
 import { prisma as rawPrisma } from "@/lib/prisma";
-import { sendExpoPushNotification } from "@/lib/push-notifications";
+import { sendExpoPushNotification, buildStandardPushPayload } from "@/lib/push-notifications";
 
 const prisma = rawPrisma as any;
 
@@ -212,7 +212,18 @@ export async function sendNotification(
         where: {
           userId,
           status: { in: ["sent", "delivered", "opened"] },
-          type: { notIn: ["order_update", "direct_support"] },
+          type: {
+            in: [
+              "offer_campaign",
+              "cart_reminder",
+              "price_drop",
+              "back_in_stock",
+              "PROMO_OFFER",
+              "CART_REMINDER",
+              "PRICE_DROP",
+              "BACK_IN_STOCK",
+            ],
+          },
           createdAt: { gte: startOfDay },
         },
       });
@@ -265,8 +276,8 @@ export async function sendNotification(
     }
   }
 
-  // 6. Fetch Device Tokens (Android & iPhone) (R-2, R-12)
-  const tokenWhere: any = { userId };
+  // 6. Fetch Active Device Tokens (Android & iPhone) (R-2, R-12)
+  const tokenWhere: any = { userId, isActive: true };
   if (platformFilter && platformFilter !== "all") {
     tokenWhere.platform = platformFilter;
   }
@@ -333,25 +344,26 @@ export async function sendNotification(
   if (type === "cart_reminder") channelId = "user_promo_v1";
   if (type === "order_update" || type === "direct_support") channelId = "user_success_v1";
 
-  const payloadData = {
-    ...data,
-    type,
-    target,
-    logId,
-    campaignId,
-    imageUrl: imageUrl || undefined,
-  };
-
-  const expoResult = await sendExpoPushNotification({
+  const standardPayload = buildStandardPushPayload({
     to: tokensList,
     title,
     body,
-    sound: "default",
+    imageUrl: imageUrl || undefined,
+    deepLink: target,
     channelId,
-    image: imageUrl || undefined,
-    mutableContent: Boolean(imageUrl),
-    data: payloadData,
+    sound: "default",
+    data: {
+      ...data,
+      type,
+      target,
+      logId,
+      campaignId,
+    },
+    userId,
+    dataOnly: true,
   });
+
+  const expoResult = await sendExpoPushNotification(standardPayload);
 
   // 10. Check ticket errors for R-9: DeviceNotRegistered
   if (expoResult?.ticket?.data) {

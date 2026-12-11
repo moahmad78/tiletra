@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkShiprocketServiceability } from "@/lib/delivery/shiprocket";
+import { calculateDelhiveryShippingCost } from "@/lib/delivery/delhivery";
 
 /**
- * Live Shipping Rate & Courier Serviceability API
+ * Live Shipping Rate & Courier Serviceability API (Delhivery Exclusive)
  *
- * GET /api/shipping/calculate?pickup=560001&delivery=110001&weight=2.5&cod=1
+ * GET /api/shipping/calculate?pickup=560001&delivery=110001&weight=2.5&cod=1&mode=Surface
  * POST /api/shipping/calculate
- * Body: { pickupPincode, deliveryPincode, weightKg, cod, declaredValue, lengthCm, breadthCm, heightCm }
  */
 export async function GET(req: NextRequest) {
   try {
@@ -15,9 +14,8 @@ export async function GET(req: NextRequest) {
     const deliveryPincode = searchParams.get("delivery") || "";
     const weightKg = parseFloat(searchParams.get("weight") || "1.0");
     const cod = searchParams.get("cod") === "1" || searchParams.get("cod") === "true";
-    const declaredValue = searchParams.has("value")
-      ? parseFloat(searchParams.get("value")!)
-      : undefined;
+    const shippingMode =
+      searchParams.get("mode")?.toLowerCase() === "express" ? "Express" : "Surface";
 
     if (!deliveryPincode || deliveryPincode.replace(/\D/g, "").length !== 6) {
       return NextResponse.json(
@@ -26,22 +24,24 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const result = await checkShiprocketServiceability({
-      pickupPincode,
-      deliveryPincode,
+    const result = await calculateDelhiveryShippingCost({
+      originPincode: pickupPincode,
+      destinationPincode: deliveryPincode,
       weightKg,
       cod,
-      declaredValue,
+      shippingMode,
     });
 
     return NextResponse.json({
-      success: result.serviceable,
+      provider: "delhivery",
       ...result,
+      success: result.serviceable,
     });
-  } catch (error: any) {
-    console.error("[Shipping Calculate GET Error]:", error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Internal server error";
+    console.error("[Shipping Calculate GET Error]:", msg);
     return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
+      { success: false, error: msg },
       { status: 500 }
     );
   }
@@ -55,10 +55,8 @@ export async function POST(req: NextRequest) {
       deliveryPincode,
       weightKg = 1.0,
       cod = false,
-      declaredValue,
-      lengthCm,
-      breadthCm,
-      heightCm,
+      mode,
+      shippingMode,
     } = body;
 
     if (!deliveryPincode || String(deliveryPincode).replace(/\D/g, "").length !== 6) {
@@ -68,25 +66,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await checkShiprocketServiceability({
-      pickupPincode: String(pickupPincode),
-      deliveryPincode: String(deliveryPincode),
+    const resolvedMode =
+      String(shippingMode || mode || "").toLowerCase() === "express" ? "Express" : "Surface";
+
+    const result = await calculateDelhiveryShippingCost({
+      originPincode: String(pickupPincode),
+      destinationPincode: String(deliveryPincode),
       weightKg: Number(weightKg),
       cod: Boolean(cod),
-      declaredValue: declaredValue ? Number(declaredValue) : undefined,
-      lengthCm: lengthCm ? Number(lengthCm) : undefined,
-      breadthCm: breadthCm ? Number(breadthCm) : undefined,
-      heightCm: heightCm ? Number(heightCm) : undefined,
+      shippingMode: resolvedMode,
     });
 
     return NextResponse.json({
-      success: result.serviceable,
+      provider: "delhivery",
       ...result,
+      success: result.serviceable,
     });
-  } catch (error: any) {
-    console.error("[Shipping Calculate POST Error]:", error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Internal server error";
+    console.error("[Shipping Calculate POST Error]:", msg);
     return NextResponse.json(
-      { success: false, error: error?.message || "Internal server error" },
+      { success: false, error: msg },
       { status: 500 }
     );
   }

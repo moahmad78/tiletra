@@ -27,8 +27,19 @@ export async function POST(req: NextRequest) {
       body: messageBody,
       deepLink,
       imageUrl,
+      ctaLabel,
+      countdownMinutes,
       adminId,
     } = body;
+
+    const countdownEndsAt = countdownMinutes
+      ? Date.now() + Math.max(1, Number(countdownMinutes)) * 60 * 1000
+      : undefined;
+
+    const extraData: Record<string, any> = {
+      ...(ctaLabel ? { ctaLabel: ctaLabel.trim() } : {}),
+      ...(countdownEndsAt ? { countdownEndsAt, expiresAt: countdownEndsAt } : {}),
+    };
 
     if (!title || !messageBody) {
       return NextResponse.json(
@@ -53,8 +64,10 @@ export async function POST(req: NextRequest) {
         body: messageBody,
         deepLink,
         imageUrl,
+        data: extraData,
         sentByAdminId: adminId || "admin",
         ignoreQuietHours: true, // Manual admin sends bypass quiet hours
+        ignoreFrequencyCap: true, // Manual admin sends bypass daily caps
       });
 
       return NextResponse.json({ success: res.success, result: res });
@@ -76,7 +89,10 @@ export async function POST(req: NextRequest) {
         body: messageBody,
         deepLink,
         imageUrl,
+        data: extraData,
         sentByAdminId: adminId || "admin",
+        ignoreQuietHours: true,
+        ignoreFrequencyCap: true,
       });
 
       return NextResponse.json({ success: res.success, result: res });
@@ -100,7 +116,10 @@ export async function POST(req: NextRequest) {
           body: messageBody,
           deepLink,
           imageUrl,
+          data: extraData,
           sentByAdminId: adminId || "admin",
+          ignoreQuietHours: true,
+          ignoreFrequencyCap: true,
         }).catch(() => null);
         if (res?.success) sentCount++;
       }
@@ -135,7 +154,10 @@ export async function POST(req: NextRequest) {
           body: messageBody,
           deepLink,
           imageUrl,
+          data: extraData,
           sentByAdminId: adminId || "admin",
+          ignoreQuietHours: true,
+          ignoreFrequencyCap: true,
         }).catch(() => null);
         if (res?.success) sentCount++;
       }
@@ -145,6 +167,72 @@ export async function POST(req: NextRequest) {
         target: "all_users",
         targetedUsers: activeUserTokens.length,
         sentCount,
+      });
+    }
+
+    // 5. Broadcast to Everyone (All active customers + All approved vendors)
+    if (target === "all") {
+      const [activeVendors, activeUserTokens] = await Promise.all([
+        prisma.vendor.findMany({
+          where: {
+            status: "approved",
+          },
+          select: { id: true, ownerId: true },
+        }),
+        prisma.deviceToken.findMany({
+          where: {
+            isActive: true,
+            appType: "user",
+          },
+          select: { userId: true },
+          distinct: ["userId"],
+          take: 500,
+        }),
+      ]);
+
+      let sentVendors = 0;
+      for (const v of activeVendors) {
+        const res = await notify({
+          type: (type as NotificationCatalogType) || "ACCOUNT_UPDATE",
+          vendorId: v.id,
+          title,
+          body: messageBody,
+          deepLink: deepLink || "market://details?id=com.intrihub.business",
+          imageUrl,
+          data: extraData,
+          sentByAdminId: adminId || "admin",
+          ignoreQuietHours: true,
+          ignoreFrequencyCap: true,
+        }).catch(() => null);
+        if (res?.success) sentVendors++;
+      }
+
+      let sentUsers = 0;
+      for (const t of activeUserTokens) {
+        if (!t.userId) continue;
+        const res = await notify({
+          type: (type as NotificationCatalogType) || "ACCOUNT_UPDATE",
+          userId: t.userId,
+          title,
+          body: messageBody,
+          deepLink: deepLink || "market://details?id=com.intrihub.app",
+          imageUrl,
+          data: extraData,
+          sentByAdminId: adminId || "admin",
+          ignoreQuietHours: true,
+          ignoreFrequencyCap: true,
+        }).catch(() => null);
+        if (res?.success) sentUsers++;
+      }
+
+      return NextResponse.json({
+        success: true,
+        target: "all",
+        totalVendors: activeVendors.length,
+        totalUsers: activeUserTokens.length,
+        sentVendors,
+        sentUsers,
+        sentCount: sentVendors + sentUsers,
       });
     }
 

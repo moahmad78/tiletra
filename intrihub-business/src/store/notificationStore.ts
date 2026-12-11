@@ -1,9 +1,13 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { apiClient } from "../api/client";
 
 export interface NotificationItem {
   id: string;
   type: "approval_required" | "auto_accepted" | "unacknowledged" | "sla_warning" | "rider_arrived" | "general";
+  notifType?: string;
+  deepLink?: string;
+  productId?: string;
   accentColor: string;
   badge?: {
     icon: string;
@@ -19,6 +23,7 @@ export interface NotificationItem {
   image?: string;
   images?: string[];
   isRead: boolean;
+  isServer?: boolean;
   actions?: {
     type: "two_buttons" | "single_button" | "chevron";
     primaryText?: string;
@@ -46,6 +51,7 @@ interface NotificationState {
   isInitialized: boolean;
 
   initNotifications: () => Promise<void>;
+  syncFromServer: () => Promise<void>;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
@@ -109,12 +115,68 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     }
   },
 
+  syncFromServer: async () => {
+    try {
+      const res = await apiClient.get("/api/mobile/notifications?limit=50");
+      const serverItems = res.data?.notifications || res.data?.data?.notifications || [];
+      if (!Array.isArray(serverItems)) return;
+
+      const { notifications } = get();
+      const localOnly = notifications.filter((n) => !n.isServer && !serverItems.some((s: any) => s.id === n.id));
+
+      const mappedServer: NotificationItem[] = serverItems.map((s: any) => {
+        const rawData = typeof s.data === "string" ? (() => { try { return JSON.parse(s.data); } catch { return {}; } })() : (s.data || {});
+        const orderId = rawData.orderId ? String(rawData.orderId) : undefined;
+        const notifType = String(s.type || rawData.type || "").toUpperCase();
+        const createdMs = s.createdAt ? new Date(s.createdAt).getTime() : Date.now();
+        const diffMins = Math.max(0, Math.floor((Date.now() - createdMs) / 60000));
+        const ts = diffMins < 1 ? "Just now" : diffMins < 60 ? `${diffMins}m ago` : diffMins < 1440 ? `${Math.floor(diffMins / 60)}h ago` : `${Math.floor(diffMins / 1440)}d ago`;
+
+        return {
+          id: String(s.id),
+          type: notifType === "ORDER_NEW" || notifType === "PENDING_VENDOR_APPROVAL" ? "approval_required" : "general",
+          notifType: notifType || undefined,
+          deepLink: s.deepLink || s.link || rawData.deepLink,
+          productId: rawData.productId ? String(rawData.productId) : undefined,
+          accentColor: "#003478",
+          title: String(s.title || "Store Update"),
+          body: String(s.message || s.body || ""),
+          timestamp: ts,
+          orderId,
+          amount: rawData.amount ? `₹${rawData.amount}` : undefined,
+          image: s.image || s.imageUrl || rawData.imageUrl || rawData.image || undefined,
+          isRead: Boolean(s.isRead),
+          isServer: true,
+          createdAt: createdMs,
+          actions: { type: "chevron" },
+        };
+      });
+
+      const { notifications: prevNotifs, shakeNonce } = get();
+      const prevUnread = prevNotifs.filter((n) => !n.isRead).length;
+      const merged = [...mappedServer, ...localOnly].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const newUnread = merged.filter((n) => !n.isRead).length;
+      set({
+        notifications: merged,
+        unreadCount: newUnread,
+        ...(newUnread > prevUnread ? { shakeNonce: shakeNonce + 1 } : {}),
+      });
+      persistNotifications(merged);
+    } catch (e: any) {
+      console.warn("[NOTIFICATION STORE] syncFromServer failed:", e?.message);
+    }
+  },
+
   markAsRead: (id: string) => {
     const { notifications } = get();
+    const target = notifications.find((n) => n.id === id);
     const updated = notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n));
     const unread = updated.filter((n) => !n.isRead).length;
     set({ notifications: updated, unreadCount: unread });
     persistNotifications(updated);
+    if (target?.isServer) {
+      apiClient.patch(`/api/mobile/notifications/${id}/read`).catch(() => {});
+    }
   },
 
   markAllAsRead: () => {
@@ -122,14 +184,19 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     const updated = notifications.map((n) => ({ ...n, isRead: true }));
     set({ notifications: updated, unreadCount: 0 });
     persistNotifications(updated);
+    apiClient.post("/api/mobile/notifications/read-all").catch(() => {});
   },
 
   removeNotification: (id: string) => {
     const { notifications } = get();
+    const target = notifications.find((n) => n.id === id);
     const updated = notifications.filter((n) => n.id !== id);
     const unread = updated.filter((n) => !n.isRead).length;
     set({ notifications: updated, unreadCount: unread });
     persistNotifications(updated);
+    if (target?.isServer) {
+      apiClient.delete(`/api/mobile/notifications/${id}`).catch(() => {});
+    }
   },
 
   clearAll: () => {
@@ -176,6 +243,9 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     const newNotif: NotificationItem = {
       id: notifId,
       type: item.type || "general",
+      notifType: item.notifType,
+      deepLink: item.deepLink,
+      productId: item.productId,
       accentColor: item.accentColor || "#3B82F6",
       title: item.title || (orderKey ? "New Order Received! 🛍️" : "New Business Notification"),
       body: item.body || "You have a new update in your store.",

@@ -96,9 +96,9 @@ export async function POST(req: NextRequest) {
     if (!title || title.trim().length === 0) {
       return NextResponse.json({ success: false, error: "Title is required" }, { status: 400 });
     }
-    if (title.length > 40) {
+    if (title.length > 60) {
       return NextResponse.json(
-        { success: false, error: "Title cannot exceed 40 characters" },
+        { success: false, error: "Title cannot exceed 60 characters" },
         { status: 400 }
       );
     }

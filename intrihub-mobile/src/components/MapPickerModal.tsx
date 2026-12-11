@@ -52,7 +52,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
   initialLng = 77.5946,
   onConfirmLocation,
 }) => {
-  const webViewRef = useRef<WebView>(null);
+  const webViewRef = useRef<any>(null);
   const [currentCoords, setCurrentCoords] = useState({ lat: initialLat, lng: initialLng });
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
   const [isLocating, setIsLocating] = useState(false);

@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import {
   User,
@@ -45,8 +46,14 @@ import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, isAuthenticated, setUser, logout } = useAuthStore();
   const { t, language, languages } = useTranslation();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 48
+  );
   const [addressModalVisible, setAddressModalVisible] = useState(false);
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -183,7 +190,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <Text style={styles.headerTitle}>{t("account.title") || "My Account"}</Text>
       </View>
 
@@ -347,7 +354,7 @@ export default function ProfileScreen() {
         <View style={styles.appInfo}>
           <Text style={styles.taglineText}>Every Material. Every Space.</Text>
           <Text style={styles.versionText}>IntriHub Mobile v1.1.2 (Android)</Text>
-          <Text style={styles.copyrightText}>© 2026 IntriHub. All Rights Reserved.</Text>
+          <Text style={styles.copyrightText}>© 2026 IntriHub Pvt Ltd. All Rights Reserved.</Text>
         </View>
       </ScrollView>
 

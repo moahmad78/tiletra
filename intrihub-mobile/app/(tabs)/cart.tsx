@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Trash2, Plus, Minus, ShieldCheck, ArrowRight, ShoppingBag, Truck } from "lucide-react-native";
 import { useCartStore } from "../../src/store/cartStore";
 import { useAuthStore } from "../../src/store/authStore";
@@ -18,8 +19,14 @@ import { getImageUrl } from "../../src/constants/config";
 
 export default function CartScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { t, isRTL } = useTranslation();
   const { isAuthenticated } = useAuthStore();
+
+  const topPadding = Math.max(
+    insets.top + (Platform.OS === "android" ? 6 : 8),
+    Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 48
+  );
   const {
     items,
     removeItem,
@@ -67,7 +74,7 @@ export default function CartScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: topPadding }]}>
         <Text style={styles.headerTitle}>
           {t("cart.title") || "Shopping Cart"} ({itemCount})
         </Text>
@@ -209,7 +216,7 @@ export default function CartScreen() {
           <Text style={styles.checkoutText}>
             {isAuthenticated
               ? (t("cart.proceedCheckout") || "Proceed to Checkout")
-              : (t("auth.login") || "Sign In to Buy")}
+              : (t("auth.login") && !t("auth.login").startsWith("auth.") ? t("auth.login") : "Login")}
           </Text>
           <ArrowRight size={16} color={COLORS.textWhite} />
         </TouchableOpacity>

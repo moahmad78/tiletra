@@ -1,46 +1,35 @@
 /**
- * IntriHub — 60-Minute Delivery Automation: Configurable Constants
+ * IntriHub — Logistics & Delivery Automation Configuration
  *
- * All tunable thresholds live here. Change them without a code deploy
- * by updating this file — no magic numbers scattered across the codebase.
+ * Delhivery is the sole third-party shipping & courier provider.
+ * No fallback to external providers is enabled.
  */
 
 export const DELIVERY_CONFIG = {
-  // ── SLA Packing Timer (F4) ──────────────────────────────────────────────
+  // ── SLA Packing Timer ──────────────────────────────────────────────────
   /** Minutes the vendor gets to pack an order after acceptance */
   PACKING_SLA_MINUTES: 10,
 
   /** Send a "hurry up" push to vendor this many minutes before deadline */
   PACKING_WARNING_MINUTES: 3,
 
-  // ── Rider Auto-Assignment (F5) ───────────────────────────────────────────
-  /** Max distance (km) within which we search for an available in-house rider */
-  RIDER_SEARCH_RADIUS_KM: 5,
+  // ── Sole Courier Provider ──────────────────────────────────────────────
+  /** Exclusive third-party shipping provider */
+  THIRD_PARTY_PROVIDER: "delhivery" as const,
 
-  /** Time to wait (ms) for an in-house rider before triggering 3rd-party fallback */
-  RIDER_SEARCH_TIMEOUT_MS: 2 * 60 * 1000, // 2 minutes
-
-  // ── Third-Party Delivery (F6) ─────────────────────────────────────────────
-  /** Which 3rd-party provider to use as fallback ("porter" | "dunzo" | "shiprocket") */
-  THIRD_PARTY_PROVIDER: "porter" as "porter" | "dunzo" | "shiprocket",
-
-  // ── Shiprocket Pan-India Logistics & Auto-Fallback ─────────────────────────
-  SHIPROCKET: {
+  // ── Delhivery Pan-India Express & Surface Logistics ────────────────────
+  DELHIVERY: {
     ENABLED: true,
-    DEFAULT_COURIER_MODE: "surface" as "surface" | "air" | "cargo",
-    AUTO_ASSIGN_PAN_INDIA: true,
-    MAX_LOCAL_RADIUS_KM: 45,
-    BANGALORE_PINCODE_PREFIX: "560",
+    BASE_URL: process.env.DELHIVERY_BASE_URL || "https://track.delhivery.com",
+    DEFAULT_SHIPPING_MODE: (process.env.DELHIVERY_SHIPPING_MODE || "Surface") as
+      | "Surface"
+      | "Express",
+    AUTO_ASSIGN_ENABLED: true,
   },
 
-  // ── Geo-Fencing (F2) ────────────────────────────────────────────────────
-  /**
-   * When no vendor has GPS coordinates, fall back to the original
-   * product-listed vendor (safe degradation = no silent failures).
-   */
+  // ── Geo-Fencing ────────────────────────────────────────────────────────
   GEO_FENCING_ENABLED: true,
 
-  // ── SLA Cron ─────────────────────────────────────────────────────────────
-  /** How often the SLA breach checker runs (seconds) */
+  // ── SLA Cron ───────────────────────────────────────────────────────────
   SLA_CRON_INTERVAL_SECONDS: 60,
 } as const;

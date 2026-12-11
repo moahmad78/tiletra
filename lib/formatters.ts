@@ -1,4 +1,5 @@
 import type { Product, ProductVariant, Material, Finish } from "@/lib/data/products";
+import { getDiscountPercent } from "@/lib/pricing";
 
 export async function safeRevalidate(path: string) {
   try {
@@ -83,13 +84,10 @@ export function getProductPriceInfo(product: Product, variant?: ProductVariant |
   let mrp: number | null = null;
   if (existingMrp !== null && Number(existingMrp) > price) {
     mrp = Number(existingMrp);
-  } else if (existingMrp === null || existingMrp === undefined || Number(existingMrp) <= price) {
-    // Default retail benchmark MRP (+30% rounded) so strikethrough price is always present
-    mrp = Math.round(price * 1.3);
   }
 
-  const hasDiscount = mrp !== null && mrp > price;
-  const discountPercent = hasDiscount && mrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  const discountPercent = mrp !== null ? getDiscountPercent(mrp, price) : 0;
+  const hasDiscount = discountPercent > 0;
   const unitSuffix = getPriceUnitSuffix(product);
 
   const formattedPrice =
@@ -193,7 +191,16 @@ export function formatUnitName(unitOfSale?: string | null): string {
   }
 }
 
-export function formatProduct(dbProduct: any): Product {
+export function formatProduct(dbProduct: any, options?: { includeVendorFields?: boolean } | number): Product & {
+  sellingPrice?: number;
+  discountPercent?: number;
+  vendorRate?: number | null;
+  pendingReview?: boolean;
+  reviewReason?: string | null;
+} {
+  const includeVendorFields = Boolean(
+    typeof options === "object" && options !== null && options.includeVendorFields
+  );
   const rawProductImages = Array.isArray(dbProduct.images) && dbProduct.images.length > 0 && dbProduct.images[0] && dbProduct.images[0] !== "/placeholders/product.svg"
     ? dbProduct.images.filter((img: string) => typeof img === "string" && img.trim() !== "" && !img.includes("placeholder"))
     : [];
@@ -214,6 +221,19 @@ export function formatProduct(dbProduct: any): Product {
       ? rawVImagesList.filter((img: string) => rawImagesSet.has(img))
       : rawVImagesList;
 
+    const rawVariantSpecs = v.variantSpecs && typeof v.variantSpecs === "object" ? { ...v.variantSpecs } : null;
+    if (rawVariantSpecs && !includeVendorFields) {
+      delete rawVariantSpecs.costPrice;
+      delete rawVariantSpecs.buyRate;
+    }
+
+    const vSellingPrice =
+      v.sellingPrice !== null && v.sellingPrice !== undefined
+        ? Number(v.sellingPrice)
+        : v.price !== null && v.price !== undefined
+          ? Number(v.price)
+          : Number(v.pricePerBox || 0);
+
     return {
       id: v.id,
       sku: v.sku || null,
@@ -229,14 +249,20 @@ export function formatProduct(dbProduct: any): Product {
       attributeLabel: v.attributeLabel || null,
       attributeValue: v.attributeValue || null,
       attributes: v.attributes || null,
-      variantSpecs: v.variantSpecs || null,
+      variantSpecs: rawVariantSpecs,
       weightKg: v.weightKg ? Number(v.weightKg) : null,
       mrp: v.mrp ? Number(v.mrp) : null,
-      costPrice: (v as any).variantSpecs?.costPrice !== undefined && (v as any).variantSpecs?.costPrice !== null
-        ? Number((v as any).variantSpecs.costPrice)
-        : ((v as any).costPrice !== undefined && (v as any).costPrice !== null ? Number((v as any).costPrice) : null),
-      price: v.price !== null && v.price !== undefined ? Number(v.price) : Number(v.pricePerBox || 0),
-      pricePerBox: Number(v.pricePerBox || v.price || 0),
+      ...(includeVendorFields
+        ? {
+            vendorRate: v.vendorRate !== null && v.vendorRate !== undefined ? Number(v.vendorRate) : null,
+            costPrice:
+              (v as any).variantSpecs?.costPrice !== undefined && (v as any).variantSpecs?.costPrice !== null
+                ? Number((v as any).variantSpecs.costPrice)
+                : ((v as any).costPrice !== undefined && (v as any).costPrice !== null ? Number((v as any).costPrice) : null),
+          }
+        : {}),
+      price: vSellingPrice,
+      pricePerBox: vSellingPrice,
       pricePerSqft: Number(v.pricePerSqft || 0),
       sqftPerBox: Number(v.sqftPerBox || 1),
       piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : 4,
@@ -283,7 +309,18 @@ export function formatProduct(dbProduct: any): Product {
 
   const specs = dbProduct.specs && typeof dbProduct.specs === "object"
     ? { ...defaultSpecs, ...(dbProduct.specs as Record<string, any>) }
-    : defaultSpecs;
+    : { ...defaultSpecs };
+  if (!includeVendorFields && specs) {
+    delete (specs as any).costPrice;
+    delete (specs as any).buyRate;
+  }
+
+  const resolvedSelling =
+    dbProduct.sellingPrice !== null && dbProduct.sellingPrice !== undefined
+      ? Number(dbProduct.sellingPrice)
+      : Number(variants[0]?.price || dbProduct.pricePerSqft || 0);
+  const resolvedMrp = dbProduct.mrp ? Number(dbProduct.mrp) : null;
+  const resolvedDiscountPct = resolvedMrp ? getDiscountPercent(resolvedMrp, resolvedSelling) : 0;
 
   const attributes = (dbProduct.attributes || []).map((a: any) => ({
     id: a.id,
@@ -304,12 +341,22 @@ export function formatProduct(dbProduct: any): Product {
     unitOfSale: (dbProduct.unitOfSale as any) || "box",
     hasVariants: Boolean(dbProduct.hasVariants),
     gstRate: dbProduct.gstRate !== undefined && dbProduct.gstRate !== null ? Number(dbProduct.gstRate) : (dbProduct.gstPercent ? Number(dbProduct.gstPercent) : 18),
-    mrp: dbProduct.mrp ? Number(dbProduct.mrp) : null,
-    costPrice: (dbProduct as any).specs?.costPrice !== undefined && (dbProduct as any).specs?.costPrice !== null
-      ? Number((dbProduct as any).specs.costPrice)
-      : ((dbProduct as any).costPrice !== undefined && (dbProduct as any).costPrice !== null
-          ? Number((dbProduct as any).costPrice)
-          : (variants[0]?.costPrice ?? null)),
+    mrp: resolvedMrp,
+    sellingPrice: resolvedSelling,
+    discountPercent: resolvedDiscountPct,
+    ...(includeVendorFields
+      ? {
+          vendorRate: dbProduct.vendorRate !== null && dbProduct.vendorRate !== undefined ? Number(dbProduct.vendorRate) : null,
+          pendingReview: Boolean(dbProduct.pendingReview),
+          reviewReason: dbProduct.reviewReason || null,
+          costPrice:
+            (dbProduct as any).specs?.costPrice !== undefined && (dbProduct as any).specs?.costPrice !== null
+              ? Number((dbProduct as any).specs.costPrice)
+              : ((dbProduct as any).costPrice !== undefined && (dbProduct as any).costPrice !== null
+                  ? Number((dbProduct as any).costPrice)
+                  : (variants[0]?.costPrice ?? null)),
+        }
+      : {}),
     pricePerSqft: dbProduct.pricePerSqft ? Number(dbProduct.pricePerSqft) : undefined,
     attributes,
     images: Array.isArray(dbProduct.images) && dbProduct.images.length > 0 && dbProduct.images[0] && dbProduct.images[0] !== "/placeholders/product.svg"
@@ -332,7 +379,11 @@ export function formatProduct(dbProduct: any): Product {
     tags: Array.isArray(dbProduct.tags) ? dbProduct.tags : [],
     vendorId: dbProduct.vendorId || null,
     vendorName: dbProduct.vendor?.businessName || null,
-    vendorCommissionRate: dbProduct.vendor?.commissionRate !== undefined ? Number(dbProduct.vendor.commissionRate) : 15.0,
+    ...(includeVendorFields
+      ? {
+          vendorCommissionRate: dbProduct.vendor?.commissionRate !== undefined ? Number(dbProduct.vendor.commissionRate) : 15.0,
+        }
+      : {}),
     status: dbProduct.status || "active",
     approvalStatus: dbProduct.approvalStatus || "approved",
     rejectionReason: dbProduct.rejectionReason || null,
