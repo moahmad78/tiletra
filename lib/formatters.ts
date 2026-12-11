@@ -262,6 +262,7 @@ export function formatProduct(dbProduct: any, options?: { includeVendorFields?: 
           }
         : {}),
       price: vSellingPrice,
+      sellingPrice: vSellingPrice,
       pricePerBox: vSellingPrice,
       pricePerSqft: Number(v.pricePerSqft || 0),
       sqftPerBox: Number(v.sqftPerBox || 1),
