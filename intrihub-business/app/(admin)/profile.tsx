@@ -915,7 +915,7 @@ export default function AdminAccountMasterHubScreen() {
       </TouchableOpacity>
 
       {/* 1. Edit Profile Modal */}
-      <Modal visible={profileModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={profileModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setProfileModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Admin Identity & Profile</Text>
@@ -998,7 +998,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 1B. UNIFIED CMS CONTROL CENTER MODAL */}
-      <Modal visible={cmsModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={cmsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setCmsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1144,7 +1144,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 2. Store Info Modal */}
-      <Modal visible={storeInfoModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={storeInfoModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setStoreInfoModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1224,7 +1224,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 2B. Tax Invoice PDF Modal */}
-      <Modal visible={invoicePdfModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={invoicePdfModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInvoicePdfModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1365,7 +1365,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 4. Hero Banners Modal */}
-      <Modal visible={bannersModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={bannersModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setBannersModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1463,7 +1463,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 5. Coupons Modal */}
-      <Modal visible={couponsModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={couponsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setCouponsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1530,7 +1530,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 6. Logos Modal */}
-      <Modal visible={logosModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={logosModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setLogosModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1640,7 +1640,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 7. Headings Modal */}
-      <Modal visible={headingsModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={headingsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setHeadingsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1685,7 +1685,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 3. Policies Modal */}
-      <Modal visible={policiesModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={policiesModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPoliciesModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Customer Policies & Legal Texts</Text>
@@ -1746,7 +1746,7 @@ export default function AdminAccountMasterHubScreen() {
 
 
       {/* 5. VENDOR PAYMENT SETTLEMENT & COMMISSION ENGINE MODAL */}
-      <Modal visible={settlementsModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={settlementsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSettlementsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -1940,7 +1940,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 7. Reviews Moderation Modal */}
-      <Modal visible={reviewsModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={reviewsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setReviewsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Reviews Moderation</Text>
@@ -1992,7 +1992,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 8. RECYCLE BIN & TRASH MODAL (Mistouch Protection with 3-Day Auto-Purge) */}
-      <Modal visible={trashModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={trashModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setTrashModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
@@ -2181,7 +2181,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 9. TRASH AUDIT ITEM DETAIL MODAL */}
-      <Modal visible={detailModalOpen} transparent animationType="fade">
+      <Modal visible={detailModalOpen} transparent animationType="fade" onRequestClose={() => setDetailModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.auditDetailModal}>
             <View style={styles.detailHeader}>
@@ -2279,7 +2279,7 @@ export default function AdminAccountMasterHubScreen() {
       </Modal>
 
       {/* 8. Tax Invoice & Bill PDF CMS Modal */}
-      <Modal visible={invoicePdfModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={invoicePdfModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setInvoicePdfModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>

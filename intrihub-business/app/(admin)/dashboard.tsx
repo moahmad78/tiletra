@@ -481,7 +481,7 @@ export default function AdminDashboardScreen() {
       </ScrollView>
 
       {/* 1. RECENT ORDER DRILLDOWN AUDIT MODAL (CUSTOMER PROFILE, LOCATION & VENDORS) */}
-      <Modal visible={orderModalOpen} transparent animationType="slide">
+      <Modal visible={orderModalOpen} transparent animationType="slide" onRequestClose={() => setOrderModalOpen(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.orderModalBox}>
             <View style={styles.orderModalHeader}>
@@ -626,7 +626,7 @@ export default function AdminDashboardScreen() {
       </Modal>
 
       {/* 2. VENDOR REVENUE & COMMISSION ANALYTICS MODAL */}
-      <Modal visible={revenueModalOpen} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={revenueModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setRevenueModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
