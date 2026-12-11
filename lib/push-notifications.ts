@@ -12,6 +12,46 @@ export interface ExpoPushPayload {
   image?: string | null;
   mutableContent?: boolean;
   userId?: string;
+  dataOnly?: boolean;
+}
+
+export function buildStandardPushPayload(params: {
+  to: string | string[];
+  title: string;
+  body: string;
+  imageUrl?: string | null;
+  deepLink?: string;
+  channelId?: string;
+  sound?: string | null;
+  priority?: "default" | "normal" | "high";
+  expiresAt?: number;
+  countdownEndsAt?: number;
+  data?: Record<string, any>;
+  userId?: string;
+  dataOnly?: boolean;
+  badge?: number;
+}): ExpoPushPayload {
+  const resolvedImage = toAbsoluteHttpsUrl(params.imageUrl);
+  return {
+    to: params.to,
+    title: params.title,
+    body: params.body,
+    sound: params.sound ?? "default",
+    priority: params.priority ?? "high",
+    channelId: params.channelId,
+    image: resolvedImage ?? null,
+    mutableContent: Boolean(resolvedImage),
+    userId: params.userId,
+    badge: params.badge,
+    dataOnly: params.dataOnly,
+    data: {
+      ...(params.data || {}),
+      ...(params.deepLink ? { deepLink: params.deepLink } : {}),
+      ...(resolvedImage ? { imageUrl: resolvedImage } : {}),
+      ...(params.expiresAt ? { expiresAt: params.expiresAt } : {}),
+      ...(params.countdownEndsAt ? { countdownEndsAt: params.countdownEndsAt } : {}),
+    },
+  };
 }
 
 /**
