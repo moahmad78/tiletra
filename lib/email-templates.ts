@@ -410,3 +410,74 @@ export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
 
   return { subject: subjectMap[opts.stage], html };
 }
+
+export interface VendorWelcomeEmailOptions {
+  businessName: string;
+  username: string;
+  password?: string;
+  loginUrl?: string;
+}
+
+export function renderVendorWelcomeEmailHtml(opts: VendorWelcomeEmailOptions): {
+  subject: string;
+  html: string;
+} {
+  const loginUrl = opts.loginUrl || "https://www.intrihub.com/vendor/login";
+  const subject = `Welcome to IntriHub Pvt Ltd, ${opts.businessName} — Seller Account Approved`;
+  const passwordRow = opts.password
+    ? `<div style="margin-top:8px;font-size:14px;color:#1E293B;"><strong>Initial Password:</strong> <code style="background:#E2E8F0;padding:2px 6px;border-radius:6px;font-weight:800;color:#052A51;">${opts.password}</code></div>`
+    : "";
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${subject}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F1F5F9;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
+          <tr>
+            <td align="center" style="background-color:#08294D;padding:0;line-height:0;">
+              <img src="https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png" alt="IntriHub Pvt Ltd — Seller Account Approved" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;" />
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:26px 24px 22px 24px;text-align:center;">
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:#DCFCE7;color:#15803D;font-size:11px;font-weight:800;letter-spacing:0.6px;">SELLER ACCOUNT APPROVED</span>
+              <h1 style="margin:14px 0 8px 0;font-size:22px;font-weight:900;color:#052A51;">Welcome to IntriHub, ${opts.businessName}!</h1>
+              <p style="margin:0 0 18px 0;font-size:14px;line-height:1.55;color:#475569;">Your store is now approved and ready to go live on India&apos;s interior &amp; construction supply marketplace.</p>
+
+              <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;text-align:left;">
+                <div style="font-size:12px;color:#64748B;font-weight:700;">LOGIN CREDENTIALS</div>
+                <div style="margin-top:8px;font-size:14px;color:#1E293B;"><strong>Login Portal:</strong> <a href="${loginUrl}" style="color:#0284C7;text-decoration:none;font-weight:700;">${loginUrl}</a></div>
+                <div style="margin-top:8px;font-size:14px;color:#1E293B;"><strong>Username:</strong> ${opts.username}</div>
+                ${passwordRow}
+                <div style="margin-top:12px;font-size:12px;color:#64748B;">For your security, you&apos;ll be asked to set your own password on first login.</div>
+              </div>
+
+              <div style="margin-top:22px;">
+                <a href="${loginUrl}" target="_blank" style="display:inline-block;padding:13px 28px;border-radius:10px;background-color:#052A51;color:#FFFFFF;font-size:14px;font-weight:800;text-decoration:none;">Open Seller Portal →</a>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#05203C;padding:18px 20px;text-align:center;">
+              <p style="margin:0 0 6px 0;font-size:12px;color:#94A3B8;">IntriHub Pvt Ltd • Every Material. Every Space. • <a href="https://www.intrihub.com" style="color:#38BDF8;text-decoration:none;font-weight:700;">www.intrihub.com</a></p>
+              <p style="margin:0;font-size:11px;color:#64748B;">Need help? Contact support@intrihub.com or call +91 7090120211</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  return { subject, html };
+}

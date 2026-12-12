@@ -84,6 +84,20 @@ export async function approveVendor(vendorId: string, commissionRate?: number) {
       username: updated.contactEmail,
     });
 
+    if (updated.contactEmail && updated.contactEmail.includes("@")) {
+      try {
+        const { renderVendorWelcomeEmailHtml } = await import("@/lib/email-templates");
+        const { deliverEmail } = await import("@/lib/mail");
+        const { subject, html } = renderVendorWelcomeEmailHtml({
+          businessName: updated.businessName,
+          username: updated.contactEmail,
+        });
+        await deliverEmail({ to: updated.contactEmail, subject, html });
+      } catch (e) {
+        console.warn("[approveVendor] Welcome email failed:", e);
+      }
+    }
+
     return {
       success: true,
       vendor: updated,
@@ -532,6 +546,21 @@ export async function createVendorManually(data: {
       username: email,
       password: plainPassword,
     });
+
+    if (email && email.includes("@")) {
+      try {
+        const { renderVendorWelcomeEmailHtml } = await import("@/lib/email-templates");
+        const { deliverEmail } = await import("@/lib/mail");
+        const { subject, html } = renderVendorWelcomeEmailHtml({
+          businessName: vendor.businessName,
+          username: email,
+          password: plainPassword,
+        });
+        await deliverEmail({ to: email, subject, html });
+      } catch (e) {
+        console.warn("[createVendorManually] Welcome email failed:", e);
+      }
+    }
 
     return {
       success: true,

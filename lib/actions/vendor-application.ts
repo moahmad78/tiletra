@@ -310,6 +310,21 @@ export async function createVendorFromApplication(
       password: plainPassword,
     });
 
+    if (email && email.includes("@")) {
+      try {
+        const { renderVendorWelcomeEmailHtml } = await import("@/lib/email-templates");
+        const { deliverEmail } = await import("@/lib/mail");
+        const { subject, html } = renderVendorWelcomeEmailHtml({
+          businessName: vendor.businessName,
+          username: email,
+          password: plainPassword,
+        });
+        await deliverEmail({ to: email, subject, html });
+      } catch (e) {
+        console.warn("[createVendorFromApplication] Welcome email failed:", e);
+      }
+    }
+
     return {
       success: true,
       vendor,
