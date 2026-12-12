@@ -60,11 +60,11 @@ export const metadata: Metadata = {
 };
 
 const CATEGORIES_COVERED = [
-  { name: "Tiles & Stone", icon: Grid3x3, href: "/shop/tiles-stone", desc: "Vitrified, ceramic, granite, marble" },
-  { name: "Electrical", icon: Zap, href: "/shop/electrical", desc: "Wires, switches, MCBs, panels" },
-  { name: "Plumbing & Sanitary", icon: Droplets, href: "/shop/plumbing-sanitary", desc: "CPVC pipes, faucets, EWCs" },
-  { name: "Plywood & Laminates", icon: Layers, href: "/shop/plywood", desc: "BWP, MR grade, MDF, laminates" },
-  { name: "Hardware & Fittings", icon: Wrench, href: "/shop/hardware-fittings", desc: "Hinges, locks, handles, screws" },
+  { name: "Tiles & Stone", icon: Grid3x3, href: "/shop/tiles-flooring", desc: "Vitrified, ceramic, granite, marble" },
+  { name: "Electrical", icon: Zap, href: "/shop/electricals-wires", desc: "Wires, switches, MCBs, panels" },
+  { name: "Plumbing & Sanitary", icon: Droplets, href: "/shop/sanitaryware-bath", desc: "CPVC pipes, faucets, EWCs" },
+  { name: "Plywood & Laminates", icon: Layers, href: "/shop/plywood-laminates-surfaces", desc: "BWP, MR grade, MDF, laminates" },
+  { name: "Hardware & Fittings", icon: Wrench, href: "/shop/hardware-fasteners", desc: "Hinges, locks, handles, screws" },
   { name: "Paint & Finishes", icon: Package, href: "/shop/paint-finishes", desc: "Interior, exterior, wood finishes" },
 ];
 

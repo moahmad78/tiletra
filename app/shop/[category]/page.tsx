@@ -15,7 +15,7 @@ import {
   generateLocalBusinessCategorySchema,
 } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
-import { getCategorySeo } from "@/lib/data/category-seo";
+import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
 
 export const revalidate = 60;
 
@@ -53,7 +53,11 @@ export async function generateMetadata({
     };
   }
 
-  const seo = getCategorySeo(categorySlug);
+  const [seo, categoryProducts] = await Promise.all([
+    Promise.resolve(getCategorySeo(category.slug)),
+    getProducts({ categorySlug: category.slug }),
+  ]);
+  const indexable = isCategoryIndexable(category.slug, categoryProducts.length, seo);
   let cleanMetaTitle = seo.metaTitle.replace(/\s*\|\s*IntriHub/gi, "").trim();
   if (cleanMetaTitle.length > 48) {
     cleanMetaTitle = cleanMetaTitle.slice(0, 48).trim().replace(/[,\-:|—\s]+$/, "");
@@ -67,10 +71,10 @@ export async function generateMetadata({
       canonical: canonicalUrl,
     },
     robots: {
-      index: seo.isIndexable,
+      index: indexable,
       follow: true,
       googleBot: {
-        index: seo.isIndexable,
+        index: indexable,
         follow: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
@@ -166,6 +170,39 @@ export default async function CategoryPage({
               products={categoryProducts}
               categoryName={category.name}
             />
+
+            {/* Editorial Category Intro & FAQs (mirrors JSON-LD FAQPage) */}
+            <div className="mt-10 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#052A51] mb-3">
+                {seo.seoHeading || category.name}
+              </h2>
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                {seo.introContent}
+              </p>
+
+              {seo.faqs.length > 0 && (
+                <div className="mt-6 pt-6 border-t border-slate-100">
+                  <h3 className="text-base font-bold text-[#052A51] mb-4">
+                    Frequently Asked Questions
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {seo.faqs.map((faq) => (
+                      <div
+                        key={faq.question}
+                        className="p-4 rounded-xl bg-slate-50 border border-slate-100"
+                      >
+                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 mb-1.5">
+                          {faq.question}
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </section>
 

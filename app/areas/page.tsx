@@ -140,7 +140,7 @@ export default function AreasWeServePage() {
                         </Link>
                       ))}
                       <Link
-                        href={`/shop/tiles-stone/${loc.slug}`}
+                        href={`/shop/tiles-flooring/${loc.slug}`}
                         className="text-xs font-bold text-[#F26522] hover:underline px-1 py-1 flex items-center gap-0.5"
                       >
                         <span>More</span> <ArrowRight size={12} />
@@ -176,7 +176,7 @@ export default function AreasWeServePage() {
                     <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                       <span className="text-[11px] text-gray-500 font-medium">Scheduled Freight</span>
                       <Link
-                        href={`/shop/tiles-stone/${city.slug}`}
+                        href={`/shop/tiles-flooring/${city.slug}`}
                         className="text-xs font-bold text-[#F26522] hover:underline flex items-center gap-1"
                       >
                         <span>View Catalog</span> <ArrowRight size={12} />

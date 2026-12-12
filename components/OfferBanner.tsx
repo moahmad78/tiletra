@@ -23,7 +23,7 @@ const DEFAULT_SLIDES: MobileBannerSlide[] = [
     title: "Flat 20% Off Vitrified Tiles",
     subtitle: "Premium Italian marble & concrete looks",
     cta: "Shop Now",
-    href: "/shop/floor-tiles",
+    href: "/shop/tiles-flooring",
     bgGradient: "from-[#052a51]/95 via-[#052a51]/80 to-transparent",
     image: "/images/banners/banner-slide-1.jpg",
   },

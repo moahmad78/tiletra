@@ -901,8 +901,15 @@ export const CATEGORY_SEO: Record<string, CategorySeoData> = {
   },
 };
 
+import { FINAL_CATEGORY_SEO } from "./category-seo-final";
+import { isFinalCategorySlug, resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
+
 /** Get SEO data for a category slug. Returns a compliant fallback if no specific data exists. */
 export function getCategorySeo(slug: string): CategorySeoData {
+  const canonicalSlug = resolveCanonicalCategorySlug(slug);
+  if (FINAL_CATEGORY_SEO[canonicalSlug]) {
+    return FINAL_CATEGORY_SEO[canonicalSlug];
+  }
   if (CATEGORY_SEO[slug]) {
     return CATEGORY_SEO[slug];
   }
@@ -939,8 +946,22 @@ export function getCategorySeo(slug: string): CategorySeoData {
         answer: `Most in-stock materials are delivered within 60 minutes across Bengaluru.`,
       },
     ],
-    crossLinks: ["electrical", "tiles-stone", "plumbing-sanitary"],
+    crossLinks: ["electricals-wires", "tiles-flooring", "sanitaryware-bath"],
     isIndexable: false,
     deliveryText: "60-minute delivery in Bengaluru; 3-7 days Pan-India.",
   };
+}
+
+export function countSeoWords(text?: string | null): number {
+  if (!text) return 0;
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function isCategoryIndexable(
+  slug: string,
+  liveProductCount: number,
+  seo: CategorySeoData
+): boolean {
+  if (!isFinalCategorySlug(slug)) return false;
+  return liveProductCount >= 1 || countSeoWords(seo.introContent) >= 300;
 }

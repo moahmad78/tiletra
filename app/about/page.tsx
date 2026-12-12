@@ -592,36 +592,42 @@ export default function AboutPage() {
                   title: "Vitrified & Designer Tiles",
                   desc: "GVT, PGVT, Moroccan encaustic, Italian marble looks, full-body vitrified, and outdoor pavers.",
                   category: "tiles",
+                  category: "tiles-flooring",
                   tag: "High Demand",
                 },
                 {
                   title: "Bath & Sanitaryware",
                   desc: "Rimless wall-hung closets, brass chrome faucets, counter basins, shower columns, and cisterns.",
                   category: "sanitaryware",
+                  category: "sanitaryware-bath",
                   tag: "Grade-1 Brass",
                 },
                 {
                   title: "Electrical & Wiring",
                   desc: "FR PVC insulated copper wires, modular switchboards, MCBs, distribution boards, and conduit pipes.",
                   category: "electrical",
+                  category: "electricals-wires",
                   tag: "IS Certified",
                 },
                 {
                   title: "Plumbing & PVC Piping",
                   desc: "CPVC & UPVC pipes, brass fittings, ball valves, solvent cements, and drainage sumps.",
                   category: "plumbing",
+                  category: "plumbing-tanks",
                   tag: "Pressure Tested",
                 },
                 {
                   title: "Plywood & Hardware",
                   desc: "Boiling water resistant (BWR) ply, soft-close hydraulic hinges, mortise handles, and architectural hardware.",
                   category: "plywood-hardware",
+                  category: "plywood-laminates-surfaces",
                   tag: "Termite Proof",
                 },
                 {
                   title: "Tile Adhesives & Grouts",
                   desc: "Polymer-modified adhesives, epoxy grouts, waterproofing membranes, and tile leveling spacers.",
                   category: "adhesives",
+                  category: "waterproofing-adhesives",
                   tag: "High Bond",
                 },
               ].map((cat) => (
@@ -641,6 +647,7 @@ export default function AboutPage() {
 
                   <Link
                     href={`/category/${cat.category}`}
+                    href={`/shop/${cat.category}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#052a51] hover:text-[#F26522] transition-colors"
                   >
                     <span>Browse Collection</span>
@@ -675,21 +682,19 @@ export default function AboutPage() {
               {LEADERSHIP_TEAM.map((member) => (
                 <div
                   key={member.name}
-                  className={`p-7 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${
-                    member.isFounder
-                      ? "bg-gradient-to-b from-orange-50/60 via-white to-white border-orange-200 shadow-md relative"
-                      : "bg-white border-slate-200/80 hover:border-slate-300 shadow-xs"
-                  }`}
+                  className={`p-7 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${member.isFounder
+                    ? "bg-gradient-to-b from-orange-50/60 via-white to-white border-orange-200 shadow-md relative"
+                    : "bg-white border-slate-200/80 hover:border-slate-300 shadow-xs"
+                    }`}
                 >
                   <div>
                     {/* Header with avatar / badge */}
                     <div className="flex items-start justify-between gap-3 mb-5">
                       <div
-                        className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg ${
-                          member.isFounder
-                            ? "bg-[#F26522] text-white shadow-lg shadow-orange-500/25"
-                            : "bg-[#052a51] text-white"
-                        }`}
+                        className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-lg ${member.isFounder
+                          ? "bg-[#F26522] text-white shadow-lg shadow-orange-500/25"
+                          : "bg-[#052a51] text-white"
+                          }`}
                       >
                         {member.name
                           .split(" ")

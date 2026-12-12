@@ -235,7 +235,7 @@ const SEED_OFFER_BANNERS: AdminOfferBanner[] = [
     title: "Flat 20% Off Vitrified Tiles",
     subtitle: "Premium Italian marble & concrete looks",
     cta: "Shop Now",
-    href: "/shop/floor-tiles",
+    href: "/shop/tiles-flooring",
     image: "/placeholders/product.svg",
     bgGradient: "from-[#052a51]/95 via-[#052a51]/80 to-transparent",
     isActive: true,

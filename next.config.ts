@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getCategoryRedirectsForNextConfig } from "./lib/redirects/category-map";
 
 const cspHeader = `
   default-src 'self';
@@ -87,6 +88,7 @@ const nextConfig: NextConfig = {
         destination: "/why-intrihub",
         permanent: true,
       },
+      ...getCategoryRedirectsForNextConfig(),
 ];
   },
   async headers() {

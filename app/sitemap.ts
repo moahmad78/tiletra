@@ -7,7 +7,8 @@ import { categories as defaultCategories } from "@/lib/data/categories";
 import { SEO_PAGES_SEED_DATA } from "@/prisma/seed-seo-pages";
 import { SEO_PAGES_BATCH2_DATA } from "@/prisma/seed-seo-pages-batch2";
 import { getApprovedSitemapLocationRoutes } from "@/lib/seo-quality-gate";
-import { getCategorySeo } from "@/lib/data/category-seo";
+import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
+import { isFinalCategorySlug } from "@/lib/redirects/category-map";
 import { USP_ITEMS } from "@/lib/data/usps";
 import { SEO_KEYWORDS } from "@/lib/seo-keywords";
 
@@ -313,10 +314,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             .map((p: { slug: string }) => ({ slug: p.slug, updatedAt: new Date() }));
 
     const categoryRoutes: MetadataRoute.Sitemap = resolvedCategories
-      .filter((cat: { slug: string }) => {
+      .filter((cat: { slug: string; productCount: number }) => {
         if (!cat.slug || cat.slug.toLowerCase().includes("test")) return false;
+        if (!isFinalCategorySlug(cat.slug)) return false;
         const seo = getCategorySeo(cat.slug);
-        return seo.isIndexable;
+        return isCategoryIndexable(cat.slug, cat.productCount, seo);
       })
       .map((cat: { slug: string; updatedAt?: Date | null }) => ({
         url: `${BASE_SITE_URL}/shop/${encodeURIComponent(cat.slug)}`,
@@ -337,11 +339,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Quality-Gated Programmatic Location Routes (Strict spam & doorway prevention)
     // Evaluates word count, uniqueness (>70% unique), active products, and local data completeness
     const approvedLocationEntries = getApprovedSitemapLocationRoutes(
-      resolvedCategories.map((c: { slug: string; name: string; productCount: number }) => ({
-        slug: c.slug,
-        name: c.name,
-        productCount: c.productCount,
-      }))
+      resolvedCategories
+        .filter((c: { slug: string }) => isFinalCategorySlug(c.slug))
+        .map((c: { slug: string; name: string; productCount: number }) => ({
+          slug: c.slug,
+          name: c.name,
+          productCount: c.productCount,
+        }))
     );
 
     const locationRoutes: MetadataRoute.Sitemap = approvedLocationEntries.map((entry) => ({
@@ -394,8 +398,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const fallbackCategoryRoutes: MetadataRoute.Sitemap = defaultCategories
       .filter((cat) => {
         if (!cat.slug || cat.slug.toLowerCase().includes("test")) return false;
+        if (!isFinalCategorySlug(cat.slug)) return false;
         const seo = getCategorySeo(cat.slug);
-        return seo.isIndexable;
+        return isCategoryIndexable(cat.slug, cat.productCount, seo);
       })
       .map((cat) => ({
         url: `${BASE_SITE_URL}/shop/${encodeURIComponent(cat.slug)}`,

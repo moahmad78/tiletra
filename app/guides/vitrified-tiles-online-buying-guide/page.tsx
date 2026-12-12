@@ -537,7 +537,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                     </h4>
                   </div>
                   <Link
-                    href="/shop/tiles-stone"
+                    href="/shop/tiles-flooring"
                     className="shrink-0 px-4 py-2 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5"
                   >
                     <span>Order Tiles Online</span>
@@ -587,7 +587,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
                   <Link
-                    href="/shop/tiles-stone"
+                    href="/shop/tiles-flooring"
                     className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-bold text-sm transition-all shadow-md text-center flex items-center justify-center gap-2"
                   >
                     <span>Browse vitrified tiles</span>
@@ -619,7 +619,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                     electrical material selection guide
                   </Link>
                   , browse our complete{" "}
-                  <Link href="/shop/tiles-stone" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/shop/tiles-flooring" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
                     tiles category catalog
                   </Link>
                   , or access the full{" "}
@@ -666,7 +666,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
               <span>Back to all Buying Guides</span>
             </Link>
             <Link
-              href="/shop/tiles-stone"
+              href="/shop/tiles-flooring"
               className="inline-flex items-center gap-2 text-sm font-bold text-[#F26522] hover:text-[#d95a1e] transition-colors"
             >
               <span>Explore Tiles &amp; Stone Catalog</span>

@@ -7,37 +7,53 @@ import Footer from "@/components/Footer";
 import { getGuidePosts, seedInitialGuidesIfEmpty, type GuidePostItem } from "@/lib/actions/guides";
 import { BASE_SITE_URL, getCanonicalUrl, generateBreadcrumbSchema, safeJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Building & Interior Buying Guides",
-  description:
-    "Explore comprehensive buying guides for tiles, sanitaryware, electricals, plumbing, and architectural materials. Compare specs and calculate quantities.",
-  alternates: {
-    canonical: getCanonicalUrl("/guides"),
-  },
-  openGraph: {
-    title: "Building & Interior Buying Guides | IntriHub",
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams?: Promise<{ category?: string; q?: string }>;
+}): Promise<Metadata> {
+  const resolved = searchParams ? await searchParams : {};
+  const isFiltered = Boolean(
+    (resolved.category && resolved.category !== "all") ||
+      (resolved.q && resolved.q.trim().length > 0)
+  );
+
+  return {
+    title: "Building & Interior Buying Guides",
     description:
-      "Expert technical buying guides for tiles, sanitaryware, electricals, plumbing, and construction materials.",
-    url: getCanonicalUrl("/guides"),
-    type: "website",
-    siteName: "IntriHub",
-    images: [
-      {
-        url: "/logo/intri-web-logo.png",
-        width: 1200,
-        height: 630,
-        alt: "IntriHub Buying Guides",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Building & Interior Buying Guides | IntriHub",
-    description:
-      "Expert technical buying guides for tiles, sanitaryware, electricals, plumbing, and construction materials.",
-    images: ["/logo/intri-web-logo.png"],
-  },
-};
+      "Explore comprehensive buying guides for tiles, sanitaryware, electricals, plumbing, and architectural materials. Compare specs and calculate quantities.",
+    alternates: {
+      canonical: getCanonicalUrl("/guides"),
+    },
+    robots: {
+      index: !isFiltered,
+      follow: true,
+    },
+    openGraph: {
+      title: "Building & Interior Buying Guides | IntriHub",
+      description:
+        "Expert technical buying guides for tiles, sanitaryware, electricals, plumbing, and construction materials.",
+      url: getCanonicalUrl("/guides"),
+      type: "website",
+      siteName: "IntriHub",
+      images: [
+        {
+          url: "/logo/intri-web-logo.png",
+          width: 1200,
+          height: 630,
+          alt: "IntriHub Buying Guides",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Building & Interior Buying Guides | IntriHub",
+      description:
+        "Expert technical buying guides for tiles, sanitaryware, electricals, plumbing, and construction materials.",
+      images: ["/logo/intri-web-logo.png"],
+    },
+  };
+}
 
 export const revalidate = 60; // ISR revalidate every 60 seconds
 

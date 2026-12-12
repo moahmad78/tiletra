@@ -105,7 +105,7 @@ export async function seedInitialGuidesIfEmpty(): Promise<void> {
 <h2>Why This Matters for Your Project</h2>
 <p>Beyond the environmental benefits, many of these materials also improve long-term durability and indoor comfort.</p>
 
-<p>At IntriHub, we're expanding our catalog to include more sustainable options across our <a href="/shop/tiles-stone">tiles & stone</a>, <a href="/shop/furniture">plywood</a>, and <a href="/shop/paint-finishes">paint & finishes</a> categories — with factory-direct pricing and fast delivery across Bengaluru and Karnataka.</p>
+<p>At IntriHub, we're expanding our catalog to include more sustainable options across our <a href="/shop/tiles-flooring">tiles & stone</a>, <a href="/shop/home-decor">plywood</a>, and <a href="/shop/paint-finishes">paint & finishes</a> categories — with factory-direct pricing and fast delivery across Bengaluru and Karnataka.</p>
 
 <p><em>Looking to source eco-friendly materials for your next project? <a href="/shop">Browse our catalog</a> or reach out to our material specialists on WhatsApp.</em></p>`;
 

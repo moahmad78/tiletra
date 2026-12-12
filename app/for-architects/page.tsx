@@ -247,18 +247,18 @@ export default function ForArchitectsPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
-                { name: "Large Format Vitrified Slabs", href: "/shop/floor-tiles" },
-                { name: "Natural Granite & Italian Marble", href: "/shop/granite" },
-                { name: "Commercial Sanitaryware & Basins", href: "/shop/plumbing" },
-                { name: "Engineered Adhesives & Epoxy Grouts", href: "/shop/floor-tiles" },
-                { name: "Architectural Lighting & Conduit", href: "/shop/electrical" },
-                { name: "Concealed Brass Plumbing Fixtures", href: "/shop/plumbing" },
-                { name: "Stainless Steel Hardware & Hinges", href: "/shop/hardware" },
-                { name: "Solid Flush Doors & Aluminum Profiles", href: "/shop/aluminum-doors" },
-                { name: "Acoustic Fluted Panels & Wallpapers", href: "/shop/wallpaper" },
-                { name: "Waterproof BWP Plywood & Laminates", href: "/shop/plywood" },
-                { name: "Outdoor Anti-Skid Paver Tiles", href: "/shop/floor-tiles" },
-                { name: "Subway & Decorative Mosaic Tiles", href: "/shop/floor-tiles" },
+                { name: "Large Format Vitrified Slabs", href: "/shop/tiles-flooring" },
+                { name: "Natural Granite & Italian Marble", href: "/shop/tiles-flooring" },
+                { name: "Commercial Sanitaryware & Basins", href: "/shop/plumbing-tanks" },
+                { name: "Engineered Adhesives & Epoxy Grouts", href: "/shop/tiles-flooring" },
+                { name: "Architectural Lighting & Conduit", href: "/shop/electricals-wires" },
+                { name: "Concealed Brass Plumbing Fixtures", href: "/shop/plumbing-tanks" },
+                { name: "Stainless Steel Hardware & Hinges", href: "/shop/hardware-fasteners" },
+                { name: "Solid Flush Doors & Aluminum Profiles", href: "/shop/doors-windows-locks" },
+                { name: "Acoustic Fluted Panels & Wallpapers", href: "/shop/plywood-laminates-surfaces" },
+                { name: "Waterproof BWP Plywood & Laminates", href: "/shop/plywood-laminates-surfaces" },
+                { name: "Outdoor Anti-Skid Paver Tiles", href: "/shop/tiles-flooring" },
+                { name: "Subway & Decorative Mosaic Tiles", href: "/shop/tiles-flooring" },
               ].map((cat, i) => (
                 <Link
                   key={i}
