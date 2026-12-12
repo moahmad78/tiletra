@@ -323,11 +323,7 @@ export default function AdminDashboardScreen() {
         {/* Auto-Pricing & Margin Control Quick Link */}
         <TouchableOpacity
           style={{
-            marginHorizontal: 16,
-            marginBottom: 14,
             backgroundColor: "#052A51",
-            borderRadius: 14,
-            padding: 14,
             borderRadius: RADIUS.lg,
             paddingHorizontal: 16,
             paddingVertical: 15,
@@ -340,31 +336,27 @@ export default function AdminDashboardScreen() {
           onPress={() => router.push("/(admin)/pricing" as any)}
           activeOpacity={0.85}
         >
-          <View>
-            <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "800" }}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
-                  Auto-Pricing & Margin Control
-                </Text>
-                <Text style={{ color: "#CBD5E1", fontSize: 11, marginTop: 2 }}>
-                  <Text style={{ color: "#CBD5E1", fontSize: 12, marginTop: 3, lineHeight: 17 }}>
-                    Category margins (min 10%), review queue & price audit logs
-                  </Text>
-              </View>
-              <Text style={{ color: "#F26522", fontSize: 13, fontWeight: "800" }}>Open →</Text>
-              <View
-                style={{
-                  backgroundColor: "rgba(242, 101, 34, 0.16)",
-                  borderWidth: 1,
-                  borderColor: "rgba(242, 101, 34, 0.4)",
-                  paddingHorizontal: 12,
-                  paddingVertical: 7,
-                  borderRadius: 10,
-                }}
-              >
-                <Text style={{ color: "#F26522", fontSize: 12, fontWeight: "800" }}>Open →</Text>
-              </View>
-            </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
+              Auto-Pricing & Margin Control
+            </Text>
+            <Text style={{ color: "#CBD5E1", fontSize: 12, marginTop: 3, lineHeight: 17 }}>
+              Category margins (min 10%), review queue & price audit logs
+            </Text>
+          </View>
+          <View
+            style={{
+              backgroundColor: "rgba(242, 101, 34, 0.16)",
+              borderWidth: 1,
+              borderColor: "rgba(242, 101, 34, 0.4)",
+              paddingHorizontal: 12,
+              paddingVertical: 7,
+              borderRadius: 10,
+            }}
+          >
+            <Text style={{ color: "#F26522", fontSize: 12, fontWeight: "800" }}>Open →</Text>
+          </View>
+        </TouchableOpacity>
 
             {/* Low Stock & Inventory Alerts */}
             {lowStockProducts.length > 0 && (
