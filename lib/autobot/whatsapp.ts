@@ -320,8 +320,12 @@ export async function fetchWhatsAppTemplates(): Promise<{
   }
 }
 
+const WHATSAPP_BANNER_URL =
+  "https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png";
+
 /**
- * Automatically send branded vendor welcome & login credentials via WhatsApp Cloud API.
+ * Automatically send branded vendor welcome & login credentials via WhatsApp Cloud API
+ * with the IntriHub branded header banner + logo attached as image caption.
  * Safe non-throwing wrapper so vendor creation/approval never fails if WABA env vars aren't set.
  */
 export async function sendVendorWelcomeWhatsApp(params: {
@@ -344,7 +348,15 @@ export async function sendVendorWelcomeWhatsApp(params: {
       password: params.password,
       phone,
     });
-    const res = await sendWhatsAppMessage(phone, message);
+    let res = await sendWhatsAppMediaMessage(
+      phone,
+      "image",
+      WHATSAPP_BANNER_URL,
+      message
+    );
+    if (!res.success) {
+      res = await sendWhatsAppMessage(phone, message);
+    }
     if (!res.success) {
       console.warn("[sendVendorWelcomeWhatsApp] Failed:", res.error);
     }
@@ -424,7 +436,15 @@ export async function sendOrderStatusWhatsApp(params: {
       .filter((line) => line !== null)
       .join("\n");
 
-    const res = await sendWhatsAppMessage(phone, message);
+    let res = await sendWhatsAppMediaMessage(
+      phone,
+      "image",
+      WHATSAPP_BANNER_URL,
+      message
+    );
+    if (!res.success) {
+      res = await sendWhatsAppMessage(phone, message);
+    }
     if (!res.success) {
       console.warn("[sendOrderStatusWhatsApp] Failed:", res.error);
     }
