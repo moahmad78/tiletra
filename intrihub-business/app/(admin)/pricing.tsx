@@ -28,11 +28,13 @@ import {
 } from "../../src/api/admin";
 import { MIN_MARGIN_PCT, getDiscountPercent } from "../../src/utils/pricing";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminPricingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const [margins, setMargins] = useState<Record<string, string>>({});
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
@@ -109,7 +111,7 @@ export default function AdminPricingScreen() {
           <ArrowLeft size={20} color="#0F172A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Auto-Pricing & Margins</Text>
+          <Text style={styles.headerTitle}>{t("admin.autoPricingTitle") || "Auto-Pricing & Margins"}</Text>
           <Text style={styles.headerSub}>Hard floor {MIN_MARGIN_PCT}% · Review Queue & Audit</Text>
         </View>
       </View>
@@ -143,7 +145,7 @@ export default function AdminPricingScreen() {
           <View style={styles.card}>
             <View style={styles.rowGap}>
               <Percent size={18} color={COLORS.primary} />
-              <Text style={styles.cardTitle}>Category-Wise Margin %</Text>
+              <Text style={styles.cardTitle}>{t("admin.categoryMarginTitle") || "Category-Wise Margin %"}</Text>
             </View>
             {categories.map((cat: any) => (
               <View key={cat.id} style={styles.catRow}>
@@ -170,7 +172,9 @@ export default function AdminPricingScreen() {
 
           {/* Pricing Review Queue */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Pricing Review Queue ({reviewQueue.length})</Text>
+            <Text style={styles.cardTitle}>
+              {t("admin.reviewQueueTitle") || "Pricing Review Queue"} ({reviewQueue.length})
+            </Text>
             {reviewQueue.length === 0 ? (
               <Text style={styles.emptyText}>No products pending pricing review.</Text>
             ) : (
@@ -211,7 +215,9 @@ export default function AdminPricingScreen() {
           <View style={styles.card}>
             <View style={styles.rowGap}>
               <History size={18} color={COLORS.primary} />
-              <Text style={styles.cardTitle}>Recent Price Audit Logs ({auditLogs.length})</Text>
+              <Text style={styles.cardTitle}>
+                {t("admin.auditLogsTitle") || "Recent Price Audit Logs"} ({auditLogs.length})
+              </Text>
             </View>
             {auditLogs.slice(0, 20).map((l: any) => (
               <View key={l.id} style={styles.logRow}>

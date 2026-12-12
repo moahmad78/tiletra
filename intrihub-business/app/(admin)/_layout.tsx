@@ -9,9 +9,11 @@ import {
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminTabsLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const bottomInset = Math.max(insets.bottom, 12);
 
   return (
@@ -47,7 +49,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: "Overview",
+          title: t("admin.overview") || "Overview",
           tabBarIcon: ({ color, size }) => <LayoutDashboard size={22} color={color} />,
         }}
       />
@@ -56,7 +58,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="vendors"
         options={{
-          title: "Vendors",
+          title: t("admin.vendorsTab") || "Vendors",
           tabBarIcon: ({ color, size }) => <Store size={22} color={color} />,
         }}
       />
@@ -65,7 +67,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="products"
         options={{
-          title: "Products",
+          title: t("admin.productsTab") || "Products",
           tabBarIcon: ({ color, size }) => <Package size={22} color={color} />,
         }}
       />
@@ -74,7 +76,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="orders"
         options={{
-          title: "Orders",
+          title: t("admin.ordersTab") || "Orders",
           tabBarIcon: ({ color, size }) => <ShoppingCart size={22} color={color} />,
         }}
       />
@@ -83,7 +85,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Account",
+          title: t("admin.accountTab") || "Account",
           tabBarIcon: ({ color, size }) => <User size={22} color={color} />,
         }}
       />
