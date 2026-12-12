@@ -48,7 +48,7 @@ interface CandidateToken {
   role: string;
   platform: string;
   appVersion: string | null;
-  appType: "user" | "business";
+  appType: "user" | "business" | "user_qa";
 }
 
 function isExpoToken(token: string | null | undefined): token is string {

@@ -17,6 +17,8 @@ export interface NotifyParams {
   type: NotificationCatalogType;
   userId?: string;
   vendorId?: string;
+  orderId?: string;
+  targetAppType?: "user" | "business" | "user_qa";
   role?: "customer" | "vendor" | "admin" | "all";
   title?: string;
   body?: string;
@@ -269,7 +271,7 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     channelId: meta.channelId || "default_v1",
     sound: meta.sound || "default",
     priority: meta.priority || "high",
-    expiresAt,
+    expiresAt: Date.now() + ttl * 1000,
     countdownEndsAt: Date.now() + ttl * 1000,
     data: {
       type: params.type,

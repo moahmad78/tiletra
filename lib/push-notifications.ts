@@ -30,6 +30,9 @@ export function buildStandardPushPayload(params: {
   userId?: string;
   dataOnly?: boolean;
   badge?: number;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  forceLegacy?: boolean;
 }): ExpoPushPayload {
   const resolvedImage = toAbsoluteHttpsUrl(params.imageUrl);
   return {

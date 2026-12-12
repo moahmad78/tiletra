@@ -226,8 +226,9 @@ export async function generateOrderInvoicePdfBuffer(orderId: string): Promise<{
     if (Number(order.deliveryFee || 0) > 0) {
       addSummaryRow("Delivery Charges", formatInr(Number(order.deliveryFee)));
     }
-    if (Number(order.couponDiscount || 0) > 0) {
-      addSummaryRow("Coupon Discount", `- ${formatInr(Number(order.couponDiscount))}`);
+    const discountVal = Number((order as any).discountAmount || (order as any).couponDiscount || 0);
+    if (discountVal > 0) {
+      addSummaryRow("Coupon Discount", `- ${formatInr(discountVal)}`);
     }
     addSummaryRow("Grand Total (Incl. Taxes)", formatInr(Number(order.total || 0)), true);
 
