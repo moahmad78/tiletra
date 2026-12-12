@@ -275,12 +275,14 @@ export async function sendEmail({
   html,
   text,
   replyTo = "support@intrihub.com",
+  attachments,
 }: {
   to: string;
   subject: string;
   html: string;
   text?: string;
   replyTo?: string;
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }): Promise<{ success: boolean; provider: string; messageId?: string; error?: string }> {
   const cleanTo = to.trim().toLowerCase();
   const fromAddress = getFormattedFromEmail();
@@ -308,6 +310,7 @@ export async function sendEmail({
           subject,
           html,
           text: plainTextBody,
+          ...(attachments && attachments.length > 0 ? { attachments } : {}),
         });
 
         console.log(`[email] provider=smtp status=ok host=${candidate.host}:${candidate.port} messageId=${info?.messageId || "ok"}`);

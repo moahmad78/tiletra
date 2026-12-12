@@ -320,8 +320,13 @@ export async function fetchWhatsAppTemplates(): Promise<{
   }
 }
 
-const WHATSAPP_BANNER_URL =
-  "https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png";
+const WHATSAPP_STAGE_BANNERS = {
+  VENDOR_APPROVED: "https://www.intrihub.com/images/whatsapp/banner-vendor-approved.png",
+  CONFIRMED: "https://www.intrihub.com/images/whatsapp/banner-order-confirmed.png",
+  PACKED: "https://www.intrihub.com/images/whatsapp/banner-order-packed.png",
+  DISPATCHED: "https://www.intrihub.com/images/whatsapp/banner-out-for-delivery.png",
+  DELIVERED: "https://www.intrihub.com/images/whatsapp/banner-order-delivered.png",
+} as const;
 
 /**
  * Automatically send branded vendor welcome & login credentials via WhatsApp Cloud API
@@ -351,7 +356,7 @@ export async function sendVendorWelcomeWhatsApp(params: {
     let res = await sendWhatsAppMediaMessage(
       phone,
       "image",
-      WHATSAPP_BANNER_URL,
+      WHATSAPP_STAGE_BANNERS.VENDOR_APPROVED,
       message
     );
     if (!res.success) {
@@ -382,6 +387,7 @@ export async function sendOrderStatusWhatsApp(params: {
   total?: number | null;
   courierName?: string | null;
   trackingNumber?: string | null;
+  invoicePdfUrl?: string | null;
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const phone = (params.phone || "").trim();
@@ -439,11 +445,20 @@ export async function sendOrderStatusWhatsApp(params: {
     let res = await sendWhatsAppMediaMessage(
       phone,
       "image",
-      WHATSAPP_BANNER_URL,
+      WHATSAPP_STAGE_BANNERS[params.stage],
       message
     );
     if (!res.success) {
       res = await sendWhatsAppMessage(phone, message);
+    }
+    if (params.stage === "DELIVERED" && params.invoicePdfUrl) {
+      await sendWhatsAppMediaMessage(
+        phone,
+        "document",
+        params.invoicePdfUrl,
+        `📄 Tax Invoice for Order #${params.orderId} — IntriHub Pvt Ltd`,
+        `IntriHub_Invoice_${params.orderId}.pdf`
+      ).catch(() => {});
     }
     if (!res.success) {
       console.warn("[sendOrderStatusWhatsApp] Failed:", res.error);

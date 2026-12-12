@@ -822,6 +822,30 @@ export async function sendCustomerOrderStatusPush(
         },
       });
 
+      let invoicePdfAttachment:
+        | { filename: string; content: Buffer; contentType: string }
+        | undefined;
+      let invoicePdfUrl: string | null = null;
+
+      if (status === "DELIVERED") {
+        try {
+          const { generateOrderInvoicePdfBuffer, getSignedInvoicePdfUrl } = await import(
+            "@/lib/invoice-pdf"
+          );
+          const pdfRes = await generateOrderInvoicePdfBuffer(orderId);
+          if (pdfRes?.buffer) {
+            invoicePdfAttachment = {
+              filename: pdfRes.filename,
+              content: pdfRes.buffer,
+              contentType: "application/pdf",
+            };
+          }
+          invoicePdfUrl = getSignedInvoicePdfUrl(orderId);
+        } catch (pdfErr) {
+          console.warn("[sendCustomerOrderStatusPush] Invoice PDF generation failed:", pdfErr);
+        }
+      }
+
       if (status === "CONFIRMED" || status === "DISPATCHED" || status === "DELIVERED") {
         const recipient = order?.customerEmail?.trim();
         if (recipient && recipient.includes("@") && !recipient.endsWith(".local")) {
@@ -837,7 +861,12 @@ export async function sendCustomerOrderStatusPush(
             estimatedDelivery: order?.estimatedDelivery,
             items: order?.items,
           });
-          await deliverEmail({ to: recipient, subject, html });
+          await deliverEmail({
+            to: recipient,
+            subject,
+            html,
+            attachments: invoicePdfAttachment ? [invoicePdfAttachment] : undefined,
+          });
         }
       }
 
@@ -852,6 +881,7 @@ export async function sendCustomerOrderStatusPush(
           total: extra?.total ?? order?.total,
           courierName: extra?.courierName ?? order?.courierName,
           trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
+          invoicePdfUrl,
         });
       }
     } catch (emailOrWaErr) {

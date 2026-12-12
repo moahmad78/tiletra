@@ -351,11 +351,17 @@ export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
       `
       : "";
 
+  const orderBannerMap: Record<OrderEmailStage, string> = {
+    CONFIRMED: "https://www.intrihub.com/images/whatsapp/banner-order-confirmed.png",
+    DISPATCHED: "https://www.intrihub.com/images/whatsapp/banner-out-for-delivery.png",
+    DELIVERED: "https://www.intrihub.com/images/whatsapp/banner-order-delivered.png",
+  };
+
   const html = `
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${subjectMap[opts.stage]}</title>
 </head>
@@ -365,8 +371,8 @@ export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
       <td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
           <tr>
-            <td align="center" style="background:linear-gradient(180deg,#FFFFFF 0%,#F0F5FA 100%);padding:22px 20px;border-bottom:1px solid #E2E8F0;">
-              <img src="https://www.intrihub.com/logo/intri-web-logo.png" alt="IntriHub" style="height:38px;width:auto;display:block;" />
+            <td align="center" style="background-color:#08294D;padding:0;line-height:0;">
+              <img src="${orderBannerMap[opts.stage]}" alt="IntriHub Pvt Ltd — ${cfg.badge}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;" />
             </td>
           </tr>
           <tr>
@@ -443,7 +449,7 @@ export function renderVendorWelcomeEmailHtml(opts: VendorWelcomeEmailOptions): {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
           <tr>
             <td align="center" style="background-color:#08294D;padding:0;line-height:0;">
-              <img src="https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png" alt="IntriHub Pvt Ltd — Seller Account Approved" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;" />
+              <img src="https://www.intrihub.com/images/whatsapp/banner-vendor-approved.png" alt="IntriHub Pvt Ltd — Seller Account Approved" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;" />
             </td>
           </tr>
           <tr>
