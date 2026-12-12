@@ -41,7 +41,6 @@ export default function VendorEarningsScreen() {
   const totalGrossSales = summary?.totalRevenue ?? earningsData?.totalEarnings ?? 0;
   const pendingPayoutAmount = summary?.pendingPayoutAmount ?? earningsData?.readyForPayoutAmount ?? 0;
   const completedPayoutAmount = summary?.completedPayoutAmount ?? earningsData?.lifetimePaidOut ?? 0;
-  const commissionRate = vendor?.commissionRate ?? 10;
 
   return (
     <View style={styles.container}>

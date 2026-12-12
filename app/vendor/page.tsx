@@ -149,8 +149,7 @@ export default function VendorDashboardPage() {
             Welcome back, {vendor?.ownerName || vendor?.businessName}!
           </h1>
           <p className="text-sm text-white/70 max-w-xl">
-            {vendor?.businessName} • {vendor?.category || "Building Materials"} • Platform Commission:{" "}
-            <strong>{vendor?.commissionRate}%</strong>
+            {vendor?.businessName} • {vendor?.category || "Building Materials"}
           </p>
         </div>
 

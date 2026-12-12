@@ -89,7 +89,6 @@ export function generateNotificationMessage<R extends NotificationRole>(
     case "vendor": {
       const ctx = context as VendorWelcomeContext;
       const portalUrl = ctx.loginUrl || INTRIHUB_BRAND.vendorLoginUrl;
-      const commissionText = ctx.commissionRate !== undefined ? `💰 *Commission Rate:* ${ctx.commissionRate}%\n` : "";
       const passwordText = ctx.password ? `🔑 *Initial Password:* ${ctx.password}\n` : "";
 
       return [
@@ -102,7 +101,6 @@ export function generateNotificationMessage<R extends NotificationRole>(
         `🔐 *Login Portal:* ${portalUrl}`,
         `👤 *Username:* ${ctx.username}`,
         passwordText ? passwordText.trimEnd() : null,
-        commissionText ? commissionText.trimEnd() : null,
         "",
         `📌 *For your security, you'll be asked to set your own password on first login.*`,
         "",

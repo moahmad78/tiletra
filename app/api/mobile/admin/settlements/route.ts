@@ -208,7 +208,7 @@ export async function POST(req: NextRequest) {
         periodStart: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
         periodEnd: new Date(),
         completedAt: new Date(),
-        notes: notes || `Direct settlement by Super Admin (Platform Commission of ${commRate}% deducted: ₹${commCut.toLocaleString("en-IN")})`,
+        notes: notes || "Direct settlement by Super Admin",
       },
     });
 
