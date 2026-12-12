@@ -81,12 +81,12 @@ export default function AdminPricingScreen() {
   const handleSaveMargin = (cat: any) => {
     const val = Number(margins[cat.id] ?? cat.marginPct);
     if (!Number.isFinite(val) || val < MIN_MARGIN_PCT) {
-      Alert.alert("Invalid Margin", `Margin kam se kam ${MIN_MARGIN_PCT}% hona chahiye.`);
+      Alert.alert("Invalid Margin", `Margin must be at least ${MIN_MARGIN_PCT}%.`);
       return;
     }
     Alert.alert(
       "Confirm Margin Change",
-      `${cat.liveProductCount} products ka customer price badlega, purane orders safe rahenge. Continue?`,
+      `Customer prices for ${cat.liveProductCount} live products will update. Past orders will remain unchanged. Continue?`,
       [
         { text: "Cancel", style: "cancel" },
         {

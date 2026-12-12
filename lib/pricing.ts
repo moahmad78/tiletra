@@ -160,21 +160,21 @@ export function validateVendorPricing(input: {
   let requiresAdminReview = false;
 
   if (!hasRate) {
-    rateError = 'Rate daalna zaroori hai';
+    rateError = 'Your rate is required';
   }
   if (!hasMrp) {
-    mrpError = hasRate ? 'Pehle MRP daalo' : 'MRP daalna zaroori hai';
+    mrpError = hasRate ? 'Please enter MRP first' : 'MRP is required';
   }
 
   if (hasRate && hasMrp) {
     if (sellingPrice > mrpNum) {
-      rateError = `Is MRP pe max rate ₹${maxVendorRate.toLocaleString('en-IN')} ho sakta hai`;
-      mrpError = `MRP kam se kam ₹${minMrp.toLocaleString('en-IN')} hona chahiye`;
+      rateError = `Max rate for this MRP is ₹${maxVendorRate.toLocaleString('en-IN')}`;
+      mrpError = `MRP must be at least ₹${minMrp.toLocaleString('en-IN')}`;
     } else if (discountPercent > HIGH_DISCOUNT_REVIEW_THRESHOLD_PCT) {
       requiresAdminReview = true;
-      softHint = 'Admin review ke baad live hoga';
+      softHint = 'Will go live after admin review';
     } else if (discountPercent < 2) {
-      softHint = 'Customer ko bahut kam discount dikhega';
+      softHint = 'Customer will see a very low discount';
     }
   }
 

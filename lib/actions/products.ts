@@ -766,7 +766,7 @@ export async function createProduct(
         categorySlug: input.categorySlug,
       });
     } else if (isVendor) {
-      return { success: false, error: "Rate daalna zaroori hai" };
+      return { success: false, error: "Your rate is required" };
     }
 
     const effectiveSellingPrice = resolvedPricing

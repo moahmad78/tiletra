@@ -48,11 +48,11 @@ export default function AdminPricingPage() {
   const handleSaveCategoryMargin = async (cat: any) => {
     const val = Number(editingMargins[cat.id]);
     if (!Number.isFinite(val) || val < MIN_MARGIN_PCT) {
-      toast.error(`Margin kam se kam ${MIN_MARGIN_PCT}% hona chahiye`);
+      toast.error(`Margin must be at least ${MIN_MARGIN_PCT}%`);
       return;
     }
     const ok = window.confirm(
-      `${cat.liveProductCount} products ka customer price badlega, purane orders safe rahenge. Continue?`
+      `Customer prices for ${cat.liveProductCount} live products will update. Past orders will remain unchanged. Continue?`
     );
     if (!ok) return;
 

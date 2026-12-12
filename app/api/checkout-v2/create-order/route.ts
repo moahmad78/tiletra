@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
           if (item.pricePerBox && Math.abs(Number(item.pricePerBox) - unitPrice) > 0.01) {
             return NextResponse.json(
               {
-                error: `Is item ka price update hua hai ("${variant.product?.name || "item"}"). Please review your updated order total.`,
+                error: `Price has been updated for "${variant.product?.name || "item"}". Please review your updated order total.`,
                 priceUpdated: true,
                 oldPrice: Number(item.pricePerBox),
                 newPrice: unitPrice,

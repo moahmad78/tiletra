@@ -53,7 +53,7 @@ const VENDOR_FAQS: FAQItem[] = [
     icon: CreditCard,
     question: "How and when do I receive payment for delivered orders?",
     answer:
-      "Payouts are calculated from your exact item rate (Aapko milega) and transferred directly to your registered bank account / UPI ID based on your settlement schedule (1, 3, or 7 days post-delivery).",
+      "Payouts are calculated from your exact item rate (Your Payout) and transferred directly to your registered bank account / UPI ID based on your settlement schedule (1, 3, or 7 days post-delivery).",
   },
   {
     id: "2",

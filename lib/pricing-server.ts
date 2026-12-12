@@ -75,7 +75,7 @@ export async function resolveAndValidateProductPricing(params: {
   });
 
   if (!validation.valid) {
-    throw new Error(validation.rateError || validation.mrpError || 'Aapka rate MRP ke hisaab se zyada hai.');
+    throw new Error(validation.rateError || validation.mrpError || 'Your rate exceeds the allowed limit for this MRP.');
   }
 
   let pendingReview = validation.requiresAdminReview;

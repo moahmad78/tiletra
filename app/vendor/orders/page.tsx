@@ -462,7 +462,7 @@ export default function VendorOrdersPage() {
                   <div className="flex items-center gap-4 flex-wrap justify-between md:justify-end">
                     <div className="text-right">
                       <p className="text-[10px] text-gray-400 uppercase font-bold">
-                        {split.fulfillmentStatus?.toLowerCase() === "delivered" ? "Finalized Payout" : "Aapko Milega"}
+                        {split.fulfillmentStatus?.toLowerCase() === "delivered" ? "Finalized Payout" : "Your Payout"}
                       </p>
                       <p className="text-sm font-black text-emerald-600">
                         {formatPrice(

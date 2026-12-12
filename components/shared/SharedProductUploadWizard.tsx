@@ -2753,7 +2753,7 @@ export default function SharedProductUploadWizard({
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-amber-800 flex items-center justify-between">
                   <span>2. BUY Rate ₹</span>
-                  <span className="text-[10px] text-amber-600 font-semibold">Hame Mila</span>
+                  <span className="text-[10px] text-amber-600 font-semibold">Cost Price</span>
                 </label>
                 <input
                   type="number"
@@ -2764,10 +2764,10 @@ export default function SharedProductUploadWizard({
                   value={costPrice}
                   onChange={(e) => setCostPrice(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl border border-amber-300 text-xs font-mono font-bold text-amber-950 focus:outline-none focus:border-[#F26522] bg-amber-50/30"
-                  title="Hame kitne me mil rha hai (Sourcing / landing cost from supplier)"
+                  title="Sourcing / landing cost from supplier"
                 />
                 <span className="text-[10px] text-amber-700 font-medium block">
-                  Kitne me mil rha hai
+                  Supplier cost
                 </span>
               </div>
 
@@ -3393,7 +3393,7 @@ export default function SharedProductUploadWizard({
                         </div>
                         <div>
                           <label className="text-[11px] font-bold text-amber-800 block mb-1">
-                            2. BUY Rate (Hame Mila ₹)
+                            2. BUY Rate (Cost ₹)
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-600 font-bold text-xs">₹</span>
@@ -3406,7 +3406,7 @@ export default function SharedProductUploadWizard({
                               value={costPrice}
                               onChange={(e) => setCostPrice(e.target.value)}
                               className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-amber-300 text-xs font-mono font-bold text-amber-950 bg-amber-50/30 focus:outline-none focus:border-[#F26522]"
-                              title="Hame kitne me mil rha hai (Purchase rate from vendor)"
+                              title="Purchase rate from vendor"
                             />
                           </div>
                         </div>
@@ -4095,7 +4095,7 @@ export default function SharedProductUploadWizard({
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-bold text-amber-800 block mb-1">2. BUY Rate (Hame Mila ₹)</label>
+                          <label className="text-[11px] font-bold text-amber-800 block mb-1">2. BUY Rate (Cost ₹)</label>
                           <input
                             type="number"
                             min="0"

@@ -73,7 +73,7 @@ export default function VendorPricingFields({
         <div>
           <h4 className="text-sm font-semibold text-slate-900">Pricing Setup</h4>
           <p className="text-xs text-slate-500">
-            Sirf Aapka Rate aur Company MRP daalo — Customer price auto-calculate hoga.
+            Enter Your Rate and Company MRP — Customer price is calculated automatically.
           </p>
         </div>
         <button
@@ -81,7 +81,7 @@ export default function VendorPricingFields({
           onClick={() => setShowReverseCalc((v) => !v)}
           className="text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
         >
-          {showReverseCalc ? "Hide Calculator" : "Mujhe customer price rakhna hai"}
+          {showReverseCalc ? "Hide Calculator" : "Set target customer price"}
         </button>
       </div>
 
@@ -105,16 +105,16 @@ export default function VendorPricingFields({
             onClick={handleApplyTargetPrice}
             className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
-            Rate Calculate Karo
+            Calculate Rate
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Input 1: Aapka Rate */}
+        {/* Input 1: Your Rate */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Aapka Rate (₹) <span className="text-red-600">*</span>
+            Your Rate (₹) <span className="text-red-600">*</span>
           </label>
           <input
             type="number"
@@ -144,13 +144,13 @@ export default function VendorPricingFields({
                   }}
                   className="rounded bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 border border-red-200 hover:bg-red-100"
                 >
-                  ₹{result.maxVendorRate.toLocaleString("en-IN")} use karo
+                  Use ₹{result.maxVendorRate.toLocaleString("en-IN")}
                 </button>
               )}
             </div>
           ) : result.valid ? (
             <p className="mt-1.5 text-xs font-medium text-emerald-700">
-              ✓ Customer ko dikhega ₹{result.sellingPrice.toLocaleString("en-IN")}
+              ✓ Customer Price: ₹{result.sellingPrice.toLocaleString("en-IN")}
               {result.discountPercent > 0 ? ` (${result.discountPercent}% OFF)` : ""}
             </p>
           ) : null}
@@ -189,7 +189,7 @@ export default function VendorPricingFields({
                   }}
                   className="rounded bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 border border-red-200 hover:bg-red-100"
                 >
-                  ₹{result.minMrp.toLocaleString("en-IN")} use karo
+                  Use ₹{result.minMrp.toLocaleString("en-IN")}
                 </button>
               )}
             </div>
@@ -214,7 +214,7 @@ export default function VendorPricingFields({
       {result.valid && (
         <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-3 text-center">
           <div>
-            <div className="text-[11px] text-slate-500">Customer ko dikhega</div>
+            <div className="text-[11px] text-slate-500">Customer Price</div>
             <div className="text-sm font-bold text-slate-900">
               ₹{result.sellingPrice.toLocaleString("en-IN")}
             </div>
@@ -226,7 +226,7 @@ export default function VendorPricingFields({
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Aapko milega</div>
+            <div className="text-[11px] text-slate-500">Your Payout</div>
             <div className="text-sm font-bold text-blue-700">
               ₹{result.vendorRate.toLocaleString("en-IN")} / {unitLabel}
             </div>

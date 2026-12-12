@@ -585,7 +585,7 @@ export default function AddProductScreen() {
 
     const pricingCheck = validateVendorPricing({ vendorRate: buyRate, mrp });
     if (!pricingCheck.valid) {
-      Alert.alert("Pricing Error", pricingCheck.rateError || pricingCheck.mrpError || "Please check Aapka Rate & Company MRP.");
+      Alert.alert("Pricing Error", pricingCheck.rateError || pricingCheck.mrpError || "Please check Your Rate and Company MRP.");
       return;
     }
 
