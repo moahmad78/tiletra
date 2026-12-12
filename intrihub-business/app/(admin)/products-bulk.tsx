@@ -35,8 +35,10 @@ import {
   commitAdminBulkProducts,
 } from "../../src/api/admin";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminProductsBulkScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -90,7 +92,7 @@ export default function AdminProductsBulkScreen() {
   const handleDownloadTemplate = async () => {
     try {
       if (!currentTemplateCsv) {
-        Alert.alert("Template Error", "Template is still loading...");
+        Alert.alert(tText("Template Error"), tText("Template is still loading..."));
         return;
       }
 
@@ -107,10 +109,10 @@ export default function AdminProductsBulkScreen() {
           UTI: "public.comma-separated-values-text",
         });
       } else {
-        Alert.alert("Template Ready", `Saved template to ${fileUri}`);
+        Alert.alert(tText("Template Ready"), `Saved template to ${fileUri}`);
       }
     } catch (e: any) {
-      Alert.alert("Download Error", e?.message || "Failed to download template.");
+      Alert.alert(tText("Download Error"), e?.message || "Failed to download template.");
     }
   };
 
@@ -133,7 +135,7 @@ export default function AdminProductsBulkScreen() {
         runValidation(content);
       }
     } catch (e: any) {
-      Alert.alert("File Error", e?.message || "Failed to read CSV file.");
+      Alert.alert(tText("File Error"), e?.message || "Failed to read CSV file.");
     }
   };
 
@@ -145,7 +147,7 @@ export default function AdminProductsBulkScreen() {
 
   const runValidation = async (text: string) => {
     if (!text || !text.trim()) {
-      Alert.alert("Validation Error", "Please provide CSV content to validate.");
+      Alert.alert(tText("Validation Error"), tText("Please provide CSV content to validate."));
       return;
     }
 
@@ -173,17 +175,17 @@ export default function AdminProductsBulkScreen() {
         });
         setCurrentStep("preview");
       } else {
-        Alert.alert("Validation Failed", res.error || "Could not parse CSV.");
+        Alert.alert(tText("Validation Failed"), res.error || "Could not parse CSV.");
       }
     } catch (e: any) {
       setValidating(false);
-      Alert.alert("Validation Error", e?.message || "Failed to validate CSV.");
+      Alert.alert(tText("Validation Error"), e?.message || "Failed to validate CSV.");
     }
   };
 
   const handleCommit = async () => {
     if (!validationResult.preview || validationResult.preview.length === 0) {
-      Alert.alert("No Valid Products", "There are no valid products to import.");
+      Alert.alert(tText("No Valid Products"), tText("There are no valid products to import."));
       return;
     }
 
@@ -196,11 +198,11 @@ export default function AdminProductsBulkScreen() {
         setCreatedCount(res.count || validationResult.preview.length);
         setCurrentStep("success");
       } else {
-        Alert.alert("Import Failed", res.error || "Could not commit products.");
+        Alert.alert(tText("Import Failed"), res.error || "Could not commit products.");
       }
     } catch (e: any) {
       setCommitting(false);
-      Alert.alert("Commit Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Commit Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -212,8 +214,8 @@ export default function AdminProductsBulkScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Bulk Product Import</Text>
-          <Text style={styles.headerSub}>Upload and catalog multi-product CSV batches</Text>
+          <Text style={styles.headerTitle}>{tText("Bulk Product Import")}</Text>
+          <Text style={styles.headerSub}>{tText("Upload and catalog multi-product CSV batches")}</Text>
         </View>
       </View>
 
@@ -221,17 +223,17 @@ export default function AdminProductsBulkScreen() {
       <View style={styles.stepsBar}>
         <View style={[styles.stepItem, currentStep === "upload" && styles.stepItemActive]}>
           <Text style={[styles.stepNumber, currentStep === "upload" && styles.stepNumberActive]}>1</Text>
-          <Text style={[styles.stepLabel, currentStep === "upload" && styles.stepLabelActive]}>Upload</Text>
+          <Text style={[styles.stepLabel, currentStep === "upload" && styles.stepLabelActive]}>{tText("Upload")}</Text>
         </View>
         <View style={styles.stepDivider} />
         <View style={[styles.stepItem, currentStep === "preview" && styles.stepItemActive]}>
           <Text style={[styles.stepNumber, currentStep === "preview" && styles.stepNumberActive]}>2</Text>
-          <Text style={[styles.stepLabel, currentStep === "preview" && styles.stepLabelActive]}>Validate</Text>
+          <Text style={[styles.stepLabel, currentStep === "preview" && styles.stepLabelActive]}>{tText("Validate")}</Text>
         </View>
         <View style={styles.stepDivider} />
         <View style={[styles.stepItem, currentStep === "success" && styles.stepItemActive]}>
           <Text style={[styles.stepNumber, currentStep === "success" && styles.stepNumberActive]}>3</Text>
-          <Text style={[styles.stepLabel, currentStep === "success" && styles.stepLabelActive]}>Done</Text>
+          <Text style={[styles.stepLabel, currentStep === "success" && styles.stepLabelActive]}>{tText("Done")}</Text>
         </View>
       </View>
 
@@ -243,8 +245,8 @@ export default function AdminProductsBulkScreen() {
             <View style={styles.cardHeaderRow}>
               <FileSpreadsheet size={20} color={COLORS.accentOrange} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>Official CSV Templates</Text>
-                <Text style={styles.cardSub}>Select category to download pre-formatted columns</Text>
+                <Text style={styles.cardTitle}>{tText("Official CSV Templates")}</Text>
+                <Text style={styles.cardSub}>{tText("Select category to download pre-formatted columns")}</Text>
               </View>
             </View>
 
@@ -277,7 +279,7 @@ export default function AdminProductsBulkScreen() {
 
             <TouchableOpacity style={styles.downloadBtn} onPress={handleDownloadTemplate}>
               <Download size={16} color="#052A51" />
-              <Text style={styles.downloadBtnText}>Download / Share CSV Template</Text>
+              <Text style={styles.downloadBtnText}>{tText("Download / Share CSV Template")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -286,39 +288,39 @@ export default function AdminProductsBulkScreen() {
             <View style={styles.cardHeaderRow}>
               <Upload size={20} color={COLORS.accentBlue} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>Upload Product File</Text>
-                <Text style={styles.cardSub}>Pick a .csv spreadsheet from your device</Text>
+                <Text style={styles.cardTitle}>{tText("Upload Product File")}</Text>
+                <Text style={styles.cardSub}>{tText("Pick a .csv spreadsheet from your device")}</Text>
               </View>
             </View>
 
             <TouchableOpacity style={styles.uploadDropzone} onPress={handlePickFile}>
               <FileSpreadsheet size={36} color={COLORS.accentBlue} />
-              <Text style={styles.dropzoneTitle}>Select CSV Spreadsheet</Text>
-              <Text style={styles.dropzoneSub}>Tap to browse files from device storage</Text>
+              <Text style={styles.dropzoneTitle}>{tText("Select CSV Spreadsheet")}</Text>
+              <Text style={styles.dropzoneSub}>{tText("Tap to browse files from device storage")}</Text>
             </TouchableOpacity>
 
             <View style={styles.dividerRow}>
               <View style={styles.line} />
-              <Text style={styles.orText}>OR TEST SAMPLE</Text>
+              <Text style={styles.orText}>{tText("OR TEST SAMPLE")}</Text>
               <View style={styles.line} />
             </View>
 
             <TouchableOpacity style={styles.sampleBtn} onPress={handleLoadSample}>
               <FileSpreadsheet size={16} color={COLORS.accentOrange} />
-              <Text style={styles.sampleBtnText}>Load Sample 5-Product Batch</Text>
+              <Text style={styles.sampleBtnText}>{tText("Load Sample 5-Product Batch")}</Text>
             </TouchableOpacity>
           </View>
 
           {/* Direct Raw Text Paste */}
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Paste Raw CSV Content</Text>
-            <Text style={styles.cardSub}>Directly paste comma-separated product rows</Text>
+            <Text style={styles.cardTitle}>{tText("Paste Raw CSV Content")}</Text>
+            <Text style={styles.cardSub}>{tText("Directly paste comma-separated product rows")}</Text>
             <TextInput
               style={styles.csvTextInput}
               multiline
               value={csvText}
               onChangeText={setCsvText}
-              placeholder="Category,Product_Name,MRP_Price,Selling_Price,Stock_Qty..."
+              placeholder={tText("Category,Product_Name,MRP_Price,Selling_Price,Stock_Qty...")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
@@ -332,7 +334,7 @@ export default function AdminProductsBulkScreen() {
               ) : (
                 <>
                   <CheckCircle2 size={18} color="#FFFFFF" />
-                  <Text style={styles.validateBtnText}>Validate & Preview Products</Text>
+                  <Text style={styles.validateBtnText}>{tText("Validate & Preview Products")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -365,7 +367,7 @@ export default function AdminProductsBulkScreen() {
                     : `${validationResult.validRows} Valid, ${validationResult.invalidRows} Errors Found`}
                 </Text>
                 <Text style={styles.valBannerSub}>
-                  {fileName ? `File: ${fileName}` : "Batch parsed and ready"}
+                  {fileName ? `File: ${fileName}` : tText("Batch parsed and ready")}
                 </Text>
               </View>
             </View>
@@ -374,7 +376,7 @@ export default function AdminProductsBulkScreen() {
           {/* Validation Errors List if any */}
           {validationResult.errors.length > 0 && (
             <View style={styles.errorsCard}>
-              <Text style={styles.errorsTitle}>Validation Issues to Note:</Text>
+              <Text style={styles.errorsTitle}>{tText("Validation Issues to Note:")}</Text>
               {validationResult.errors.map((err, idx) => (
                 <Text key={idx} style={styles.errorItemText}>• {err}</Text>
               ))}
@@ -383,7 +385,7 @@ export default function AdminProductsBulkScreen() {
 
           {/* Parsed Products List */}
           <Text style={styles.previewHeading}>
-            Parsed Products Preview ({validationResult.preview.length})
+            {tText("Parsed Products Preview (")}{validationResult.preview.length})
           </Text>
 
           {validationResult.preview.map((p, idx) => {
@@ -416,7 +418,7 @@ export default function AdminProductsBulkScreen() {
                       {p.specs?.mrp ? (
                         <Text style={styles.mrpPrice}>₹{p.specs.mrp}</Text>
                       ) : null}
-                      <Text style={styles.stockLabel}>Stock: {variant.stockBoxes || 0} {p.unitOfSale || "units"}</Text>
+                      <Text style={styles.stockLabel}>{tText("Stock:")} {variant.stockBoxes || 0} {p.unitOfSale || "units"}</Text>
                     </View>
                   </View>
                 </View>
@@ -448,7 +450,7 @@ export default function AdminProductsBulkScreen() {
           <View style={styles.actionBtnRow}>
             <TouchableOpacity style={styles.reUploadBtn} onPress={() => setCurrentStep("upload")}>
               <RefreshCw size={16} color={COLORS.textSecondary} />
-              <Text style={styles.reUploadBtnText}>Re-Upload</Text>
+              <Text style={styles.reUploadBtnText}>{tText("Re-Upload")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -465,8 +467,7 @@ export default function AdminProductsBulkScreen() {
                 <>
                   <Check size={18} color="#FFFFFF" />
                   <Text style={styles.commitBtnText}>
-                    Import {validationResult.validRows} Products
-                  </Text>
+                    {tText("Import")} {validationResult.validRows} {tText("Products")} </Text>
                 </>
               )}
             </TouchableOpacity>
@@ -481,17 +482,16 @@ export default function AdminProductsBulkScreen() {
             <CheckCircle2 size={54} color="#10B981" />
           </View>
 
-          <Text style={styles.successHeading}>Bulk Import Complete!</Text>
+          <Text style={styles.successHeading}>{tText("Bulk Import Complete!")}</Text>
           <Text style={styles.successSub}>
-            Successfully added {createdCount} products into PostgreSQL. Live catalog revalidated across website and mobile apps.
-          </Text>
+            {tText("Successfully added")} {createdCount} {tText("products into PostgreSQL. Live catalog revalidated across website and mobile apps.")} </Text>
 
           <TouchableOpacity
             style={styles.viewCatalogBtn}
             onPress={() => router.push("/(admin)/products" as any)}
           >
             <Package size={18} color="#FFFFFF" />
-            <Text style={styles.viewCatalogBtnText}>View Updated Products Catalog</Text>
+            <Text style={styles.viewCatalogBtnText}>{tText("View Updated Products Catalog")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -502,7 +502,7 @@ export default function AdminProductsBulkScreen() {
               setCurrentStep("upload");
             }}
           >
-            <Text style={styles.importMoreBtnText}>Import Another CSV Batch</Text>
+            <Text style={styles.importMoreBtnText}>{tText("Import Another CSV Batch")}</Text>
           </TouchableOpacity>
         </View>
       )}

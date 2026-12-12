@@ -14,6 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { X, Sparkles, Clock, ArrowRight } from "lucide-react-native";
 import { apiClient } from "../api/client";
 import { handleWhitelistedDeepLink } from "../utils/deepLinkRouter";
+import { useTranslation } from "../store/i18nStore";
 
 const { width, height } = Dimensions.get("window");
 const STORAGE_PREFIX = "@intrihub_popup_dismissed_";
@@ -32,6 +33,7 @@ export interface CampaignPopupData {
 }
 
 export default function ServerCampaignPopup() {
+  const { tText } = useTranslation();
   const [popup, setPopup] = useState<CampaignPopupData | null>(null);
   const [visible, setVisible] = useState(false);
   const [slideAnim] = useState(new Animated.Value(300));
@@ -143,7 +145,7 @@ export default function ServerCampaignPopup() {
               <View style={styles.badgeRow}>
                 <View style={[styles.badgePill, { backgroundColor: `${popup.accentColor || "#052a51"}15` }]}>
                   <Sparkles size={12} color={popup.accentColor || "#052a51"} />
-                  <Text style={[styles.badgeText, { color: popup.accentColor || "#052a51" }]}>Special Offer</Text>
+                  <Text style={[styles.badgeText, { color: popup.accentColor || "#052a51" }]}>{tText("Special Offer")}</Text>
                 </View>
               </View>
 

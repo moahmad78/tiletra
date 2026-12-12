@@ -28,7 +28,7 @@ export default function OrdersScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { isAuthenticated, user } = useAuthStore();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
 
   const topPadding = Math.max(
     insets.top + (Platform.OS === "android" ? 6 : 8),
@@ -131,7 +131,7 @@ export default function OrdersScreen() {
                 {/* Order Top Bar */}
                 <View style={styles.cardTop}>
                   <View>
-                    <Text style={styles.orderIdText}>Order #{item.id}</Text>
+                    <Text style={styles.orderIdText}>{tText("Order #")}{item.id}</Text>
                     <Text style={styles.orderDateText}>
                       {new Date(item.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",
@@ -145,8 +145,7 @@ export default function OrdersScreen() {
                     {item.isScheduled && (
                       <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                         <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                          SCHEDULED
-                        </Text>
+                          {tText("SCHEDULED")} </Text>
                       </View>
                     )}
                     {/* Status Badge */}
@@ -179,11 +178,11 @@ export default function OrdersScreen() {
                       {firstItem?.productName || "Order Items"}
                     </Text>
                     <Text style={styles.itemDetailsText}>
-                      {item.items?.length || 1} Item(s) • Total: ₹{item.total.toLocaleString("en-IN")}
+                      {item.items?.length || 1} {tText("Item(s) • Total: ₹")}{item.total.toLocaleString("en-IN")}
                     </Text>
                     {item.isScheduled && item.deliverySlot ? (
                       <Text style={{ fontSize: 11, fontWeight: "700", color: "#6D28D9", marginTop: 2 }}>
-                        ⏰ Slot: {item.deliverySlot}
+                        {tText("⏰ Slot:")} {item.deliverySlot}
                       </Text>
                     ) : null}
                   </View>

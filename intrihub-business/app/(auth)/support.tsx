@@ -23,14 +23,16 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function PartnerSupportScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const handleCallExecutive = () => {
     Linking.openURL("tel:+917090120211").catch(() => {
-      Alert.alert("Call Support", "Partner Helpline: +91 7090120211");
+      Alert.alert(tText("Call Support"), tText("Partner Helpline: +91 7090120211"));
     });
   };
 
@@ -39,13 +41,13 @@ export default function PartnerSupportScreen() {
       "Hello Intrihub Partner Support, I am a vendor / store owner and need assistance with my account."
     );
     Linking.openURL(`https://wa.me/917090120211?text=${text}`).catch(() => {
-      Alert.alert("WhatsApp", "Please message our support team on WhatsApp at +91 7090120211");
+      Alert.alert(tText("WhatsApp"), tText("Please message our support team on WhatsApp at +91 7090120211"));
     });
   };
 
   const handleEmail = () => {
     Linking.openURL("mailto:support@intrihub.com?subject=Intrihub Business Support Query").catch(() => {
-      Alert.alert("Email Support", "Email us at support@intrihub.com");
+      Alert.alert(tText("Email Support"), tText("Email us at support@intrihub.com"));
     });
   };
 
@@ -60,7 +62,7 @@ export default function PartnerSupportScreen() {
         >
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Partner & Executive Desk</Text>
+        <Text style={styles.headerTitle}>{tText("Partner & Executive Desk")}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -73,19 +75,18 @@ export default function PartnerSupportScreen() {
           <View style={styles.heroIconCircle}>
             <Headphones size={36} color={COLORS.accentOrange} />
           </View>
-          <Text style={styles.heroTitle}>Dedicated Business Support</Text>
+          <Text style={styles.heroTitle}>{tText("Dedicated Business Support")}</Text>
           <Text style={styles.heroSubtitle}>
-            Our Key Account Managers and Partner Operations Executives are available 24/7 to assist with onboarding, catalogue listing, payouts, and order dispatch.
-          </Text>
+            {tText("Our Key Account Managers and Partner Operations Executives are available 24/7 to assist with onboarding, catalogue listing, payouts, and order dispatch.")} </Text>
 
           <View style={styles.timingBadge}>
             <Clock size={14} color="#10B981" />
-            <Text style={styles.timingBadgeText}>Executive Desk: Active 24/7</Text>
+            <Text style={styles.timingBadgeText}>{tText("Executive Desk: Active 24/7")}</Text>
           </View>
         </View>
 
         {/* Contact Channels */}
-        <Text style={styles.sectionHeading}>DIRECT EXECUTIVE CHANNELS</Text>
+        <Text style={styles.sectionHeading}>{tText("DIRECT EXECUTIVE CHANNELS")}</Text>
 
         {/* Phone Call */}
         <TouchableOpacity
@@ -97,8 +98,8 @@ export default function PartnerSupportScreen() {
             <PhoneCall size={22} color="#052A51" />
           </View>
           <View style={styles.channelInfo}>
-            <Text style={styles.channelTitle}>Call Key Account Manager</Text>
-            <Text style={styles.channelDesc}>Immediate assistance for urgent dispatch & order issues</Text>
+            <Text style={styles.channelTitle}>{tText("Call Key Account Manager")}</Text>
+            <Text style={styles.channelDesc}>{tText("Immediate assistance for urgent dispatch & order issues")}</Text>
             <Text style={styles.channelContact}>+91 7090120211</Text>
           </View>
           <ChevronRight size={20} color={COLORS.textTertiary} />
@@ -114,9 +115,9 @@ export default function PartnerSupportScreen() {
             <MessageSquare size={22} color="#10B981" />
           </View>
           <View style={styles.channelInfo}>
-            <Text style={styles.channelTitle}>WhatsApp Partner Desk</Text>
-            <Text style={styles.channelDesc}>Fast resolution for product catalogs, pricing & stock</Text>
-            <Text style={[styles.channelContact, { color: "#10B981" }]}>Chat on WhatsApp</Text>
+            <Text style={styles.channelTitle}>{tText("WhatsApp Partner Desk")}</Text>
+            <Text style={styles.channelDesc}>{tText("Fast resolution for product catalogs, pricing & stock")}</Text>
+            <Text style={[styles.channelContact, { color: "#10B981" }]}>{tText("Chat on WhatsApp")}</Text>
           </View>
           <ChevronRight size={20} color={COLORS.textTertiary} />
         </TouchableOpacity>
@@ -131,8 +132,8 @@ export default function PartnerSupportScreen() {
             <Mail size={22} color={COLORS.accentOrange} />
           </View>
           <View style={styles.channelInfo}>
-            <Text style={styles.channelTitle}>Partner Email Helpdesk</Text>
-            <Text style={styles.channelDesc}>For agreements, GST reconciliation & bank payouts</Text>
+            <Text style={styles.channelTitle}>{tText("Partner Email Helpdesk")}</Text>
+            <Text style={styles.channelDesc}>{tText("For agreements, GST reconciliation & bank payouts")}</Text>
             <Text style={[styles.channelContact, { color: COLORS.accentOrange }]}>support@intrihub.com</Text>
           </View>
           <ChevronRight size={20} color={COLORS.textTertiary} />
@@ -142,15 +143,15 @@ export default function PartnerSupportScreen() {
         <View style={styles.applyBanner}>
           <Building2 size={24} color="#052A51" />
           <View style={{ flex: 1 }}>
-            <Text style={styles.applyBannerTitle}>Not an onboarded partner yet?</Text>
-            <Text style={styles.applyBannerDesc}>Submit your store details to start selling within 24 hours.</Text>
+            <Text style={styles.applyBannerTitle}>{tText("Not an onboarded partner yet?")}</Text>
+            <Text style={styles.applyBannerDesc}>{tText("Submit your store details to start selling within 24 hours.")}</Text>
           </View>
           <TouchableOpacity
             style={styles.applyBannerBtn}
             onPress={() => router.push("/(auth)/apply-vendor" as any)}
             activeOpacity={0.85}
           >
-            <Text style={styles.applyBannerBtnText}>Apply Now</Text>
+            <Text style={styles.applyBannerBtnText}>{tText("Apply Now")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -158,8 +159,7 @@ export default function PartnerSupportScreen() {
         <View style={styles.securityNote}>
           <ShieldCheck size={18} color={COLORS.textSecondary} />
           <Text style={styles.securityNoteText}>
-            Intrihub Business uses encrypted communication channels. Official representatives will never ask for your account password or banking PINs.
-          </Text>
+            {tText("Intrihub Business uses encrypted communication channels. Official representatives will never ask for your account password or banking PINs.")} </Text>
         </View>
       </ScrollView>
     </View>

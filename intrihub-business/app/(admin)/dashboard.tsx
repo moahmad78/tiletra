@@ -135,7 +135,7 @@ export default function AdminDashboardScreen() {
   const router = useRouter();
   const { width: windowWidth } = useWindowDimensions();
   const isWide = windowWidth >= 768;
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const [notifyingVendorId, setNotifyingVendorId] = useState<string | null>(null);
 
   // Revenue Analytics Modal State
@@ -162,7 +162,7 @@ export default function AdminDashboardScreen() {
 
   const handleSendRestockNotice = async (product: any) => {
     if (!product.vendor?.id) {
-      Alert.alert("Notice", "This product is managed directly by Central Hub.");
+      Alert.alert(tText("Notice"), tText("This product is managed directly by Central Hub."));
       return;
     }
     setNotifyingVendorId(product.id);
@@ -176,15 +176,15 @@ export default function AdminDashboardScreen() {
       setNotifyingVendorId(null);
       if (res.success) {
         Alert.alert(
-          "Notice Dispatched 🚀",
+          tText("Notice Dispatched 🚀"),
           `Restock notification sent to "${product.vendor.businessName}". They will receive an in-app & push alert on their device!`
         );
       } else {
-        Alert.alert("Error", res.error || "Failed to notify vendor");
+        Alert.alert(tText("Error"), res.error || "Failed to notify vendor");
       }
     } catch (e: any) {
       setNotifyingVendorId(null);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -198,12 +198,12 @@ export default function AdminDashboardScreen() {
     try {
       const res = await notifyAdminVendorAlert({ vendorId, alertType, orderId });
       if (res.success) {
-        Alert.alert("Alert Dispatched", res.message || `Alert sent to ${businessName}`);
+        Alert.alert(tText("Alert Dispatched"), res.message || `Alert sent to ${businessName}`);
       } else {
-        Alert.alert("Error", res.error || "Failed to send alert");
+        Alert.alert(tText("Error"), res.error || "Failed to send alert");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to send alert");
+      Alert.alert(tText("Error"), e?.message || "Failed to send alert");
     } finally {
       setNotifyingVendorId(null);
     }
@@ -246,7 +246,7 @@ export default function AdminDashboardScreen() {
           <Text style={styles.headerTitle}>{t("admin.platformOperations") || "Platform Operations"}</Text>
           <View style={styles.adminBadge}>
             <ShieldAlert size={10} color="#fff" />
-            <Text style={styles.adminBadgeText}>ADMIN</Text>
+            <Text style={styles.adminBadgeText}>{tText("ADMIN")}</Text>
           </View>
         </View>
         <View style={styles.webLogoBadge}>
@@ -393,7 +393,7 @@ export default function AdminDashboardScreen() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <ShieldAlert size={18} color="#B45309" />
                 <Text style={[styles.sectionTitle, { color: "#B45309" }]}>
-                  Vendor Risk Monitor ({delayedVendors.length + cancelledVendors.length})
+                  {tText("Vendor Risk Monitor (")}{delayedVendors.length + cancelledVendors.length})
                 </Text>
               </View>
             </View>
@@ -403,10 +403,9 @@ export default function AdminDashboardScreen() {
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 13, fontWeight: "800", color: "#92400E" }}>
-                      ⏰ {dv.businessName} — {dv.count} Delayed Order(s)
-                    </Text>
+                      ⏰ {dv.businessName} — {dv.count} {tText("Delayed Order(s)")} </Text>
                     <Text style={{ fontSize: 11, color: "#78350F", marginTop: 2 }}>
-                      Latest Order: #{dv.latestOrderId}
+                      {tText("Latest Order: #")}{dv.latestOrderId}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -415,7 +414,7 @@ export default function AdminDashboardScreen() {
                     onPress={() => handleSendRiskAlert(dv.vendorId, dv.businessName, "delay", dv.latestOrderId)}
                   >
                     <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
-                      {notifyingVendorId === dv.vendorId ? "Sending..." : "Alert Vendor"}
+                      {notifyingVendorId === dv.vendorId ? tText("Sending...") : tText("Alert Vendor")}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -427,10 +426,9 @@ export default function AdminDashboardScreen() {
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 13, fontWeight: "800", color: "#991B1B" }}>
-                      🚨 {cv.businessName} — {cv.count} Cancelled Order(s)
-                    </Text>
+                      🚨 {cv.businessName} — {cv.count} {tText("Cancelled Order(s)")} </Text>
                     <Text style={{ fontSize: 11, color: "#7F1D1D", marginTop: 2 }}>
-                      Latest: #{cv.latestOrderId}{cv.latestReason ? ` · ${cv.latestReason}` : ""}
+                      {tText("Latest: #")}{cv.latestOrderId}{cv.latestReason ? ` · ${cv.latestReason}` : ""}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -439,7 +437,7 @@ export default function AdminDashboardScreen() {
                     onPress={() => handleSendRiskAlert(cv.vendorId, cv.businessName, "cancellation", cv.latestOrderId)}
                   >
                     <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
-                      {notifyingVendorId === cv.vendorId ? "Sending..." : "Alert Vendor"}
+                      {notifyingVendorId === cv.vendorId ? tText("Sending...") : tText("Alert Vendor")}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -455,10 +453,10 @@ export default function AdminDashboardScreen() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <AlertTriangle size={18} color="#DC2626" />
                 <Text style={[styles.sectionTitle, { color: "#DC2626" }]}>
-                  Inventory Alerts ({lowStockProducts.length})
+                  {tText("Inventory Alerts (")}{lowStockProducts.length})
                 </Text>
               </View>
-              <Text style={styles.alertBadge}>Action Required</Text>
+              <Text style={styles.alertBadge}>{tText("Action Required")}</Text>
             </View>
 
             {lowStockProducts.map((p: any) => (
@@ -471,19 +469,19 @@ export default function AdminDashboardScreen() {
                   />
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.alertProductName} numberOfLines={1}>{p.name}</Text>
-                    <Text style={styles.alertVendorName}>Seller: {p.vendor?.businessName || "Direct Hub"}</Text>
-                    <Text style={styles.alertTime}>Ref: {p.unitOfSale}</Text>
+                    <Text style={styles.alertVendorName}>{tText("Seller:")} {p.vendor?.businessName || "Direct Hub"}</Text>
+                    <Text style={styles.alertTime}>{tText("Ref:")} {p.unitOfSale}</Text>
                   </View>
                   <View style={[styles.stockBadge, p.stockBoxes === 0 ? styles.stockBadgeOut : styles.stockBadgeLow]}>
                     <Boxes size={11} color={p.stockBoxes === 0 ? "#DC2626" : "#D97706"} />
                     <Text style={[styles.stockBadgeText, p.stockBoxes === 0 ? styles.stockTextOut : styles.stockTextLow]}>
-                      {p.stockBoxes === 0 ? "OUT OF STOCK" : `${p.stockBoxes} left`}
+                      {p.stockBoxes === 0 ? tText("OUT OF STOCK") : `${p.stockBoxes} left`}
                     </Text>
                   </View>
                 </View>
 
                 <View style={styles.alertActionRow}>
-                  <Text style={styles.alertTime}>Price: ₹{p.pricePerBox || p.pricePerSqft || 0}</Text>
+                  <Text style={styles.alertTime}>{tText("Price: ₹")}{p.pricePerBox || p.pricePerSqft || 0}</Text>
                   {p.vendor?.id ? (
                     <TouchableOpacity
                       style={styles.notifyBtn}
@@ -495,7 +493,7 @@ export default function AdminDashboardScreen() {
                       ) : (
                         <>
                           <Send size={12} color="#FFFFFF" />
-                          <Text style={styles.notifyBtnText}>Send Restock Notice</Text>
+                          <Text style={styles.notifyBtnText}>{tText("Send Restock Notice")}</Text>
                         </>
                       )}
                     </TouchableOpacity>
@@ -510,9 +508,9 @@ export default function AdminDashboardScreen() {
         {pendingVendors.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>Pending Vendor Approvals</Text>
+              <Text style={styles.sectionTitle}>{tText("Pending Vendor Approvals")}</Text>
               <TouchableOpacity onPress={() => router.push("/(admin)/vendors" as any)}>
-                <Text style={styles.seeAllText}>View All ({pendingVendors.length})</Text>
+                <Text style={styles.seeAllText}>{tText("View All (")}{pendingVendors.length})</Text>
               </TouchableOpacity>
             </View>
 
@@ -537,11 +535,11 @@ export default function AdminDashboardScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <View>
-              <Text style={styles.sectionTitle}>Recent Orders ({recentOrders.length})</Text>
-              <Text style={{ fontSize: 11, color: "#64748B" }}>Tap any order for full customer profile & vendor details</Text>
+              <Text style={styles.sectionTitle}>{tText("Recent Orders (")}{recentOrders.length})</Text>
+              <Text style={{ fontSize: 11, color: "#64748B" }}>{tText("Tap any order for full customer profile & vendor details")}</Text>
             </View>
             <TouchableOpacity onPress={() => router.push("/(admin)/orders" as any)}>
-              <Text style={styles.seeAllText}>See All Orders</Text>
+              <Text style={styles.seeAllText}>{tText("See All Orders")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -574,7 +572,7 @@ export default function AdminDashboardScreen() {
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
                   <Text style={styles.orderAmount}>₹{(o.total || 0).toLocaleString("en-IN")}</Text>
-                  <Text style={styles.viewAuditLink}>View Details →</Text>
+                  <Text style={styles.viewAuditLink}>{tText("View Details →")}</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -589,10 +587,10 @@ export default function AdminDashboardScreen() {
             <View style={styles.orderModalHeader}>
               <View>
                 <Text style={styles.orderModalTitle}>
-                  Order #{selectedOrder?.orderNumber || selectedOrder?.id?.slice(-8).toUpperCase()}
+                  {tText("Order #")}{selectedOrder?.orderNumber || selectedOrder?.id?.slice(-8).toUpperCase()}
                 </Text>
                 <Text style={styles.orderModalSub}>
-                  Placed on: {selectedOrder?.formattedDate || new Date(selectedOrder?.createdAt || Date.now()).toLocaleString("en-IN")}
+                  {tText("Placed on:")} {selectedOrder?.formattedDate || new Date(selectedOrder?.createdAt || Date.now()).toLocaleString("en-IN")}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setOrderModalOpen(false)} style={styles.closeBtn}>
@@ -605,7 +603,7 @@ export default function AdminDashboardScreen() {
                 {/* Status & Amount Highlight */}
                 <View style={styles.orderHighlightCard}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.highlightLabel}>Total Order Amount</Text>
+                    <Text style={styles.highlightLabel}>{tText("Total Order Amount")}</Text>
                     <Text style={styles.highlightAmount}>₹{(selectedOrder.total || 0).toLocaleString("en-IN")}</Text>
                   </View>
                   <View style={styles.orderStatusBadge}>
@@ -617,32 +615,32 @@ export default function AdminDashboardScreen() {
                 <View style={styles.auditSectionBox}>
                   <View style={styles.auditSectionHeader}>
                     <User size={15} color="#2563EB" />
-                    <Text style={styles.auditSectionTitle}>Customer Profile & Site Location</Text>
+                    <Text style={styles.auditSectionTitle}>{tText("Customer Profile & Site Location")}</Text>
                   </View>
 
                   <View style={styles.auditDetailRow}>
-                    <Text style={styles.auditLabel}>Customer Name:</Text>
+                    <Text style={styles.auditLabel}>{tText("Customer Name:")}</Text>
                     <Text style={styles.auditVal}>{selectedOrder.customer?.name || "Customer"}</Text>
                   </View>
 
                   <View style={styles.auditDetailRow}>
-                    <Text style={styles.auditLabel}>Contact Phone:</Text>
+                    <Text style={styles.auditLabel}>{tText("Contact Phone:")}</Text>
                     <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "800" }]}>
                       {getCleanPhone(selectedOrder.customer?.phone)
                         ? `+91 ${getCleanPhone(selectedOrder.customer?.phone)}`
-                        : "Not Provided"}
+                        : tText("Not Provided")}
                     </Text>
                   </View>
 
                   {selectedOrder.customer?.email && selectedOrder.customer?.email !== "N/A" ? (
                     <View style={styles.auditDetailRow}>
-                      <Text style={styles.auditLabel}>Email Address:</Text>
+                      <Text style={styles.auditLabel}>{tText("Email Address:")}</Text>
                       <Text style={styles.auditVal}>{selectedOrder.customer.email}</Text>
                     </View>
                   ) : null}
 
                   <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
-                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>Delivery Address:</Text>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
                     <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51", lineHeight: 17 }}>
                       {getFormattedAddress(selectedOrder)}
                     </Text>
@@ -650,7 +648,7 @@ export default function AdminDashboardScreen() {
 
                   {selectedOrder.customer?.latitude && selectedOrder.customer?.longitude ? (
                     <View style={styles.auditDetailRow}>
-                      <Text style={styles.auditLabel}>GPS Coordinates:</Text>
+                      <Text style={styles.auditLabel}>{tText("GPS Coordinates:")}</Text>
                       <Text style={styles.auditVal}>
                         {selectedOrder.customer.latitude.toFixed(5)}, {selectedOrder.customer.longitude.toFixed(5)}
                       </Text>
@@ -663,7 +661,7 @@ export default function AdminDashboardScreen() {
                   <View style={styles.auditSectionHeader}>
                     <Store size={15} color="#16A34A" />
                     <Text style={styles.auditSectionTitle}>
-                      Vendor Partner Allocation ({selectedOrder.vendors?.length || 1})
+                      {tText("Vendor Partner Allocation (")}{selectedOrder.vendors?.length || 1})
                     </Text>
                   </View>
 
@@ -673,13 +671,13 @@ export default function AdminDashboardScreen() {
                         <Text style={styles.allocVendorName}>{v.businessName}</Text>
                         <Text style={styles.allocVendorCat}>{v.category}</Text>
                       </View>
-                      <Text style={styles.allocVendorPhone}>Phone: +91 {v.contactPhone || "Direct"}</Text>
+                      <Text style={styles.allocVendorPhone}>{tText("Phone: +91")} {v.contactPhone || "Direct"}</Text>
                       <View style={styles.allocFinanceRow}>
                         <Text style={styles.allocFinanceText}>
-                          Vendor Subtotal: <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Vendor Subtotal:")} <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                         <Text style={styles.allocFinanceText}>
-                          Payout: <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Payout:")} <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                       </View>
                     </View>
@@ -691,7 +689,7 @@ export default function AdminDashboardScreen() {
                   <View style={styles.auditSectionHeader}>
                     <Package size={15} color="#D97706" />
                     <Text style={styles.auditSectionTitle}>
-                      Ordered Products ({selectedOrder.items?.length || 0})
+                      {tText("Ordered Products (")}{selectedOrder.items?.length || 0})
                     </Text>
                   </View>
 
@@ -705,7 +703,7 @@ export default function AdminDashboardScreen() {
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={styles.itemTitleText}>{it.productName}</Text>
                         <Text style={styles.itemVariantText}>{it.variantDetails}</Text>
-                        <Text style={styles.itemVendorText}>Seller: {it.vendorName}</Text>
+                        <Text style={styles.itemVendorText}>{tText("Seller:")} {it.vendorName}</Text>
                       </View>
                       <View style={{ alignItems: "flex-end" }}>
                         <Text style={styles.itemQtyText}>x {it.boxQuantity}</Text>
@@ -721,7 +719,7 @@ export default function AdminDashboardScreen() {
               style={styles.closeOrderModalBtn}
               onPress={() => setOrderModalOpen(false)}
             >
-              <Text style={styles.closeOrderModalBtnText}>Close Order Details</Text>
+              <Text style={styles.closeOrderModalBtnText}>{tText("Close Order Details")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -732,8 +730,8 @@ export default function AdminDashboardScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Revenue & Vendor Analytics</Text>
-              <Text style={styles.modalSubtitle}>Platform Gross Sales, Today's GMV & Commission Cut</Text>
+              <Text style={styles.modalTitle}>{tText("Revenue & Vendor Analytics")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Platform Gross Sales, Today's GMV & Commission Cut")}</Text>
             </View>
             <TouchableOpacity onPress={() => setRevenueModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -766,7 +764,7 @@ export default function AdminDashboardScreen() {
             <View style={styles.summaryGrid}>
               <View style={styles.summaryCard}>
                 <Text style={styles.summaryLabel}>
-                  {revenuePeriod === "today" ? "Today's Gross Sales" : "Period Gross Sales"}
+                  {revenuePeriod === "today" ? tText("Today's Gross Sales") : tText("Period Gross Sales")}
                 </Text>
                 <Text style={[styles.summaryVal, { color: "#052A51" }]}>
                   ₹{(revSummary?.platformTodayGross || revSummary?.platformTotalGross || 0).toLocaleString("en-IN")}
@@ -774,7 +772,7 @@ export default function AdminDashboardScreen() {
               </View>
 
               <View style={[styles.summaryCard, { backgroundColor: "#F0FDF4", borderColor: "#BBF7D0" }]}>
-                <Text style={[styles.summaryLabel, { color: "#166534" }]}>Platform Commission Cut</Text>
+                <Text style={[styles.summaryLabel, { color: "#166534" }]}>{tText("Platform Commission Cut")}</Text>
                 <Text style={[styles.summaryVal, { color: "#15803D" }]}>
                   ₹{(revSummary?.platformTotalCommission || 0).toLocaleString("en-IN")}
                 </Text>
@@ -782,7 +780,7 @@ export default function AdminDashboardScreen() {
             </View>
 
             <Text style={[styles.sectionTitle, { marginTop: 14, marginBottom: 8 }]}>
-              Vendor-wise Sales & Earnings ({revVendors.length})
+              {tText("Vendor-wise Sales & Earnings (")}{revVendors.length})
             </Text>
 
             {revenueLoading ? (
@@ -791,7 +789,7 @@ export default function AdminDashboardScreen() {
               </View>
             ) : revVendors.length === 0 ? (
               <View style={styles.centerContainer}>
-                <Text style={{ color: "#64748B", fontSize: 13 }}>No vendor sales recorded for this period.</Text>
+                <Text style={{ color: "#64748B", fontSize: 13 }}>{tText("No vendor sales recorded for this period.")}</Text>
               </View>
             ) : (
               revVendors.map((v: any) => (
@@ -808,29 +806,29 @@ export default function AdminDashboardScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.vendorRevName}>{v.businessName}</Text>
                       <Text style={styles.vendorRevCategory}>
-                        {v.category} • Commission: <Text style={{ fontWeight: "900", color: "#F26522" }}>{v.commissionRate}%</Text>
+                        {v.category} {tText("• Commission:")} <Text style={{ fontWeight: "900", color: "#F26522" }}>{v.commissionRate}%</Text>
                       </Text>
                     </View>
                     <View style={styles.vendorOrdersPill}>
-                      <Text style={styles.vendorOrdersText}>{v.ordersCount} orders</Text>
+                      <Text style={styles.vendorOrdersText}>{v.ordersCount} {tText("orders")}</Text>
                     </View>
                   </View>
 
                   <View style={styles.vendorRevGrid}>
                     <View style={styles.revGridCol}>
-                      <Text style={styles.revGridLabel}>Today's Sales</Text>
+                      <Text style={styles.revGridLabel}>{tText("Today's Sales")}</Text>
                       <Text style={[styles.revGridVal, { color: "#10B981" }]}>
                         ₹{(v.todayRevenue || 0).toLocaleString("en-IN")}
                       </Text>
                     </View>
 
                     <View style={styles.revGridCol}>
-                      <Text style={styles.revGridLabel}>All-Time GMV</Text>
+                      <Text style={styles.revGridLabel}>{tText("All-Time GMV")}</Text>
                       <Text style={styles.revGridVal}>₹{(v.totalRevenue || 0).toLocaleString("en-IN")}</Text>
                     </View>
 
                     <View style={[styles.revGridCol, { backgroundColor: "#EFF6FF", borderRadius: 8, padding: 6 }]}>
-                      <Text style={[styles.revGridLabel, { color: "#1E40AF" }]}>Platform Cut (Earned)</Text>
+                      <Text style={[styles.revGridLabel, { color: "#1E40AF" }]}>{tText("Platform Cut (Earned)")}</Text>
                       <Text style={[styles.revGridVal, { color: "#1D4ED8", fontWeight: "900" }]}>
                         ₹{(v.ourCommissionCut || 0).toLocaleString("en-IN")}
                       </Text>
@@ -839,9 +837,9 @@ export default function AdminDashboardScreen() {
 
                   <View style={styles.vendorRevFooter}>
                     <Text style={styles.netPayoutText}>
-                      Net Vendor Payable: <Text style={styles.netPayoutBold}>₹{(v.vendorNetPayout || 0).toLocaleString("en-IN")}</Text>
+                      {tText("Net Vendor Payable:")} <Text style={styles.netPayoutBold}>₹{(v.vendorNetPayout || 0).toLocaleString("en-IN")}</Text>
                     </Text>
-                    <Text style={styles.viewStoreLink}>View Store Details →</Text>
+                    <Text style={styles.viewStoreLink}>{tText("View Store Details →")}</Text>
                   </View>
                 </TouchableOpacity>
               ))

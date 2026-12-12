@@ -24,6 +24,7 @@ import { sendOtp, verifyOtp, checkAuthMethod, loginWithPassword } from "../../sr
 import { setStoredTokens } from "../../src/api/client";
 import { useAuthStore } from "../../src/store/authStore";
 import { registerCustomerPushToken } from "../../src/hooks/usePushNotifications";
+import { useTranslation } from "../../src/store/i18nStore";
 
 // maybeCompleteAuthSession is still needed to finalise any in-flight auth sessions
 WebBrowser.maybeCompleteAuthSession();
@@ -69,6 +70,7 @@ function GoogleIcon() {
 }
 
 export default function LoginScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated, setUser } = useAuthStore();
@@ -390,7 +392,7 @@ export default function LoginScreen() {
           <View style={styles.badgeRow}>
             <View style={styles.secureBadge}>
               <ShieldCheck size={13} color={COLORS.accentOrange} style={{ marginRight: 4 }} />
-              <Text style={styles.secureBadgeText}>Secure Login</Text>
+              <Text style={styles.secureBadgeText}>{tText("Secure Login")}</Text>
             </View>
           </View>
         </View>
@@ -408,14 +410,14 @@ export default function LoginScreen() {
           </View>
           <Text style={styles.brandTitle}>
             {step === "input"
-              ? "Welcome to Intrihub"
+              ? tText("Welcome to Intrihub")
               : step === "password"
               ? "Account Sign In"
               : "Verify Your Email"}
           </Text>
           <Text style={styles.brandSubtitle}>
             {step === "input"
-              ? "India's interior & construction supply marketplace"
+              ? tText("India's interior & construction supply marketplace")
               : step === "password"
               ? `Enter your account password for ${email}`
               : `We've sent a 6-digit verification code to ${email}`}
@@ -440,10 +442,10 @@ export default function LoginScreen() {
                 <>
                   <View style={styles.googleLeft}>
                     <GoogleIcon />
-                    <Text style={styles.googleButtonText}>Continue with Google</Text>
+                    <Text style={styles.googleButtonText}>{tText("Continue with Google")}</Text>
                   </View>
                   <View style={styles.fastestBadge}>
-                    <Text style={styles.fastestText}>FASTEST</Text>
+                    <Text style={styles.fastestText}>{tText("FASTEST")}</Text>
                   </View>
                 </>
               )}
@@ -452,12 +454,12 @@ export default function LoginScreen() {
             {/* 2. Divider */}
             <View style={styles.dividerRow}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>OR</Text>
+              <Text style={styles.dividerText}>{tText("OR")}</Text>
               <View style={styles.dividerLine} />
             </View>
 
             {/* 3. Email Input */}
-            <Text style={styles.label}>Work or Personal Email *</Text>
+            <Text style={styles.label}>{tText("Work or Personal Email *")}</Text>
             <View style={styles.inputWithIcon}>
               <Mail size={18} color={COLORS.textMuted} style={styles.fieldIcon} />
               <TextInput
@@ -473,10 +475,10 @@ export default function LoginScreen() {
             </View>
 
             {/* Optional Full Name Input */}
-            <Text style={styles.label}>Full Name (Optional)</Text>
+            <Text style={styles.label}>{tText("Full Name (Optional)")}</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. IntriHub"
+              placeholder={tText("e.g. IntriHub")}
               placeholderTextColor={COLORS.textTertiary}
               value={name}
               onChangeText={setName}
@@ -493,7 +495,7 @@ export default function LoginScreen() {
                 <ActivityIndicator color={COLORS.textWhite} size="small" />
               ) : (
                 <View style={styles.btnRow}>
-                  <Text style={styles.primaryButtonText}>Continue</Text>
+                  <Text style={styles.primaryButtonText}>{tText("Continue")}</Text>
                   <ArrowRight size={16} color={COLORS.textWhite} style={{ marginLeft: 8 }} />
                 </View>
               )}
@@ -505,15 +507,15 @@ export default function LoginScreen() {
             <View style={styles.otpHeaderIcon}>
               <KeyRound size={26} color={COLORS.primary} />
             </View>
-            <Text style={styles.formHeading}>Enter Password</Text>
+            <Text style={styles.formHeading}>{tText("Enter Password")}</Text>
             <Text style={styles.formSub}>
-              Account password for <Text style={styles.highlight}>{email}</Text>
+              {tText("Account password for")} <Text style={styles.highlight}>{email}</Text>
             </Text>
 
             <View style={styles.passwordContainer}>
               <TextInput
                 style={styles.passwordInput}
-                placeholder="Enter account password"
+                placeholder={tText("Enter account password")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={password}
                 onChangeText={setPassword}
@@ -543,7 +545,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator color={COLORS.textWhite} size="small" />
               ) : (
-                <Text style={styles.primaryButtonText}>Sign In</Text>
+                <Text style={styles.primaryButtonText}>{tText("Sign In")}</Text>
               )}
             </TouchableOpacity>
 
@@ -556,7 +558,7 @@ export default function LoginScreen() {
               }}
               disabled={loading}
             >
-              <Text style={styles.changeBtnText}>Back to Email Entry</Text>
+              <Text style={styles.changeBtnText}>{tText("Back to Email Entry")}</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -565,9 +567,9 @@ export default function LoginScreen() {
             <View style={styles.otpHeaderIcon}>
               <Lock size={26} color={COLORS.primary} />
             </View>
-            <Text style={styles.formHeading}>Enter 6-Digit Code</Text>
+            <Text style={styles.formHeading}>{tText("Enter 6-Digit Code")}</Text>
             <Text style={styles.formSub}>
-              Enter the code sent to <Text style={styles.highlight}>{email}</Text>
+              {tText("Enter the code sent to")} <Text style={styles.highlight}>{email}</Text>
             </Text>
 
             <TextInput
@@ -590,7 +592,7 @@ export default function LoginScreen() {
               {loading ? (
                 <ActivityIndicator color={COLORS.textWhite} size="small" />
               ) : (
-                <Text style={styles.primaryButtonText}>Verify & Sign In</Text>
+                <Text style={styles.primaryButtonText}>{tText("Verify & Sign In")}</Text>
               )}
             </TouchableOpacity>
 
@@ -603,11 +605,11 @@ export default function LoginScreen() {
                   style={styles.resendBtn}
                 >
                   <RotateCw size={14} color={COLORS.primary} style={{ marginRight: 6 }} />
-                  <Text style={styles.resendText}>Resend Code</Text>
+                  <Text style={styles.resendText}>{tText("Resend Code")}</Text>
                 </TouchableOpacity>
               ) : (
                 <Text style={styles.timerText}>
-                  Resend code in <Text style={styles.timerCount}>{timer}s</Text>
+                  {tText("Resend code in")} <Text style={styles.timerCount}>{timer}s</Text>
                 </Text>
               )}
             </View>
@@ -621,27 +623,25 @@ export default function LoginScreen() {
               }}
               disabled={loading}
             >
-              <Text style={styles.changeBtnText}>Back to Email Entry</Text>
+              <Text style={styles.changeBtnText}>{tText("Back to Email Entry")}</Text>
             </TouchableOpacity>
           </View>
         )}
 
         <Text style={styles.termsText}>
-          By continuing, you agree to Intrihub&apos;s{"\n"}
+          {tText("By continuing, you agree to Intrihub&apos;s")}{"\n"}
           <Text style={styles.termsLink} onPress={handleTermsOfUse}>
-            Terms of Use
-          </Text>{" "}
-          and{" "}
+            {tText("Terms of Use")} </Text>{" "}
+          {tText("and")}{" "}
           <Text style={styles.termsLink} onPress={handlePrivacyPolicy}>
-            Privacy Policy
-          </Text>
+            {tText("Privacy Policy")} </Text>
           .
         </Text>
 
         {/* Founder & Developer Credit Footer */}
         <View style={styles.creditSection}>
-          <Text style={styles.creditText}>Developed by Sahil Sheikh</Text>
-          <Text style={styles.creditText}>Founder & CEO — Sahil Sheikh</Text>
+          <Text style={styles.creditText}>{tText("Developed by Sahil Sheikh")}</Text>
+          <Text style={styles.creditText}>{tText("Founder & CEO — Sahil Sheikh")}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

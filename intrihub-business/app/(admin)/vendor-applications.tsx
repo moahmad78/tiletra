@@ -36,6 +36,7 @@ import {
   rejectAdminVendorApplication,
 } from "../../src/api/admin";
 import { COLORS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const STATUS_TABS = [
   { key: "all", label: "All" },
@@ -46,6 +47,7 @@ const STATUS_TABS = [
 ];
 
 export default function VendorApplicationsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -115,10 +117,10 @@ export default function VendorApplicationsScreen() {
         setCredModalVisible(true);
         loadData();
       } else {
-        Alert.alert("Approval Failed", res.error || "Could not convert application.");
+        Alert.alert(tText("Approval Failed"), res.error || "Could not convert application.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -127,7 +129,7 @@ export default function VendorApplicationsScreen() {
   const handleRejectConfirm = async () => {
     if (!selectedApp) return;
     if (!rejectionReason.trim()) {
-      Alert.alert("Required", "Please provide a reason for rejection.");
+      Alert.alert(tText("Required"), tText("Please provide a reason for rejection."));
       return;
     }
     setActionLoading(true);
@@ -137,13 +139,13 @@ export default function VendorApplicationsScreen() {
         setRejectModalVisible(false);
         setInspectModalVisible(false);
         setRejectionReason("");
-        Alert.alert("Application Rejected", "The application has been marked as rejected.");
+        Alert.alert(tText("Application Rejected"), tText("The application has been marked as rejected."));
         loadData();
       } else {
-        Alert.alert("Rejection Failed", res.error || "Could not update application.");
+        Alert.alert(tText("Rejection Failed"), res.error || "Could not update application.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -226,7 +228,7 @@ export default function VendorApplicationsScreen() {
         </View>
 
         <View style={styles.cardFooter}>
-          <Text style={styles.dateText}>Submitted: {dateStr}</Text>
+          <Text style={styles.dateText}>{tText("Submitted:")} {dateStr}</Text>
           <View style={styles.actionButtons}>
             <TouchableOpacity
               style={styles.quickContactBtn}
@@ -254,8 +256,8 @@ export default function VendorApplicationsScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Vendor Applications</Text>
-          <Text style={styles.headerSub}>Public seller onboarding queue</Text>
+          <Text style={styles.headerTitle}>{tText("Vendor Applications")}</Text>
+          <Text style={styles.headerSub}>{tText("Public seller onboarding queue")}</Text>
         </View>
         <View style={styles.badgeCount}>
           <Text style={styles.badgeCountText}>{applications.length}</Text>
@@ -268,7 +270,7 @@ export default function VendorApplicationsScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by shop, owner, phone..."
+            placeholder={tText("Search by shop, owner, phone...")}
             placeholderTextColor={COLORS.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -311,8 +313,8 @@ export default function VendorApplicationsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Store size={48} color={COLORS.border} />
-              <Text style={styles.emptyTitle}>No Applications Found</Text>
-              <Text style={styles.emptySubtitle}>There are no vendor inquiries matching your filter.</Text>
+              <Text style={styles.emptyTitle}>{tText("No Applications Found")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("There are no vendor inquiries matching your filter.")}</Text>
             </View>
           }
         />
@@ -333,14 +335,14 @@ export default function VendorApplicationsScreen() {
                 <Text style={styles.modalSub}>{selectedApp.ownerName} • {selectedApp.category}</Text>
               </View>
               <TouchableOpacity onPress={() => setInspectModalVisible(false)} style={styles.closeBtn}>
-                <Text style={styles.closeBtnText}>Done</Text>
+                <Text style={styles.closeBtnText}>{tText("Done")}</Text>
               </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={styles.modalContent}>
               {/* Status Banner */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Application Status</Text>
+                <Text style={styles.sectionHeading}>{tText("Application Status")}</Text>
                 <View style={styles.statusRow}>
                   <View style={[styles.statusBadge, { backgroundColor: getStatusBadge(selectedApp.status).bg }]}>
                     <Text style={[styles.statusBadgeText, { color: getStatusBadge(selectedApp.status).text }]}>
@@ -348,27 +350,27 @@ export default function VendorApplicationsScreen() {
                     </Text>
                   </View>
                   <Text style={styles.dateText}>
-                    Received: {new Date(selectedApp.createdAt).toLocaleDateString("en-IN")}
+                    {tText("Received:")} {new Date(selectedApp.createdAt).toLocaleDateString("en-IN")}
                   </Text>
                 </View>
               </View>
 
               {/* Contact Info */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Contact Details</Text>
+                <Text style={styles.sectionHeading}>{tText("Contact Details")}</Text>
                 <View style={styles.infoGrid}>
-                  <Text style={styles.infoLabel}>Phone:</Text>
+                  <Text style={styles.infoLabel}>{tText("Phone:")}</Text>
                   <Text style={styles.infoValue}>{selectedApp.phone}</Text>
 
-                  <Text style={styles.infoLabel}>Email:</Text>
+                  <Text style={styles.infoLabel}>{tText("Email:")}</Text>
                   <Text style={styles.infoValue}>{selectedApp.email}</Text>
 
-                  <Text style={styles.infoLabel}>Address:</Text>
+                  <Text style={styles.infoLabel}>{tText("Address:")}</Text>
                   <Text style={styles.infoValue}>{selectedApp.address || "Not provided"}</Text>
 
                   {selectedApp.description ? (
                     <>
-                      <Text style={styles.infoLabel}>Description:</Text>
+                      <Text style={styles.infoLabel}>{tText("Description:")}</Text>
                       <Text style={styles.infoValue}>{selectedApp.description}</Text>
                     </>
                   ) : null}
@@ -381,7 +383,7 @@ export default function VendorApplicationsScreen() {
                     onPress={() => openWhatsApp(selectedApp.phone, selectedApp.ownerName)}
                   >
                     <MessageCircle size={16} color="#FFFFFF" />
-                    <Text style={styles.actionContactBtnText}>WhatsApp</Text>
+                    <Text style={styles.actionContactBtnText}>{tText("WhatsApp")}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -389,14 +391,14 @@ export default function VendorApplicationsScreen() {
                     onPress={() => openPhone(selectedApp.phone)}
                   >
                     <Phone size={16} color="#FFFFFF" />
-                    <Text style={styles.actionContactBtnText}>Call Owner</Text>
+                    <Text style={styles.actionContactBtnText}>{tText("Call Owner")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
               {/* Submitted Documents (Aadhar / PAN / Shop Photos) */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Submitted Verification Documents</Text>
+                <Text style={styles.sectionHeading}>{tText("Submitted Verification Documents")}</Text>
                 <View style={styles.docsRow}>
                   {selectedApp.aadharDocUrl ? (
                     <TouchableOpacity
@@ -404,8 +406,8 @@ export default function VendorApplicationsScreen() {
                       onPress={() => Linking.openURL(selectedApp.aadharDocUrl)}
                     >
                       <FileText size={24} color={COLORS.accentBlue} />
-                      <Text style={styles.docLabel}>Aadhar Card</Text>
-                      <Text style={styles.docLink}>View File ↗</Text>
+                      <Text style={styles.docLabel}>{tText("Aadhar Card")}</Text>
+                      <Text style={styles.docLink}>{tText("View File ↗")}</Text>
                     </TouchableOpacity>
                   ) : null}
 
@@ -415,8 +417,8 @@ export default function VendorApplicationsScreen() {
                       onPress={() => Linking.openURL(selectedApp.panDocUrl)}
                     >
                       <FileText size={24} color={COLORS.accentOrange} />
-                      <Text style={styles.docLabel}>PAN Card</Text>
-                      <Text style={styles.docLink}>View File ↗</Text>
+                      <Text style={styles.docLabel}>{tText("PAN Card")}</Text>
+                      <Text style={styles.docLink}>{tText("View File ↗")}</Text>
                     </TouchableOpacity>
                   ) : null}
 
@@ -426,13 +428,13 @@ export default function VendorApplicationsScreen() {
                       onPress={() => Linking.openURL(selectedApp.shopPhotoUrl)}
                     >
                       <Store size={24} color="#10B981" />
-                      <Text style={styles.docLabel}>Shop Photo</Text>
-                      <Text style={styles.docLink}>View File ↗</Text>
+                      <Text style={styles.docLabel}>{tText("Shop Photo")}</Text>
+                      <Text style={styles.docLink}>{tText("View File ↗")}</Text>
                     </TouchableOpacity>
                   ) : null}
 
                   {!selectedApp.aadharDocUrl && !selectedApp.panDocUrl && !selectedApp.shopPhotoUrl && (
-                    <Text style={styles.noDocsText}>No files uploaded with initial application.</Text>
+                    <Text style={styles.noDocsText}>{tText("No files uploaded with initial application.")}</Text>
                   )}
                 </View>
               </View>
@@ -440,9 +442,9 @@ export default function VendorApplicationsScreen() {
               {/* Approval Settings (Commission Rate) */}
               {selectedApp.status !== "converted" && (
                 <View style={styles.modalSection}>
-                  <Text style={styles.sectionHeading}>Commission & Onboarding Terms</Text>
+                  <Text style={styles.sectionHeading}>{tText("Commission & Onboarding Terms")}</Text>
                   <View style={styles.commissionInputRow}>
-                    <Text style={styles.commissionLabel}>Platform Commission (%):</Text>
+                    <Text style={styles.commissionLabel}>{tText("Platform Commission (%):")}</Text>
                     <View style={styles.commissionInputBox}>
                       <TextInput
                         style={styles.commissionInput}
@@ -459,7 +461,7 @@ export default function VendorApplicationsScreen() {
               {/* Rejection Reason if any */}
               {selectedApp.rejectionReason && (
                 <View style={[styles.modalSection, { backgroundColor: "#FEF2F2", borderColor: "#FECACA" }]}>
-                  <Text style={[styles.sectionHeading, { color: "#DC2626" }]}>Rejection Reason</Text>
+                  <Text style={[styles.sectionHeading, { color: "#DC2626" }]}>{tText("Rejection Reason")}</Text>
                   <Text style={{ fontSize: 13, color: "#991B1B" }}>{selectedApp.rejectionReason}</Text>
                 </View>
               )}
@@ -477,7 +479,7 @@ export default function VendorApplicationsScreen() {
                     ) : (
                       <>
                         <ShieldCheck size={18} color="#FFFFFF" />
-                        <Text style={styles.approveBtnText}>Approve & Create Vendor</Text>
+                        <Text style={styles.approveBtnText}>{tText("Approve & Create Vendor")}</Text>
                       </>
                     )}
                   </TouchableOpacity>
@@ -488,7 +490,7 @@ export default function VendorApplicationsScreen() {
                     disabled={actionLoading}
                   >
                     <XCircle size={18} color="#DC2626" />
-                    <Text style={styles.rejectBtnText}>Reject Application</Text>
+                    <Text style={styles.rejectBtnText}>{tText("Reject Application")}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -506,15 +508,14 @@ export default function VendorApplicationsScreen() {
       >
         <View style={styles.dialogOverlay}>
           <View style={styles.dialogCard}>
-            <Text style={styles.dialogTitle}>Reject Application</Text>
+            <Text style={styles.dialogTitle}>{tText("Reject Application")}</Text>
             <Text style={styles.dialogSubtitle}>
-              Please provide feedback or reason for rejection.
-            </Text>
+              {tText("Please provide feedback or reason for rejection.")} </Text>
             <TextInput
               style={styles.dialogInput}
               multiline
               numberOfLines={3}
-              placeholder="e.g. Shop documents unclear, outside service zone..."
+              placeholder={tText("e.g. Shop documents unclear, outside service zone...")}
               placeholderTextColor={COLORS.textTertiary}
               value={rejectionReason}
               onChangeText={setRejectionReason}
@@ -524,14 +525,14 @@ export default function VendorApplicationsScreen() {
                 style={styles.dialogCancelBtn}
                 onPress={() => setRejectModalVisible(false)}
               >
-                <Text style={styles.dialogCancelText}>Cancel</Text>
+                <Text style={styles.dialogCancelText}>{tText("Cancel")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.dialogConfirmRejectBtn}
                 onPress={handleRejectConfirm}
                 disabled={actionLoading}
               >
-                <Text style={styles.dialogConfirmRejectText}>Confirm Reject</Text>
+                <Text style={styles.dialogConfirmRejectText}>{tText("Confirm Reject")}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -550,27 +551,26 @@ export default function VendorApplicationsScreen() {
             <View style={styles.successIconCircle}>
               <CheckCircle2 size={40} color="#10B981" />
             </View>
-            <Text style={styles.credTitle}>Vendor Account Created!</Text>
+            <Text style={styles.credTitle}>{tText("Vendor Account Created!")}</Text>
             <Text style={styles.credSubtitle}>
-              The vendor account has been activated with credentials:
-            </Text>
+              {tText("The vendor account has been activated with credentials:")} </Text>
 
             {createdCredentials && (
               <View style={styles.credBox}>
                 <Text style={styles.credItem}>
-                  <Text style={styles.credKey}>Shop Name: </Text>
+                  <Text style={styles.credKey}>{tText("Shop Name:")} </Text>
                   {createdCredentials.businessName}
                 </Text>
                 <Text style={styles.credItem}>
-                  <Text style={styles.credKey}>Username / Email: </Text>
+                  <Text style={styles.credKey}>{tText("Username / Email:")} </Text>
                   {createdCredentials.username}
                 </Text>
                 <Text style={styles.credItem}>
-                  <Text style={styles.credKey}>Temporary Password: </Text>
+                  <Text style={styles.credKey}>{tText("Temporary Password:")} </Text>
                   {createdCredentials.password}
                 </Text>
                 <Text style={styles.credItem}>
-                  <Text style={styles.credKey}>Commission Rate: </Text>
+                  <Text style={styles.credKey}>{tText("Commission Rate:")} </Text>
                   {createdCredentials.commissionRate}%
                 </Text>
               </View>
@@ -580,7 +580,7 @@ export default function VendorApplicationsScreen() {
               style={styles.credDoneBtn}
               onPress={() => setCredModalVisible(false)}
             >
-              <Text style={styles.credDoneBtnText}>Done</Text>
+              <Text style={styles.credDoneBtnText}>{tText("Done")}</Text>
             </TouchableOpacity>
           </View>
         </View>

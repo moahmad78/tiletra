@@ -50,6 +50,7 @@ import { GOOGLE_MAPS_API_KEY } from "../constants/config";
 import { MapPickerModal, PickedLocation } from "./MapPickerModal";
 import { apiClient } from "../api/client";
 import { getOrders } from "../api/orders";
+import { useTranslation } from "../store/i18nStore";
 
 // Authentic Google Maps 4-color Pin Icon
 export const GoogleMapsIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
@@ -81,6 +82,7 @@ interface AddressModalProps {
 }
 
 export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, onSelectAddress }) => {
+  const { tText } = useTranslation();
   const { user, selectedAddress, setSelectedAddress, isAuthenticated } = useAuthStore();
   const [savedAddresses, setSavedAddresses] = useState<Address[]>(user?.addresses || []);
   const [loadingAddresses, setLoadingAddresses] = useState(false);
@@ -444,7 +446,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
 
   const handleConfirmDelete = (addr: Address) => {
     Alert.alert(
-      "Delete Address",
+      tText("Delete Address"),
       `Are you sure you want to delete this ${addr.label || "saved"} address?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -478,7 +480,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
               }
             } catch (err: any) {
               console.error("Delete address error:", err);
-              Alert.alert("Error", "Could not delete address. Please try again.");
+              Alert.alert(tText("Error"), tText("Could not delete address. Please try again."));
             }
           },
         },
@@ -496,8 +498,8 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
       const detected = await useLocationStore.getState().getQuickLocation();
       if (!detected) {
         Alert.alert(
-          "Location Permission",
-          "Please allow location access to auto-detect your delivery address via Google Maps."
+          tText("Location Permission"),
+          tText("Please allow location access to auto-detect your delivery address via Google Maps.")
         );
         setDetectingLocation(false);
         return;
@@ -520,7 +522,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
       setIsAddingNew(true);
     } catch (err: any) {
       console.error("Auto detect address error:", err);
-      Alert.alert("Location Detection", "Could not get current address. Please choose on Google Maps.");
+      Alert.alert(tText("Location Detection"), tText("Could not get current address. Please choose on Google Maps."));
     } finally {
       setDetectingLocation(false);
     }
@@ -750,14 +752,14 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
               <View style={{ flex: 1 }}>
                 <Text style={styles.headerTitle}>
                   {editingAddress
-                    ? "Edit Delivery Address"
+                    ? tText("Edit Delivery Address")
                     : isAddingNew
                     ? "Add Delivery Address"
                     : "Select Delivery Address"}
                 </Text>
                 <Text style={styles.headerSubtitle}>
                   {editingAddress
-                    ? "Update your delivery location details"
+                    ? tText("Update your delivery location details")
                     : isAddingNew
                     ? "Where should your materials be delivered?"
                     : "Choose delivery location for orders"}
@@ -789,16 +791,16 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                   <View style={styles.googleMapsCardHeader}>
                     <View style={styles.googleBrandRow}>
                       <GoogleMapsIcon size={18} />
-                      <Text style={styles.googleBrandText}>Google Maps</Text>
+                      <Text style={styles.googleBrandText}>{tText("Google Maps")}</Text>
                       <View style={styles.verifiedDot} />
-                      <Text style={styles.verifiedText}>Verified</Text>
+                      <Text style={styles.verifiedText}>{tText("Verified")}</Text>
                     </View>
                     <TouchableOpacity
                       style={styles.changeOnMapBtn}
                       onPress={() => setShowMapPicker(true)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.changeOnMapBtnText}>Change on Map</Text>
+                      <Text style={styles.changeOnMapBtnText}>{tText("Change on Map")}</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -828,10 +830,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     fieldYRef.current.house = e.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.inputLabel}>Flat / House / Building *</Text>
+                  <Text style={styles.inputLabel}>{tText("Flat / House / Building *")}</Text>
                   <TextInput
                     style={styles.input}
-                    placeholder="e.g. Flat 402, 4th Floor, Sobha Daffodil"
+                    placeholder={tText("e.g. Flat 402, 4th Floor, Sobha Daffodil")}
                     placeholderTextColor={COLORS.textTertiary}
                     value={houseNumber}
                     onChangeText={setHouseNumber}
@@ -846,10 +848,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     fieldYRef.current.landmark = e.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.inputLabel}>Nearby Landmark (Optional)</Text>
+                  <Text style={styles.inputLabel}>{tText("Nearby Landmark (Optional)")}</Text>
                   <TextInput
                     style={styles.input}
-                    placeholder="e.g. Near BDA Complex / Gate 2"
+                    placeholder={tText("e.g. Near BDA Complex / Gate 2")}
                     placeholderTextColor={COLORS.textTertiary}
                     value={landmark}
                     onChangeText={setLandmark}
@@ -859,7 +861,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
 
                 {/* 4. Save Address As (Chips) */}
                 <View style={styles.field}>
-                  <Text style={styles.inputLabel}>Save Address As</Text>
+                  <Text style={styles.inputLabel}>{tText("Save Address As")}</Text>
                   <View style={styles.labelRow}>
                     {[
                       { key: "Home", icon: Home, label: "Home" },
@@ -898,10 +900,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                   }}
                 >
                   <View style={styles.fieldHalf}>
-                    <Text style={styles.inputLabel}>Recipient Name *</Text>
+                    <Text style={styles.inputLabel}>{tText("Recipient Name *")}</Text>
                     <TextInput
                       style={styles.input}
-                      placeholder="Name"
+                      placeholder={tText("Name")}
                       placeholderTextColor={COLORS.textTertiary}
                       value={fullName}
                       onChangeText={setFullName}
@@ -909,10 +911,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     />
                   </View>
                   <View style={styles.fieldHalf}>
-                    <Text style={styles.inputLabel}>Phone Number *</Text>
+                    <Text style={styles.inputLabel}>{tText("Phone Number *")}</Text>
                     <TextInput
                       style={styles.input}
-                      placeholder="10-digit mobile"
+                      placeholder={tText("10-digit mobile")}
                       placeholderTextColor={COLORS.textTertiary}
                       keyboardType="phone-pad"
                       maxLength={10}
@@ -930,7 +932,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                   activeOpacity={0.7}
                 >
                   <Text style={styles.accordionToggleText}>
-                    {showManualAreaEdit ? "Hide full address details" : "Edit street, city or PIN code"}
+                    {showManualAreaEdit ? tText("Hide full address details") : tText("Edit street, city or PIN code")}
                   </Text>
                   {showManualAreaEdit ? (
                     <ChevronUp size={15} color={COLORS.primary} />
@@ -947,10 +949,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     }}
                   >
                     <View style={styles.field}>
-                      <Text style={styles.inputLabel}>Street / Road</Text>
+                      <Text style={styles.inputLabel}>{tText("Street / Road")}</Text>
                       <TextInput
                         style={styles.input}
-                        placeholder="Street name"
+                        placeholder={tText("Street name")}
                         placeholderTextColor={COLORS.textTertiary}
                         value={street}
                         onChangeText={setStreet}
@@ -958,10 +960,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                       />
                     </View>
                     <View style={styles.field}>
-                      <Text style={styles.inputLabel}>Area / Locality</Text>
+                      <Text style={styles.inputLabel}>{tText("Area / Locality")}</Text>
                       <TextInput
                         style={styles.input}
-                        placeholder="Area name"
+                        placeholder={tText("Area name")}
                         placeholderTextColor={COLORS.textTertiary}
                         value={area}
                         onChangeText={setArea}
@@ -970,10 +972,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     </View>
                     <View style={styles.fieldRow}>
                       <View style={styles.fieldHalf}>
-                        <Text style={styles.inputLabel}>City</Text>
+                        <Text style={styles.inputLabel}>{tText("City")}</Text>
                         <TextInput
                           style={styles.input}
-                          placeholder="City"
+                          placeholder={tText("City")}
                           placeholderTextColor={COLORS.textTertiary}
                           value={city}
                           onChangeText={setCity}
@@ -981,10 +983,10 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                         />
                       </View>
                       <View style={styles.fieldHalf}>
-                        <Text style={styles.inputLabel}>PIN Code</Text>
+                        <Text style={styles.inputLabel}>{tText("PIN Code")}</Text>
                         <TextInput
                           style={styles.input}
-                          placeholder="6-digit PIN"
+                          placeholder={tText("6-digit PIN")}
                           placeholderTextColor={COLORS.textTertiary}
                           keyboardType="number-pad"
                           maxLength={6}
@@ -1008,7 +1010,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     }}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.cancelBtnText}>Back</Text>
+                    <Text style={styles.cancelBtnText}>{tText("Back")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.saveBtn}
@@ -1020,7 +1022,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
                       <Text style={styles.saveBtnText}>
-                        {editingAddress ? "Update Delivery Address" : "Save Delivery Address"}
+                        {editingAddress ? tText("Update Delivery Address") : tText("Save Delivery Address")}
                       </Text>
                     )}
                   </TouchableOpacity>
@@ -1035,7 +1037,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     <Search size={18} color="#94A3B8" />
                     <TextInput
                       style={styles.addressSearchInput}
-                      placeholder="Search area, street, landmark or pincode..."
+                      placeholder={tText("Search area, street, landmark or pincode...")}
                       placeholderTextColor="#94A3B8"
                       value={addressSearchQuery}
                       onChangeText={handleAddressSearchChange}
@@ -1091,10 +1093,9 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.quickActionTitle} numberOfLines={1}>
-                        Current Location
-                      </Text>
+                        {tText("Current Location")} </Text>
                       <Text style={styles.quickActionSub} numberOfLines={1}>
-                        {detectingLocation ? "Detecting GPS..." : "Auto-detect via GPS"}
+                        {detectingLocation ? tText("Detecting GPS...") : tText("Auto-detect via GPS")}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -1113,18 +1114,16 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.quickActionTitle} numberOfLines={1}>
-                        Choose on Map
-                      </Text>
+                        {tText("Choose on Map")} </Text>
                       <Text style={styles.quickActionSub} numberOfLines={1}>
-                        Pick exact site
-                      </Text>
+                        {tText("Pick exact site")} </Text>
                     </View>
                   </TouchableOpacity>
                 </View>
 
                 {/* Section Header: Saved Addresses */}
                 <View style={styles.sectionHeaderRow}>
-                  <Text style={styles.sectionTitle}>Saved Addresses</Text>
+                  <Text style={styles.sectionTitle}>{tText("Saved Addresses")}</Text>
                   <TouchableOpacity
                     style={styles.addNewBtn}
                     onPress={() => {
@@ -1134,7 +1133,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     activeOpacity={0.7}
                   >
                     <PlusCircle size={16} color="#0066FF" />
-                    <Text style={styles.addNewBtnText}>Add New</Text>
+                    <Text style={styles.addNewBtnText}>{tText("Add New")}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -1142,17 +1141,16 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 {loadingAddresses ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color="#0066FF" />
-                    <Text style={styles.loadingText}>Loading saved addresses...</Text>
+                    <Text style={styles.loadingText}>{tText("Loading saved addresses...")}</Text>
                   </View>
                 ) : savedAddresses.length === 0 ? (
                   <View style={styles.emptyState}>
                     <View style={styles.emptyIconWrap}>
                       <MapPin size={26} color={COLORS.textTertiary} />
                     </View>
-                    <Text style={styles.emptyTitle}>No saved addresses</Text>
+                    <Text style={styles.emptyTitle}>{tText("No saved addresses")}</Text>
                     <Text style={styles.emptySub}>
-                      Select on Google Maps or use current location to place orders
-                    </Text>
+                      {tText("Select on Google Maps or use current location to place orders")} </Text>
                   </View>
                 ) : (
                   savedAddresses.map((addr: Address) => {
@@ -1213,7 +1211,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                             <Text style={styles.cardLabelTitle}>{addr.label || "Home"}</Text>
                             {isSelected && (
                               <View style={styles.deliveringHereBadge}>
-                                <Text style={styles.deliveringHereText}>Delivering Here</Text>
+                                <Text style={styles.deliveringHereText}>{tText("Delivering Here")}</Text>
                               </View>
                             )}
                           </View>
@@ -1271,12 +1269,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     onSelectAddress(savedAddresses[0]);
                     onClose();
                   } else {
-                    Alert.alert("Address Required", "Please select or add a delivery address to proceed.");
+                    Alert.alert(tText("Address Required"), tText("Please select or add a delivery address to proceed."));
                   }
                 }}
                 activeOpacity={0.88}
               >
-                <Text style={styles.continueToOrderText}>Continue to Order</Text>
+                <Text style={styles.continueToOrderText}>{tText("Continue to Order")}</Text>
                 <ArrowRight size={18} color="#FFFFFF" />
               </TouchableOpacity>
             </View>

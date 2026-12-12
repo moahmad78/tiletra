@@ -77,6 +77,7 @@ import {
 import ColorPalettePickerModal from "../../src/components/ColorPalettePickerModal";
 import { Product } from "../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 interface ProductVariantForm {
   color: string;
@@ -90,6 +91,7 @@ interface ProductVariantForm {
 }
 
 export default function AdminProductsHubScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -278,7 +280,7 @@ export default function AdminProductsHubScreen() {
   const handleBulkDelete = () => {
     if (selectedProductIds.length === 0) return;
     Alert.alert(
-      "Move Selected to Trash",
+      tText("Move Selected to Trash"),
       `Move ${selectedProductIds.length} selected product(s) to Recycle Bin?\n\nThey can be restored from the Recycle Bin within 3 days.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -297,10 +299,10 @@ export default function AdminProductsHubScreen() {
               refetchProducts();
               queryClient.invalidateQueries({ queryKey: ["admin-products"] });
               queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
-              Alert.alert("Bulk Delete 🎉", `${selectedProductIds.length} items moved to Recycle Bin.`);
+              Alert.alert(tText("Bulk Delete 🎉"), `${selectedProductIds.length} items moved to Recycle Bin.`);
             } catch (e: any) {
               setBulkProcessing(false);
-              Alert.alert("Error", e?.message || "Failed bulk delete");
+              Alert.alert(tText("Error"), e?.message || "Failed bulk delete");
             }
           },
         },
@@ -321,12 +323,12 @@ export default function AdminProductsHubScreen() {
       refetchProducts();
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       Alert.alert(
-        "Bulk Update 🎉",
+        tText("Bulk Update 🎉"),
         `Marked ${selectedProductIds.length} items as ${targetStatus.toUpperCase()}.`
       );
     } catch (e: any) {
       setBulkProcessing(false);
-      Alert.alert("Error", e?.message || "Failed bulk status update");
+      Alert.alert(tText("Error"), e?.message || "Failed bulk status update");
     }
   };
 
@@ -437,7 +439,7 @@ export default function AdminProductsHubScreen() {
 
   const handleRemoveVariant = (index: number) => {
     if (variants.length <= 1) {
-      Alert.alert("Notice", "You need at least one variant when multi-variant is enabled.");
+      Alert.alert(tText("Notice"), tText("You need at least one variant when multi-variant is enabled."));
       return;
     }
     setVariants((prev) => prev.filter((_, i) => i !== index));
@@ -466,14 +468,14 @@ export default function AdminProductsHubScreen() {
           setImageUrl(res.url);
           setProductImages((prev) => Array.from(new Set([res.url!, ...prev])));
           setImageConfirmed(true);
-          Alert.alert("Image Attached 🎉", "Product image uploaded & confirmed!");
+          Alert.alert(tText("Image Attached 🎉"), tText("Product image uploaded & confirmed!"));
         } else {
-          Alert.alert("Upload Error", res.error || "Could not upload image");
+          Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Something went wrong during image upload");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong during image upload");
     }
   };
 
@@ -514,14 +516,14 @@ export default function AdminProductsHubScreen() {
 
         if (res.success && res.url) {
           setCategoryImageUrl(res.url);
-          Alert.alert("Category Image Attached 🎉", "Image uploaded successfully!");
+          Alert.alert(tText("Category Image Attached 🎉"), tText("Image uploaded successfully!"));
         } else {
-          Alert.alert("Upload Error", res.error || "Could not upload category image");
+          Alert.alert(tText("Upload Error"), res.error || "Could not upload category image");
         }
       }
     } catch (e: any) {
       setUploadingCatImage(false);
-      Alert.alert("Error", e?.message || "Something went wrong during image upload");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong during image upload");
     }
   };
 
@@ -546,21 +548,21 @@ export default function AdminProductsHubScreen() {
 
         if (res.success && res.url) {
           handleUpdateVariant(variantIdx, "image", res.url);
-          Alert.alert("Uploaded 🎉", `Variant #${variantIdx + 1} image updated!`);
+          Alert.alert(tText("Uploaded 🎉"), `Variant #${variantIdx + 1} image updated!`);
         } else {
-          Alert.alert("Upload Error", res.error || "Could not upload image");
+          Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Something went wrong during image upload");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong during image upload");
     }
   };
 
   // Handle Add New Custom Option inside Dropdown
   const handleAddCustomOption = async () => {
     if (!customOptionInput.trim()) {
-      Alert.alert("Validation", "Please enter a value to add.");
+      Alert.alert(tText("Validation"), tText("Please enter a value to add."));
       return;
     }
     const val = customOptionInput.trim();
@@ -581,12 +583,12 @@ export default function AdminProductsHubScreen() {
           setCustomOptionInput("");
           setCategoryImageUrl("");
           setDropdownType(null);
-          Alert.alert("Category Added 🎉", `"${val}" is now active in category dropdown.`);
+          Alert.alert(tText("Category Added 🎉"), `"${val}" is now active in category dropdown.`);
         } else {
-          Alert.alert("Error", res.error || "Failed to create category");
+          Alert.alert(tText("Error"), res.error || "Failed to create category");
         }
       } catch (e: any) {
-        Alert.alert("Error", e?.message || "Failed to create category");
+        Alert.alert(tText("Error"), e?.message || "Failed to create category");
       }
       return;
     }
@@ -628,7 +630,7 @@ export default function AdminProductsHubScreen() {
   // Handle Save / Create Product
   const handleSaveProduct = async () => {
     if (!name.trim()) {
-      Alert.alert("Validation Error", "Product title is required.");
+      Alert.alert(tText("Validation Error"), tText("Product title is required."));
       return;
     }
 
@@ -678,18 +680,18 @@ export default function AdminProductsHubScreen() {
           `Product "${name}" saved successfully!`
         );
       } else {
-        Alert.alert("Error", res.error || "Failed to save product");
+        Alert.alert(tText("Error"), res.error || "Failed to save product");
       }
     } catch (e: any) {
       setSavingProduct(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   // Handle Delete Single Product
   const handleDeleteProduct = (id: string, prodName: string) => {
     Alert.alert(
-      "Move to Recycle Bin",
+      tText("Move to Recycle Bin"),
       `Move "${prodName}" to Trash?\n\nIt will be safely stored in the Recycle Bin for 3 days and can be restored at any time.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -703,12 +705,12 @@ export default function AdminProductsHubScreen() {
                 refetchProducts();
                 queryClient.invalidateQueries({ queryKey: ["admin-products"] });
                 queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
-                Alert.alert("Moved to Trash", `"${prodName}" moved to Recycle Bin.`);
+                Alert.alert(tText("Moved to Trash"), `"${prodName}" moved to Recycle Bin.`);
               } else {
-                Alert.alert("Error", res.error || "Failed to delete");
+                Alert.alert(tText("Error"), res.error || "Failed to delete");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Failed to delete");
+              Alert.alert(tText("Error"), e?.message || "Failed to delete");
             }
           },
         },
@@ -721,19 +723,19 @@ export default function AdminProductsHubScreen() {
     try {
       const res = await approveAdminProductPending(id);
       if (res.success) {
-        Alert.alert("Approved 🎉", `"${prodName}" is now live in the marketplace!`);
+        Alert.alert(tText("Approved 🎉"), `"${prodName}" is now live in the marketplace!`);
         refetchApprovals();
         refetchProducts();
       } else {
-        Alert.alert("Error", res.error || "Failed to approve");
+        Alert.alert(tText("Error"), res.error || "Failed to approve");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to approve");
+      Alert.alert(tText("Error"), e?.message || "Failed to approve");
     }
   };
 
   const handleRejectProduct = (id: string, prodName: string) => {
-    Alert.alert("Reject Product", `Reject listing for "${prodName}"?`, [
+    Alert.alert(tText("Reject Product"), `Reject listing for "${prodName}"?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Reject",
@@ -742,13 +744,13 @@ export default function AdminProductsHubScreen() {
           try {
             const res = await rejectAdminProductPending(id, "Does not meet catalog quality standards");
             if (res.success) {
-              Alert.alert("Rejected", "Product rejected.");
+              Alert.alert(tText("Rejected"), tText("Product rejected."));
               refetchApprovals();
             } else {
-              Alert.alert("Error", res.error || "Failed to reject");
+              Alert.alert(tText("Error"), res.error || "Failed to reject");
             }
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Failed to reject");
+            Alert.alert(tText("Error"), e?.message || "Failed to reject");
           }
         },
       },
@@ -774,14 +776,14 @@ export default function AdminProductsHubScreen() {
 
         if (res.success) {
           setValidationResult(res);
-          Alert.alert("CSV Validated 🎉", `Found ${res.validRows} valid rows out of ${res.totalRows}.`);
+          Alert.alert(tText("CSV Validated 🎉"), `Found ${res.validRows} valid rows out of ${res.totalRows}.`);
         } else {
-          Alert.alert("CSV Validation Error", res.error || "Invalid CSV structure");
+          Alert.alert(tText("CSV Validation Error"), res.error || "Invalid CSV structure");
         }
       }
     } catch (e: any) {
       setValidating(false);
-      Alert.alert("Error", e?.message || "Failed to read CSV file");
+      Alert.alert(tText("Error"), e?.message || "Failed to read CSV file");
     }
   };
 
@@ -792,16 +794,16 @@ export default function AdminProductsHubScreen() {
       const res = await commitAdminBulkProducts(bulkCsvText);
       setCommitting(false);
       if (res.success) {
-        Alert.alert("Import Successful 🎉", `Imported/Updated ${res.importedCount} products!`);
+        Alert.alert(tText("Import Successful 🎉"), `Imported/Updated ${res.importedCount} products!`);
         setValidationResult(null);
         setBulkCsvText("");
         refetchProducts();
       } else {
-        Alert.alert("Commit Error", res.error || "Failed to commit products");
+        Alert.alert(tText("Commit Error"), res.error || "Failed to commit products");
       }
     } catch (e: any) {
       setCommitting(false);
-      Alert.alert("Error", e?.message || "Failed to commit products");
+      Alert.alert(tText("Error"), e?.message || "Failed to commit products");
     }
   };
 
@@ -902,7 +904,7 @@ export default function AdminProductsHubScreen() {
             </View>
 
             <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-            <Text style={styles.vendorSubtitle}>Vendor: {item.vendorName || "Direct / Admin"}</Text>
+            <Text style={styles.vendorSubtitle}>{tText("Vendor:")} {item.vendorName || "Direct / Admin"}</Text>
 
             <View style={styles.priceRow}>
               <Text style={styles.priceText}>
@@ -912,7 +914,7 @@ export default function AdminProductsHubScreen() {
 
               <View style={styles.stockPill}>
                 <Boxes size={11} color="#64748B" />
-                <Text style={styles.stockText}>{item.stockBoxes ?? 0} in stock</Text>
+                <Text style={styles.stockText}>{item.stockBoxes ?? 0} {tText("in stock")}</Text>
               </View>
             </View>
           </View>
@@ -921,12 +923,12 @@ export default function AdminProductsHubScreen() {
         <View style={styles.cardActions}>
           <TouchableOpacity style={styles.editBtn} onPress={() => handleOpenEdit(item)}>
             <Edit2 size={13} color={COLORS.accentBlue} />
-            <Text style={styles.editBtnText}>Edit Item</Text>
+            <Text style={styles.editBtnText}>{tText("Edit Item")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDeleteProduct(item.id, item.name)}>
             <Trash2 size={13} color="#DC2626" />
-            <Text style={styles.deleteBtnText}>Delete</Text>
+            <Text style={styles.deleteBtnText}>{tText("Delete")}</Text>
           </TouchableOpacity>
         </View>
       </TouchableOpacity>
@@ -950,15 +952,15 @@ export default function AdminProductsHubScreen() {
           <View style={styles.productInfo}>
             <View style={styles.badgeRow}>
               <View style={[styles.statusBadge, { backgroundColor: "#FEF3C7" }]}>
-                <Text style={[styles.statusText, { color: "#D97706" }]}>AWAITING APPROVAL</Text>
+                <Text style={[styles.statusText, { color: "#D97706" }]}>{tText("AWAITING APPROVAL")}</Text>
               </View>
             </View>
 
             <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-            <Text style={styles.vendorSubtitle}>Submitted by: {item.vendor?.businessName || "Vendor Partner"}</Text>
+            <Text style={styles.vendorSubtitle}>{tText("Submitted by:")} {item.vendor?.businessName || "Vendor Partner"}</Text>
 
             <View style={styles.priceRow}>
-              <Text style={styles.priceText}>₹{item.pricePerBox || item.pricePerSqft || "0"} / box</Text>
+              <Text style={styles.priceText}>₹{item.pricePerBox || item.pricePerSqft || "0"} {tText("/ box")}</Text>
             </View>
           </View>
         </View>
@@ -969,7 +971,7 @@ export default function AdminProductsHubScreen() {
             onPress={() => handleApproveProduct(item.id, item.name)}
           >
             <CheckCircle2 size={14} color="#FFFFFF" />
-            <Text style={styles.approveBtnText}>Approve & Publish</Text>
+            <Text style={styles.approveBtnText}>{tText("Approve & Publish")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -977,7 +979,7 @@ export default function AdminProductsHubScreen() {
             onPress={() => handleRejectProduct(item.id, item.name)}
           >
             <XCircle size={14} color="#DC2626" />
-            <Text style={styles.rejectBtnText}>Reject</Text>
+            <Text style={styles.rejectBtnText}>{tText("Reject")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -989,16 +991,15 @@ export default function AdminProductsHubScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 6 }}>
-          <Text style={styles.headerTitle} numberOfLines={1}>Products Hub</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{tText("Products Hub")}</Text>
           <Text style={styles.headerSubtitle} numberOfLines={1}>
-            {products.length} listed items • {approvals.length} pending approvals
-          </Text>
+            {products.length} {tText("listed items •")} {approvals.length} {tText("pending approvals")} </Text>
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <TouchableOpacity style={styles.headerAddBtn} onPress={handleOpenAdd} activeOpacity={0.85}>
             <Plus size={15} color="#FFFFFF" />
-            <Text style={styles.headerAddBtnText}>Add Item</Text>
+            <Text style={styles.headerAddBtnText}>{tText("Add Item")}</Text>
           </TouchableOpacity>
 
           <Image
@@ -1017,7 +1018,7 @@ export default function AdminProductsHubScreen() {
         >
           <Package size={15} color={activeSection === "catalog" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "catalog" && styles.segmentBtnTextActive]}>
-            Catalog ({products.length})
+            {tText("Catalog (")}{products.length})
           </Text>
         </TouchableOpacity>
 
@@ -1027,7 +1028,7 @@ export default function AdminProductsHubScreen() {
         >
           <CheckSquare size={15} color={activeSection === "approvals" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "approvals" && styles.segmentBtnTextActive]}>
-            Approvals ({approvals.length})
+            {tText("Approvals (")}{approvals.length})
           </Text>
         </TouchableOpacity>
 
@@ -1037,8 +1038,7 @@ export default function AdminProductsHubScreen() {
         >
           <FileSpreadsheet size={15} color={activeSection === "bulk" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "bulk" && styles.segmentBtnTextActive]}>
-            Bulk CSV
-          </Text>
+            {tText("Bulk CSV")} </Text>
         </TouchableOpacity>
       </View>
 
@@ -1053,10 +1053,10 @@ export default function AdminProductsHubScreen() {
                   <TouchableOpacity onPress={handleSelectAllProducts} style={styles.selectAllBtn}>
                     <CheckSquare2 size={16} color="#FFFFFF" />
                     <Text style={styles.selectAllBtnText}>
-                      {selectedProductIds.length === products.length ? "Deselect All" : "Select All"}
+                      {selectedProductIds.length === products.length ? tText("Deselect All") : tText("Select All")}
                     </Text>
                   </TouchableOpacity>
-                  <Text style={styles.batchCountText}>Selected ({selectedProductIds.length})</Text>
+                  <Text style={styles.batchCountText}>{tText("Selected (")}{selectedProductIds.length})</Text>
                 </View>
 
                 <TouchableOpacity onPress={handleCancelSelectMode} style={styles.cancelBatchBtn}>
@@ -1069,7 +1069,7 @@ export default function AdminProductsHubScreen() {
                   <Search size={16} color={COLORS.accentBlue} />
                   <TextInput
                     style={styles.searchInput}
-                    placeholder="Search products by title, category, vendor..."
+                    placeholder={tText("Search products by title, category, vendor...")}
                     placeholderTextColor={COLORS.textTertiary}
                     value={search}
                     onChangeText={(txt) => {
@@ -1096,10 +1096,10 @@ export default function AdminProductsHubScreen() {
                   <View style={styles.suggestionsBox}>
                     <View style={styles.suggestionHeader}>
                       <Text style={styles.suggestionHeaderText}>
-                        LIVE AUTO-SUGGESTIONS ({searchSuggestions.length})
+                        {tText("LIVE AUTO-SUGGESTIONS (")}{searchSuggestions.length})
                       </Text>
                       <TouchableOpacity onPress={() => setShowSuggestions(false)}>
-                        <Text style={styles.suggestionCloseText}>Close ✕</Text>
+                        <Text style={styles.suggestionCloseText}>{tText("Close ✕")}</Text>
                       </TouchableOpacity>
                     </View>
 
@@ -1128,7 +1128,7 @@ export default function AdminProductsHubScreen() {
                       ))
                     ) : (
                       <View style={styles.noSuggestionRow}>
-                        <Text style={styles.noSuggestionText}>No matching products found for "{search}"</Text>
+                        <Text style={styles.noSuggestionText}>{tText("No matching products found for \"")}{search}"</Text>
                       </View>
                     )}
                   </View>
@@ -1144,7 +1144,7 @@ export default function AdminProductsHubScreen() {
                   onPress={() => setStatusFilter(st)}
                 >
                   <Text style={[styles.filterChipText, statusFilter === st && styles.filterChipTextActive]}>
-                    {st === "all" ? "All Products" : st.replace("_", " ").toUpperCase()}
+                    {st === "all" ? tText("All Products") : st.replace("_", " ").toUpperCase()}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -1174,7 +1174,7 @@ export default function AdminProductsHubScreen() {
                 disabled={bulkProcessing}
               >
                 <PauseCircle size={15} color="#D97706" />
-                <Text style={[styles.batchActionBtnText, { color: "#D97706" }]}>Pause ({selectedProductIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#D97706" }]}>{tText("Pause (")}{selectedProductIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1183,7 +1183,7 @@ export default function AdminProductsHubScreen() {
                 disabled={bulkProcessing}
               >
                 <PlayCircle size={15} color="#16A34A" />
-                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>Activate ({selectedProductIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>{tText("Activate (")}{selectedProductIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1192,7 +1192,7 @@ export default function AdminProductsHubScreen() {
                 disabled={bulkProcessing}
               >
                 <Trash2 size={15} color="#FFFFFF" />
-                <Text style={[styles.batchActionBtnText, { color: "#FFFFFF" }]}>Trash ({selectedProductIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#FFFFFF" }]}>{tText("Trash (")}{selectedProductIds.length})</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1217,10 +1217,9 @@ export default function AdminProductsHubScreen() {
             <View style={styles.bulkIconCircle}>
               <FileSpreadsheet size={32} color={COLORS.accentBlue} />
             </View>
-            <Text style={styles.bulkCardTitle}>Bulk CSV Product Importer</Text>
+            <Text style={styles.bulkCardTitle}>{tText("Bulk CSV Product Importer")}</Text>
             <Text style={styles.bulkCardSub}>
-              Upload a standard RFC-4180 CSV file to insert or update multiple catalog products instantly.
-            </Text>
+              {tText("Upload a standard RFC-4180 CSV file to insert or update multiple catalog products instantly.")} </Text>
 
             <TouchableOpacity style={styles.pickFileBtn} onPress={handlePickCsvFile} disabled={validating}>
               {validating ? (
@@ -1228,7 +1227,7 @@ export default function AdminProductsHubScreen() {
               ) : (
                 <>
                   <Upload size={18} color="#FFFFFF" />
-                  <Text style={styles.pickFileBtnText}>Choose CSV File from Device</Text>
+                  <Text style={styles.pickFileBtnText}>{tText("Choose CSV File from Device")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -1239,8 +1238,7 @@ export default function AdminProductsHubScreen() {
               <View style={styles.validationHeader}>
                 <CheckCircle2 size={18} color="#16A34A" />
                 <Text style={styles.validationTitle}>
-                  Validated {validationResult.validRows} / {validationResult.totalRows} Products
-                </Text>
+                  {tText("Validated")} {validationResult.validRows} / {validationResult.totalRows} {tText("Products")} </Text>
               </View>
 
               {validationResult.errors?.length > 0 ? (
@@ -1261,7 +1259,7 @@ export default function AdminProductsHubScreen() {
                 ) : (
                   <>
                     <PackageOpen size={18} color="#FFFFFF" />
-                    <Text style={styles.commitBtnText}>Commit & Publish to Marketplace</Text>
+                    <Text style={styles.commitBtnText}>{tText("Commit & Publish to Marketplace")}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -1279,7 +1277,7 @@ export default function AdminProductsHubScreen() {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{isEditing ? "Edit Product" : "Add New Product"}</Text>
+            <Text style={styles.modalTitle}>{isEditing ? tText("Edit Product") : tText("Add New Product")}</Text>
             <TouchableOpacity onPress={() => setFormModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
@@ -1288,16 +1286,16 @@ export default function AdminProductsHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
               {/* Product Title */}
-              <Text style={styles.inputLabel}>Product Title *</Text>
+              <Text style={styles.inputLabel}>{tText("Product Title *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={name}
                 onChangeText={setName}
-                placeholder="e.g. Royal Statuario Glazed Vitrified Tile"
+                placeholder={tText("e.g. Royal Statuario Glazed Vitrified Tile")}
               />
 
               {/* 1. Category Dropdown */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Category *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Category *")}</Text>
               <TouchableOpacity
                 style={styles.dropdownSelectBox}
                 onPress={() => {
@@ -1316,7 +1314,7 @@ export default function AdminProductsHubScreen() {
               </TouchableOpacity>
 
               {/* 2. Unit of Sale Dropdown */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Unit of Sale *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Unit of Sale *")}</Text>
               <TouchableOpacity
                 style={styles.dropdownSelectBox}
                 onPress={() => {
@@ -1334,7 +1332,7 @@ export default function AdminProductsHubScreen() {
               </TouchableOpacity>
 
               {/* 3. Dimensions / Size Dropdown */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Dimensions / Size</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Dimensions / Size")}</Text>
               <TouchableOpacity
                 style={styles.dropdownSelectBox}
                 onPress={() => {
@@ -1352,7 +1350,7 @@ export default function AdminProductsHubScreen() {
               </TouchableOpacity>
 
               {/* 4. Finish / Look Dropdown */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Finish / Look</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Finish / Look")}</Text>
               <TouchableOpacity
                 style={styles.dropdownSelectBox}
                 onPress={() => {
@@ -1370,7 +1368,7 @@ export default function AdminProductsHubScreen() {
               </TouchableOpacity>
 
               {/* 5. Material Dropdown */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Material Composition</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Material Composition")}</Text>
               <TouchableOpacity
                 style={styles.dropdownSelectBox}
                 onPress={() => {
@@ -1390,7 +1388,7 @@ export default function AdminProductsHubScreen() {
               {/* Pricing & Stock Grid */}
               <View style={[styles.twoCol, { marginTop: 14 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Price / {unitOfSale.toUpperCase()} (₹) *</Text>
+                  <Text style={styles.inputLabel}>{tText("Price /")} {unitOfSale.toUpperCase()} (₹) *</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={pricePerBox}
@@ -1400,7 +1398,7 @@ export default function AdminProductsHubScreen() {
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Price / Sqft (₹)</Text>
+                  <Text style={styles.inputLabel}>{tText("Price / Sqft (₹)")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={pricePerSqft}
@@ -1413,7 +1411,7 @@ export default function AdminProductsHubScreen() {
 
               <View style={styles.twoCol}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>List MRP (₹)</Text>
+                  <Text style={styles.inputLabel}>{tText("List MRP (₹)")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={mrp}
@@ -1423,7 +1421,7 @@ export default function AdminProductsHubScreen() {
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Stock Quantity ({unitOfSale}s) *</Text>
+                  <Text style={styles.inputLabel}>{tText("Stock Quantity (")}{unitOfSale}s) *</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={stockBoxes}
@@ -1435,7 +1433,7 @@ export default function AdminProductsHubScreen() {
               </View>
 
               {/* Product Image Manager (Upload, Remove & Done Button) */}
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Product Primary Images *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Product Primary Images *")}</Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -1455,7 +1453,7 @@ export default function AdminProductsHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -1466,16 +1464,15 @@ export default function AdminProductsHubScreen() {
                     <View style={styles.confirmedBadge}>
                       <CheckCircle size={12} color="#16A34A" />
                       <Text style={styles.confirmedBadgeText}>
-                        {productImages.length} Image(s) Attached & Confirmed
-                      </Text>
+                        {productImages.length} {tText("Image(s) Attached & Confirmed")} </Text>
                     </View>
 
                     <TouchableOpacity
                       style={styles.doneImageBtn}
-                      onPress={() => Alert.alert("Confirmed 🎉", "Product images saved & ready for publishing!")}
+                      onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Product images saved & ready for publishing!"))}
                     >
                       <Check size={12} color="#FFFFFF" />
-                      <Text style={styles.doneImageBtnText}>Done</Text>
+                      <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -1495,12 +1492,12 @@ export default function AdminProductsHubScreen() {
                 </View>
               ) : null}
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Product Description</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Product Description")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 70, paddingTop: 8 }]}
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Detailed specifications, installation guidelines..."
+                placeholder={tText("Detailed specifications, installation guidelines...")}
                 multiline
               />
             </View>
@@ -1509,17 +1506,16 @@ export default function AdminProductsHubScreen() {
             <View style={styles.modalCard}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <View style={{ flex: 1, paddingRight: 8 }}>
-                  <Text style={styles.variantSectionTitle}>Multi-Variant Options</Text>
+                  <Text style={styles.variantSectionTitle}>{tText("Multi-Variant Options")}</Text>
                   <Text style={styles.variantSectionSub}>
-                    Add different colors, dimensions, prices or finishes for this product
-                  </Text>
+                    {tText("Add different colors, dimensions, prices or finishes for this product")} </Text>
                 </View>
                 <TouchableOpacity
                   style={[styles.toggleBtn, hasVariants && styles.toggleBtnActive]}
                   onPress={() => setHasVariants(!hasVariants)}
                 >
                   <Text style={[styles.toggleBtnText, hasVariants && styles.toggleBtnTextActive]}>
-                    {hasVariants ? "ON" : "OFF"}
+                    {hasVariants ? tText("ON") : tText("OFF")}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1533,7 +1529,7 @@ export default function AdminProductsHubScreen() {
                         <View style={styles.variantCardHeader}>
                           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                             <View style={[styles.colorBubbleLive, { backgroundColor: activeHex }]} />
-                            <Text style={styles.variantNum}>Variant #{idx + 1}</Text>
+                            <Text style={styles.variantNum}>{tText("Variant #")}{idx + 1}</Text>
                           </View>
                           <TouchableOpacity onPress={() => handleRemoveVariant(idx)}>
                             <Trash2 size={14} color="#DC2626" />
@@ -1541,14 +1537,14 @@ export default function AdminProductsHubScreen() {
                         </View>
 
                         {/* Color Name with Real-Time Live Swatch Auto-Detection */}
-                        <Text style={styles.variantLabel}>Color / Shade Name * (Auto Swatch)</Text>
+                        <Text style={styles.variantLabel}>{tText("Color / Shade Name * (Auto Swatch)")}</Text>
                         <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                           <View style={[styles.colorBubbleInput, { backgroundColor: activeHex }]} />
                           <TextInput
                             style={[styles.variantInput, { flex: 1 }]}
                             value={v.color}
                             onChangeText={(val) => handleUpdateVariant(idx, "color", val)}
-                            placeholder="e.g. Royal Blue, Alaska White, Teak, Charcoal..."
+                            placeholder={tText("e.g. Royal Blue, Alaska White, Teak, Charcoal...")}
                           />
                           <TouchableOpacity
                             style={styles.chooseSwatchBtn}
@@ -1558,14 +1554,14 @@ export default function AdminProductsHubScreen() {
                             }}
                           >
                             <Palette size={13} color="#052A51" />
-                            <Text style={styles.chooseSwatchBtnText}>Palette</Text>
+                            <Text style={styles.chooseSwatchBtnText}>{tText("Palette")}</Text>
                           </TouchableOpacity>
                         </View>
 
                         {/* Dimensions & Finish Dropdowns for Variant */}
                         <View style={[styles.twoCol, { marginTop: 8 }]}>
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.variantLabel}>Dimension / Size</Text>
+                            <Text style={styles.variantLabel}>{tText("Dimension / Size")}</Text>
                             <TouchableOpacity
                               style={styles.variantDropdownBtn}
                               onPress={() => {
@@ -1583,7 +1579,7 @@ export default function AdminProductsHubScreen() {
                           </View>
 
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.variantLabel}>Finish / Look</Text>
+                            <Text style={styles.variantLabel}>{tText("Finish / Look")}</Text>
                             <TouchableOpacity
                               style={styles.variantDropdownBtn}
                               onPress={() => {
@@ -1604,7 +1600,7 @@ export default function AdminProductsHubScreen() {
                         {/* Price & Stock */}
                         <View style={[styles.twoCol, { marginTop: 8 }]}>
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.variantLabel}>Price / {unitOfSale.toUpperCase()} (₹)</Text>
+                            <Text style={styles.variantLabel}>{tText("Price /")} {unitOfSale.toUpperCase()} (₹)</Text>
                             <TextInput
                               style={styles.variantInput}
                               value={v.pricePerBox}
@@ -1614,7 +1610,7 @@ export default function AdminProductsHubScreen() {
                             />
                           </View>
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.variantLabel}>Stock Quantity</Text>
+                            <Text style={styles.variantLabel}>{tText("Stock Quantity")}</Text>
                             <TextInput
                               style={styles.variantInput}
                               value={v.stockBoxes}
@@ -1626,7 +1622,7 @@ export default function AdminProductsHubScreen() {
                         </View>
 
                         {/* Variant Image Upload & URL with Remove button */}
-                        <Text style={[styles.variantLabel, { marginTop: 8 }]}>Variant Image URL / Upload</Text>
+                        <Text style={[styles.variantLabel, { marginTop: 8 }]}>{tText("Variant Image URL / Upload")}</Text>
                         <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                           <TextInput
                             style={[styles.variantInput, { flex: 1 }]}
@@ -1639,7 +1635,7 @@ export default function AdminProductsHubScreen() {
                             onPress={() => handlePickAndUploadVariantImage(idx)}
                           >
                             <Camera size={13} color="#052A51" />
-                            <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                            <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                           </TouchableOpacity>
                         </View>
                         {v.image ? (
@@ -1659,7 +1655,7 @@ export default function AdminProductsHubScreen() {
 
                   <TouchableOpacity style={styles.addVariantBtn} onPress={handleAddVariant}>
                     <Plus size={14} color="#052A51" />
-                    <Text style={styles.addVariantBtnText}>+ Add Another Variant</Text>
+                    <Text style={styles.addVariantBtnText}>{tText("+ Add Another Variant")}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -1675,7 +1671,7 @@ export default function AdminProductsHubScreen() {
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text style={styles.publishBtnText}>
-                  {isEditing ? "Save Changes" : "Publish Product to Catalog"}
+                  {isEditing ? tText("Save Changes") : tText("Publish Product to Catalog")}
                 </Text>
               )}
             </TouchableOpacity>
@@ -1690,7 +1686,7 @@ export default function AdminProductsHubScreen() {
             <View style={styles.dropdownModalHeader}>
               <Text style={styles.dropdownModalTitle}>
                 {dropdownType === "category"
-                  ? "Select / Add Category"
+                  ? tText("Select / Add Category")
                   : dropdownType === "unit"
                   ? "Select Unit of Sale"
                   : dropdownType === "size" || dropdownType === "variant_size"
@@ -1715,7 +1711,7 @@ export default function AdminProductsHubScreen() {
                   />
                   <TouchableOpacity style={styles.addOptionBtn} onPress={handleAddCustomOption}>
                     <Plus size={14} color="#FFFFFF" />
-                    <Text style={styles.addOptionBtnText}>Add</Text>
+                    <Text style={styles.addOptionBtnText}>{tText("Add")}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -1726,7 +1722,7 @@ export default function AdminProductsHubScreen() {
                       style={[styles.addOptionInput, { flex: 1, height: 36, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 6 }]}
                       value={categoryImageUrl}
                       onChangeText={setCategoryImageUrl}
-                      placeholder="Category Image URL (optional)..."
+                      placeholder={tText("Category Image URL (optional)...")}
                     />
                     <TouchableOpacity
                       style={styles.catImageUploadBtn}
@@ -1734,7 +1730,7 @@ export default function AdminProductsHubScreen() {
                       disabled={uploadingCatImage}
                     >
                       <Camera size={12} color="#052A51" />
-                      <Text style={styles.catImageUploadBtnText}>Image</Text>
+                      <Text style={styles.catImageUploadBtnText}>{tText("Image")}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -1747,7 +1743,7 @@ export default function AdminProductsHubScreen() {
                 style={styles.dropdownSearchInput}
                 value={dropdownSearch}
                 onChangeText={setDropdownSearch}
-                placeholder="Type to filter..."
+                placeholder={tText("Type to filter...")}
               />
             </View>
 

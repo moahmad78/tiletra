@@ -25,6 +25,7 @@ import {
   CatalogGradient,
 } from "../constants/catalog";
 import { COLORS, SHADOWS } from "../constants/theme";
+import { useTranslation } from "../store/i18nStore";
 
 interface ColorPalettePickerModalProps {
   visible: boolean;
@@ -41,6 +42,7 @@ export default function ColorPalettePickerModal({
   currentColorName = "",
   currentColorHex = "#F26522",
 }: ColorPalettePickerModalProps) {
+  const { tText } = useTranslation();
   const [activeTab, setActiveTab] = useState<"solid" | "gradient" | "spectrum">("solid");
   const [search, setSearch] = useState("");
   const [customHex, setCustomHex] = useState(currentColorHex || "#F26522");
@@ -75,8 +77,8 @@ export default function ColorPalettePickerModal({
                 <Palette size={18} color="#EA580C" />
               </View>
               <View>
-                <Text style={styles.modalTitle}>Select Color & Finish</Text>
-                <Text style={styles.modalSubtitle}>Solid shades, dual gradients & spectrum</Text>
+                <Text style={styles.modalTitle}>{tText("Select Color & Finish")}</Text>
+                <Text style={styles.modalSubtitle}>{tText("Solid shades, dual gradients & spectrum")}</Text>
               </View>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -96,8 +98,7 @@ export default function ColorPalettePickerModal({
                 style={[styles.tabBtnText, activeTab === "solid" && styles.tabBtnTextActive]}
                 numberOfLines={1}
               >
-                Solid Shades
-              </Text>
+                {tText("Solid Shades")} </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -110,8 +111,7 @@ export default function ColorPalettePickerModal({
                 style={[styles.tabBtnText, activeTab === "gradient" && styles.tabBtnTextActive]}
                 numberOfLines={1}
               >
-                Dual Gradient
-              </Text>
+                {tText("Dual Gradient")} </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -124,8 +124,7 @@ export default function ColorPalettePickerModal({
                 style={[styles.tabBtnText, activeTab === "spectrum" && styles.tabBtnTextActive]}
                 numberOfLines={1}
               >
-                Color Graph
-              </Text>
+                {tText("Color Graph")} </Text>
             </TouchableOpacity>
           </View>
 
@@ -220,7 +219,7 @@ export default function ColorPalettePickerModal({
                           <CheckCircle2 size={18} color="#EA580C" />
                         ) : (
                           <View style={styles.selectPill}>
-                            <Text style={styles.selectPillText}>Select</Text>
+                            <Text style={styles.selectPillText}>{tText("Select")}</Text>
                           </View>
                         )}
                       </TouchableOpacity>
@@ -232,7 +231,7 @@ export default function ColorPalettePickerModal({
               /* TAB 3: COLOR SPECTRUM GRAPH & CUSTOM PICKER */
               <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 360 }}>
                 <View style={styles.spectrumContainer}>
-                  <Text style={styles.spectrumHeading}>2D Color Spectrum Matrix (Tap any shade):</Text>
+                  <Text style={styles.spectrumHeading}>{tText("2D Color Spectrum Matrix (Tap any shade):")}</Text>
                   
                   {/* Spectrum Graph Matrix */}
                   <View style={styles.spectrumGrid}>
@@ -268,20 +267,20 @@ export default function ColorPalettePickerModal({
                   <View style={styles.customPreviewCard}>
                     <View style={[styles.customPreviewCircle, { backgroundColor: customHex }]} />
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.customLabel}>Color Shade Name:</Text>
+                      <Text style={styles.customLabel}>{tText("Color Shade Name:")}</Text>
                       <TextInput
                         style={styles.customInput}
                         value={customName}
                         onChangeText={setCustomName}
-                        placeholder="e.g. Royal Emerald Green"
+                        placeholder={tText("e.g. Royal Emerald Green")}
                         placeholderTextColor="#94A3B8"
                       />
-                      <Text style={[styles.customLabel, { marginTop: 6 }]}>Hex Color Code:</Text>
+                      <Text style={[styles.customLabel, { marginTop: 6 }]}>{tText("Hex Color Code:")}</Text>
                       <TextInput
                         style={styles.customInput}
                         value={customHex}
                         onChangeText={setCustomHex}
-                        placeholder="#FFFFFF"
+                        placeholder={tText("#FFFFFF")}
                         placeholderTextColor="#94A3B8"
                         autoCapitalize="characters"
                         maxLength={7}
@@ -295,7 +294,7 @@ export default function ColorPalettePickerModal({
                     activeOpacity={0.85}
                   >
                     <Check size={16} color="#FFFFFF" />
-                    <Text style={styles.applyCustomBtnText}>Apply Custom Color</Text>
+                    <Text style={styles.applyCustomBtnText}>{tText("Apply Custom Color")}</Text>
                   </TouchableOpacity>
                 </View>
               </ScrollView>

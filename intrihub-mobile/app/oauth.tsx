@@ -4,8 +4,10 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { setStoredTokens } from "../src/api/client";
 import { useAuthStore } from "../src/store/authStore";
 import { COLORS } from "../src/constants/theme";
+import { useTranslation } from "../src/store/i18nStore";
 
 export default function OAuthCallbackScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
     accessToken?: string;
@@ -56,8 +58,8 @@ export default function OAuthCallbackScreen() {
   return (
     <View style={styles.container}>
       <ActivityIndicator size="large" color={COLORS.accentOrange} />
-      <Text style={styles.title}>Signing into IntriHub...</Text>
-      <Text style={styles.subtitle}>Setting up your session, please wait</Text>
+      <Text style={styles.title}>{tText("Signing into IntriHub...")}</Text>
+      <Text style={styles.subtitle}>{tText("Setting up your session, please wait")}</Text>
     </View>
   );
 }

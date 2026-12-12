@@ -12,6 +12,18 @@ import i18n, {
 export type { SupportedLanguage, LanguageInfo };
 export { SUPPORTED_LANGUAGES };
 
+function translatePhrase(lang: SupportedLanguage, text: string): string {
+  if (!text || lang === "en") return text;
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+  const bundle = i18n.getResourceBundle(lang, "translation") as any;
+  const translated = bundle?.phrases?.[trimmed];
+  if (!translated || typeof translated !== "string") return text;
+  const leading = text.slice(0, text.length - text.trimStart().length);
+  const trailing = text.slice(text.trimEnd().length);
+  return `${leading}${translated}${trailing}`;
+}
+
 interface I18nState {
   language: SupportedLanguage;
   isReady: boolean;
@@ -20,6 +32,7 @@ interface I18nState {
   initLanguage: () => Promise<void>;
   setLanguage: (lang: SupportedLanguage, syncBackend?: boolean) => Promise<void>;
   t: (key: string, params?: Record<string, string | number>) => string;
+  tText: (text: string) => string;
 }
 
 export const useI18nStore = create<I18nState>((set, get) => ({
@@ -84,6 +97,11 @@ export const useI18nStore = create<I18nState>((set, get) => ({
     const lang = get().language || (i18n.language as SupportedLanguage) || "en";
     return (i18n.t(key, { ...params, lng: lang } as any) as unknown as string) || key;
   },
+
+  tText: (text: string): string => {
+    const lang = get().language || (i18n.language as SupportedLanguage) || "en";
+    return translatePhrase(lang, text);
+  },
 }));
 
 /**
@@ -102,8 +120,11 @@ export function useTranslation() {
     return (i18n.t(key, { ...params, lng: language } as any) as unknown as string) || key;
   };
 
+  const tText = (text: string): string => translatePhrase(language, text);
+
   return {
     t,
+    tText,
     language,
     setLanguage,
     languages: SUPPORTED_LANGUAGES,

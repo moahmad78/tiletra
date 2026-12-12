@@ -51,6 +51,7 @@ import {
   resolveNotificationTheme,
   NotificationIconName,
 } from "../src/utils/notificationThemes";
+import { useTranslation } from "../src/store/i18nStore";
 
 type FilterKey = "all" | "orders" | "alerts" | "offers" | "account";
 
@@ -268,6 +269,7 @@ function SwipeToRemoveRow({
   onRemove: () => void;
   children: React.ReactNode;
 }) {
+  const { tText } = useTranslation();
   const translateX = React.useRef(new Animated.Value(0)).current;
   const isOpen = React.useRef(false);
 
@@ -318,7 +320,7 @@ function SwipeToRemoveRow({
         activeOpacity={0.85}
       >
         <Trash2 size={22} color="#FFFFFF" strokeWidth={2.2} />
-        <Text style={styles.swipeDeleteText}>Remove</Text>
+        <Text style={styles.swipeDeleteText}>{tText("Remove")}</Text>
       </TouchableOpacity>
       <Animated.View
         style={{ transform: [{ translateX }] }}
@@ -331,6 +333,7 @@ function SwipeToRemoveRow({
 }
 
 export default function NotificationsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const { notifications, unreadCount, isLoading, fetchNotifications, markAsRead, markAllAsRead, removeNotification } =
     useNotificationStore();
@@ -430,9 +433,9 @@ export default function NotificationsScreen() {
         </TouchableOpacity>
 
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Inbox</Text>
+          <Text style={styles.headerTitle}>{tText("Inbox")}</Text>
           {unreadCount > 0 && (
-            <Text style={styles.headerSubtitle}>{unreadCount} unread updates</Text>
+            <Text style={styles.headerSubtitle}>{unreadCount} {tText("unread updates")}</Text>
           )}
         </View>
 
@@ -443,7 +446,7 @@ export default function NotificationsScreen() {
             activeOpacity={0.75}
           >
             <CheckCheck size={15} color="#FFFFFF" style={{ marginRight: 5 }} />
-            <Text style={styles.markAllText}>Read all</Text>
+            <Text style={styles.markAllText}>{tText("Read all")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -499,10 +502,9 @@ export default function NotificationsScreen() {
               <View style={styles.emptyIconCircle}>
                 <Bell size={36} color="#64748B" />
               </View>
-              <Text style={styles.emptyTitle}>All caught up</Text>
+              <Text style={styles.emptyTitle}>{tText("All caught up")}</Text>
               <Text style={styles.emptySubtitle}>
-                Order tracking, alerts, and exclusive offers will appear here.
-              </Text>
+                {tText("Order tracking, alerts, and exclusive offers will appear here.")} </Text>
             </View>
           }
         />

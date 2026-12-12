@@ -39,7 +39,7 @@ import { useTranslation } from "../src/store/i18nStore";
 export default function CheckoutScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const { user, selectedAddress, setSelectedAddress } = useAuthStore();
 
   const topPadding = Math.max(
@@ -187,7 +187,7 @@ export default function CheckoutScreen() {
             process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID;
 
           if (!razorpayKey) {
-            Alert.alert("Error", "Payment configuration missing. Please try again.");
+            Alert.alert(tText("Error"), tText("Payment configuration missing. Please try again."));
             setIsProcessing(false);
             return;
           }
@@ -269,31 +269,29 @@ export default function CheckoutScreen() {
           <CheckCircle2 size={56} color={COLORS.accentGreen} />
         </View>
 
-        <Text style={styles.successHeading}>Order Placed Successfully!</Text>
-        <Text style={styles.orderIdHighlight}>Order ID: #{completedOrder.id}</Text>
+        <Text style={styles.successHeading}>{tText("Order Placed Successfully!")}</Text>
+        <Text style={styles.orderIdHighlight}>{tText("Order ID: #")}{completedOrder.id}</Text>
 
         <Text style={styles.successMessage}>
-          Thank you for ordering with Intrihub. We have received your order and our supply partners
-          are preparing your shipment.
-        </Text>
+          {tText("Thank you for ordering with Intrihub. We have received your order and our supply partners are preparing your shipment.")} </Text>
 
         <View style={styles.successDetailsBox}>
           <View style={styles.successRow}>
-            <Text style={styles.successKey}>Total Paid / Due</Text>
+            <Text style={styles.successKey}>{tText("Total Paid / Due")}</Text>
             <Text style={styles.successValue}>₹{completedOrder.total?.toLocaleString("en-IN")}</Text>
           </View>
           <View style={styles.successRow}>
-            <Text style={styles.successKey}>Payment Mode</Text>
+            <Text style={styles.successKey}>{tText("Payment Mode")}</Text>
             <Text style={styles.successValue}>
-              {completedOrder.paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment"}
+              {completedOrder.paymentMethod === "cod" ? tText("Cash on Delivery") : tText("Online Payment")}
             </Text>
           </View>
           <View style={styles.successRow}>
-            <Text style={styles.successKey}>Estimated Delivery</Text>
+            <Text style={styles.successKey}>{tText("Estimated Delivery")}</Text>
             {completedOrder.isScheduled ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <View style={styles.scheduledMiniBadge}>
-                  <Text style={styles.scheduledMiniBadgeText}>SCHEDULED</Text>
+                  <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
                 </View>
                 <Text style={[styles.successValue, { color: COLORS.primary }]}>
                   {completedOrder.deliverySlot || completedOrder.estimatedDelivery}
@@ -315,7 +313,7 @@ export default function CheckoutScreen() {
           }
           activeOpacity={0.85}
         >
-          <Text style={styles.trackOrderText}>Track My Order</Text>
+          <Text style={styles.trackOrderText}>{tText("Track My Order")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -323,7 +321,7 @@ export default function CheckoutScreen() {
           onPress={() => router.replace("/(tabs)/home")}
           activeOpacity={0.8}
         >
-          <Text style={styles.continueShopText}>Continue Shopping</Text>
+          <Text style={styles.continueShopText}>{tText("Continue Shopping")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -365,7 +363,7 @@ export default function CheckoutScreen() {
               <Text style={styles.addressLabel}>{selectedAddress.label || "Home"}</Text>
               <Text style={styles.addressStreet}>{selectedAddress.street}</Text>
               {selectedAddress.landmark ? (
-                <Text style={styles.addressSub}>Near {selectedAddress.landmark}</Text>
+                <Text style={styles.addressSub}>{tText("Near")} {selectedAddress.landmark}</Text>
               ) : null}
               <Text style={styles.addressCity}>
                 {selectedAddress.city}, {selectedAddress.state} - {selectedAddress.pincode}
@@ -389,7 +387,7 @@ export default function CheckoutScreen() {
               <Text style={styles.cardTitle}>{t("checkout.selectDeliverySlot") || "Delivery Time"}</Text>
             </View>
             <View style={styles.optionalBadge}>
-              <Text style={styles.optionalBadgeText}>OPTIONAL</Text>
+              <Text style={styles.optionalBadgeText}>{tText("OPTIONAL")}</Text>
             </View>
           </View>
 
@@ -425,13 +423,12 @@ export default function CheckoutScreen() {
             <View style={styles.asapInfoBox}>
               <CheckCircle2 size={16} color={COLORS.accentGreen} />
               <Text style={styles.asapInfoText}>
-                Standard immediate dispatch: Materials are processed and dispatched within 60–90 minutes.
-              </Text>
+                {tText("Standard immediate dispatch: Materials are processed and dispatched within 60–90 minutes.")} </Text>
             </View>
           ) : (
             <View style={{ marginTop: 12 }}>
               {/* Day Chips */}
-              <Text style={styles.slotSectionLabel}>SELECT DELIVERY DAY (NEXT 7 DAYS)</Text>
+              <Text style={styles.slotSectionLabel}>{tText("SELECT DELIVERY DAY (NEXT 7 DAYS)")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysScroll}>
                 {scheduleDays.map((day, idx) => {
                   const isSelected = selectedDayIdx === idx;
@@ -461,8 +458,8 @@ export default function CheckoutScreen() {
 
               {/* 2-Hour Slot Chips */}
               <View style={styles.slotHeaderRow}>
-                <Text style={styles.slotSectionLabel}>SELECT 2-HOUR WINDOW (IST)</Text>
-                <Text style={styles.leadTimeNotice}>Min 2h advance lead</Text>
+                <Text style={styles.slotSectionLabel}>{tText("SELECT 2-HOUR WINDOW (IST)")}</Text>
+                <Text style={styles.leadTimeNotice}>{tText("Min 2h advance lead")}</Text>
               </View>
 
               <View style={styles.slotsGrid}>
@@ -501,7 +498,7 @@ export default function CheckoutScreen() {
                           isSelected && styles.slotBtnSubActive,
                         ]}
                       >
-                        {!isAvailable ? "Unavailable" : isSelected ? "Selected" : "2h Slot"}
+                        {!isAvailable ? tText("Unavailable") : isSelected ? "Selected" : "2h Slot"}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -512,7 +509,7 @@ export default function CheckoutScreen() {
               {selectedSlotId ? (
                 <View style={styles.selectedSlotNotice}>
                   <View style={styles.scheduledMiniBadge}>
-                    <Text style={styles.scheduledMiniBadgeText}>SCHEDULED</Text>
+                    <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
                   </View>
                   <Text style={styles.selectedSlotNoticeText}>
                     {scheduleDays[selectedDayIdx]?.slots.find((s) => s.slot.id === selectedSlotId)?.formattedFullSlot}
@@ -528,7 +525,7 @@ export default function CheckoutScreen() {
           <View style={styles.cardHeader}>
             <View style={styles.cardTitleRow}>
               <Package size={18} color={COLORS.primary} />
-              <Text style={styles.cardTitle}>Order Summary ({items.length} items)</Text>
+              <Text style={styles.cardTitle}>{tText("Order Summary (")}{items.length} {tText("items)")}</Text>
             </View>
           </View>
 
@@ -546,7 +543,7 @@ export default function CheckoutScreen() {
                   {item.product.name}
                 </Text>
                 <Text style={styles.itemMiniQty}>
-                  Qty: {item.quantity} Box(es) • ₹{item.calculatedPrice.toLocaleString("en-IN")}
+                  {tText("Qty:")} {item.quantity} {tText("Box(es) • ₹")}{item.calculatedPrice.toLocaleString("en-IN")}
                 </Text>
               </View>
             </View>
@@ -555,10 +552,10 @@ export default function CheckoutScreen() {
           {deliveryMode === "schedule" && selectedSlotId ? (
             <View style={[styles.selectedSlotNotice, { marginTop: 12 }]}>
               <View style={styles.scheduledMiniBadge}>
-                <Text style={styles.scheduledMiniBadgeText}>SCHEDULED</Text>
+                <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
               </View>
               <Text style={styles.selectedSlotNoticeText}>
-                Delivery: {scheduleDays[selectedDayIdx]?.slots.find((s) => s.slot.id === selectedSlotId)?.formattedFullSlot}
+                {tText("Delivery:")} {scheduleDays[selectedDayIdx]?.slots.find((s) => s.slot.id === selectedSlotId)?.formattedFullSlot}
               </Text>
             </View>
           ) : null}
@@ -581,7 +578,7 @@ export default function CheckoutScreen() {
               <CreditCard size={20} color={COLORS.primary} style={{ marginLeft: 10 }} />
               <View style={{ marginLeft: 10 }}>
                 <Text style={styles.paymentName}>{t("checkout.onlinePayment") || "Online Payment"}</Text>
-                <Text style={styles.paymentSub}>UPI (GPay / PhonePe), Cards, NetBanking</Text>
+                <Text style={styles.paymentSub}>{tText("UPI (GPay / PhonePe), Cards, NetBanking")}</Text>
               </View>
             </View>
           </TouchableOpacity>
@@ -599,7 +596,7 @@ export default function CheckoutScreen() {
               <Banknote size={20} color={COLORS.accentGreen} style={{ marginLeft: 10 }} />
               <View style={{ marginLeft: 10 }}>
                 <Text style={styles.paymentName}>{t("checkout.cashOnDelivery") || "Cash on Delivery (COD)"}</Text>
-                <Text style={styles.paymentSub}>Pay with cash/UPI upon site delivery</Text>
+                <Text style={styles.paymentSub}>{tText("Pay with cash/UPI upon site delivery")}</Text>
               </View>
             </View>
           </TouchableOpacity>

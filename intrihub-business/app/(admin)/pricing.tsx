@@ -34,7 +34,7 @@ export default function AdminPricingScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const [margins, setMargins] = useState<Record<string, string>>({});
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
@@ -57,14 +57,14 @@ export default function AdminPricingScreen() {
       updateAdminCategoryMargin(categoryId, marginPct),
     onSuccess: (res) => {
       if (res.success) {
-        Alert.alert("Updated", res.message || "Category margin updated.");
+        Alert.alert(tText("Updated"), res.message || "Category margin updated.");
         queryClient.invalidateQueries({ queryKey: ["admin-pricing-overview"] });
       } else {
-        Alert.alert("Error", res.error || "Update failed");
+        Alert.alert(tText("Error"), res.error || "Update failed");
       }
     },
     onError: (err: any) => {
-      Alert.alert("Error", err?.response?.data?.error || err.message || "Update failed");
+      Alert.alert(tText("Error"), err?.response?.data?.error || err.message || "Update failed");
     },
   });
 
@@ -75,7 +75,7 @@ export default function AdminPricingScreen() {
       if (res.success) {
         queryClient.invalidateQueries({ queryKey: ["admin-pricing-overview"] });
       } else {
-        Alert.alert("Error", res.error || "Action failed");
+        Alert.alert(tText("Error"), res.error || "Action failed");
       }
     },
   });
@@ -83,11 +83,11 @@ export default function AdminPricingScreen() {
   const handleSaveMargin = (cat: any) => {
     const val = Number(margins[cat.id] ?? cat.marginPct);
     if (!Number.isFinite(val) || val < MIN_MARGIN_PCT) {
-      Alert.alert("Invalid Margin", `Margin must be at least ${MIN_MARGIN_PCT}%.`);
+      Alert.alert(tText("Invalid Margin"), `Margin must be at least ${MIN_MARGIN_PCT}%.`);
       return;
     }
     Alert.alert(
-      "Confirm Margin Change",
+      tText("Confirm Margin Change"),
       `Customer prices for ${cat.liveProductCount} live products will update. Past orders will remain unchanged. Continue?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -112,7 +112,7 @@ export default function AdminPricingScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{t("admin.autoPricingTitle") || "Auto-Pricing & Margins"}</Text>
-          <Text style={styles.headerSub}>Hard floor {MIN_MARGIN_PCT}% · Review Queue & Audit</Text>
+          <Text style={styles.headerSub}>{tText("Hard floor")} {MIN_MARGIN_PCT}{tText("% · Review Queue & Audit")}</Text>
         </View>
       </View>
 
@@ -130,8 +130,7 @@ export default function AdminPricingScreen() {
               <View style={styles.rowGap}>
                 <AlertTriangle size={18} color="#B45309" />
                 <Text style={styles.alertTitle}>
-                  Flagged Vendors ({flaggedVendors.length} with 5+ rate edits / 24h)
-                </Text>
+                  {tText("Flagged Vendors (")}{flaggedVendors.length} {tText("with 5+ rate edits / 24h)")} </Text>
               </View>
               {flaggedVendors.map((v: any) => (
                 <Text key={v.id} style={styles.alertItem}>
@@ -151,7 +150,7 @@ export default function AdminPricingScreen() {
               <View key={cat.id} style={styles.catRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.catName}>{cat.name}</Text>
-                  <Text style={styles.catMeta}>{cat.liveProductCount} live products</Text>
+                  <Text style={styles.catMeta}>{cat.liveProductCount} {tText("live products")}</Text>
                 </View>
                 <TextInput
                   style={styles.marginInput}
@@ -164,7 +163,7 @@ export default function AdminPricingScreen() {
                   onPress={() => handleSaveMargin(cat)}
                   disabled={marginMutation.isPending}
                 >
-                  <Text style={styles.saveBtnText}>Save</Text>
+                  <Text style={styles.saveBtnText}>{tText("Save")}</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -176,7 +175,7 @@ export default function AdminPricingScreen() {
               {t("admin.reviewQueueTitle") || "Pricing Review Queue"} ({reviewQueue.length})
             </Text>
             {reviewQueue.length === 0 ? (
-              <Text style={styles.emptyText}>No products pending pricing review.</Text>
+              <Text style={styles.emptyText}>{tText("No products pending pricing review.")}</Text>
             ) : (
               reviewQueue.map((p: any) => {
                 const disc =
@@ -185,9 +184,7 @@ export default function AdminPricingScreen() {
                   <View key={p.id} style={styles.reviewItem}>
                     <Text style={styles.itemName}>{p.name}</Text>
                     <Text style={styles.itemMeta}>
-                      Vendor: {p.vendor?.businessName || "-"} · Rate: ₹{p.vendorRate ?? "-"} ·
-                      Selling: ₹{p.sellingPrice ?? "-"} · MRP: ₹{p.mrp ?? "-"} ({disc}% OFF)
-                    </Text>
+                      {tText("Vendor:")} {p.vendor?.businessName || "-"} {tText("· Rate: ₹")}{p.vendorRate ?? "-"} {tText("· Selling: ₹")}{p.sellingPrice ?? "-"} {tText("· MRP: ₹")}{p.mrp ?? "-"} ({disc}{tText("% OFF)")} </Text>
                     <Text style={styles.reasonText}>{p.reviewReason || "Pending review"}</Text>
                     <View style={styles.actionRow}>
                       <TouchableOpacity
@@ -195,14 +192,14 @@ export default function AdminPricingScreen() {
                         onPress={() => reviewMutation.mutate({ productId: p.id, approve: true })}
                       >
                         <CheckCircle2 size={14} color="#FFF" />
-                        <Text style={styles.actionBtnText}>Approve</Text>
+                        <Text style={styles.actionBtnText}>{tText("Approve")}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.actionBtn, { backgroundColor: "#DC2626" }]}
                         onPress={() => reviewMutation.mutate({ productId: p.id, approve: false })}
                       >
                         <XCircle size={14} color="#FFF" />
-                        <Text style={styles.actionBtnText}>Reject</Text>
+                        <Text style={styles.actionBtnText}>{tText("Reject")}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -225,8 +222,8 @@ export default function AdminPricingScreen() {
                   {l.product?.name || l.productId} ({l.changedByRole})
                 </Text>
                 <Text style={styles.logNumbers}>
-                  Rate: {l.oldVendorRate ?? "-"} → {l.newVendorRate ?? "-"} | Selling:{" "}
-                  {l.oldSellingPrice ?? "-"} → {l.newSellingPrice ?? "-"} | MRP:{" "}
+                  {tText("Rate:")} {l.oldVendorRate ?? "-"} → {l.newVendorRate ?? "-"} {tText("| Selling:")}{" "}
+                  {l.oldSellingPrice ?? "-"} → {l.newSellingPrice ?? "-"} {tText("| MRP:")}{" "}
                   {l.oldMrp ?? "-"} → {l.newMrp ?? "-"}
                 </Text>
                 {l.reason ? <Text style={styles.logReason}>{l.reason}</Text> : null}

@@ -53,14 +53,14 @@ export default function AdminLayout({
   // Block dashboard content for unauthenticated users while redirecting (only if neither Zustand nor sessionStorage has auth)
   if (!isAuthenticated && !hasStoredSession) {
     return (
-      <div className="min-h-screen bg-[#F3F4F5] flex items-center justify-center notranslate" translate="no">
+      <div className="min-h-screen bg-[#F3F4F5] flex items-center justify-center">
         <div className="w-8 h-8 border-3 border-[#052a51] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F5] flex notranslate" translate="no">
+    <div className="min-h-screen bg-[#F3F4F5] flex">
       {/* 10-Minute Inactivity Auto-Logout Guard */}
       <AdminInactivityGuard />
 
@@ -71,7 +71,7 @@ export default function AdminLayout({
 
       {/* Mobile Drawer Sidebar */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex notranslate" translate="no">
+        <div className="md:hidden fixed inset-0 z-50 flex">
           {/* Backdrop: strictly at z-10 so it never covers the drawer */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity z-10"
@@ -90,17 +90,16 @@ export default function AdminLayout({
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 notranslate ${
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
           collapsed ? "md:ml-[72px]" : "md:ml-[250px]"
         }`}
-        translate="no"
       >
         {/* Persistent Vendor Workspace Banner in Admin Mode */}
         <VendorWorkspaceBanner />
 
         <AdminHeader onMobileMenuToggle={() => setMobileOpen(true)} />
 
-        <main className="flex-1 p-4 md:p-8 max-w-[1600px] w-full mx-auto notranslate" translate="no">
+        <main className="flex-1 p-4 md:p-8 max-w-[1600px] w-full mx-auto">
           {children}
         </main>
       </div>

@@ -34,6 +34,7 @@ import {
 } from "lucide-react-native";
 import { useAuthStore } from "../src/store/authStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
+import { useTranslation } from "../src/store/i18nStore";
 
 interface FAQItem {
   id: string;
@@ -87,6 +88,7 @@ const FAQ_DATA: FAQItem[] = [
 ];
 
 export default function CustomerSupportScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated, logout } = useAuthStore();
@@ -112,7 +114,7 @@ export default function CustomerSupportScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert("Sign Out", "Are you sure you want to sign out of IntriHub?", [
+    Alert.alert(tText("Sign Out"), tText("Are you sure you want to sign out of IntriHub?"), [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign Out",
@@ -127,8 +129,8 @@ export default function CustomerSupportScreen() {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      "Delete Account & Data",
-      "Are you sure you want to delete your account? All your personal information, saved addresses, and active sessions will be permanently purged in accordance with data privacy regulations.\n\nYou can proceed via our verified web deletion portal.",
+      tText("Delete Account & Data"),
+      tText("Are you sure you want to delete your account? All your personal information, saved addresses, and active sessions will be permanently purged in accordance with data privacy regulations.\n\nYou can proceed via our verified web deletion portal."),
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -144,7 +146,7 @@ export default function CustomerSupportScreen() {
 
   const handleSendQuery = () => {
     if (!queryText.trim()) {
-      Alert.alert("Message Required", "Please describe your question or issue.");
+      Alert.alert(tText("Message Required"), tText("Please describe your question or issue."));
       return;
     }
     setSendingQuery(true);
@@ -152,8 +154,8 @@ export default function CustomerSupportScreen() {
       setSendingQuery(false);
       setQueryText("");
       Alert.alert(
-        "Query Received",
-        "Thank you! Our customer support team has received your message and will respond via WhatsApp / Phone shortly.",
+        tText("Query Received"),
+        tText("Thank you! Our customer support team has received your message and will respond via WhatsApp / Phone shortly."),
         [{ text: "OK" }]
       );
     }, 800);
@@ -171,8 +173,8 @@ export default function CustomerSupportScreen() {
           <ArrowLeft size={20} color={COLORS.textWhite} />
         </TouchableOpacity>
         <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>24/7 Customer Support</Text>
-          <Text style={styles.headerSub}>Help center, quick contacts & FAQs</Text>
+          <Text style={styles.headerTitle}>{tText("24/7 Customer Support")}</Text>
+          <Text style={styles.headerSub}>{tText("Help center, quick contacts & FAQs")}</Text>
         </View>
         <View style={{ width: 40 }} />
       </View>
@@ -183,17 +185,16 @@ export default function CustomerSupportScreen() {
           <View style={styles.heroLeft}>
             <View style={styles.badge247}>
               <Headphones size={12} color={COLORS.accent} />
-              <Text style={styles.badge247Text}>24/7 LIVE ASSISTANCE</Text>
+              <Text style={styles.badge247Text}>{tText("24/7 LIVE ASSISTANCE")}</Text>
             </View>
-            <Text style={styles.heroHeading}>How can we assist you today?</Text>
+            <Text style={styles.heroHeading}>{tText("How can we assist you today?")}</Text>
             <Text style={styles.heroSub}>
-              Connect with our construction material experts via WhatsApp, phone call, or explore quick solutions below.
-            </Text>
+              {tText("Connect with our construction material experts via WhatsApp, phone call, or explore quick solutions below.")} </Text>
           </View>
         </View>
 
         {/* Contact Channels Grid */}
-        <Text style={styles.sectionHeading}>Contact Us Directly</Text>
+        <Text style={styles.sectionHeading}>{tText("Contact Us Directly")}</Text>
         <View style={styles.contactGrid}>
           {/* WhatsApp Card */}
           <TouchableOpacity
@@ -204,8 +205,8 @@ export default function CustomerSupportScreen() {
             <View style={[styles.channelIconWrapper, { backgroundColor: "#dcfce7" }]}>
               <MessageCircle size={24} color="#16a34a" />
             </View>
-            <Text style={styles.contactCardTitle}>Chat on WhatsApp</Text>
-            <Text style={styles.contactCardSub}>Instant reply in &lt;5 mins</Text>
+            <Text style={styles.contactCardTitle}>{tText("Chat on WhatsApp")}</Text>
+            <Text style={styles.contactCardSub}>{tText("Instant reply in &lt;5 mins")}</Text>
             <View style={styles.contactActionBadge}>
               <Text style={styles.contactActionTextGreen}>+91 70901 20211</Text>
             </View>
@@ -220,10 +221,10 @@ export default function CustomerSupportScreen() {
             <View style={[styles.channelIconWrapper, { backgroundColor: "#eff6ff" }]}>
               <PhoneCall size={24} color={COLORS.accentBlue} />
             </View>
-            <Text style={styles.contactCardTitle}>Call Helpline</Text>
-            <Text style={styles.contactCardSub}>Speak with an expert</Text>
+            <Text style={styles.contactCardTitle}>{tText("Call Helpline")}</Text>
+            <Text style={styles.contactCardSub}>{tText("Speak with an expert")}</Text>
             <View style={styles.contactActionBadge}>
-              <Text style={styles.contactActionTextBlue}>10 AM - 7 PM</Text>
+              <Text style={styles.contactActionTextBlue}>{tText("10 AM - 7 PM")}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -238,10 +239,10 @@ export default function CustomerSupportScreen() {
             <Mail size={22} color={COLORS.accentOrange} />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.emailCardTitle}>Email Support Desk</Text>
+            <Text style={styles.emailCardTitle}>{tText("Email Support Desk")}</Text>
             <Text style={styles.emailCardSub}>support@intrihub.com</Text>
           </View>
-          <Text style={styles.emailActionText}>Send Email</Text>
+          <Text style={styles.emailActionText}>{tText("Send Email")}</Text>
         </TouchableOpacity>
 
         {/* Vendor Partner Onboarding Desk */}
@@ -254,16 +255,16 @@ export default function CustomerSupportScreen() {
             <Building2 size={22} color="#16a34a" />
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.emailCardTitle}>Sell on Intrihub (Vendor Desk)</Text>
+            <Text style={styles.emailCardTitle}>{tText("Sell on Intrihub (Vendor Desk)")}</Text>
             <Text style={[styles.emailCardSub, { color: "#16a34a" }]}>vendor@intrihub.com</Text>
           </View>
-          <Text style={[styles.emailActionText, { color: "#16a34a" }]}>Apply</Text>
+          <Text style={[styles.emailActionText, { color: "#16a34a" }]}>{tText("Apply")}</Text>
         </TouchableOpacity>
 
         {/* FAQ / Q&A Section */}
         <View style={styles.faqSectionHeader}>
           <HelpCircle size={18} color={COLORS.primary} />
-          <Text style={styles.sectionHeadingNoMargin}>Frequently Asked Questions (FAQ)</Text>
+          <Text style={styles.sectionHeadingNoMargin}>{tText("Frequently Asked Questions (FAQ)")}</Text>
         </View>
 
         <View style={styles.faqList}>
@@ -301,13 +302,12 @@ export default function CustomerSupportScreen() {
 
         {/* Quick Message Submission Box */}
         <View style={styles.queryCard}>
-          <Text style={styles.queryCardTitle}>Have another question?</Text>
+          <Text style={styles.queryCardTitle}>{tText("Have another question?")}</Text>
           <Text style={styles.queryCardSub}>
-            Type your message and our team will get back to you immediately.
-          </Text>
+            {tText("Type your message and our team will get back to you immediately.")} </Text>
           <TextInput
             style={styles.queryInput}
-            placeholder="Type your question or delivery requirement here..."
+            placeholder={tText("Type your question or delivery requirement here...")}
             placeholderTextColor={COLORS.textMuted}
             multiline
             numberOfLines={3}
@@ -322,13 +322,13 @@ export default function CustomerSupportScreen() {
             activeOpacity={0.85}
           >
             <Send size={15} color={COLORS.textWhite} />
-            <Text style={styles.querySubmitText}>Submit Inquiry</Text>
+            <Text style={styles.querySubmitText}>{tText("Submit Inquiry")}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Account & Data Management (Logout & Delete Account) */}
         <View style={styles.accountActionSection}>
-          <Text style={styles.accountSectionTitle}>ACCOUNT & DATA PRIVACY</Text>
+          <Text style={styles.accountSectionTitle}>{tText("ACCOUNT & DATA PRIVACY")}</Text>
 
           {isAuthenticated && (
             <TouchableOpacity
@@ -341,11 +341,11 @@ export default function CustomerSupportScreen() {
                   <LogOut size={18} color={COLORS.error} />
                 </View>
                 <View style={{ marginLeft: 12 }}>
-                  <Text style={styles.actionRowTitle}>Sign Out from IntriHub</Text>
-                  <Text style={styles.actionRowSub}>Safely end your active customer session</Text>
+                  <Text style={styles.actionRowTitle}>{tText("Sign Out from IntriHub")}</Text>
+                  <Text style={styles.actionRowSub}>{tText("Safely end your active customer session")}</Text>
                 </View>
               </View>
-              <Text style={styles.actionLogoutText}>Sign Out</Text>
+              <Text style={styles.actionLogoutText}>{tText("Sign Out")}</Text>
             </TouchableOpacity>
           )}
 
@@ -359,16 +359,16 @@ export default function CustomerSupportScreen() {
                 <Trash2 size={18} color="#dc2626" />
               </View>
               <View style={{ marginLeft: 12 }}>
-                <Text style={[styles.actionRowTitle, { color: "#dc2626" }]}>Delete Account & Data</Text>
-                <Text style={styles.actionRowSub}>Request permanent removal of your account</Text>
+                <Text style={[styles.actionRowTitle, { color: "#dc2626" }]}>{tText("Delete Account & Data")}</Text>
+                <Text style={styles.actionRowSub}>{tText("Request permanent removal of your account")}</Text>
               </View>
             </View>
-            <Text style={styles.actionDeleteText}>Request</Text>
+            <Text style={styles.actionDeleteText}>{tText("Request")}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.appFooterInfo}>
-          <Text style={styles.footerVersion}>IntriHub Customer Support • Every Material. Every Space.</Text>
+          <Text style={styles.footerVersion}>{tText("IntriHub Customer Support • Every Material. Every Space.")}</Text>
         </View>
       </ScrollView>
     </View>

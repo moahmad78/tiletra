@@ -49,8 +49,10 @@ import {
 } from "../../src/api/admin";
 import { Vendor } from "../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminVendorsHubScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -142,11 +144,11 @@ export default function AdminVendorsHubScreen() {
             : `Items uploaded by "${vendor.businessName}" will now REQUIRE SUPER ADMIN APPROVAL before going live.`
         );
       } else {
-        Alert.alert("Error", res.error || "Failed to update upload mode.");
+        Alert.alert(tText("Error"), res.error || "Failed to update upload mode.");
       }
     } catch (e: any) {
       setTogglingAutoPublishId(null);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -170,7 +172,7 @@ export default function AdminVendorsHubScreen() {
   const handleSaveEdit = async () => {
     if (!editingVendorId) return;
     if (!editBusinessName.trim() || !editEmail.trim() || !editPhone.trim()) {
-      Alert.alert("Validation Error", "Store name, email, and phone are required.");
+      Alert.alert(tText("Validation Error"), tText("Store name, email, and phone are required."));
       return;
     }
 
@@ -194,22 +196,22 @@ export default function AdminVendorsHubScreen() {
       setSavingEdit(false);
       if (res.success) {
         setEditModalOpen(false);
-        Alert.alert("Vendor Updated", "Store profile details saved successfully!");
+        Alert.alert(tText("Vendor Updated"), tText("Store profile details saved successfully!"));
         refetchVendors();
         queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
         queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
       } else {
-        Alert.alert("Update Error", res.error || "Failed to update vendor.");
+        Alert.alert(tText("Update Error"), res.error || "Failed to update vendor.");
       }
     } catch (e: any) {
       setSavingEdit(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleDeleteVendor = (id: string, name: string) => {
     Alert.alert(
-      "Delete Vendor Partner",
+      tText("Delete Vendor Partner"),
       `Are you sure you want to permanently remove "${name}" from Intrihub? All linked inventory will be unlisted.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -220,15 +222,15 @@ export default function AdminVendorsHubScreen() {
             try {
               const res = await deleteAdminVendor(id);
               if (res.success) {
-                Alert.alert("Deleted", "Vendor partner has been removed.");
+                Alert.alert(tText("Deleted"), tText("Vendor partner has been removed."));
                 refetchVendors();
                 queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
                 queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
               } else {
-                Alert.alert("Error", res.error || "Failed to delete vendor.");
+                Alert.alert(tText("Error"), res.error || "Failed to delete vendor.");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Something went wrong.");
+              Alert.alert(tText("Error"), e?.message || "Something went wrong.");
             }
           },
         },
@@ -238,7 +240,7 @@ export default function AdminVendorsHubScreen() {
 
   const handleCreateVendor = async () => {
     if (!businessName.trim() || !contactEmail.trim() || !contactPhone.trim()) {
-      Alert.alert("Validation Error", "Store name, contact email, and 10-digit phone are required.");
+      Alert.alert(tText("Validation Error"), tText("Store name, contact email, and 10-digit phone are required."));
       return;
     }
 
@@ -272,20 +274,20 @@ export default function AdminVendorsHubScreen() {
         queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
 
         Alert.alert(
-          "Vendor Created 🎉",
+          tText("Vendor Created 🎉"),
           `Vendor account for ${businessName} onboarded!\n\nEmail: ${contactEmail}\nInitial Password: ${res.plainPassword || customPassword || "(auto-generated)"}`
         );
       } else {
-        Alert.alert("Creation Error", res.error || "Failed to create vendor");
+        Alert.alert(tText("Creation Error"), res.error || "Failed to create vendor");
       }
     } catch (e: any) {
       setCreating(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleApproveApplication = async (id: string, name: string) => {
-    Alert.alert("Approve Vendor Application", `Approve "${name}" and create vendor credentials?`, [
+    Alert.alert(tText("Approve Vendor Application"), `Approve "${name}" and create vendor credentials?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Approve & Onboard",
@@ -294,17 +296,17 @@ export default function AdminVendorsHubScreen() {
             const res = await approveAdminVendorApplication(id);
             if (res.success) {
               Alert.alert(
-                "Vendor Approved 🎉",
+                tText("Vendor Approved 🎉"),
                 `Application approved!\n\nGenerated Password: ${res.plainPassword || "(auto-generated)"}`
               );
               refetchApps();
               refetchVendors();
               queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
             } else {
-              Alert.alert("Error", res.error || "Failed to approve application");
+              Alert.alert(tText("Error"), res.error || "Failed to approve application");
             }
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Something went wrong.");
+            Alert.alert(tText("Error"), e?.message || "Something went wrong.");
           }
         },
       },
@@ -312,7 +314,7 @@ export default function AdminVendorsHubScreen() {
   };
 
   const handleRejectApplication = (id: string, name: string) => {
-    Alert.alert("Reject Vendor Application", `Reject "${name}"?`, [
+    Alert.alert(tText("Reject Vendor Application"), `Reject "${name}"?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Reject",
@@ -321,13 +323,13 @@ export default function AdminVendorsHubScreen() {
           try {
             const res = await rejectAdminVendorApplication(id, "Does not meet current onboarding criteria");
             if (res.success) {
-              Alert.alert("Rejected", "Application rejected.");
+              Alert.alert(tText("Rejected"), tText("Application rejected."));
               refetchApps();
             } else {
-              Alert.alert("Error", res.error || "Failed to reject");
+              Alert.alert(tText("Error"), res.error || "Failed to reject");
             }
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Something went wrong.");
+            Alert.alert(tText("Error"), e?.message || "Something went wrong.");
           }
         },
       },
@@ -384,17 +386,17 @@ export default function AdminVendorsHubScreen() {
 
       <View style={styles.metricsRow}>
         <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>Products</Text>
+          <Text style={styles.metricLabel}>{tText("Products")}</Text>
           <Text style={styles.metricVal}>{item.productsCount || 0}</Text>
         </View>
         <View style={styles.metricDivider} />
         <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>Orders</Text>
+          <Text style={styles.metricLabel}>{tText("Orders")}</Text>
           <Text style={styles.metricVal}>{item.ordersCount || 0}</Text>
         </View>
         <View style={styles.metricDivider} />
         <View style={styles.metricItem}>
-          <Text style={styles.metricLabel}>Commission</Text>
+          <Text style={styles.metricLabel}>{tText("Commission")}</Text>
           <Text style={styles.metricVal}>{item.commissionRate || 15}%</Text>
         </View>
       </View>
@@ -404,7 +406,7 @@ export default function AdminVendorsHubScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
           <Zap size={14} color={item.autoPublishEnabled ? "#16A34A" : "#D97706"} />
           <Text style={[styles.autoUploadTitle, { color: item.autoPublishEnabled ? "#166534" : "#92400E" }]}>
-            Upload Mode: {item.autoPublishEnabled ? "Direct Live (Auto-Upload)" : "Admin Approval Required"}
+            {tText("Upload Mode:")} {item.autoPublishEnabled ? tText("Direct Live (Auto-Upload)") : tText("Admin Approval Required")}
           </Text>
         </View>
         <View
@@ -422,7 +424,7 @@ export default function AdminVendorsHubScreen() {
               color: item.autoPublishEnabled ? "#15803D" : "#B45309",
             }}
           >
-            {item.autoPublishEnabled ? "⚡ LIVE" : "⏳ APPROVAL"}
+            {item.autoPublishEnabled ? tText("⚡ LIVE") : tText("⏳ APPROVAL")}
           </Text>
         </View>
       </View>
@@ -432,7 +434,7 @@ export default function AdminVendorsHubScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
           <Truck size={14} color={item.deliveryMethod === "platform" ? "#1D4ED8" : "#C2410C"} />
           <Text style={[styles.autoUploadTitle, { color: item.deliveryMethod === "platform" ? "#1E40AF" : "#9A3412" }]}>
-            Logistics: {item.deliveryMethod === "platform" ? "Platform Logistics (IntriHub Fleet)" : "Self-Delivery (Manual Transport)"}
+            {tText("Logistics:")} {item.deliveryMethod === "platform" ? tText("Platform Logistics (IntriHub Fleet)") : tText("Self-Delivery (Manual Transport)")}
           </Text>
         </View>
         <View
@@ -450,7 +452,7 @@ export default function AdminVendorsHubScreen() {
               color: item.deliveryMethod === "platform" ? "#1E40AF" : "#C2410C",
             }}
           >
-            {item.deliveryMethod === "platform" ? "⚡ AUTO FLEET" : "🚛 MANUAL"}
+            {item.deliveryMethod === "platform" ? tText("⚡ AUTO FLEET") : tText("🚛 MANUAL")}
           </Text>
         </View>
       </View>
@@ -463,7 +465,7 @@ export default function AdminVendorsHubScreen() {
           activeOpacity={0.85}
         >
           <Store size={13} color="#052A51" />
-          <Text style={styles.viewStoreBtnText}>Store & Items ({item.productsCount || 0})</Text>
+          <Text style={styles.viewStoreBtnText}>{tText("Store & Items (")}{item.productsCount || 0})</Text>
           <ChevronRight size={13} color="#052A51" />
         </TouchableOpacity>
 
@@ -473,7 +475,7 @@ export default function AdminVendorsHubScreen() {
           activeOpacity={0.85}
         >
           <Edit2 size={13} color={COLORS.accentBlue} />
-          <Text style={styles.editBtnText}>Edit</Text>
+          <Text style={styles.editBtnText}>{tText("Edit")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -492,10 +494,10 @@ export default function AdminVendorsHubScreen() {
       <View style={styles.cardHeader}>
         <View style={{ flex: 1 }}>
           <Text style={styles.businessName}>{item.businessName}</Text>
-          <Text style={styles.categoryText}>Applicant: {item.ownerName || "Unknown"}</Text>
+          <Text style={styles.categoryText}>{tText("Applicant:")} {item.ownerName || "Unknown"}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: "#FEF3C7" }]}>
-          <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>NEW REQUEST</Text>
+          <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>{tText("NEW REQUEST")}</Text>
         </View>
       </View>
 
@@ -526,7 +528,7 @@ export default function AdminVendorsHubScreen() {
       </View>
 
       {item.description ? (
-        <Text style={styles.notesText}>Note: {item.description}</Text>
+        <Text style={styles.notesText}>{tText("Note:")} {item.description}</Text>
       ) : null}
 
       <View style={styles.actionFooter}>
@@ -535,7 +537,7 @@ export default function AdminVendorsHubScreen() {
           onPress={() => handleApproveApplication(item.id, item.businessName)}
         >
           <CheckCircle2 size={14} color="#16A34A" />
-          <Text style={styles.approveBtnText}>Approve & Onboard</Text>
+          <Text style={styles.approveBtnText}>{tText("Approve & Onboard")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -543,7 +545,7 @@ export default function AdminVendorsHubScreen() {
           onPress={() => handleRejectApplication(item.id, item.businessName)}
         >
           <XCircle size={14} color="#DC2626" />
-          <Text style={styles.suspendBtnText}>Reject</Text>
+          <Text style={styles.suspendBtnText}>{tText("Reject")}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -554,10 +556,9 @@ export default function AdminVendorsHubScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 6 }}>
-          <Text style={styles.headerTitle} numberOfLines={1}>Vendors Hub</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{tText("Vendors Hub")}</Text>
           <Text style={styles.headerSubtitle} numberOfLines={1}>
-            {vendors.length} registered • {pendingAppsCount} pending inquiries
-          </Text>
+            {vendors.length} {tText("registered •")} {pendingAppsCount} {tText("pending inquiries")} </Text>
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -567,7 +568,7 @@ export default function AdminVendorsHubScreen() {
             activeOpacity={0.85}
           >
             <Plus size={15} color="#FFFFFF" />
-            <Text style={styles.addVendorBtnText}>Add Vendor</Text>
+            <Text style={styles.addVendorBtnText}>{tText("Add Vendor")}</Text>
           </TouchableOpacity>
 
           <Image
@@ -586,7 +587,7 @@ export default function AdminVendorsHubScreen() {
         >
           <Store size={15} color={activeSection === "all" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "all" && styles.segmentBtnTextActive]}>
-            All Vendors ({vendors.length})
+            {tText("All Vendors (")}{vendors.length})
           </Text>
         </TouchableOpacity>
 
@@ -596,7 +597,7 @@ export default function AdminVendorsHubScreen() {
         >
           <Clock size={15} color={activeSection === "applications" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "applications" && styles.segmentBtnTextActive]}>
-            Applications ({pendingAppsCount})
+            {tText("Applications (")}{pendingAppsCount})
           </Text>
         </TouchableOpacity>
       </View>
@@ -607,7 +608,7 @@ export default function AdminVendorsHubScreen() {
             <Search size={18} color={COLORS.textTertiary} />
             <TextInput
               style={styles.searchInput}
-              placeholder="Search vendor name, email or phone..."
+              placeholder={tText("Search vendor name, email or phone...")}
               placeholderTextColor={COLORS.textTertiary}
               value={search}
               onChangeText={setSearch}
@@ -659,10 +660,9 @@ export default function AdminVendorsHubScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <CheckCircle2 size={44} color="#16A34A" />
-              <Text style={styles.emptyTitle}>No New Inquiries</Text>
+              <Text style={styles.emptyTitle}>{tText("No New Inquiries")}</Text>
               <Text style={styles.emptySubtitle}>
-                All incoming vendor partner applications have been reviewed and processed.
-              </Text>
+                {tText("All incoming vendor partner applications have been reviewed and processed.")} </Text>
             </View>
           }
         />
@@ -677,7 +677,7 @@ export default function AdminVendorsHubScreen() {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Edit Vendor Profile</Text>
+            <Text style={styles.modalTitle}>{tText("Edit Vendor Profile")}</Text>
             <TouchableOpacity onPress={() => setEditModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
@@ -685,21 +685,21 @@ export default function AdminVendorsHubScreen() {
 
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Store / Business Name *</Text>
+              <Text style={styles.inputLabel}>{tText("Store / Business Name *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editBusinessName}
                 onChangeText={setEditBusinessName}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Owner / Authorized Contact</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Owner / Authorized Contact")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editOwnerName}
                 onChangeText={setEditOwnerName}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Email *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Email *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editEmail}
@@ -707,7 +707,7 @@ export default function AdminVendorsHubScreen() {
                 keyboardType="email-address"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Phone *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Phone *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editPhone}
@@ -716,14 +716,14 @@ export default function AdminVendorsHubScreen() {
                 maxLength={10}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Category</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Category")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editCategory}
                 onChangeText={setEditCategory}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Warehouse Address</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Warehouse Address")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 60, textAlignVertical: "top", paddingTop: 8 }]}
                 multiline
@@ -738,7 +738,7 @@ export default function AdminVendorsHubScreen() {
                 onChangeText={setEditGst}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Commission Rate (%)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Commission Rate (%)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={editCommission}
@@ -746,7 +746,7 @@ export default function AdminVendorsHubScreen() {
                 keyboardType="decimal-pad"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Store Status</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Store Status")}</Text>
               <View style={styles.statusOptionsRow}>
                 {["approved", "pending", "suspended"].map((st) => (
                   <TouchableOpacity
@@ -761,23 +761,21 @@ export default function AdminVendorsHubScreen() {
                 ))}
               </View>
 
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Logistics & Fulfillment Method</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Logistics & Fulfillment Method")}</Text>
               <View style={styles.statusOptionsRow}>
                 <TouchableOpacity
                   style={[styles.statusOptionChip, editDeliveryMethod === "self" && { backgroundColor: "#FFF7ED", borderColor: "#F97316" }]}
                   onPress={() => setEditDeliveryMethod("self")}
                 >
                   <Text style={[styles.statusOptionText, editDeliveryMethod === "self" && { color: "#C2410C", fontWeight: "800" }]}>
-                    🚛 SELF-DELIVERY (MANUAL)
-                  </Text>
+                    {tText("🚛 SELF-DELIVERY (MANUAL)")} </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.statusOptionChip, editDeliveryMethod === "platform" && { backgroundColor: "#EFF6FF", borderColor: "#3B82F6" }]}
                   onPress={() => setEditDeliveryMethod("platform")}
                 >
                   <Text style={[styles.statusOptionText, editDeliveryMethod === "platform" && { color: "#1D4ED8", fontWeight: "800" }]}>
-                    ⚡ PLATFORM LOGISTICS (AUTO)
-                  </Text>
+                    {tText("⚡ PLATFORM LOGISTICS (AUTO)")} </Text>
                 </TouchableOpacity>
               </View>
 
@@ -789,7 +787,7 @@ export default function AdminVendorsHubScreen() {
                 <View style={[styles.checkbox, editVerified && styles.checkboxActive]}>
                   {editVerified && <CheckCircle2 size={14} color="#FFFFFF" />}
                 </View>
-                <Text style={styles.verifyCheckboxLabel}>Mark Vendor KYC as Verified</Text>
+                <Text style={styles.verifyCheckboxLabel}>{tText("Mark Vendor KYC as Verified")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -802,11 +800,9 @@ export default function AdminVendorsHubScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.verifyCheckboxLabel, { fontWeight: "800", color: editAutoPublish ? "#166534" : "#1E293B" }]}>
-                    ⚡ Auto-Upload Mode (Direct Live)
-                  </Text>
+                    {tText("⚡ Auto-Upload Mode (Direct Live)")} </Text>
                   <Text style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
-                    If ON, items added by this vendor become live instantly without Super Admin review.
-                  </Text>
+                    {tText("If ON, items added by this vendor become live instantly without Super Admin review.")} </Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -821,7 +817,7 @@ export default function AdminVendorsHubScreen() {
               ) : (
                 <>
                   <CheckCircle2 size={18} color="#FFFFFF" />
-                  <Text style={styles.submitCreateBtnText}>Save Vendor Changes</Text>
+                  <Text style={styles.submitCreateBtnText}>{tText("Save Vendor Changes")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -838,7 +834,7 @@ export default function AdminVendorsHubScreen() {
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Manual Vendor Onboarding</Text>
+            <Text style={styles.modalTitle}>{tText("Manual Vendor Onboarding")}</Text>
             <TouchableOpacity onPress={() => setCreateModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
@@ -846,25 +842,25 @@ export default function AdminVendorsHubScreen() {
 
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Store / Business Name *</Text>
+              <Text style={styles.inputLabel}>{tText("Store / Business Name *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={businessName}
                 onChangeText={setBusinessName}
-                placeholder="e.g. Royal Ceramics & Tiles"
+                placeholder={tText("e.g. Royal Ceramics & Tiles")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Owner / Contact Name</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Owner / Contact Name")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={ownerName}
                 onChangeText={setOwnerName}
-                placeholder="Owner full name"
+                placeholder={tText("Owner full name")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Email *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Email *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={contactEmail}
@@ -874,7 +870,7 @@ export default function AdminVendorsHubScreen() {
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Phone (10 Digits) *</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Phone (10 Digits) *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={contactPhone}
@@ -885,35 +881,35 @@ export default function AdminVendorsHubScreen() {
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Category</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Category")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={category}
                 onChangeText={setCategory}
-                placeholder="e.g. Tiles & Stone, Electrical, Sanitaryware"
+                placeholder={tText("e.g. Tiles & Stone, Electrical, Sanitaryware")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Warehouse Address</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Warehouse Address")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 60, textAlignVertical: "top", paddingTop: 8 }]}
                 multiline
                 value={businessAddress}
                 onChangeText={setBusinessAddress}
-                placeholder="Pickup warehouse address, Bengaluru..."
+                placeholder={tText("Pickup warehouse address, Bengaluru...")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>GSTIN (Optional)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("GSTIN (Optional)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={gstNumber}
                 onChangeText={setGstNumber}
-                placeholder="29AABCT1234F1Z8"
+                placeholder={tText("29AABCT1234F1Z8")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Platform Commission Rate (%)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Platform Commission Rate (%)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={commissionRate}
@@ -923,12 +919,12 @@ export default function AdminVendorsHubScreen() {
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Custom Initial Password (Optional)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Custom Initial Password (Optional)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={customPassword}
                 onChangeText={setCustomPassword}
-                placeholder="Leave blank for secure auto-generation"
+                placeholder={tText("Leave blank for secure auto-generation")}
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -943,7 +939,7 @@ export default function AdminVendorsHubScreen() {
               ) : (
                 <>
                   <Store size={18} color="#FFFFFF" />
-                  <Text style={styles.submitCreateBtnText}>Create & Onboard Vendor</Text>
+                  <Text style={styles.submitCreateBtnText}>{tText("Create & Onboard Vendor")}</Text>
                 </>
               )}
             </TouchableOpacity>

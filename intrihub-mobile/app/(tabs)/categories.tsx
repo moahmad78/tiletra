@@ -38,7 +38,7 @@ import { useTranslation } from "../../src/store/i18nStore";
 export default function CategoriesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const params = useLocalSearchParams<{ focus?: string; autoFocus?: string; q?: string }>();
 
   const topPadding = Math.max(
@@ -274,7 +274,7 @@ export default function CategoriesScreen() {
             {/* Matching Categories Single Horizontal Row (Takes minimal vertical space) */}
             {matchingCategories.length > 0 && (
               <View style={styles.matchingCatSection}>
-                <Text style={styles.suggestionSectionLabel}>Categories</Text>
+                <Text style={styles.suggestionSectionLabel}>{tText("Categories")}</Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -310,7 +310,7 @@ export default function CategoriesScreen() {
               {mergedSuggestions.length > 0 ? (
                 <>
                   <View style={styles.suggestionSectionHeaderRow}>
-                    <Text style={styles.suggestionSectionLabel}>Matching Products</Text>
+                    <Text style={styles.suggestionSectionLabel}>{tText("Matching Products")}</Text>
                     {suggestionsFetching && (
                       <ActivityIndicator size="small" color={COLORS.primary} style={{ marginLeft: 6 }} />
                     )}
@@ -363,7 +363,7 @@ export default function CategoriesScreen() {
                     activeOpacity={0.8}
                   >
                     <Text style={styles.seeAllText}>
-                      See all results for "{searchQuery}"
+                      {tText("See all results for \"")}{searchQuery}"
                     </Text>
                     <ChevronRight size={14} color={COLORS.primary} />
                   </TouchableOpacity>
@@ -371,21 +371,20 @@ export default function CategoriesScreen() {
               ) : suggestionsFetching ? (
                 <View style={styles.suggestionsLoading}>
                   <ActivityIndicator size="small" color={COLORS.primary} />
-                  <Text style={styles.suggestionsLoadingText}>Searching catalog...</Text>
+                  <Text style={styles.suggestionsLoadingText}>{tText("Searching catalog...")}</Text>
                 </View>
               ) : (
                 <View style={styles.noSuggestionsBox}>
                   <Text style={styles.noSuggestionsText}>
-                    No direct matches for "{searchQuery}"
+                    {tText("No direct matches for \"")}{searchQuery}"
                   </Text>
                   <Text style={styles.noSuggestionsSub}>
-                    Press search or tap below to explore related materials
-                  </Text>
+                    {tText("Press search or tap below to explore related materials")} </Text>
                   <TouchableOpacity
                     style={styles.exploreFallbackBtn}
                     onPress={handleSeeAllResults}
                   >
-                    <Text style={styles.exploreFallbackText}>View Catalog Items</Text>
+                    <Text style={styles.exploreFallbackText}>{tText("View Catalog Items")}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -497,13 +496,12 @@ export default function CategoriesScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>No matching products</Text>
+              <Text style={styles.emptyTitle}>{tText("No matching products")}</Text>
               <Text style={styles.emptySub}>
-                Try adjusting your search query or removing the category filter
-              </Text>
+                {tText("Try adjusting your search query or removing the category filter")} </Text>
               {selectedCategory && (
                 <TouchableOpacity style={styles.resetBtn} onPress={handleClearCategory}>
-                  <Text style={styles.resetBtnText}>Clear Category Filter</Text>
+                  <Text style={styles.resetBtnText}>{tText("Clear Category Filter")}</Text>
                 </TouchableOpacity>
               )}
             </View>

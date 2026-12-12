@@ -24,6 +24,7 @@ import {
 } from "lucide-react-native";
 import { createReview, uploadReviewMedia, checkReviewEligibility } from "../api/reviews";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
+import { useTranslation } from "../store/i18nStore";
 
 interface WriteReviewModalProps {
   visible: boolean;
@@ -42,6 +43,7 @@ export function WriteReviewModal({
   onClose,
   onSuccess,
 }: WriteReviewModalProps) {
+  const { tText } = useTranslation();
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -51,7 +53,7 @@ export function WriteReviewModal({
 
   const handlePickMedia = async () => {
     if (mediaFiles.length >= 5) {
-      Alert.alert("Limit Reached", "You can upload a maximum of 5 photos or videos.");
+      Alert.alert(tText("Limit Reached"), tText("You can upload a maximum of 5 photos or videos."));
       return;
     }
 
@@ -59,7 +61,7 @@ export function WriteReviewModal({
       if (Platform.OS === "ios") {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-          Alert.alert("Permission Required", "Camera roll permission is needed to upload photos/videos.");
+          Alert.alert(tText("Permission Required"), tText("Camera roll permission is needed to upload photos/videos."));
           return;
         }
       }
@@ -90,20 +92,20 @@ export function WriteReviewModal({
       }
     } catch (err: any) {
       console.warn("Media picker error:", err);
-      Alert.alert("Error", "Could not pick photos/videos.");
+      Alert.alert(tText("Error"), tText("Could not pick photos/videos."));
     }
   };
 
   const handleTakePhoto = async () => {
     if (mediaFiles.length >= 5) {
-      Alert.alert("Limit Reached", "You can upload a maximum of 5 photos or videos.");
+      Alert.alert(tText("Limit Reached"), tText("You can upload a maximum of 5 photos or videos."));
       return;
     }
 
     try {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert("Permission Required", "Camera permission is needed to take photos.");
+        Alert.alert(tText("Permission Required"), tText("Camera permission is needed to take photos."));
         return;
       }
 
@@ -137,7 +139,7 @@ export function WriteReviewModal({
 
   const handleSubmit = async () => {
     if (!body.trim()) {
-      Alert.alert("Required", "Please write a few words about the product.");
+      Alert.alert(tText("Required"), tText("Please write a few words about the product."));
       return;
     }
 
@@ -150,7 +152,7 @@ export function WriteReviewModal({
       if (!targetOrderId) {
         const elig = await checkReviewEligibility(productId);
         if (!elig.success || !elig.eligible || elig.eligibleOrders.length === 0) {
-          Alert.alert("Not Eligible", "Reviews can only be submitted for delivered orders you have received.");
+          Alert.alert(tText("Not Eligible"), tText("Reviews can only be submitted for delivered orders you have received."));
           setSubmitting(false);
           return;
         }
@@ -167,7 +169,7 @@ export function WriteReviewModal({
       });
 
       if (!res.success || !res.review) {
-        Alert.alert("Submission Failed", res.error || "Could not publish review.");
+        Alert.alert(tText("Submission Failed"), res.error || "Could not publish review.");
         setSubmitting(false);
         return;
       }
@@ -179,12 +181,12 @@ export function WriteReviewModal({
         await uploadReviewMedia(reviewId, mediaFiles);
       }
 
-      Alert.alert("Review Published!", "Thank you! Your verified review has been published.");
+      Alert.alert(tText("Review Published!"), tText("Thank you! Your verified review has been published."));
       onSuccess?.();
       onClose();
     } catch (err: any) {
       console.error("Create review error:", err);
-      Alert.alert("Error", err?.response?.data?.error || err?.message || "Failed to submit review.");
+      Alert.alert(tText("Error"), err?.response?.data?.error || err?.message || "Failed to submit review.");
     } finally {
       setSubmitting(false);
       setStatusText("");
@@ -202,7 +204,7 @@ export function WriteReviewModal({
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Write a Review</Text>
+            <Text style={styles.headerTitle}>{tText("Write a Review")}</Text>
             <Text style={styles.productName} numberOfLines={1}>
               {productName}
             </Text>
@@ -215,7 +217,7 @@ export function WriteReviewModal({
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
           {/* Star Rating Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>OVERALL RATING *</Text>
+            <Text style={styles.sectionLabel}>{tText("OVERALL RATING *")}</Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity
@@ -234,7 +236,7 @@ export function WriteReviewModal({
             </View>
             <Text style={styles.ratingDescriptor}>
               {rating === 5
-                ? "5 / 5 — Excellent"
+                ? tText("5 / 5 — Excellent")
                 : rating === 4
                 ? "4 / 5 — Very Good"
                 : rating === 3
@@ -247,10 +249,10 @@ export function WriteReviewModal({
 
           {/* Title Input */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>REVIEW TITLE (OPTIONAL)</Text>
+            <Text style={styles.sectionLabel}>{tText("REVIEW TITLE (OPTIONAL)")}</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="e.g. Excellent tile finish & quick delivery!"
+              placeholder={tText("e.g. Excellent tile finish & quick delivery!")}
               placeholderTextColor={COLORS.textMuted}
               value={title}
               onChangeText={setTitle}
@@ -259,10 +261,10 @@ export function WriteReviewModal({
 
           {/* Body Input */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>YOUR REVIEW *</Text>
+            <Text style={styles.sectionLabel}>{tText("YOUR REVIEW *")}</Text>
             <TextInput
               style={[styles.textInput, styles.textArea]}
-              placeholder="Share details about material quality, finish, transit safety, and installation results..."
+              placeholder={tText("Share details about material quality, finish, transit safety, and installation results...")}
               placeholderTextColor={COLORS.textMuted}
               multiline
               numberOfLines={4}
@@ -274,7 +276,7 @@ export function WriteReviewModal({
           {/* Media Attachments */}
           <View style={styles.section}>
             <View style={styles.mediaLabelRow}>
-              <Text style={styles.sectionLabel}>ADD PHOTOS & VIDEOS (MAX 5)</Text>
+              <Text style={styles.sectionLabel}>{tText("ADD PHOTOS & VIDEOS (MAX 5)")}</Text>
               <Text style={styles.mediaCountText}>{mediaFiles.length} / 5</Text>
             </View>
 
@@ -284,7 +286,7 @@ export function WriteReviewModal({
                   {m.isVideo ? (
                     <View style={styles.videoPlaceholder}>
                       <Film size={22} color="#F26522" />
-                      <Text style={styles.videoLabel}>Video</Text>
+                      <Text style={styles.videoLabel}>{tText("Video")}</Text>
                     </View>
                   ) : (
                     <Image source={{ uri: m.uri }} style={styles.mediaThumb} contentFit="cover" />
@@ -306,7 +308,7 @@ export function WriteReviewModal({
                     activeOpacity={0.8}
                   >
                     <Upload size={18} color={COLORS.primary} />
-                    <Text style={styles.addMediaBtnText}>Gallery</Text>
+                    <Text style={styles.addMediaBtnText}>{tText("Gallery")}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -315,7 +317,7 @@ export function WriteReviewModal({
                     activeOpacity={0.8}
                   >
                     <Camera size={18} color={COLORS.primary} />
-                    <Text style={styles.addMediaBtnText}>Camera</Text>
+                    <Text style={styles.addMediaBtnText}>{tText("Camera")}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -326,8 +328,7 @@ export function WriteReviewModal({
           <View style={styles.verifiedBanner}>
             <ShieldCheck size={18} color="#059669" />
             <Text style={styles.verifiedBannerText}>
-              Verified Purchase: This review is verified through your delivered order.
-            </Text>
+              {tText("Verified Purchase: This review is verified through your delivered order.")} </Text>
           </View>
 
           {/* Submit Button */}
@@ -343,7 +344,7 @@ export function WriteReviewModal({
                 <Text style={styles.submitBtnText}>{statusText || "Publishing..."}</Text>
               </View>
             ) : (
-              <Text style={styles.submitBtnText}>Submit & Publish Review</Text>
+              <Text style={styles.submitBtnText}>{tText("Submit & Publish Review")}</Text>
             )}
           </TouchableOpacity>
         </ScrollView>

@@ -48,7 +48,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated, setUser, logout } = useAuthStore();
-  const { t, language, languages } = useTranslation();
+  const { t, language, languages , tText} = useTranslation();
 
   const topPadding = Math.max(
     insets.top + (Platform.OS === "android" ? 6 : 8),
@@ -99,7 +99,7 @@ export default function ProfileScreen() {
       if (Platform.OS === "ios") {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-          Alert.alert("Permission Required", "Gallery permission is required to select a profile picture.");
+          Alert.alert(tText("Permission Required"), tText("Gallery permission is required to select a profile picture."));
           return;
         }
       }
@@ -124,25 +124,25 @@ export default function ProfileScreen() {
         if (res.success && res.url) {
           setEditAvatar(res.url);
         } else {
-          Alert.alert("Upload Error", res.error || "Failed to upload photo.");
+          Alert.alert(tText("Upload Error"), res.error || "Failed to upload photo.");
         }
       }
     } catch (e: any) {
       setUploadingAvatar(false);
-      Alert.alert("Error", e?.message || "Could not pick image");
+      Alert.alert(tText("Error"), e?.message || "Could not pick image");
     }
   };
 
   const handleSaveProfile = async () => {
     if (!editName.trim()) {
-      Alert.alert("Name Required", "Please enter your name.");
+      Alert.alert(tText("Name Required"), tText("Please enter your name."));
       return;
     }
 
     if (editPhone.trim()) {
       const digits = editPhone.trim().replace(/\D/g, "");
       if (digits.length !== 10) {
-        Alert.alert("Invalid Phone", "Please enter a valid 10-digit mobile number.");
+        Alert.alert(tText("Invalid Phone"), tText("Please enter a valid 10-digit mobile number."));
         return;
       }
     }
@@ -159,9 +159,9 @@ export default function ProfileScreen() {
       if (res.success && res.user) {
         setUser(res.user);
         setEditProfileModalVisible(false);
-        Alert.alert("Profile Updated", "Your profile details have been saved successfully.");
+        Alert.alert(tText("Profile Updated"), tText("Your profile details have been saved successfully."));
       } else {
-        Alert.alert("Update Failed", res.error || "Could not update profile details.");
+        Alert.alert(tText("Update Failed"), res.error || "Could not update profile details.");
       }
     } catch (err: any) {
       const errorMsg =
@@ -169,7 +169,7 @@ export default function ProfileScreen() {
         err?.response?.data?.message ||
         err?.message ||
         "Failed to update profile.";
-      Alert.alert("Update Failed", errorMsg);
+      Alert.alert(tText("Update Failed"), errorMsg);
     } finally {
       setSavingProfile(false);
     }
@@ -257,7 +257,7 @@ export default function ProfileScreen() {
               <View style={{ marginLeft: 12 }}>
                 <Text style={styles.menuLabel}>{t("nav.language") || "Language"}</Text>
                 <Text style={styles.supportSubText}>
-                  {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : "English"}
+                  {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : tText("English")}
                 </Text>
               </View>
             </View>
@@ -320,8 +320,8 @@ export default function ProfileScreen() {
                 <Headphones size={18} color="#2E6FBD" />
               </View>
               <View style={{ marginLeft: 12, flexShrink: 1 }}>
-                <Text style={[styles.menuLabel, { marginLeft: 0 }]}>Help & Support</Text>
-                <Text style={styles.supportSubText}>Helpline, WhatsApp chat, FAQs & tickets</Text>
+                <Text style={[styles.menuLabel, { marginLeft: 0 }]}>{tText("Help & Support")}</Text>
+                <Text style={styles.supportSubText}>{tText("Helpline, WhatsApp chat, FAQs & tickets")}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={COLORS.textMuted} />
@@ -336,7 +336,7 @@ export default function ProfileScreen() {
               <Star size={20} color="#F59E0B" fill="#F59E0B" />
               <View style={{ marginLeft: 12 }}>
                 <Text style={styles.menuLabel}>{t("common.rating") || "Rate Us on Google Play"}</Text>
-                <Text style={styles.supportSubText}>Share your 5-star rating & feedback</Text>
+                <Text style={styles.supportSubText}>{tText("Share your 5-star rating & feedback")}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={COLORS.textMuted} />
@@ -352,9 +352,9 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.appInfo}>
-          <Text style={styles.taglineText}>Every Material. Every Space.</Text>
-          <Text style={styles.versionText}>IntriHub Mobile v1.1.2 (Android)</Text>
-          <Text style={styles.copyrightText}>© 2026 IntriHub Pvt Ltd. All Rights Reserved.</Text>
+          <Text style={styles.taglineText}>{tText("Every Material. Every Space.")}</Text>
+          <Text style={styles.versionText}>{tText("IntriHub Mobile v1.1.2 (Android)")}</Text>
+          <Text style={styles.copyrightText}>{tText("© 2026 IntriHub Pvt Ltd. All Rights Reserved.")}</Text>
         </View>
       </ScrollView>
 
@@ -363,7 +363,7 @@ export default function ProfileScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Edit Profile</Text>
+              <Text style={styles.modalTitle}>{tText("Edit Profile")}</Text>
               <TouchableOpacity
                 onPress={() => setEditProfileModalVisible(false)}
                 style={styles.modalCloseBtn}
@@ -398,15 +398,15 @@ export default function ProfileScreen() {
                     )}
                   </View>
                 </TouchableOpacity>
-                <Text style={styles.avatarPickerHint}>Tap to change photo</Text>
+                <Text style={styles.avatarPickerHint}>{tText("Tap to change photo")}</Text>
               </View>
 
               {/* Name Field */}
               <View style={styles.modalInputGroup}>
-                <Text style={styles.modalInputLabel}>Full Name</Text>
+                <Text style={styles.modalInputLabel}>{tText("Full Name")}</Text>
                 <TextInput
                   style={styles.modalTextInput}
-                  placeholder="Enter your full name"
+                  placeholder={tText("Enter your full name")}
                   placeholderTextColor={COLORS.textMuted}
                   value={editName}
                   onChangeText={setEditName}
@@ -415,10 +415,10 @@ export default function ProfileScreen() {
 
               {/* Email Field */}
               <View style={styles.modalInputGroup}>
-                <Text style={styles.modalInputLabel}>Email Address</Text>
+                <Text style={styles.modalInputLabel}>{tText("Email Address")}</Text>
                 <TextInput
                   style={styles.modalTextInput}
-                  placeholder="Enter your email address"
+                  placeholder={tText("Enter your email address")}
                   placeholderTextColor={COLORS.textMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -429,10 +429,10 @@ export default function ProfileScreen() {
 
               {/* Phone Field (Editable) */}
               <View style={styles.modalInputGroup}>
-                <Text style={styles.modalInputLabel}>Phone Number (+91)</Text>
+                <Text style={styles.modalInputLabel}>{tText("Phone Number (+91)")}</Text>
                 <TextInput
                   style={styles.modalTextInput}
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder={tText("Enter 10-digit mobile number")}
                   placeholderTextColor={COLORS.textMuted}
                   keyboardType="phone-pad"
                   maxLength={10}
@@ -453,7 +453,7 @@ export default function ProfileScreen() {
                 ) : (
                   <>
                     <Check size={18} color={COLORS.textWhite} />
-                    <Text style={styles.modalSaveBtnText}>Save Profile Changes</Text>
+                    <Text style={styles.modalSaveBtnText}>{tText("Save Profile Changes")}</Text>
                   </>
                 )}
               </TouchableOpacity>

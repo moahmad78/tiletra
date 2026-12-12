@@ -79,6 +79,17 @@ function getNestedValue(obj: any, path: string): string | undefined {
   return typeof current === "string" ? current : undefined;
 }
 
+function translatePhrase(lang: SupportedLanguage, text: string): string {
+  if (!text || lang === "en") return text;
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+  const translated = translations[lang]?.phrases?.[trimmed];
+  if (!translated || typeof translated !== "string") return text;
+  const leading = text.slice(0, text.length - text.trimStart().length);
+  const trailing = text.slice(text.trimEnd().length);
+  return `${leading}${translated}${trailing}`;
+}
+
 interface I18nState {
   language: SupportedLanguage;
   isReady: boolean;
@@ -86,6 +97,7 @@ interface I18nState {
   initLanguage: () => Promise<void>;
   setLanguage: (lang: SupportedLanguage, syncBackend?: boolean) => Promise<void>;
   t: (key: string, params?: Record<string, string | number>) => string;
+  tText: (text: string) => string;
 }
 
 const STORAGE_KEY = "intrihub_business_language";
@@ -155,6 +167,11 @@ export const useI18nStore = create<I18nState>((set, get) => ({
 
     return text;
   },
+
+  tText: (text: string): string => {
+    const currentLang = get().language || "en";
+    return translatePhrase(currentLang, text);
+  },
 }));
 
 export function useTranslation() {
@@ -179,8 +196,11 @@ export function useTranslation() {
     return text;
   };
 
+  const tText = (text: string): string => translatePhrase(language, text);
+
   return {
     t,
+    tText,
     language,
     setLanguage,
     languages: SUPPORTED_LANGUAGES,

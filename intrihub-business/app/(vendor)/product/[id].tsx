@@ -62,6 +62,7 @@ import {
 import ColorPalettePickerModal from "../../../src/components/ColorPalettePickerModal";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../src/constants/theme";
 import { getImageUrl } from "../../../src/api/client";
+import { useTranslation } from "../../../src/store/i18nStore";
 
 interface VariantItem {
   id?: string;
@@ -87,6 +88,7 @@ interface SpecItem {
 const GST_SLABS = ["0", "5", "12", "18", "28"];
 
 export default function EditProductScreen() {
+  const { tText } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -288,7 +290,7 @@ export default function EditProductScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-product-detail", id] });
       Alert.alert(
-        "Product Updated",
+        tText("Product Updated"),
         isAutoPublish
           ? "Changes are live on Intrihub storefront!"
           : "Changes saved and queued for Super Admin re-approval.",
@@ -296,7 +298,7 @@ export default function EditProductScreen() {
       );
     },
     onError: (err: any) => {
-      Alert.alert("Update Failed", err?.message || "Failed to update product");
+      Alert.alert(tText("Update Failed"), err?.message || "Failed to update product");
     },
   });
 
@@ -305,12 +307,12 @@ export default function EditProductScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vendor-products"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
-      Alert.alert("Deleted", "Product has been removed from catalog.", [
+      Alert.alert(tText("Deleted"), tText("Product has been removed from catalog."), [
         { text: "OK", onPress: () => router.back() },
       ]);
     },
     onError: (err: any) => {
-      Alert.alert("Error", err?.message || "Failed to delete product");
+      Alert.alert(tText("Error"), err?.message || "Failed to delete product");
     },
   });
 
@@ -320,7 +322,7 @@ export default function EditProductScreen() {
       if (Platform.OS !== "web") {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-          Alert.alert("Permission Required", "Gallery access is required to upload product images.");
+          Alert.alert(tText("Permission Required"), tText("Gallery access is required to upload product images."));
           return;
         }
       }
@@ -344,12 +346,12 @@ export default function EditProductScreen() {
         if (uploadRes.success && uploadRes.url) {
           setImages((prev) => [...prev, uploadRes.url!]);
         } else {
-          Alert.alert("Upload Error", uploadRes.error || "Failed to upload image");
+          Alert.alert(tText("Upload Error"), uploadRes.error || "Failed to upload image");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Something went wrong during image selection");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong during image selection");
     }
   };
 
@@ -375,12 +377,12 @@ export default function EditProductScreen() {
           handleUpdateVariant(variantIdx, "image", uploadRes.url);
           setImages((prev) => Array.from(new Set([...prev, uploadRes.url!])));
         } else {
-          Alert.alert("Upload Error", uploadRes.error || "Failed to upload image");
+          Alert.alert(tText("Upload Error"), uploadRes.error || "Failed to upload image");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Failed to pick variant image");
+      Alert.alert(tText("Error"), e?.message || "Failed to pick variant image");
     }
   };
 
@@ -388,7 +390,7 @@ export default function EditProductScreen() {
     const url = primaryImageUrlInput.trim();
     if (!url) return;
     if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("/")) {
-      Alert.alert("Invalid URL", "Please enter a valid image web URL.");
+      Alert.alert(tText("Invalid URL"), tText("Please enter a valid image web URL."));
       return;
     }
     if (!images.includes(url)) {
@@ -451,7 +453,7 @@ export default function EditProductScreen() {
 
   const handleRemoveVariant = (index: number) => {
     if (variants.length <= 1) {
-      Alert.alert("Notice", "At least one variant must remain.");
+      Alert.alert(tText("Notice"), tText("At least one variant must remain."));
       return;
     }
     setVariants((prev) => prev.filter((_, i) => i !== index));
@@ -506,13 +508,13 @@ export default function EditProductScreen() {
 
   const handleSave = () => {
     if (!name.trim()) {
-      Alert.alert("Validation Error", "Product title cannot be empty.");
+      Alert.alert(tText("Validation Error"), tText("Product title cannot be empty."));
       return;
     }
 
     const parsedWeight = parseFloat(weightKg);
     if (isNaN(parsedWeight) || parsedWeight <= 0) {
-      Alert.alert("Validation Error", "Please enter an approximate weight in kg (required for logistics vehicle dispatch).");
+      Alert.alert(tText("Validation Error"), tText("Please enter an approximate weight in kg (required for logistics vehicle dispatch)."));
       return;
     }
 
@@ -592,7 +594,7 @@ export default function EditProductScreen() {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={COLORS.accentOrange} />
-        <Text style={styles.loadingText}>Loading product details...</Text>
+        <Text style={styles.loadingText}>{tText("Loading product details...")}</Text>
       </View>
     );
   }
@@ -608,8 +610,8 @@ export default function EditProductScreen() {
           <ArrowLeft size={20} color="#fff" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Edit Product Listing</Text>
-          <Text style={styles.headerSubtitle}>Complete CPO-grade specifications</Text>
+          <Text style={styles.headerTitle}>{tText("Edit Product Listing")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("Complete CPO-grade specifications")}</Text>
         </View>
         <View style={[styles.statusBadge, status === "active" ? styles.badgeActive : styles.badgePaused]}>
           <Text style={styles.statusBadgeText}>{status.toUpperCase()}</Text>
@@ -622,7 +624,7 @@ export default function EditProductScreen() {
           <View style={styles.rejectionBanner}>
             <AlertTriangle size={18} color="#DC2626" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.rejectionTitle}>Listing Approval Rejected by Super Admin</Text>
+              <Text style={styles.rejectionTitle}>{tText("Listing Approval Rejected by Super Admin")}</Text>
               <Text style={styles.rejectionReason}>
                 {product?.rejectionReason || "Please update pricing/details and resubmit."}
               </Text>
@@ -632,20 +634,18 @@ export default function EditProductScreen() {
           <View style={styles.pendingBanner}>
             <Info size={18} color="#D97706" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.pendingTitle}>Queued for Super Admin Approval</Text>
+              <Text style={styles.pendingTitle}>{tText("Queued for Super Admin Approval")}</Text>
               <Text style={styles.pendingSubtitle}>
-                Updates will be reviewed before going live on the storefront.
-              </Text>
+                {tText("Updates will be reviewed before going live on the storefront.")} </Text>
             </View>
           </View>
         ) : (
           <View style={styles.liveBanner}>
             <CheckCircle2 size={18} color="#16A34A" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.liveTitle}>Live on Storefront</Text>
+              <Text style={styles.liveTitle}>{tText("Live on Storefront")}</Text>
               <Text style={styles.liveSubtitle}>
-                Customers can view and place orders for this catalog item.
-              </Text>
+                {tText("Customers can view and place orders for this catalog item.")} </Text>
             </View>
           </View>
         )}
@@ -654,11 +654,10 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Camera size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Product Photos ({images.length})</Text>
+            <Text style={styles.cardTitle}>{tText("Product Photos (")}{images.length})</Text>
           </View>
           <Text style={styles.cardSubtitle}>
-            The first photo is the storefront cover. Tap any photo to set it as primary.
-          </Text>
+            {tText("The first photo is the storefront cover. Tap any photo to set it as primary.")} </Text>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageScroll}>
             {images.map((img, idx) => (
@@ -667,14 +666,14 @@ export default function EditProductScreen() {
                 {idx === 0 ? (
                   <View style={styles.coverBadge}>
                     <Star size={10} color="#fff" fill="#fff" />
-                    <Text style={styles.coverBadgeText}>Cover</Text>
+                    <Text style={styles.coverBadgeText}>{tText("Cover")}</Text>
                   </View>
                 ) : (
                   <TouchableOpacity
                     style={styles.setCoverBtn}
                     onPress={() => handleSetPrimaryImage(idx)}
                   >
-                    <Text style={styles.setCoverText}>Set Cover</Text>
+                    <Text style={styles.setCoverText}>{tText("Set Cover")}</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
@@ -696,7 +695,7 @@ export default function EditProductScreen() {
               ) : (
                 <>
                   <Upload size={22} color={COLORS.accentOrange} />
-                  <Text style={styles.addImageBtnText}>Upload Photo</Text>
+                  <Text style={styles.addImageBtnText}>{tText("Upload Photo")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -708,12 +707,12 @@ export default function EditProductScreen() {
               style={styles.urlInput}
               value={primaryImageUrlInput}
               onChangeText={setPrimaryImageUrlInput}
-              placeholder="Or paste external image URL..."
+              placeholder={tText("Or paste external image URL...")}
               placeholderTextColor="#94A3B8"
             />
             <TouchableOpacity style={styles.urlAddBtn} onPress={handleAddImageUrl}>
               <Plus size={16} color="#fff" />
-              <Text style={styles.urlAddBtnText}>Add</Text>
+              <Text style={styles.urlAddBtnText}>{tText("Add")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -722,31 +721,31 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Tag size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Basic Information</Text>
+            <Text style={styles.cardTitle}>{tText("Basic Information")}</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Product Title *</Text>
+          <Text style={styles.inputLabel}>{tText("Product Title *")}</Text>
           <TextInput
             style={styles.inputBox}
             value={name}
             onChangeText={setName}
-            placeholder="e.g. Royal Statuario Glazed Vitrified Tile"
+            placeholder={tText("e.g. Royal Statuario Glazed Vitrified Tile")}
             placeholderTextColor="#94A3B8"
           />
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Brand</Text>
+              <Text style={styles.inputLabel}>{tText("Brand")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={brand}
                 onChangeText={setBrand}
-                placeholder="e.g. Roff, Somany, Kajaria"
+                placeholder={tText("e.g. Roff, Somany, Kajaria")}
                 placeholderTextColor="#94A3B8"
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Model / SKU</Text>
+              <Text style={styles.inputLabel}>{tText("Model / SKU")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={modelNumber || sku}
@@ -754,7 +753,7 @@ export default function EditProductScreen() {
                   setModelNumber(val);
                   setSku(val);
                 }}
-                placeholder="e.g. ROFF-T16-1L"
+                placeholder={tText("e.g. ROFF-T16-1L")}
                 placeholderTextColor="#94A3B8"
               />
             </View>
@@ -763,7 +762,7 @@ export default function EditProductScreen() {
           {/* Category & Unit Selectors */}
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Category *</Text>
+              <Text style={styles.inputLabel}>{tText("Category *")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -778,7 +777,7 @@ export default function EditProductScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Unit of Sale *</Text>
+              <Text style={styles.inputLabel}>{tText("Unit of Sale *")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -797,7 +796,7 @@ export default function EditProductScreen() {
           {/* Material & Finish */}
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Material</Text>
+              <Text style={styles.inputLabel}>{tText("Material")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -812,7 +811,7 @@ export default function EditProductScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Surface Finish</Text>
+              <Text style={styles.inputLabel}>{tText("Surface Finish")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -831,7 +830,7 @@ export default function EditProductScreen() {
           {/* Size & Thickness */}
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Size / Dimension</Text>
+              <Text style={styles.inputLabel}>{tText("Size / Dimension")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -846,7 +845,7 @@ export default function EditProductScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Thickness</Text>
+              <Text style={styles.inputLabel}>{tText("Thickness")}</Text>
               <TouchableOpacity
                 style={styles.selectorBtn}
                 onPress={() => {
@@ -867,12 +866,12 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <IndianRupee size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Commercial & Tax (GST)</Text>
+            <Text style={styles.cardTitle}>{tText("Commercial & Tax (GST)")}</Text>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Selling Price / {unitOfSale.toUpperCase()} (₹) *</Text>
+              <Text style={styles.inputLabel}>{tText("Selling Price /")} {unitOfSale.toUpperCase()} (₹) *</Text>
               <TextInput
                 style={styles.inputBox}
                 value={pricePerBox}
@@ -883,7 +882,7 @@ export default function EditProductScreen() {
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Ref Price / Sq.Ft (₹)</Text>
+              <Text style={styles.inputLabel}>{tText("Ref Price / Sq.Ft (₹)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={pricePerSqft}
@@ -897,7 +896,7 @@ export default function EditProductScreen() {
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>List MRP (₹)</Text>
+              <Text style={styles.inputLabel}>{tText("List MRP (₹)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={mrp}
@@ -908,7 +907,7 @@ export default function EditProductScreen() {
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>HSN / SAC Code</Text>
+              <Text style={styles.inputLabel}>{tText("HSN / SAC Code")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={hsnCode}
@@ -920,7 +919,7 @@ export default function EditProductScreen() {
           </View>
 
           {/* GST Slabs */}
-          <Text style={styles.inputLabel}>Applicable GST Slab</Text>
+          <Text style={styles.inputLabel}>{tText("Applicable GST Slab")}</Text>
           <View style={styles.gstPillsRow}>
             {GST_SLABS.map((slab) => {
               const isSelected = gstRate === slab;
@@ -931,8 +930,7 @@ export default function EditProductScreen() {
                   onPress={() => setGstRate(slab)}
                 >
                   <Text style={[styles.gstPillText, isSelected && styles.gstPillTextSelected]}>
-                    {slab}% GST
-                  </Text>
+                    {slab}{tText("% GST")} </Text>
                 </TouchableOpacity>
               );
             })}
@@ -943,12 +941,12 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Scale size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Logistics, Weight & Packaging</Text>
+            <Text style={styles.cardTitle}>{tText("Logistics, Weight & Packaging")}</Text>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Weight per {unitOfSale} (kg) *</Text>
+              <Text style={styles.inputLabel}>{tText("Weight per")} {unitOfSale} {tText("(kg) *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={weightKg}
@@ -959,7 +957,7 @@ export default function EditProductScreen() {
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Coverage / {unitOfSale} (sq.ft)</Text>
+              <Text style={styles.inputLabel}>{tText("Coverage /")} {unitOfSale} {tText("(sq.ft)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={sqftPerBox}
@@ -973,7 +971,7 @@ export default function EditProductScreen() {
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Pieces per {unitOfSale}</Text>
+              <Text style={styles.inputLabel}>{tText("Pieces per")} {unitOfSale}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={piecesPerBox}
@@ -984,7 +982,7 @@ export default function EditProductScreen() {
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Wastage Factor (%)</Text>
+              <Text style={styles.inputLabel}>{tText("Wastage Factor (%)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={wastagePercent}
@@ -999,10 +997,9 @@ export default function EditProductScreen() {
           {/* Bulky Item Toggle */}
           <View style={styles.bulkyRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.bulkyTitle}>Oversized / Heavy Bulky Cargo</Text>
+              <Text style={styles.bulkyTitle}>{tText("Oversized / Heavy Bulky Cargo")}</Text>
               <Text style={styles.bulkySub}>
-                Requires dedicated flatbed / tempo delivery vehicle.
-              </Text>
+                {tText("Requires dedicated flatbed / tempo delivery vehicle.")} </Text>
             </View>
             <Switch
               value={isBulky}
@@ -1016,12 +1013,12 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Boxes size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Inventory & Stock Management</Text>
+            <Text style={styles.cardTitle}>{tText("Inventory & Stock Management")}</Text>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Available Stock ({unitOfSale.toUpperCase()}) *</Text>
+              <Text style={styles.inputLabel}>{tText("Available Stock (")}{unitOfSale.toUpperCase()}) *</Text>
               <TextInput
                 style={styles.inputBox}
                 value={stockBoxes}
@@ -1032,7 +1029,7 @@ export default function EditProductScreen() {
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Low Stock Alert Threshold</Text>
+              <Text style={styles.inputLabel}>{tText("Low Stock Alert Threshold")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={lowStockAlert}
@@ -1046,17 +1043,17 @@ export default function EditProductScreen() {
 
           <View style={styles.gridRow}>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Warranty Duration</Text>
+              <Text style={styles.inputLabel}>{tText("Warranty Duration")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={warrantyDuration}
                 onChangeText={setWarrantyDuration}
-                placeholder="e.g. 1 Year, 10 Years"
+                placeholder={tText("e.g. 1 Year, 10 Years")}
                 placeholderTextColor="#94A3B8"
               />
             </View>
             <View style={styles.gridCol}>
-              <Text style={styles.inputLabel}>Return Policy (Days)</Text>
+              <Text style={styles.inputLabel}>{tText("Return Policy (Days)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={returnPolicyDays}
@@ -1075,11 +1072,10 @@ export default function EditProductScreen() {
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Layers size={18} color={COLORS.primary} />
-                <Text style={styles.cardTitle}>Multi-Variant Listing</Text>
+                <Text style={styles.cardTitle}>{tText("Multi-Variant Listing")}</Text>
               </View>
               <Text style={styles.cardSubtitle}>
-                Add multiple colors, sizes, or finishes under one listing
-              </Text>
+                {tText("Add multiple colors, sizes, or finishes under one listing")} </Text>
             </View>
             <Switch
               value={hasVariants}
@@ -1115,7 +1111,7 @@ export default function EditProductScreen() {
 
                   <View style={styles.gridRow}>
                     <View style={styles.gridCol}>
-                      <Text style={styles.variantSmallLabel}>Size</Text>
+                      <Text style={styles.variantSmallLabel}>{tText("Size")}</Text>
                       <TouchableOpacity
                         style={styles.selectorBtnSmall}
                         onPress={() => {
@@ -1130,7 +1126,7 @@ export default function EditProductScreen() {
                       </TouchableOpacity>
                     </View>
                     <View style={styles.gridCol}>
-                      <Text style={styles.variantSmallLabel}>Finish</Text>
+                      <Text style={styles.variantSmallLabel}>{tText("Finish")}</Text>
                       <TouchableOpacity
                         style={styles.selectorBtnSmall}
                         onPress={() => {
@@ -1148,7 +1144,7 @@ export default function EditProductScreen() {
 
                   <View style={styles.gridRow}>
                     <View style={styles.gridCol}>
-                      <Text style={styles.variantSmallLabel}>Price (₹)</Text>
+                      <Text style={styles.variantSmallLabel}>{tText("Price (₹)")}</Text>
                       <TextInput
                         style={styles.inputBoxSmall}
                         value={v.pricePerBox}
@@ -1158,7 +1154,7 @@ export default function EditProductScreen() {
                       />
                     </View>
                     <View style={styles.gridCol}>
-                      <Text style={styles.variantSmallLabel}>Stock</Text>
+                      <Text style={styles.variantSmallLabel}>{tText("Stock")}</Text>
                       <TextInput
                         style={styles.inputBoxSmall}
                         value={v.stockBoxes}
@@ -1175,7 +1171,7 @@ export default function EditProductScreen() {
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                         <Image source={{ uri: v.image }} style={{ width: 34, height: 34, borderRadius: 6, borderWidth: 1, borderColor: "#10B981" }} contentFit="cover" />
                         <View style={{ flex: 1 }}>
-                          <Text style={{ fontSize: 10, fontWeight: "800", color: "#10B981" }}>✓ Color / Variant Photo Attached</Text>
+                          <Text style={{ fontSize: 10, fontWeight: "800", color: "#10B981" }}>{tText("✓ Color / Variant Photo Attached")}</Text>
                           <Text style={{ fontSize: 9, color: "#64748B" }} numberOfLines={1}>{v.image}</Text>
                         </View>
                         <TouchableOpacity
@@ -1208,7 +1204,7 @@ export default function EditProductScreen() {
                         onPress={() => handlePickVariantImage(idx)}
                       >
                         <Camera size={12} color="#1D4ED8" />
-                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: "#1D4ED8" }}>+ Attach Variant Photo</Text>
+                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: "#1D4ED8" }}>{tText("+ Attach Variant Photo")}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1217,7 +1213,7 @@ export default function EditProductScreen() {
 
               <TouchableOpacity style={styles.addVariantBtn} onPress={handleAddVariant}>
                 <Plus size={16} color="#F26522" />
-                <Text style={styles.addVariantBtnText}>Add Another Variant</Text>
+                <Text style={styles.addVariantBtnText}>{tText("Add Another Variant")}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1227,11 +1223,10 @@ export default function EditProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <ShieldCheck size={18} color={COLORS.primary} />
-            <Text style={styles.cardTitle}>Technical Specifications</Text>
+            <Text style={styles.cardTitle}>{tText("Technical Specifications")}</Text>
           </View>
           <Text style={styles.cardSubtitle}>
-            Add custom attributes (e.g. Water Absorption, Breaking Strength, Grade)
-          </Text>
+            {tText("Add custom attributes (e.g. Water Absorption, Breaking Strength, Grade)")} </Text>
 
           {attributes.map((attr, idx) => (
             <View key={idx} style={styles.attributeRow}>
@@ -1239,14 +1234,14 @@ export default function EditProductScreen() {
                 style={[styles.inputBoxSmall, { flex: 1 }]}
                 value={attr.key}
                 onChangeText={(val) => handleUpdateAttribute(idx, "key", val)}
-                placeholder="Spec (e.g. Grade)"
+                placeholder={tText("Spec (e.g. Grade)")}
                 placeholderTextColor="#94A3B8"
               />
               <TextInput
                 style={[styles.inputBoxSmall, { flex: 1.2 }]}
                 value={attr.value}
                 onChangeText={(val) => handleUpdateAttribute(idx, "value", val)}
-                placeholder="Value (e.g. Grade A)"
+                placeholder={tText("Value (e.g. Grade A)")}
                 placeholderTextColor="#94A3B8"
               />
               <TouchableOpacity
@@ -1260,18 +1255,18 @@ export default function EditProductScreen() {
 
           <TouchableOpacity style={styles.addAttrBtn} onPress={handleAddAttribute}>
             <Plus size={15} color="#052A51" />
-            <Text style={styles.addAttrBtnText}>Add Specification Attribute</Text>
+            <Text style={styles.addAttrBtnText}>{tText("Add Specification Attribute")}</Text>
           </TouchableOpacity>
         </View>
 
         {/* 8. Description */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Product Description</Text>
+          <Text style={styles.cardTitle}>{tText("Product Description")}</Text>
           <TextInput
             style={[styles.inputBox, { height: 110, textAlignVertical: "top", marginTop: 8 }]}
             value={description}
             onChangeText={setDescription}
-            placeholder="Describe product highlights, application instructions, and key features..."
+            placeholder={tText("Describe product highlights, application instructions, and key features...")}
             placeholderTextColor="#94A3B8"
             multiline
           />
@@ -1279,7 +1274,7 @@ export default function EditProductScreen() {
 
         {/* 9. Listing Status (Active / Paused) */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Catalog Visibility</Text>
+          <Text style={styles.cardTitle}>{tText("Catalog Visibility")}</Text>
           <View style={styles.statusToggleRow}>
             <TouchableOpacity
               style={[styles.statusToggleBtn, status === "active" && styles.statusActive]}
@@ -1287,16 +1282,14 @@ export default function EditProductScreen() {
             >
               <CheckCircle2 size={16} color={status === "active" ? "#fff" : "#16A34A"} />
               <Text style={[styles.statusToggleText, status === "active" && styles.textWhite]}>
-                Active Listing
-              </Text>
+                {tText("Active Listing")} </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.statusToggleBtn, status === "paused" && styles.statusPaused]}
               onPress={() => setStatus("paused")}
             >
               <Text style={[styles.statusToggleText, status === "paused" && styles.textWhite]}>
-                Paused / Hidden
-              </Text>
+                {tText("Paused / Hidden")} </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1313,7 +1306,7 @@ export default function EditProductScreen() {
           ) : (
             <>
               <CheckCircle2 size={20} color="#fff" />
-              <Text style={styles.saveBtnText}>Save Changes</Text>
+              <Text style={styles.saveBtnText}>{tText("Save Changes")}</Text>
             </>
           )}
         </TouchableOpacity>
@@ -1322,14 +1315,14 @@ export default function EditProductScreen() {
         <TouchableOpacity
           style={styles.deleteBtn}
           onPress={() =>
-            Alert.alert("Delete Product", `Are you sure you want to remove "${name}" from your catalog?`, [
+            Alert.alert(tText("Delete Product"), `Are you sure you want to remove "${name}" from your catalog?`, [
               { text: "Cancel", style: "cancel" },
               { text: "Delete", style: "destructive", onPress: () => deleteMutation.mutate() },
             ])
           }
         >
           <Trash2 size={16} color={COLORS.error} />
-          <Text style={styles.deleteBtnText}>Delete Product Listing</Text>
+          <Text style={styles.deleteBtnText}>{tText("Delete Product Listing")}</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -1345,7 +1338,7 @@ export default function EditProductScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
                 {dropdownType === "category"
-                  ? "Select Category"
+                  ? tText("Select Category")
                   : dropdownType === "unit"
                   ? "Select Unit of Sale"
                   : dropdownType === "finish" || dropdownType === "variant_finish"
@@ -1368,7 +1361,7 @@ export default function EditProductScreen() {
                 style={styles.searchInput}
                 value={dropdownSearch}
                 onChangeText={setDropdownSearch}
-                placeholder="Search options..."
+                placeholder={tText("Search options...")}
                 placeholderTextColor="#94A3B8"
               />
             </View>

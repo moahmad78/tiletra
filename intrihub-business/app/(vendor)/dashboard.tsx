@@ -44,7 +44,7 @@ import { getNewOrderBadge, isNewOrderForVendor } from "../../src/utils/orderStat
 
 export default function VendorDashboardScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const queryClient = useQueryClient();
   const [isUpdatingOnline, setIsUpdatingOnline] = useState(false);
   const [busySplitId, setBusySplitId] = useState<string | null>(null);
@@ -157,7 +157,7 @@ export default function VendorDashboardScreen() {
       );
     },
     onError: (err: any) => {
-      Alert.alert("Error", err?.message || "Failed to update order status");
+      Alert.alert(tText("Error"), err?.message || "Failed to update order status");
     },
     onSettled: () => setBusySplitId(null),
   });
@@ -168,17 +168,17 @@ export default function VendorDashboardScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
-      Alert.alert("Order Rejected", "The order has been rejected.");
+      Alert.alert(tText("Order Rejected"), tText("The order has been rejected."));
     },
     onError: (err: any) => {
-      Alert.alert("Error", err?.message || "Failed to reject order");
+      Alert.alert(tText("Error"), err?.message || "Failed to reject order");
     },
     onSettled: () => setBusySplitId(null),
   });
 
   const handleRejectNewOrder = (splitId: string, orderId: string) => {
     Alert.alert(
-      "Reject Order?",
+      tText("Reject Order?"),
       `Are you sure you want to reject Order #${orderId}?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -197,18 +197,18 @@ export default function VendorDashboardScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       if (newOnline) {
         Alert.alert(
-          "Store Online 🟢",
-          "Your store is now ONLINE! Products are visible on the website and mobile app."
+          tText("Store Online 🟢"),
+          tText("Your store is now ONLINE! Products are visible on the website and mobile app.")
         );
       } else {
         Alert.alert(
-          "Store Offline 🔴",
-          "Your store is now OFFLINE. Products are hidden from customers so no unfulfillable orders are received."
+          tText("Store Offline 🔴"),
+          tText("Your store is now OFFLINE. Products are hidden from customers so no unfulfillable orders are received.")
         );
       }
     },
     onError: (err: any) => {
-      Alert.alert("Error", err?.message || "Failed to update online status");
+      Alert.alert(tText("Error"), err?.message || "Failed to update online status");
     },
     onSettled: () => {
       setIsUpdatingOnline(false);
@@ -285,7 +285,7 @@ export default function VendorDashboardScreen() {
                 { color: isOnline ? "#15803D" : "#B91C1C" },
               ]}
             >
-              {isOnline ? "ONLINE" : "OFFLINE"}
+              {isOnline ? tText("ONLINE") : tText("OFFLINE")}
             </Text>
             <Switch
               value={isOnline}
@@ -343,7 +343,7 @@ export default function VendorDashboardScreen() {
               <Clock size={20} color={COLORS.accentAmber} />
             </View>
             <Text style={styles.statNumber}>{stats?.pendingOrders || 0}</Text>
-            <Text style={styles.statTitle}>Active Orders</Text>
+            <Text style={styles.statTitle}>{tText("Active Orders")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -386,7 +386,7 @@ export default function VendorDashboardScreen() {
         {/* New Orders Section (Accept Pending & Newly Confirmed) */}
         <View style={styles.sectionHeader}>
           <View style={styles.newOrdersTitleRow}>
-            <Text style={styles.sectionTitle}>New Orders</Text>
+            <Text style={styles.sectionTitle}>{tText("New Orders")}</Text>
             <View
               style={[
                 styles.newOrdersCountBadge,
@@ -397,7 +397,7 @@ export default function VendorDashboardScreen() {
             </View>
           </View>
           <TouchableOpacity onPress={() => router.push("/(vendor)/orders?filter=new" as any)}>
-            <Text style={styles.viewAllText}>View New</Text>
+            <Text style={styles.viewAllText}>{tText("View New")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -405,8 +405,7 @@ export default function VendorDashboardScreen() {
           <View style={styles.newOrdersEmptyBanner}>
             <CheckCircle2 size={18} color={COLORS.accentGreen} />
             <Text style={styles.newOrdersEmptyText}>
-              No new or accept-pending orders right now
-            </Text>
+              {tText("No new or accept-pending orders right now")} </Text>
           </View>
         ) : (
           newOrders.slice(0, 5).map((order) => {
@@ -427,11 +426,10 @@ export default function VendorDashboardScreen() {
                 <View style={styles.orderCardHeader}>
                   <View style={styles.orderCardHeaderLeft}>
                     <Text style={styles.orderIdText} numberOfLines={1}>
-                      Order #{order.orderId}
+                      {tText("Order #")}{order.orderId}
                     </Text>
                     <Text style={styles.customerName} numberOfLines={1}>
-                      {order.customerName} • {order.itemsCount} item(s) • ₹
-                      {order.vendorPayoutAmount?.toLocaleString("en-IN")}
+                      {order.customerName} • {order.itemsCount} {tText("item(s) • ₹")} {order.vendorPayoutAmount?.toLocaleString("en-IN")}
                     </Text>
                   </View>
                   <View
@@ -456,7 +454,7 @@ export default function VendorDashboardScreen() {
                       disabled={isBusy}
                       onPress={() => handleRejectNewOrder(order.splitId, order.orderId)}
                     >
-                      <Text style={styles.rejectQuickBtnText}>Reject</Text>
+                      <Text style={styles.rejectQuickBtnText}>{tText("Reject")}</Text>
                     </TouchableOpacity>
                   )}
                   <TouchableOpacity
@@ -495,10 +493,9 @@ export default function VendorDashboardScreen() {
         {recentOrders.length === 0 ? (
           <View style={styles.emptyCard}>
             <ShoppingCart size={36} color={COLORS.textTertiary} />
-            <Text style={styles.emptyTitle}>No orders yet</Text>
+            <Text style={styles.emptyTitle}>{tText("No orders yet")}</Text>
             <Text style={styles.emptySubtitle}>
-              New customer orders assigned to your warehouse will appear here in real-time.
-            </Text>
+              {tText("New customer orders assigned to your warehouse will appear here in real-time.")} </Text>
           </View>
         ) : (
           recentOrders.map((order) => (
@@ -510,7 +507,7 @@ export default function VendorDashboardScreen() {
             >
               <View style={styles.orderCardHeader}>
                 <View style={styles.orderCardHeaderLeft}>
-                  <Text style={styles.orderIdText} numberOfLines={1}>Order #{order.orderId}</Text>
+                  <Text style={styles.orderIdText} numberOfLines={1}>{tText("Order #")}{order.orderId}</Text>
                   <Text style={styles.customerName} numberOfLines={1}>{order.customerName}</Text>
                 </View>
                 {(() => {
@@ -537,9 +534,9 @@ export default function VendorDashboardScreen() {
               </View>
 
               <View style={styles.orderCardFooter}>
-                <Text style={styles.orderItemsCount}>{order.itemsCount} item(s)</Text>
+                <Text style={styles.orderItemsCount}>{order.itemsCount} {tText("item(s)")}</Text>
                 <View style={styles.payoutAmountBox}>
-                  <Text style={styles.payoutAmountLabel}>Your Payout:</Text>
+                  <Text style={styles.payoutAmountLabel}>{tText("Your Payout:")}</Text>
                   <Text style={styles.payoutAmountValue}>₹{order.vendorPayoutAmount?.toLocaleString("en-IN")}</Text>
                   <ChevronRight size={16} color={COLORS.textTertiary} />
                 </View>

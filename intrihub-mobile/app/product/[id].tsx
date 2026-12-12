@@ -47,6 +47,7 @@ import { ProductCard } from "../../src/components/ProductCard";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { getImageUrl } from "../../src/constants/config";
 import { resolveMobileColour } from "../../src/utils/colours";
+import { useTranslation } from "../../src/store/i18nStore";
 
 function getPriceUnitSuffix(product: any): string {
   const unit = (product?.unitOfSale || "").toLowerCase().trim();
@@ -84,6 +85,7 @@ const ProductGallery = React.memo(function ProductGallery({
   width: number;
   productTitle?: string;
 }) {
+  const { tText } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomModalVisible, setZoomModalVisible] = useState(false);
   const [zoomInitialIndex, setZoomInitialIndex] = useState(0);
@@ -149,7 +151,7 @@ const ProductGallery = React.memo(function ProductGallery({
         onPress={() => handleOpenZoom(activeIndex)}
       >
         <Maximize2 size={12} color="#FFFFFF" />
-        <Text style={styles.tapToZoomText}>Tap to zoom</Text>
+        <Text style={styles.tapToZoomText}>{tText("Tap to zoom")}</Text>
       </TouchableOpacity>
 
       {/* Left Arrow Navigation Button */}
@@ -281,6 +283,7 @@ const FormattedDescription = React.memo(function FormattedDescription({
 });
 
 export default function ProductDetailScreen() {
+  const { tText } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -433,9 +436,9 @@ export default function ProductDetailScreen() {
   if (!product) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.errorTitle}>Product Not Found</Text>
+        <Text style={styles.errorTitle}>{tText("Product Not Found")}</Text>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backBtnText}>Go Back</Text>
+          <Text style={styles.backBtnText}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -457,7 +460,7 @@ export default function ProductDetailScreen() {
             <Star size={12} color="#f59e0b" fill="#f59e0b" />
             <Text style={styles.ratingText}>{product.rating?.toFixed(1) || "4.8"}</Text>
           </View>
-          <Text style={styles.ratingCount}>({product.reviewCount || 12} Verified Reviews)</Text>
+          <Text style={styles.ratingCount}>({product.reviewCount || 12} {tText("Verified Reviews)")}</Text>
         </View>
 
         {/* Pricing Row matching Home Page */}
@@ -471,12 +474,12 @@ export default function ProductDetailScreen() {
 
           {discountPercent > 0 && (
             <View style={styles.discountPill}>
-              <Text style={styles.discountText}>{discountPercent}% OFF</Text>
+              <Text style={styles.discountText}>{discountPercent}{tText("% OFF")}</Text>
             </View>
           )}
         </View>
 
-        <Text style={styles.taxNote}>Inclusive of all taxes • Factory Direct Pricing</Text>
+        <Text style={styles.taxNote}>{tText("Inclusive of all taxes • Factory Direct Pricing")}</Text>
       </View>
 
 
@@ -484,7 +487,7 @@ export default function ProductDetailScreen() {
       {/* Available Sizes, Finishes & Colour Swatches (Variants) */}
       {product.variants && product.variants.length > 0 && (
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>Options & Finishes</Text>
+          <Text style={styles.sectionHeading}>{tText("Options & Finishes")}</Text>
           <View style={styles.variantsRow}>
             {product.variants.map((v) => {
               const isSelected =
@@ -539,27 +542,27 @@ export default function ProductDetailScreen() {
       {/* Packaging & Unit Information */}
       {(product.coverageRate || product.conversionRatio || product.piecesPerUnit || selectedVariant?.sqftPerBox) ? (
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>Packaging & Unit Details</Text>
+          <Text style={styles.sectionHeading}>{tText("Packaging & Unit Details")}</Text>
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>Selling Unit</Text>
+            <Text style={styles.specKey}>{tText("Selling Unit")}</Text>
             <Text style={styles.specValue}>{product.unitOfSale?.toUpperCase() || "BOX"}</Text>
           </View>
           {product.coverageRate || selectedVariant?.sqftPerBox ? (
             <View style={styles.specRow}>
-              <Text style={styles.specKey}>Coverage per {product.unitOfSale || "Box"}</Text>
-              <Text style={styles.specValue}>{product.coverageRate || selectedVariant?.sqftPerBox} Sq.Ft</Text>
+              <Text style={styles.specKey}>{tText("Coverage per")} {product.unitOfSale || "Box"}</Text>
+              <Text style={styles.specValue}>{product.coverageRate || selectedVariant?.sqftPerBox} {tText("Sq.Ft")}</Text>
             </View>
           ) : null}
           {product.piecesPerUnit || selectedVariant?.piecesPerBox ? (
             <View style={styles.specRow}>
-              <Text style={styles.specKey}>Pieces per {product.unitOfSale || "Box"}</Text>
-              <Text style={styles.specValue}>{product.piecesPerUnit || selectedVariant?.piecesPerBox || 4} Pieces</Text>
+              <Text style={styles.specKey}>{tText("Pieces per")} {product.unitOfSale || "Box"}</Text>
+              <Text style={styles.specValue}>{product.piecesPerUnit || selectedVariant?.piecesPerBox || 4} {tText("Pieces")}</Text>
             </View>
           ) : null}
           {product.weightKg || selectedVariant?.weightKg ? (
             <View style={styles.specRow}>
-              <Text style={styles.specKey}>Gross Weight</Text>
-              <Text style={styles.specValue}>{product.weightKg || selectedVariant?.weightKg} kg</Text>
+              <Text style={styles.specKey}>{tText("Gross Weight")}</Text>
+              <Text style={styles.specValue}>{product.weightKg || selectedVariant?.weightKg} {tText("kg")}</Text>
             </View>
           ) : null}
         </View>
@@ -567,54 +570,54 @@ export default function ProductDetailScreen() {
 
       {/* Product Specifications */}
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionHeading}>Specifications</Text>
+        <Text style={styles.sectionHeading}>{tText("Specifications")}</Text>
         {product.brand ? (
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>Brand</Text>
+            <Text style={styles.specKey}>{tText("Brand")}</Text>
             <Text style={styles.specValue}>{product.brand}</Text>
           </View>
         ) : null}
         <View style={styles.specRow}>
-          <Text style={styles.specKey}>Category</Text>
+          <Text style={styles.specKey}>{tText("Category")}</Text>
           <Text style={styles.specValue}>{product.categoryName}</Text>
         </View>
         <View style={styles.specRow}>
-          <Text style={styles.specKey}>Material</Text>
+          <Text style={styles.specKey}>{tText("Material")}</Text>
           <Text style={styles.specValue}>{product.material}</Text>
         </View>
         <View style={styles.specRow}>
-          <Text style={styles.specKey}>Finish</Text>
+          <Text style={styles.specKey}>{tText("Finish")}</Text>
           <Text style={styles.specValue}>{product.finish}</Text>
         </View>
         <View style={styles.specRow}>
-          <Text style={styles.specKey}>Dimensions</Text>
+          <Text style={styles.specKey}>{tText("Dimensions")}</Text>
           <Text style={styles.specValue}>{product.size}</Text>
         </View>
         <View style={styles.specRow}>
-          <Text style={styles.specKey}>Thickness</Text>
+          <Text style={styles.specKey}>{tText("Thickness")}</Text>
           <Text style={styles.specValue}>{product.thickness}</Text>
         </View>
         {product.grade ? (
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>Grade / Quality</Text>
+            <Text style={styles.specKey}>{tText("Grade / Quality")}</Text>
             <Text style={styles.specValue}>{product.grade}</Text>
           </View>
         ) : null}
         {product.warranty ? (
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>Warranty</Text>
+            <Text style={styles.specKey}>{tText("Warranty")}</Text>
             <Text style={styles.specValue}>{product.warranty}</Text>
           </View>
         ) : null}
         {product.hsnCode ? (
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>HSN Code</Text>
+            <Text style={styles.specKey}>{tText("HSN Code")}</Text>
             <Text style={styles.specValue}>{product.hsnCode}</Text>
           </View>
         ) : null}
         {product.look ? (
           <View style={styles.specRow}>
-            <Text style={styles.specKey}>Look & Feel</Text>
+            <Text style={styles.specKey}>{tText("Look & Feel")}</Text>
             <Text style={styles.specValue}>{product.look}</Text>
           </View>
         ) : null}
@@ -623,7 +626,7 @@ export default function ProductDetailScreen() {
       {/* Product Overview Description */}
       {product.description ? (
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>Product Overview</Text>
+          <Text style={styles.sectionHeading}>{tText("Product Overview")}</Text>
           <FormattedDescription content={product.description} />
         </View>
       ) : null}
@@ -632,9 +635,9 @@ export default function ProductDetailScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.reviewsHeaderRow}>
           <View>
-            <Text style={styles.sectionHeading}>Customer Reviews</Text>
+            <Text style={styles.sectionHeading}>{tText("Customer Reviews")}</Text>
             <Text style={styles.reviewsSubText}>
-              {reviewStats.reviewCount} verified buyer {reviewStats.reviewCount === 1 ? "review" : "reviews"}
+              {reviewStats.reviewCount} {tText("verified buyer")} {reviewStats.reviewCount === 1 ? tText("review") : tText("reviews")}
             </Text>
           </View>
           {isReviewEligible && (
@@ -644,7 +647,7 @@ export default function ProductDetailScreen() {
               activeOpacity={0.8}
             >
               <Edit3 size={13} color="#FFFFFF" style={{ marginRight: 4 }} />
-              <Text style={styles.writeReviewBtnText}>Write Review</Text>
+              <Text style={styles.writeReviewBtnText}>{tText("Write Review")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -652,16 +655,15 @@ export default function ProductDetailScreen() {
         {reviewsList.length === 0 ? (
           <View style={styles.emptyReviewsBox}>
             <MessageSquare size={32} color={COLORS.textMuted} />
-            <Text style={styles.emptyReviewsTitle}>No reviews yet</Text>
+            <Text style={styles.emptyReviewsTitle}>{tText("No reviews yet")}</Text>
             <Text style={styles.emptyReviewsSub}>
-              Have you ordered this item? You can leave a review once your delivery is complete!
-            </Text>
+              {tText("Have you ordered this item? You can leave a review once your delivery is complete!")} </Text>
             {isReviewEligible && (
               <TouchableOpacity
                 style={styles.firstReviewBtn}
                 onPress={() => setWriteReviewOpen(true)}
               >
-                <Text style={styles.firstReviewBtnText}>Be the first to review</Text>
+                <Text style={styles.firstReviewBtnText}>{tText("Be the first to review")}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -683,7 +685,7 @@ export default function ProductDetailScreen() {
                     />
                   ))}
                 </View>
-                <Text style={styles.ratingOutOfText}>out of 5 stars</Text>
+                <Text style={styles.ratingOutOfText}>{tText("out of 5 stars")}</Text>
               </View>
 
               {/* Distribution Bars */}
@@ -716,7 +718,7 @@ export default function ProductDetailScreen() {
                         <Text style={styles.reviewerName}>{rev.author}</Text>
                         <View style={styles.verifiedBadgeMobile}>
                           <ShieldCheck size={11} color="#059669" />
-                          <Text style={styles.verifiedBadgeTextMobile}>Verified</Text>
+                          <Text style={styles.verifiedBadgeTextMobile}>{tText("Verified")}</Text>
                         </View>
                       </View>
                       <Text style={styles.reviewDateMobile}>
@@ -775,9 +777,9 @@ export default function ProductDetailScreen() {
         <View style={styles.similarSection}>
           <View style={styles.similarSectionHeader}>
             <View>
-              <Text style={styles.sectionHeading}>Similar Products</Text>
+              <Text style={styles.sectionHeading}>{tText("Similar Products")}</Text>
               <Text style={styles.similarSub}>
-                More choices in {product.categoryName || "this category"}
+                {tText("More choices in")} {product.categoryName || "this category"}
               </Text>
             </View>
           </View>
@@ -797,11 +799,10 @@ export default function ProductDetailScreen() {
       <View style={styles.exploreCatalogHeader}>
         <View style={styles.exploreCatalogTitleRow}>
           <LayoutGrid size={16} color={COLORS.accentOrange} style={{ marginRight: 6 }} />
-          <Text style={styles.exploreCatalogTitle}>You May Also Like</Text>
+          <Text style={styles.exploreCatalogTitle}>{tText("You May Also Like")}</Text>
         </View>
         <Text style={styles.exploreCatalogSubtitle}>
-          Explore full construction & interior supply catalog
-        </Text>
+          {tText("Explore full construction & interior supply catalog")} </Text>
       </View>
     </View>
   );
@@ -909,12 +910,11 @@ export default function ProductDetailScreen() {
             {isFetchingNextPage ? (
               <View style={styles.footerLoading}>
                 <ActivityIndicator size="small" color={COLORS.primary} />
-                <Text style={styles.footerLoadingText}>Loading more products...</Text>
+                <Text style={styles.footerLoadingText}>{tText("Loading more products...")}</Text>
               </View>
             ) : !hasNextPage && catalogProducts.length > 0 ? (
               <Text style={styles.endOfListText}>
-                You've reached the end of the collection
-              </Text>
+                {tText("You've reached the end of the collection")} </Text>
             ) : null}
             <View style={{ height: 90 }} />
           </View>
@@ -925,7 +925,7 @@ export default function ProductDetailScreen() {
       {addedToast && (
         <View style={styles.toast}>
           <Check size={16} color={COLORS.textWhite} />
-          <Text style={styles.toastText}>Added to cart successfully!</Text>
+          <Text style={styles.toastText}>{tText("Added to cart successfully!")}</Text>
         </View>
       )}
 
@@ -937,7 +937,7 @@ export default function ProductDetailScreen() {
           activeOpacity={0.85}
         >
           <ShoppingBag size={18} color={COLORS.primary} />
-          <Text style={styles.cartActionText}>Add to Cart</Text>
+          <Text style={styles.cartActionText}>{tText("Add to Cart")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -945,7 +945,7 @@ export default function ProductDetailScreen() {
           onPress={handleBuyNow}
           activeOpacity={0.85}
         >
-          <Text style={styles.buyActionText}>Buy Now</Text>
+          <Text style={styles.buyActionText}>{tText("Buy Now")}</Text>
         </TouchableOpacity>
       </View>
     </View>

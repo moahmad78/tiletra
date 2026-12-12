@@ -34,10 +34,12 @@ import {
   SUPPORT_EMAIL,
   SUPPORT_PHONE_FORMATTED,
 } from "../src/constants/config";
+import { useTranslation } from "../src/store/i18nStore";
 
 type PolicyTab = "privacy" | "terms" | "returns" | "delivery";
 
 export default function PrivacyPolicyScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<PolicyTab>("privacy");
@@ -59,8 +61,8 @@ export default function PrivacyPolicyScreen() {
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Legal &amp; Policies</Text>
-          <Text style={styles.headerSubtitle}>Intrihub Marketplace • Pan-India</Text>
+          <Text style={styles.headerTitle}>{tText("Legal &amp; Policies")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("Intrihub Marketplace • Pan-India")}</Text>
         </View>
       </View>
 
@@ -78,8 +80,7 @@ export default function PrivacyPolicyScreen() {
           >
             <ShieldCheck size={14} color={activeTab === "privacy" ? "#FFFFFF" : COLORS.textSecondary} />
             <Text style={[styles.tabButtonText, activeTab === "privacy" && styles.tabButtonTextActive]}>
-              Privacy
-            </Text>
+              {tText("Privacy")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -89,8 +90,7 @@ export default function PrivacyPolicyScreen() {
           >
             <Scale size={14} color={activeTab === "terms" ? "#FFFFFF" : COLORS.textSecondary} />
             <Text style={[styles.tabButtonText, activeTab === "terms" && styles.tabButtonTextActive]}>
-              Terms
-            </Text>
+              {tText("Terms")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -100,8 +100,7 @@ export default function PrivacyPolicyScreen() {
           >
             <RotateCcw size={14} color={activeTab === "returns" ? "#FFFFFF" : COLORS.textSecondary} />
             <Text style={[styles.tabButtonText, activeTab === "returns" && styles.tabButtonTextActive]}>
-              Returns
-            </Text>
+              {tText("Returns")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -111,8 +110,7 @@ export default function PrivacyPolicyScreen() {
           >
             <Truck size={14} color={activeTab === "delivery" ? "#FFFFFF" : COLORS.textSecondary} />
             <Text style={[styles.tabButtonText, activeTab === "delivery" && styles.tabButtonTextActive]}>
-              Delivery
-            </Text>
+              {tText("Delivery")} </Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -129,65 +127,58 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <ShieldCheck size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>Privacy &amp; Data Protection</Text>
+              <Text style={styles.bannerHeading}>{tText("Privacy &amp; Data Protection")}</Text>
               <Text style={styles.bannerSub}>
-                Effective: September 2026 • Version 2.0 (DPDPA Compliant)
-              </Text>
+                {tText("Effective: September 2026 • Version 2.0 (DPDPA Compliant)")} </Text>
               <Text style={styles.bannerDescription}>
-                IntriHub&apos;s only official website is www.intrihub.com. We adhere to India&apos;s Digital Personal Data Protection Act and never sell or rent your personal data.
-              </Text>
+                {tText("IntriHub&apos;s only official website is www.intrihub.com. We adhere to India&apos;s Digital Personal Data Protection Act and never sell or rent your personal data.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Eye size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>1. Information We Collect</Text>
+                <Text style={styles.sectionTitle}>{tText("1. Information We Collect")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                We collect information provided directly by you when creating an account, browsing products, or placing construction supply orders:
-              </Text>
-              <Text style={styles.bulletPoint}>• Full Name and optional Business/Firm Name</Text>
-              <Text style={styles.bulletPoint}>• Delivery Address, Site Landmark, and Delivery Pincode</Text>
-              <Text style={styles.bulletPoint}>• Contact Phone Number and Verified Email Address</Text>
-              <Text style={styles.bulletPoint}>• Order history and technical material specifications</Text>
+                {tText("We collect information provided directly by you when creating an account, browsing products, or placing construction supply orders:")} </Text>
+              <Text style={styles.bulletPoint}>{tText("• Full Name and optional Business/Firm Name")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Delivery Address, Site Landmark, and Delivery Pincode")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Contact Phone Number and Verified Email Address")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Order history and technical material specifications")}</Text>
               <Text style={styles.noteBox}>
                 <Lock size={14} color={COLORS.accentGreen} style={{ marginRight: 4 }} />
-                Payment credentials (Card / UPI / NetBanking) are processed directly through 256-bit SSL encrypted PCI-DSS certified gateways (Razorpay) and are never stored on IntriHub servers.
-              </Text>
+                {tText("Payment credentials (Card / UPI / NetBanking) are processed directly through 256-bit SSL encrypted PCI-DSS certified gateways (Razorpay) and are never stored on IntriHub servers.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <FileText size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>2. How We Use Your Data</Text>
+                <Text style={styles.sectionTitle}>{tText("2. How We Use Your Data")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                Your information is used strictly for core marketplace operations:
-              </Text>
-              <Text style={styles.bulletPoint}>• Fast order processing, pallet packaging, and dispatch routing</Text>
-              <Text style={styles.bulletPoint}>• Automated SMS, WhatsApp, and push tracking notifications</Text>
-              <Text style={styles.bulletPoint}>• Responsive customer support and transit damage claims</Text>
-              <Text style={styles.bulletPoint}>• Fraud prevention and secure authentication</Text>
+                {tText("Your information is used strictly for core marketplace operations:")} </Text>
+              <Text style={styles.bulletPoint}>{tText("• Fast order processing, pallet packaging, and dispatch routing")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Automated SMS, WhatsApp, and push tracking notifications")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Responsive customer support and transit damage claims")}</Text>
+              <Text style={styles.bulletPoint}>{tText("• Fraud prevention and secure authentication")}</Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>3. Vendor Partner &amp; 3PL Logistics Data Sharing</Text>
+                <Text style={styles.sectionTitle}>{tText("3. Vendor Partner &amp; 3PL Logistics Data Sharing")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                For Pan-India orders fulfilled via our nationwide network, delivery details (name, delivery address, phone number, and order contents) are shared securely with verified local vendor partners and 3PL carriers solely for the purpose of crate packaging, transit, and site drop-off.
-              </Text>
+                {tText("For Pan-India orders fulfilled via our nationwide network, delivery details (name, delivery address, phone number, and order contents) are shared securely with verified local vendor partners and 3PL carriers solely for the purpose of crate packaging, transit, and site drop-off.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Lock size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>4. Security &amp; Data Localization</Text>
+                <Text style={styles.sectionTitle}>{tText("4. Security &amp; Data Localization")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                All network communication is encrypted using enterprise-grade 256-bit SSL/TLS 1.3 encryption. Customer data is securely maintained in Indian cloud infrastructure in compliance with the DPDPA.
-              </Text>
+                {tText("All network communication is encrypted using enterprise-grade 256-bit SSL/TLS 1.3 encryption. Customer data is securely maintained in Indian cloud infrastructure in compliance with the DPDPA.")} </Text>
             </View>
           </>
         )}
@@ -199,53 +190,49 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <Scale size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>Terms &amp; Conditions</Text>
+              <Text style={styles.bannerHeading}>{tText("Terms &amp; Conditions")}</Text>
               <Text style={styles.bannerSub}>
-                Commercial Terms • Updated September 2026
-              </Text>
+                {tText("Commercial Terms • Updated September 2026")} </Text>
               <Text style={styles.bannerDescription}>
-                These Terms govern your purchases on the IntriHub mobile application across Bengaluru and Pan-India.
-              </Text>
+                {tText("These Terms govern your purchases on the IntriHub mobile application across Bengaluru and Pan-India.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Truck size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>1. Pan-India Delivery Timelines</Text>
+                <Text style={styles.sectionTitle}>{tText("1. Pan-India Delivery Timelines")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                IntriHub operates a dual delivery model:
-              </Text>
-              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>Bengaluru</Text>: 60-minute instant delivery via local micro-dark stores.</Text>
-              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>Rest of India</Text>: 3 to 7 business days standard delivery nationwide, transitioning city-by-city to 60-minute delivery as local vendor partners go live.</Text>
+                {tText("IntriHub operates a dual delivery model:")} </Text>
+              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>{tText("Bengaluru")}</Text>{tText(": 60-minute instant delivery via local micro-dark stores.")}</Text>
+              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>{tText("Rest of India")}</Text>{tText(": 3 to 7 business days standard delivery nationwide, transitioning city-by-city to 60-minute delivery as local vendor partners go live.")}</Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>2. Vendor Partner Fulfillment</Text>
+                <Text style={styles.sectionTitle}>{tText("2. Vendor Partner Fulfillment")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                In regions outside Bengaluru, orders may be fulfilled by certified vendor partners. IntriHub maintains platform-wide quality controls, GST invoice generation, and transit damage guarantees.
-              </Text>
+                {tText("In regions outside Bengaluru, orders may be fulfilled by certified vendor partners. IntriHub maintains platform-wide quality controls, GST invoice generation, and transit damage guarantees.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <AlertTriangle size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>3. Order Cancellation Windows</Text>
+                <Text style={styles.sectionTitle}>{tText("3. Order Cancellation Windows")}</Text>
               </View>
-              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>Bengaluru Instant Orders</Text>: Can be cancelled within 10 minutes prior to dark-store vehicle dispatch.</Text>
-              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>Pan-India (3–7 Day) Orders</Text>: Can be cancelled within 12 hours prior to factory crate packaging and 3PL carrier pickup.</Text>
+              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>{tText("Bengaluru Instant Orders")}</Text>{tText(": Can be cancelled within 10 minutes prior to dark-store vehicle dispatch.")}</Text>
+              <Text style={styles.bulletPoint}>• <Text style={styles.boldText}>{tText("Pan-India (3–7 Day) Orders")}</Text>{tText(": Can be cancelled within 12 hours prior to factory crate packaging and 3PL carrier pickup.")}</Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Scale size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>4. Governing Law &amp; Jurisdiction</Text>
+                <Text style={styles.sectionTitle}>{tText("4. Governing Law &amp; Jurisdiction")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                All commercial transactions shall be governed by the laws of India. Any legal proceedings shall be subject to the exclusive jurisdiction of the competent courts in <Text style={styles.boldText}>Bengaluru, Karnataka</Text>.
+                {tText("All commercial transactions shall be governed by the laws of India. Any legal proceedings shall be subject to the exclusive jurisdiction of the competent courts in")} <Text style={styles.boldText}>{tText("Bengaluru, Karnataka")}</Text>.
               </Text>
             </View>
           </>
@@ -258,43 +245,38 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <RotateCcw size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>Returns &amp; Replacements</Text>
+              <Text style={styles.bannerHeading}>{tText("Returns &amp; Replacements")}</Text>
               <Text style={styles.bannerSub}>
-                100% Damage Protection Guarantee
-              </Text>
+                {tText("100% Damage Protection Guarantee")} </Text>
               <Text style={styles.bannerDescription}>
-                Any materials damaged during transit are replaced free of charge or refunded immediately upon photo/video verification.
-              </Text>
+                {tText("Any materials damaged during transit are replaced free of charge or refunded immediately upon photo/video verification.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <CheckCircle2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>1. 7-Day Return Window</Text>
+                <Text style={styles.sectionTitle}>{tText("1. 7-Day Return Window")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                Unopened, full boxes of materials in their original manufacturer packaging can be returned within <Text style={styles.boldText}>7 calendar days</Text> of delivery. Opened or partially used cartons cannot be returned.
-              </Text>
+                {tText("Unopened, full boxes of materials in their original manufacturer packaging can be returned within")} <Text style={styles.boldText}>{tText("7 calendar days")}</Text> {tText("of delivery. Opened or partially used cartons cannot be returned.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <ShieldCheck size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>2. Transit Damage Claims (48 Hours)</Text>
+                <Text style={styles.sectionTitle}>{tText("2. Transit Damage Claims (48 Hours)")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                If materials arrive damaged, take clear photos or a short video and share via WhatsApp (+91 {SUPPORT_PHONE}) within <Text style={styles.boldText}>48 hours</Text>. We immediately dispatch free replacement consignments.
-              </Text>
+                {tText("If materials arrive damaged, take clear photos or a short video and share via WhatsApp (+91")} {SUPPORT_PHONE}{tText(") within")} <Text style={styles.boldText}>{tText("48 hours")}</Text>{tText(". We immediately dispatch free replacement consignments.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <AlertTriangle size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>3. Bulky Material Exceptions</Text>
+                <Text style={styles.sectionTitle}>{tText("3. Bulky Material Exceptions")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                Custom-cut stone, tinted paint mixes, and opened tile boxes are non-returnable outside Bengaluru once delivered damage-free.
-              </Text>
+                {tText("Custom-cut stone, tinted paint mixes, and opened tile boxes are non-returnable outside Bengaluru once delivered damage-free.")} </Text>
             </View>
           </>
         )}
@@ -306,43 +288,38 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <Truck size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>Pan-India Delivery</Text>
+              <Text style={styles.bannerHeading}>{tText("Pan-India Delivery")}</Text>
               <Text style={styles.bannerSub}>
-                Nationwide Building Materials Logistics
-              </Text>
+                {tText("Nationwide Building Materials Logistics")} </Text>
               <Text style={styles.bannerDescription}>
-                We deliver building &amp; interior materials across all Indian states and Union Territories.
-              </Text>
+                {tText("We deliver building &amp; interior materials across all Indian states and Union Territories.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Zap size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>⚡ 60-Minute Delivery in Bengaluru</Text>
+                <Text style={styles.sectionTitle}>{tText("⚡ 60-Minute Delivery in Bengaluru")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                Hyperlocal instant site delivery powered by our network of local micro-dark stores and direct manufacturer dispatch hubs across Bengaluru.
-              </Text>
+                {tText("Hyperlocal instant site delivery powered by our network of local micro-dark stores and direct manufacturer dispatch hubs across Bengaluru.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Truck size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>🚚 Pan-India Delivery — 3 to 7 Days</Text>
+                <Text style={styles.sectionTitle}>{tText("🚚 Pan-India Delivery — 3 to 7 Days")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                Outside Bengaluru, we deliver factory-direct across all 28 states and Union Territories within 3 to 7 business days with pallet protection and live tracking.
-              </Text>
+                {tText("Outside Bengaluru, we deliver factory-direct across all 28 states and Union Territories within 3 to 7 business days with pallet protection and live tracking.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>🏗️ City-by-City Expansion</Text>
+                <Text style={styles.sectionTitle}>{tText("🏗️ City-by-City Expansion")}</Text>
               </View>
               <Text style={styles.sectionBody}>
-                We are actively onboarding regional vendor partners nationwide. As local fulfillment goes live in each city, delivery accelerates to 60 minutes.
-              </Text>
+                {tText("We are actively onboarding regional vendor partners nationwide. As local fulfillment goes live in each city, delivery accelerates to 60 minutes.")} </Text>
             </View>
           </>
         )}
@@ -351,25 +328,24 @@ export default function PrivacyPolicyScreen() {
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <PhoneCall size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>Support &amp; Contact</Text>
+            <Text style={styles.sectionTitle}>{tText("Support &amp; Contact")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            For legal inquiries, returns assistance, or order delivery support:
-          </Text>
+            {tText("For legal inquiries, returns assistance, or order delivery support:")} </Text>
           <Text style={styles.contactLine}>
-            <Text style={styles.contactLabel}>Phone / WhatsApp: </Text>
+            <Text style={styles.contactLabel}>{tText("Phone / WhatsApp:")} </Text>
             {SUPPORT_PHONE_FORMATTED}
           </Text>
           <Text style={styles.contactLine}>
-            <Text style={styles.contactLabel}>Customer Support: </Text>
+            <Text style={styles.contactLabel}>{tText("Customer Support:")} </Text>
             {SUPPORT_EMAIL}
           </Text>
           <Text style={styles.contactLine}>
-            <Text style={styles.contactLabel}>Corporate Inquiries: </Text>
+            <Text style={styles.contactLabel}>{tText("Corporate Inquiries:")} </Text>
             {SUPPORT_EMAIL}
           </Text>
           <Text style={styles.contactLine}>
-            <Text style={styles.contactLabel}>Official Website: </Text>
+            <Text style={styles.contactLabel}>{tText("Official Website:")} </Text>
             https://www.intrihub.com
           </Text>
         </View>
@@ -378,32 +354,31 @@ export default function PrivacyPolicyScreen() {
         <View style={styles.corporateCard}>
           <View style={styles.corporateHeader}>
             <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.corporateTitle}>Corporate Identity</Text>
+            <Text style={styles.corporateTitle}>{tText("Corporate Identity")}</Text>
           </View>
           <Text style={styles.corporateBody}>
-            This mobile application and all platform services are owned and operated by{" "}
+            {tText("This mobile application and all platform services are owned and operated by")}{" "}
             <Text style={styles.corporateHighlight}>{COMPANY_NAME}</Text>.
           </Text>
           <View style={styles.corporateDivider} />
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>CIN:</Text>
+            <Text style={styles.corporateLabel}>{tText("CIN:")}</Text>
             <Text style={styles.corporateValue}>{COMPANY_CIN}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Registered Office:</Text>
+            <Text style={styles.corporateLabel}>{tText("Registered Office:")}</Text>
             <Text style={styles.corporateValue}>{COMPANY_REGISTERED_OFFICE}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Support Email:</Text>
+            <Text style={styles.corporateLabel}>{tText("Support Email:")}</Text>
             <Text style={styles.corporateValue}>{SUPPORT_EMAIL}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Support Phone:</Text>
+            <Text style={styles.corporateLabel}>{tText("Support Phone:")}</Text>
             <Text style={styles.corporateValue}>{SUPPORT_PHONE_FORMATTED}</Text>
           </View>
           <Text style={styles.corporateFooterText}>
-            © 2026 {COMPANY_NAME}. All rights reserved.
-          </Text>
+            © 2026 {COMPANY_NAME}{tText(". All rights reserved.")} </Text>
         </View>
 
         <View style={{ height: 40 }} />

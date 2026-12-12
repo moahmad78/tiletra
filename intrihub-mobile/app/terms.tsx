@@ -20,8 +20,10 @@ import {
   SUPPORT_EMAIL,
   SUPPORT_PHONE_FORMATTED,
 } from "../src/constants/config";
+import { useTranslation } from "../src/store/i18nStore";
 
 export default function TermsOfUseScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -42,8 +44,8 @@ export default function TermsOfUseScreen() {
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Terms of Use</Text>
-          <Text style={styles.headerSubtitle}>Intrihub Marketplace</Text>
+          <Text style={styles.headerTitle}>{tText("Terms of Use")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("Intrihub Marketplace")}</Text>
         </View>
       </View>
 
@@ -57,132 +59,122 @@ export default function TermsOfUseScreen() {
           <View style={styles.iconCircle}>
             <FileText size={28} color={COLORS.primary} />
           </View>
-          <Text style={styles.bannerHeading}>Terms of Use</Text>
+          <Text style={styles.bannerHeading}>{tText("Terms of Use")}</Text>
           <Text style={styles.bannerSub}>
-            Effective Date: August 2026 • Version 1.0
-          </Text>
+            {tText("Effective Date: August 2026 • Version 1.0")} </Text>
           <Text style={styles.bannerDescription}>
-            IntriHub&apos;s only official website is www.intrihub.com (we are not affiliated with any other website using a similar name). By accessing and using the Intrihub mobile application, you agree to be bound by these Terms of Use.
-          </Text>
+            {tText("IntriHub&apos;s only official website is www.intrihub.com (we are not affiliated with any other website using a similar name). By accessing and using the Intrihub mobile application, you agree to be bound by these Terms of Use.")} </Text>
         </View>
 
         {/* Section 1 */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <Users size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>1. Account & Eligibility</Text>
+            <Text style={styles.sectionTitle}>{tText("1. Account & Eligibility")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            You must be at least 18 years old to use Intrihub. By creating an account, you represent that all information you provide is accurate and current.
-          </Text>
-          <Text style={styles.bulletPoint}>• One account per individual or business entity</Text>
-          <Text style={styles.bulletPoint}>• You are responsible for maintaining account security</Text>
-          <Text style={styles.bulletPoint}>• Sharing login credentials is not permitted</Text>
+            {tText("You must be at least 18 years old to use Intrihub. By creating an account, you represent that all information you provide is accurate and current.")} </Text>
+          <Text style={styles.bulletPoint}>{tText("• One account per individual or business entity")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• You are responsible for maintaining account security")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Sharing login credentials is not permitted")}</Text>
         </View>
 
         {/* Section 2 */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <Scale size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>2. Orders & Transactions</Text>
+            <Text style={styles.sectionTitle}>{tText("2. Orders & Transactions")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            All orders placed through Intrihub are subject to product availability and vendor confirmation. Prices displayed are in Indian Rupees (₹) and may vary based on vendor, quantity, and location.
-          </Text>
-          <Text style={styles.bulletPoint}>• Prices are subject to change without prior notice</Text>
-          <Text style={styles.bulletPoint}>• Payment must be completed to confirm an order</Text>
-          <Text style={styles.bulletPoint}>• Delivery timelines are estimates and may vary</Text>
+            {tText("All orders placed through Intrihub are subject to product availability and vendor confirmation. Prices displayed are in Indian Rupees (₹) and may vary based on vendor, quantity, and location.")} </Text>
+          <Text style={styles.bulletPoint}>{tText("• Prices are subject to change without prior notice")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Payment must be completed to confirm an order")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Delivery timelines are estimates and may vary")}</Text>
         </View>
 
         {/* Section 3 */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <ShieldCheck size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>3. Product Information</Text>
+            <Text style={styles.sectionTitle}>{tText("3. Product Information")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            Intrihub strives to provide accurate product descriptions, images, and specifications. However, slight variations in color, texture, and dimensions may occur due to manufacturing processes and display settings.
-          </Text>
-          <Text style={styles.bulletPoint}>• Product images are for illustration purposes</Text>
-          <Text style={styles.bulletPoint}>• Specifications are provided by manufacturers/vendors</Text>
-          <Text style={styles.bulletPoint}>• We recommend verifying critical dimensions before purchase</Text>
+            {tText("Intrihub strives to provide accurate product descriptions, images, and specifications. However, slight variations in color, texture, and dimensions may occur due to manufacturing processes and display settings.")} </Text>
+          <Text style={styles.bulletPoint}>{tText("• Product images are for illustration purposes")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Specifications are provided by manufacturers/vendors")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• We recommend verifying critical dimensions before purchase")}</Text>
         </View>
 
         {/* Section 4 */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <AlertTriangle size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>4. Returns & Cancellations</Text>
+            <Text style={styles.sectionTitle}>{tText("4. Returns & Cancellations")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            Returns and cancellations are subject to vendor policies. Intrihub facilitates communication between buyers and vendors for dispute resolution.
-          </Text>
-          <Text style={styles.bulletPoint}>• Cancellation requests must be made within 24 hours of order placement</Text>
-          <Text style={styles.bulletPoint}>• Damaged or defective items can be reported within 48 hours of delivery</Text>
-          <Text style={styles.bulletPoint}>• Custom-made or cut-to-size products may not be returnable</Text>
+            {tText("Returns and cancellations are subject to vendor policies. Intrihub facilitates communication between buyers and vendors for dispute resolution.")} </Text>
+          <Text style={styles.bulletPoint}>{tText("• Cancellation requests must be made within 24 hours of order placement")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Damaged or defective items can be reported within 48 hours of delivery")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Custom-made or cut-to-size products may not be returnable")}</Text>
         </View>
 
         {/* Section 5 */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <Ban size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>5. Prohibited Activities</Text>
+            <Text style={styles.sectionTitle}>{tText("5. Prohibited Activities")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            Users shall not engage in any activity that disrupts or interferes with the functioning of the Intrihub platform.
-          </Text>
-          <Text style={styles.bulletPoint}>• Fraudulent orders or misrepresentation of identity</Text>
-          <Text style={styles.bulletPoint}>• Unauthorized scraping, copying, or data extraction</Text>
-          <Text style={styles.bulletPoint}>• Harassment of vendors, delivery partners, or other users</Text>
+            {tText("Users shall not engage in any activity that disrupts or interferes with the functioning of the Intrihub platform.")} </Text>
+          <Text style={styles.bulletPoint}>{tText("• Fraudulent orders or misrepresentation of identity")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Unauthorized scraping, copying, or data extraction")}</Text>
+          <Text style={styles.bulletPoint}>{tText("• Harassment of vendors, delivery partners, or other users")}</Text>
         </View>
 
         {/* Contact Section */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <FileText size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>6. Contact Us</Text>
+            <Text style={styles.sectionTitle}>{tText("6. Contact Us")}</Text>
           </View>
           <Text style={styles.sectionBody}>
-            For questions regarding these Terms of Use, reach out to our support team:
-          </Text>
-          <Text style={styles.contactLine}>📞  Support: {SUPPORT_PHONE_FORMATTED}</Text>
-          <Text style={styles.contactLine}>📧  Customer Support: {SUPPORT_EMAIL}</Text>
-          <Text style={styles.contactLine}>🏢  Official Desk: {SUPPORT_EMAIL}</Text>
+            {tText("For questions regarding these Terms of Use, reach out to our support team:")} </Text>
+          <Text style={styles.contactLine}>{tText("📞 Support:")} {SUPPORT_PHONE_FORMATTED}</Text>
+          <Text style={styles.contactLine}>{tText("📧 Customer Support:")} {SUPPORT_EMAIL}</Text>
+          <Text style={styles.contactLine}>{tText("🏢 Official Desk:")} {SUPPORT_EMAIL}</Text>
           <Text style={[styles.noteBox as any]}>
-            Intrihub reserves the right to modify these Terms at any time. Continued use of the application after changes constitutes acceptance of the revised terms.
-          </Text>
+            {tText("Intrihub reserves the right to modify these Terms at any time. Continued use of the application after changes constitutes acceptance of the revised terms.")} </Text>
         </View>
 
         {/* Official Corporate Identity Card */}
         <View style={styles.corporateCard}>
           <View style={styles.corporateHeader}>
             <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.corporateTitle}>Corporate Identity</Text>
+            <Text style={styles.corporateTitle}>{tText("Corporate Identity")}</Text>
           </View>
           <Text style={styles.corporateBody}>
-            This mobile application and services are owned and operated by{" "}
+            {tText("This mobile application and services are owned and operated by")}{" "}
             <Text style={styles.corporateHighlight}>{COMPANY_NAME}</Text>.
           </Text>
           <View style={styles.corporateDivider} />
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>CIN:</Text>
+            <Text style={styles.corporateLabel}>{tText("CIN:")}</Text>
             <Text style={styles.corporateValue}>{COMPANY_CIN}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Registered Office:</Text>
+            <Text style={styles.corporateLabel}>{tText("Registered Office:")}</Text>
             <Text style={styles.corporateValue}>{COMPANY_REGISTERED_OFFICE}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Support Email:</Text>
+            <Text style={styles.corporateLabel}>{tText("Support Email:")}</Text>
             <Text style={styles.corporateValue}>{SUPPORT_EMAIL}</Text>
           </View>
           <View style={styles.corporateDetailRow}>
-            <Text style={styles.corporateLabel}>Support Phone:</Text>
+            <Text style={styles.corporateLabel}>{tText("Support Phone:")}</Text>
             <Text style={styles.corporateValue}>{SUPPORT_PHONE_FORMATTED}</Text>
           </View>
           <Text style={styles.corporateFooterText}>
-            © 2026 {COMPANY_NAME}. All rights reserved.
-          </Text>
+            © 2026 {COMPANY_NAME}{tText(". All rights reserved.")} </Text>
         </View>
 
         <View style={{ height: 30 }} />

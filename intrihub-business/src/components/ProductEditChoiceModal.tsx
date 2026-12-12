@@ -29,6 +29,7 @@ import {
 import { Product } from "../types";
 import { quickUpdateVendorProductRatesAndStock } from "../api/vendor";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
+import { useTranslation } from "../store/i18nStore";
 
 interface ProductEditChoiceModalProps {
   visible: boolean;
@@ -45,6 +46,7 @@ export default function ProductEditChoiceModal({
   onNavigateToFullEdit,
   onSuccess,
 }: ProductEditChoiceModalProps) {
+  const { tText } = useTranslation();
   const [mode, setMode] = useState<"choice" | "instant">("choice");
   const [saving, setSaving] = useState(false);
 
@@ -122,7 +124,7 @@ export default function ProductEditChoiceModal({
         stock: masterStock || row.stock,
       }))
     );
-    Alert.alert("Applied", "Master rate and stock values copied to all variants below.");
+    Alert.alert(tText("Applied"), tText("Master rate and stock values copied to all variants below."));
   };
 
   const handleSaveInstant = async () => {
@@ -150,14 +152,14 @@ export default function ProductEditChoiceModal({
 
       const res = await quickUpdateVendorProductRatesAndStock(payload);
       if (res.success) {
-        Alert.alert("Success 🎉", "Rates and stock updated instantly!");
+        Alert.alert(tText("Success 🎉"), tText("Rates and stock updated instantly!"));
         onSuccess();
         onClose();
       } else {
-        Alert.alert("Update Error", res.error || "Failed to update rates and stock");
+        Alert.alert(tText("Update Error"), res.error || "Failed to update rates and stock");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to save rate and stock");
+      Alert.alert(tText("Error"), e?.message || "Failed to save rate and stock");
     } finally {
       setSaving(false);
     }
@@ -177,7 +179,7 @@ export default function ProductEditChoiceModal({
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text style={styles.modalTitle} numberOfLines={1}>
-                  {mode === "choice" ? "Choose Edit Action" : "⚡ Instant Rate & Stock"}
+                  {mode === "choice" ? tText("Choose Edit Action") : tText("⚡ Instant Rate & Stock")}
                 </Text>
               </View>
               <Text style={styles.productSubtitle} numberOfLines={1}>
@@ -193,8 +195,7 @@ export default function ProductEditChoiceModal({
             /* Mode 1: Choice Selection */
             <View style={styles.choiceBody}>
               <Text style={styles.choiceInstructions}>
-                Select how you would like to update this catalog item:
-              </Text>
+                {tText("Select how you would like to update this catalog item:")} </Text>
 
               {/* Instant Update Card */}
               <TouchableOpacity
@@ -207,14 +208,13 @@ export default function ProductEditChoiceModal({
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Text style={styles.choiceTitleInstant}>Instant Rate & Stock Update</Text>
+                    <Text style={styles.choiceTitleInstant}>{tText("Instant Rate & Stock Update")}</Text>
                     <View style={styles.recommendedBadge}>
-                      <Text style={styles.recommendedBadgeText}>FAST (5s)</Text>
+                      <Text style={styles.recommendedBadgeText}>{tText("FAST (5s)")}</Text>
                     </View>
                   </View>
                   <Text style={styles.choiceDesc}>
-                    Quickly update MRP, Selling Rate, Buy Rate, and available Stock without loading the full catalog form.
-                  </Text>
+                    {tText("Quickly update MRP, Selling Rate, Buy Rate, and available Stock without loading the full catalog form.")} </Text>
                 </View>
                 <ArrowRight size={18} color="#F26522" />
               </TouchableOpacity>
@@ -232,10 +232,9 @@ export default function ProductEditChoiceModal({
                   <Sliders size={22} color="#052A51" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.choiceTitleFull}>Full Product Details & Customization</Text>
+                  <Text style={styles.choiceTitleFull}>{tText("Full Product Details & Customization")}</Text>
                   <Text style={styles.choiceDesc}>
-                    Edit images, specifications, materials, finishes, delivery rules, return policies, and dimensions.
-                  </Text>
+                    {tText("Edit images, specifications, materials, finishes, delivery rules, return policies, and dimensions.")} </Text>
                 </View>
                 <ArrowRight size={18} color="#052A51" />
               </TouchableOpacity>
@@ -248,7 +247,7 @@ export default function ProductEditChoiceModal({
                 onPress={() => setMode("choice")}
               >
                 <ArrowLeft size={14} color="#64748B" />
-                <Text style={styles.backToChoiceText}>Back to options</Text>
+                <Text style={styles.backToChoiceText}>{tText("Back to options")}</Text>
               </TouchableOpacity>
 
               {/* Live Profit Margin Banner */}
@@ -256,7 +255,7 @@ export default function ProductEditChoiceModal({
                 <View style={[styles.marginBanner, marginPct >= 15 ? styles.marginBannerGood : styles.marginBannerLow]}>
                   <TrendingUp size={16} color={marginPct >= 15 ? "#16A34A" : "#D97706"} />
                   <Text style={[styles.marginBannerText, { color: marginPct >= 15 ? "#166534" : "#92400E" }]}>
-                    Estimated Margin: <Text style={{ fontWeight: "900" }}>₹{marginAmt.toFixed(1)} / Box ({marginPct}%)</Text>
+                    {tText("Estimated Margin:")} <Text style={{ fontWeight: "900" }}>₹{marginAmt.toFixed(1)} {tText("/ Box (")}{marginPct}%)</Text>
                   </Text>
                 </View>
               )}
@@ -265,7 +264,7 @@ export default function ProductEditChoiceModal({
               <View style={styles.fieldsGrid}>
                 {/* Selling Rate */}
                 <View style={styles.fieldCol}>
-                  <Text style={styles.fieldLabel}>Selling Rate (₹/Box) *</Text>
+                  <Text style={styles.fieldLabel}>{tText("Selling Rate (₹/Box) *")}</Text>
                   <View style={styles.inputContainer}>
                     <IndianRupee size={14} color="#052A51" />
                     <TextInput
@@ -281,7 +280,7 @@ export default function ProductEditChoiceModal({
 
                 {/* MRP */}
                 <View style={styles.fieldCol}>
-                  <Text style={styles.fieldLabel}>MRP (Print Price)</Text>
+                  <Text style={styles.fieldLabel}>{tText("MRP (Print Price)")}</Text>
                   <View style={styles.inputContainer}>
                     <IndianRupee size={14} color="#64748B" />
                     <TextInput
@@ -297,7 +296,7 @@ export default function ProductEditChoiceModal({
 
                 {/* Buy / Cost Rate */}
                 <View style={styles.fieldCol}>
-                  <Text style={styles.fieldLabel}>Buy Rate (Cost Price)</Text>
+                  <Text style={styles.fieldLabel}>{tText("Buy Rate (Cost Price)")}</Text>
                   <View style={styles.inputContainer}>
                     <IndianRupee size={14} color="#64748B" />
                     <TextInput
@@ -313,7 +312,7 @@ export default function ProductEditChoiceModal({
 
                 {/* Stock Boxes */}
                 <View style={styles.fieldCol}>
-                  <Text style={styles.fieldLabel}>Stock (Boxes) *</Text>
+                  <Text style={styles.fieldLabel}>{tText("Stock (Boxes) *")}</Text>
                   <View style={styles.inputContainer}>
                     <Boxes size={14} color="#052A51" />
                     <TextInput
@@ -333,14 +332,14 @@ export default function ProductEditChoiceModal({
                 <View style={styles.variantsSection}>
                   <View style={styles.variantsHeaderRow}>
                     <View>
-                      <Text style={styles.variantsSectionTitle}>Variant Matrix ({variantRows.length} items)</Text>
-                      <Text style={styles.variantsSectionSub}>Override specific rates per color/size</Text>
+                      <Text style={styles.variantsSectionTitle}>{tText("Variant Matrix (")}{variantRows.length} {tText("items)")}</Text>
+                      <Text style={styles.variantsSectionSub}>{tText("Override specific rates per color/size")}</Text>
                     </View>
                     <TouchableOpacity
                       style={styles.applyAllBtn}
                       onPress={handleApplyMasterToAll}
                     >
-                      <Text style={styles.applyAllText}>Apply Master to All</Text>
+                      <Text style={styles.applyAllText}>{tText("Apply Master to All")}</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -356,7 +355,7 @@ export default function ProductEditChoiceModal({
 
                       <View style={styles.variantInputsRow}>
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.variantMiniLabel}>Sale Rate (₹)</Text>
+                          <Text style={styles.variantMiniLabel}>{tText("Sale Rate (₹)")}</Text>
                           <TextInput
                             style={styles.variantMiniInput}
                             keyboardType="numeric"
@@ -369,7 +368,7 @@ export default function ProductEditChoiceModal({
                           />
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.variantMiniLabel}>MRP (₹)</Text>
+                          <Text style={styles.variantMiniLabel}>{tText("MRP (₹)")}</Text>
                           <TextInput
                             style={styles.variantMiniInput}
                             keyboardType="numeric"
@@ -382,7 +381,7 @@ export default function ProductEditChoiceModal({
                           />
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.variantMiniLabel}>Stock</Text>
+                          <Text style={styles.variantMiniLabel}>{tText("Stock")}</Text>
                           <TextInput
                             style={styles.variantMiniInput}
                             keyboardType="numeric"
@@ -411,7 +410,7 @@ export default function ProductEditChoiceModal({
                 ) : (
                   <>
                     <Check size={18} color="#fff" />
-                    <Text style={styles.saveBtnText}>Save Rates & Stock Now</Text>
+                    <Text style={styles.saveBtnText}>{tText("Save Rates & Stock Now")}</Text>
                   </>
                 )}
               </TouchableOpacity>

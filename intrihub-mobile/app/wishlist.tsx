@@ -6,8 +6,10 @@ import { ProductCard } from "../src/components/ProductCard";
 import { useWishlistStore } from "../src/store/wishlistStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
 import { Product } from "../src/types";
+import { useTranslation } from "../src/store/i18nStore";
 
 export default function WishlistScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { items } = useWishlistStore();
@@ -25,8 +27,8 @@ export default function WishlistScreen() {
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>My Wishlist</Text>
-          <Text style={styles.headerSubtitle}>{items.length} {items.length === 1 ? "item" : "items"} saved</Text>
+          <Text style={styles.headerTitle}>{tText("My Wishlist")}</Text>
+          <Text style={styles.headerSubtitle}>{items.length} {items.length === 1 ? tText("item") : tText("items")} {tText("saved")}</Text>
         </View>
       </View>
 
@@ -35,17 +37,16 @@ export default function WishlistScreen() {
           <View style={styles.emptyIconCircle}>
             <Heart size={40} color={COLORS.textMuted} />
           </View>
-          <Text style={styles.emptyTitle}>Your Wishlist is Empty</Text>
+          <Text style={styles.emptyTitle}>{tText("Your Wishlist is Empty")}</Text>
           <Text style={styles.emptySubtitle}>
-            Save your favorite tiles, adhesives, and interior materials to view or buy later.
-          </Text>
+            {tText("Save your favorite tiles, adhesives, and interior materials to view or buy later.")} </Text>
           <TouchableOpacity
             style={styles.exploreButton}
             onPress={() => router.push("/(tabs)/categories")}
             activeOpacity={0.85}
           >
             <ShoppingBag size={16} color={COLORS.textWhite} style={{ marginRight: 6 }} />
-            <Text style={styles.exploreButtonText}>Explore Catalog</Text>
+            <Text style={styles.exploreButtonText}>{tText("Explore Catalog")}</Text>
           </TouchableOpacity>
         </View>
       ) : (

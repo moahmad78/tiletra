@@ -8,11 +8,13 @@ import { setStoredTokens, clearStoredTokens, apiClient } from "../src/api/client
 import { loginWithGoogle } from "../src/api/auth";
 import { useAuthStore } from "../src/store/authStore";
 import { COLORS } from "../src/constants/theme";
+import { useTranslation } from "../src/store/i18nStore";
 
 // Global guard to ensure tokens are strictly processed once across the entire app
 let isGlobalAuthProcessing = false;
 
 export default function OAuthCallbackScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
     accessToken?: string;
@@ -192,8 +194,8 @@ export default function OAuthCallbackScreen() {
         />
       </View>
       <ActivityIndicator size="large" color={COLORS.accentOrange} style={styles.spinner} />
-      <Text style={styles.title}>Securing Business Session...</Text>
-      <Text style={styles.subtitle}>Verifying vendor access & workspace permissions</Text>
+      <Text style={styles.title}>{tText("Securing Business Session...")}</Text>
+      <Text style={styles.subtitle}>{tText("Verifying vendor access & workspace permissions")}</Text>
     </View>
   );
 }

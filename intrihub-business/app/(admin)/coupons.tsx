@@ -40,6 +40,7 @@ import {
 } from "../../src/api/admin";
 import { Coupon } from "../../src/types";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const TABS = [
   { key: "all", label: "All" },
@@ -49,6 +50,7 @@ const TABS = [
 ];
 
 export default function AdminCouponsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -131,16 +133,16 @@ export default function AdminCouponsScreen() {
 
   const handleSaveCoupon = async () => {
     if (!code.trim()) {
-      Alert.alert("Validation Error", "Please enter a coupon code.");
+      Alert.alert(tText("Validation Error"), tText("Please enter a coupon code."));
       return;
     }
     const numVal = parseFloat(value);
     if (isNaN(numVal) || numVal <= 0) {
-      Alert.alert("Validation Error", "Please enter a valid discount amount.");
+      Alert.alert(tText("Validation Error"), tText("Please enter a valid discount amount."));
       return;
     }
     if (discountType === "percentage" && (numVal <= 0 || numVal > 100)) {
-      Alert.alert("Validation Error", "Percentage discount must be between 1% and 100%.");
+      Alert.alert(tText("Validation Error"), tText("Percentage discount must be between 1% and 100%."));
       return;
     }
 
@@ -159,10 +161,10 @@ export default function AdminCouponsScreen() {
 
         if (res.success) {
           setModalVisible(false);
-          Alert.alert("Coupon Updated", `"${code.toUpperCase()}" has been updated.`);
+          Alert.alert(tText("Coupon Updated"), `"${code.toUpperCase()}" has been updated.`);
           loadData();
         } else {
-          Alert.alert("Update Failed", res.error || "Could not update coupon.");
+          Alert.alert(tText("Update Failed"), res.error || "Could not update coupon.");
         }
       } else {
         const res = await createAdminCoupon({
@@ -177,14 +179,14 @@ export default function AdminCouponsScreen() {
 
         if (res.success) {
           setModalVisible(false);
-          Alert.alert("Coupon Created", `"${code.toUpperCase()}" is now live and usable at checkout!`);
+          Alert.alert(tText("Coupon Created"), `"${code.toUpperCase()}" is now live and usable at checkout!`);
           loadData();
         } else {
-          Alert.alert("Creation Failed", res.error || "Could not create coupon.");
+          Alert.alert(tText("Creation Failed"), res.error || "Could not create coupon.");
         }
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -197,16 +199,16 @@ export default function AdminCouponsScreen() {
       if (res.success) {
         loadData();
       } else {
-        Alert.alert("Error", res.error || "Could not toggle coupon status.");
+        Alert.alert(tText("Error"), res.error || "Could not toggle coupon status.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleDelete = (coupon: Coupon) => {
     Alert.alert(
-      "Delete Coupon",
+      tText("Delete Coupon"),
       `Are you sure you want to permanently delete coupon "${coupon.code}"?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -217,13 +219,13 @@ export default function AdminCouponsScreen() {
             try {
               const res = await deleteAdminCoupon(coupon.id);
               if (res.success) {
-                Alert.alert("Deleted", `Coupon "${coupon.code}" was removed.`);
+                Alert.alert(tText("Deleted"), `Coupon "${coupon.code}" was removed.`);
                 loadData();
               } else {
-                Alert.alert("Error", res.error || "Could not delete coupon.");
+                Alert.alert(tText("Error"), res.error || "Could not delete coupon.");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Something went wrong.");
+              Alert.alert(tText("Error"), e?.message || "Something went wrong.");
             }
           },
         },
@@ -271,26 +273,26 @@ export default function AdminCouponsScreen() {
             {isPercentage ? `${item.value}% OFF` : `₹${item.value} FLAT OFF`}
           </Text>
           {isPercentage && item.maxDiscountCap ? (
-            <Text style={styles.capLabel}>Up to ₹{item.maxDiscountCap}</Text>
+            <Text style={styles.capLabel}>{tText("Up to ₹")}{item.maxDiscountCap}</Text>
           ) : null}
         </View>
 
         {/* Rules & Thresholds */}
         <View style={styles.rulesBox}>
           <View style={styles.ruleItem}>
-            <Text style={styles.ruleLabel}>Min. Order</Text>
+            <Text style={styles.ruleLabel}>{tText("Min. Order")}</Text>
             <Text style={styles.ruleVal}>₹{item.minOrderValue?.toLocaleString("en-IN") || 0}</Text>
           </View>
 
           <View style={styles.ruleItem}>
-            <Text style={styles.ruleLabel}>Usage</Text>
+            <Text style={styles.ruleLabel}>{tText("Usage")}</Text>
             <Text style={styles.ruleVal}>
               {item.usedCount} / {item.usageLimit || "∞"}
             </Text>
           </View>
 
           <View style={styles.ruleItem}>
-            <Text style={styles.ruleLabel}>Expires</Text>
+            <Text style={styles.ruleLabel}>{tText("Expires")}</Text>
             <Text style={styles.ruleVal}>{item.validTill || "Never"}</Text>
           </View>
         </View>
@@ -298,7 +300,7 @@ export default function AdminCouponsScreen() {
         {/* Action Controls */}
         <View style={styles.cardActions}>
           <View style={styles.toggleRow}>
-            <Text style={styles.toggleLabel}>Active</Text>
+            <Text style={styles.toggleLabel}>{tText("Active")}</Text>
             <Switch
               value={item.isActive}
               onValueChange={() => handleToggleActive(item)}
@@ -310,7 +312,7 @@ export default function AdminCouponsScreen() {
           <View style={styles.buttonGroup}>
             <TouchableOpacity style={styles.editBtn} onPress={() => handleOpenEdit(item)}>
               <Edit2 size={14} color={COLORS.accentBlue} />
-              <Text style={styles.editBtnText}>Edit</Text>
+              <Text style={styles.editBtnText}>{tText("Edit")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.deleteBtn} onPress={() => handleDelete(item)}>
@@ -330,12 +332,12 @@ export default function AdminCouponsScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Coupons & Promo Codes</Text>
-          <Text style={styles.headerSub}>Storewide discounts & cart campaigns</Text>
+          <Text style={styles.headerTitle}>{tText("Coupons & Promo Codes")}</Text>
+          <Text style={styles.headerSub}>{tText("Storewide discounts & cart campaigns")}</Text>
         </View>
         <TouchableOpacity style={styles.addHeaderBtn} onPress={handleOpenAdd}>
           <Plus size={18} color="#052A51" />
-          <Text style={styles.addHeaderBtnText}>New</Text>
+          <Text style={styles.addHeaderBtnText}>{tText("New")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -345,7 +347,7 @@ export default function AdminCouponsScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search coupon code or discount..."
+            placeholder={tText("Search coupon code or discount...")}
             placeholderTextColor={COLORS.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -388,8 +390,8 @@ export default function AdminCouponsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Tag size={48} color={COLORS.border} />
-              <Text style={styles.emptyTitle}>No Coupons Found</Text>
-              <Text style={styles.emptySubtitle}>There are no discount coupons matching your filter.</Text>
+              <Text style={styles.emptyTitle}>{tText("No Coupons Found")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("There are no discount coupons matching your filter.")}</Text>
             </View>
           }
         />
@@ -405,21 +407,21 @@ export default function AdminCouponsScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>{editingCoupon ? "Edit Coupon" : "Create New Coupon"}</Text>
-              <Text style={styles.modalSub}>Applies automatically at web and mobile checkout</Text>
+              <Text style={styles.modalTitle}>{editingCoupon ? tText("Edit Coupon") : tText("Create New Coupon")}</Text>
+              <Text style={styles.modalSub}>{tText("Applies automatically at web and mobile checkout")}</Text>
             </View>
             <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeBtn}>
-              <Text style={styles.closeBtnText}>Done</Text>
+              <Text style={styles.closeBtnText}>{tText("Done")}</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView contentContainerStyle={styles.modalContent}>
             {/* Promo Code Input */}
             <View style={styles.modalSection}>
-              <Text style={styles.sectionHeading}>Coupon Code</Text>
+              <Text style={styles.sectionHeading}>{tText("Coupon Code")}</Text>
               <TextInput
                 style={[styles.inputBox, { textTransform: "uppercase", fontWeight: "800", fontSize: 16 }]}
-                placeholder="e.g. SUMMER25, FESTIVE500"
+                placeholder={tText("e.g. SUMMER25, FESTIVE500")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={code}
                 onChangeText={(t) => setCode(t.toUpperCase())}
@@ -429,7 +431,7 @@ export default function AdminCouponsScreen() {
 
             {/* Discount Type & Value */}
             <View style={styles.modalSection}>
-              <Text style={styles.sectionHeading}>Discount Type & Value</Text>
+              <Text style={styles.sectionHeading}>{tText("Discount Type & Value")}</Text>
               <View style={styles.typeSelectorRow}>
                 <TouchableOpacity
                   style={[styles.typeBtn, discountType === "percentage" && styles.typeBtnActive]}
@@ -437,8 +439,7 @@ export default function AdminCouponsScreen() {
                 >
                   <Percent size={16} color={discountType === "percentage" ? "#FFFFFF" : COLORS.textSecondary} />
                   <Text style={[styles.typeBtnText, discountType === "percentage" && styles.typeBtnTextActive]}>
-                    Percentage (%)
-                  </Text>
+                    {tText("Percentage (%)")} </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -447,19 +448,18 @@ export default function AdminCouponsScreen() {
                 >
                   <IndianRupee size={16} color={discountType === "flat" ? "#FFFFFF" : COLORS.textSecondary} />
                   <Text style={[styles.typeBtnText, discountType === "flat" && styles.typeBtnTextActive]}>
-                    Flat Cash (₹)
-                  </Text>
+                    {tText("Flat Cash (₹)")} </Text>
                 </TouchableOpacity>
               </View>
 
               <View style={{ marginTop: 12 }}>
                 <Text style={styles.inputLabel}>
-                  {discountType === "percentage" ? "Discount Percentage (1 - 100%):" : "Flat Discount Amount (₹):"}
+                  {discountType === "percentage" ? tText("Discount Percentage (1 - 100%):") : tText("Flat Discount Amount (₹):")}
                 </Text>
                 <TextInput
                   style={styles.inputBox}
                   keyboardType="numeric"
-                  placeholder="e.g. 15 or 500"
+                  placeholder={tText("e.g. 15 or 500")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={value}
                   onChangeText={setValue}
@@ -469,11 +469,11 @@ export default function AdminCouponsScreen() {
 
             {/* Constraints & Limits */}
             <View style={styles.modalSection}>
-              <Text style={styles.sectionHeading}>Rules & Constraints</Text>
+              <Text style={styles.sectionHeading}>{tText("Rules & Constraints")}</Text>
 
               <View style={styles.grid2}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Min. Order Value (₹):</Text>
+                  <Text style={styles.inputLabel}>{tText("Min. Order Value (₹):")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     keyboardType="numeric"
@@ -486,7 +486,7 @@ export default function AdminCouponsScreen() {
 
                 {discountType === "percentage" && (
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.inputLabel}>Max Discount Cap (₹):</Text>
+                    <Text style={styles.inputLabel}>{tText("Max Discount Cap (₹):")}</Text>
                     <TextInput
                       style={styles.inputBox}
                       keyboardType="numeric"
@@ -501,7 +501,7 @@ export default function AdminCouponsScreen() {
 
               <View style={[styles.grid2, { marginTop: 12 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Total Usage Limit:</Text>
+                  <Text style={styles.inputLabel}>{tText("Total Usage Limit:")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     keyboardType="numeric"
@@ -513,7 +513,7 @@ export default function AdminCouponsScreen() {
                 </View>
 
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Expiry Date (YYYY-MM-DD):</Text>
+                  <Text style={styles.inputLabel}>{tText("Expiry Date (YYYY-MM-DD):")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     placeholder="2026-12-31"
@@ -537,7 +537,7 @@ export default function AdminCouponsScreen() {
                 <>
                   <ShieldCheck size={18} color="#FFFFFF" />
                   <Text style={styles.saveBtnText}>
-                    {editingCoupon ? "Update Coupon" : "Publish Live Coupon"}
+                    {editingCoupon ? tText("Update Coupon") : tText("Publish Live Coupon")}
                   </Text>
                 </>
               )}

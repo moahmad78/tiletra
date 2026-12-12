@@ -21,6 +21,7 @@ import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
 import { GOOGLE_MAPS_API_KEY } from "../constants/config";
 import { useLocationStore } from "../store/locationStore";
 import { apiClient } from "../api/client";
+import { useTranslation } from "../store/i18nStore";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -52,6 +53,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
   initialLng = 77.5946,
   onConfirmLocation,
 }) => {
+  const { tText } = useTranslation();
   const webViewRef = useRef<any>(null);
   const [currentCoords, setCurrentCoords] = useState({ lat: initialLat, lng: initialLng });
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
@@ -272,7 +274,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
       setIsLocating(true);
       const loc = await useLocationStore.getState().getQuickLocation(false);
       if (!loc) {
-        Alert.alert("Permission Required", "Please allow location access to center map to your current location.");
+        Alert.alert(tText("Permission Required"), tText("Please allow location access to center map to your current location."));
         setIsLocating(false);
         return;
       }
@@ -450,8 +452,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             <X size={22} color={COLORS.text} />
           </TouchableOpacity>
           <View style={styles.headerTitleWrap}>
-            <Text style={styles.headerTitle}>Choose Delivery Location</Text>
-            <Text style={styles.headerSub}>Drag map to pin exact site / entrance</Text>
+            <Text style={styles.headerTitle}>{tText("Choose Delivery Location")}</Text>
+            <Text style={styles.headerSub}>{tText("Drag map to pin exact site / entrance")}</Text>
           </View>
           <View style={{ width: 40 }} />
         </View>
@@ -468,7 +470,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             renderLoading={() => (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color={COLORS.primary} />
-                <Text style={styles.loadingText}>Loading Google Map...</Text>
+                <Text style={styles.loadingText}>{tText("Loading Google Map...")}</Text>
               </View>
             )}
             onMessage={handleWebViewMessage}
@@ -480,7 +482,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
               <Search size={18} color={COLORS.textTertiary} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search address"
+                placeholder={tText("Search address")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={searchQuery}
                 onChangeText={handleSearchChange}
@@ -512,8 +514,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
                       <Crosshair size={16} color={COLORS.primary} />
                     </View>
                     <View style={styles.predictionTextWrap}>
-                      <Text style={[styles.predictionMainText, { color: COLORS.primary }]}>Use current location</Text>
-                      <Text style={styles.predictionSubText}>Using GPS • Instant detection</Text>
+                      <Text style={[styles.predictionMainText, { color: COLORS.primary }]}>{tText("Use current location")}</Text>
+                      <Text style={styles.predictionSubText}>{tText("Using GPS • Instant detection")}</Text>
                     </View>
                   </TouchableOpacity>
 
@@ -566,7 +568,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
                 </Text>
                 {isReverseGeocoding && (
                   <View style={styles.geocodingPill}>
-                    <Text style={styles.geocodingText}>Detecting...</Text>
+                    <Text style={styles.geocodingText}>{tText("Detecting...")}</Text>
                   </View>
                 )}
               </View>
@@ -589,7 +591,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             disabled={isReverseGeocoding}
           >
             <Check size={18} color="#fff" />
-            <Text style={styles.confirmBtnText}>Confirm Location & Enter Door Details</Text>
+            <Text style={styles.confirmBtnText}>{tText("Confirm Location & Enter Door Details")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

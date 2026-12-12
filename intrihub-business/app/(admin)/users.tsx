@@ -15,8 +15,10 @@ import { Users, Search, ShieldCheck, UserCheck, Shield } from "lucide-react-nati
 import { fetchAdminUsers, updateAdminUserRole } from "../../src/api/admin";
 import { User } from "../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminUsersScreen() {
+  const { tText } = useTranslation();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -35,10 +37,10 @@ export default function AdminUsersScreen() {
       updateAdminUserRole(userId, role),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-      Alert.alert("Success", "User role updated");
+      Alert.alert(tText("Success"), tText("User role updated"));
     },
     onError: (err: any) => {
-      Alert.alert("Error", err.message || "Failed to update role");
+      Alert.alert(tText("Error"), err.message || "Failed to update role");
     },
   });
 
@@ -46,7 +48,7 @@ export default function AdminUsersScreen() {
 
   const handleRoleChange = (userId: string, name: string, currentRole: string) => {
     Alert.alert(
-      "Change User Role",
+      tText("Change User Role"),
       `Select new role for ${name || "User"}:`,
       [
         { text: "Cancel", style: "cancel" },
@@ -92,8 +94,8 @@ export default function AdminUsersScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>User Accounts</Text>
-        <Text style={styles.headerSubtitle}>{users.length} registered platform accounts</Text>
+        <Text style={styles.headerTitle}>{tText("User Accounts")}</Text>
+        <Text style={styles.headerSubtitle}>{users.length} {tText("registered platform accounts")}</Text>
       </View>
 
       <View style={styles.filterSection}>
@@ -101,7 +103,7 @@ export default function AdminUsersScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search users by name, email or phone..."
+            placeholder={tText("Search users by name, email or phone...")}
             placeholderTextColor={COLORS.textTertiary}
             value={search}
             onChangeText={setSearch}

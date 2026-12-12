@@ -31,8 +31,10 @@ import { fetchVendorOrders, updateVendorOrderStatus } from "../../../src/api/ven
 import { printOrderInvoice } from "../../../src/utils/invoicePrinter";
 import { socketService } from "../../../src/store/socketStore";
 import RotatingOrderItemImage from "../../../src/components/RotatingOrderItemImage";
+import { useTranslation } from "../../../src/store/i18nStore";
 
 export default function VendorOrderDetailScreen() {
+  const { tText } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -76,11 +78,11 @@ export default function VendorOrderDetailScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       if (newStatus === "ready_for_pickup") {
-        Alert.alert("Order Packed! 🎉", "Rider has been alerted for pickup.");
+        Alert.alert(tText("Order Packed! 🎉"), tText("Rider has been alerted for pickup."));
       }
     },
     onError: (err: any) => {
-      Alert.alert("Error", err.message || "Failed to update status");
+      Alert.alert(tText("Error"), err.message || "Failed to update status");
     },
   });
 
@@ -95,9 +97,9 @@ export default function VendorOrderDetailScreen() {
   if (!split) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.errorText}>Order not found</Text>
+        <Text style={styles.errorText}>{tText("Order not found")}</Text>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Text style={styles.backBtnText}>Go Back</Text>
+          <Text style={styles.backBtnText}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -139,7 +141,7 @@ export default function VendorOrderDetailScreen() {
 
         <View style={styles.headerTitleRow}>
           <Text style={styles.orderTitle} numberOfLines={1}>
-            Order #{orderNumber}
+            {tText("Order #")}{orderNumber}
           </Text>
           <View
             style={[
@@ -153,7 +155,7 @@ export default function VendorOrderDetailScreen() {
                 isPacked ? styles.statusBadgeTextPacked : styles.statusBadgeTextAccepted,
               ]}
             >
-              {isPacked ? "Packed" : "Accepted"}
+              {isPacked ? tText("Packed") : tText("Accepted")}
             </Text>
           </View>
         </View>
@@ -181,7 +183,7 @@ export default function VendorOrderDetailScreen() {
                 <Text style={styles.stepNumActive}>1</Text>
               )}
             </View>
-            <Text style={[styles.stepLabel, styles.stepLabelActive]}>Order Accepted</Text>
+            <Text style={[styles.stepLabel, styles.stepLabelActive]}>{tText("Order Accepted")}</Text>
           </View>
 
           {/* Line 1 -> 2 */}
@@ -196,7 +198,7 @@ export default function VendorOrderDetailScreen() {
                 <Text style={styles.stepNumPending}>2</Text>
               )}
             </View>
-            <Text style={[styles.stepLabel, isPacked && styles.stepLabelActive]}>Pack Order</Text>
+            <Text style={[styles.stepLabel, isPacked && styles.stepLabelActive]}>{tText("Pack Order")}</Text>
           </View>
 
           {/* Line 2 -> 3 */}
@@ -207,7 +209,7 @@ export default function VendorOrderDetailScreen() {
             <View style={[styles.stepCircle, styles.stepCirclePending]}>
               <Text style={styles.stepNumPending}>3</Text>
             </View>
-            <Text style={styles.stepLabel}>Ready for Pickup</Text>
+            <Text style={styles.stepLabel}>{tText("Ready for Pickup")}</Text>
           </View>
 
           {/* Line 3 -> 4 */}
@@ -218,7 +220,7 @@ export default function VendorOrderDetailScreen() {
             <View style={[styles.stepCircle, styles.stepCirclePending]}>
               <Text style={styles.stepNumPending}>4</Text>
             </View>
-            <Text style={styles.stepLabel}>Done</Text>
+            <Text style={styles.stepLabel}>{tText("Done")}</Text>
           </View>
         </View>
 
@@ -273,7 +275,7 @@ export default function VendorOrderDetailScreen() {
             {/* Order Items Card */}
             <View style={styles.card}>
               <Text style={styles.itemsHeaderTitle}>
-                Order Items ({split.itemsCount || items.length})
+                {tText("Order Items (")}{split.itemsCount || items.length})
               </Text>
 
               <View style={styles.itemsList}>
@@ -288,7 +290,7 @@ export default function VendorOrderDetailScreen() {
                     <View style={styles.itemInfo}>
                       <Text style={styles.itemName}>{item.name || item.productName}</Text>
                       <Text style={styles.itemSpec}>{item.spec || item.variant || "Standard Pack"}</Text>
-                      <Text style={styles.itemQty}>Qty: {item.qty || item.quantity || "1 pc"}</Text>
+                      <Text style={styles.itemQty}>{tText("Qty:")} {item.qty || item.quantity || "1 pc"}</Text>
                     </View>
                     <Text style={styles.itemPrice}>
                       {item.price ? item.price : `₹${Number(item.price || item.totalPrice || 500).toLocaleString("en-IN")}`}
@@ -304,7 +306,7 @@ export default function VendorOrderDetailScreen() {
                   activeOpacity={0.7}
                 >
                   <Text style={styles.viewAllText}>
-                    {showAllItems ? "Show Less" : `View All ${split.itemsCount || items.length} Items`}
+                    {showAllItems ? tText("Show Less") : `View All ${split.itemsCount || items.length} Items`}
                   </Text>
                   {showAllItems ? (
                     <ChevronUp size={16} color="#0066FF" />
@@ -324,10 +326,9 @@ export default function VendorOrderDetailScreen() {
                 <Check size={14} color="#FFFFFF" strokeWidth={3.5} />
               </View>
             </View>
-            <Text style={styles.packedTitle}>Order Packed!</Text>
+            <Text style={styles.packedTitle}>{tText("Order Packed!")}</Text>
             <Text style={styles.packedSubtitle}>
-              Items are packed and ready for pickup.
-            </Text>
+              {tText("Items are packed and ready for pickup.")} </Text>
           </View>
         )}
 
@@ -338,7 +339,7 @@ export default function VendorOrderDetailScreen() {
               <Text style={{ fontSize: 24 }}>🛵</Text>
             </View>
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.deliveryBadgeText}>Delivery Partner</Text>
+              <Text style={styles.deliveryBadgeText}>{tText("Delivery Partner")}</Text>
               <Text style={styles.riderName}>
                 {(split as any).riderName || split.courierName || (isPacked ? "Assigning Nearest Partner..." : "Unassigned")}
               </Text>
@@ -353,7 +354,7 @@ export default function VendorOrderDetailScreen() {
                 activeOpacity={0.8}
               >
                 <Phone size={14} color="#0066FF" />
-                <Text style={styles.riderCallText}>Call</Text>
+                <Text style={styles.riderCallText}>{tText("Call")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -362,12 +363,12 @@ export default function VendorOrderDetailScreen() {
             <View style={styles.riderStatusBox}>
               <Bike size={16} color="#0F172A" />
               <Text style={styles.riderEtaText}>
-                {isPacked ? "Pickup dispatch in progress" : "Pending Order Pack"}
+                {isPacked ? tText("Pickup dispatch in progress") : tText("Pending Order Pack")}
               </Text>
             </View>
             {split.trackingNumber ? (
               <View style={styles.licensePlateBox}>
-                <Text style={styles.licensePlateText}>Track: {split.trackingNumber}</Text>
+                <Text style={styles.licensePlateText}>{tText("Track:")} {split.trackingNumber}</Text>
               </View>
             ) : null}
           </View>
@@ -381,7 +382,7 @@ export default function VendorOrderDetailScreen() {
             activeOpacity={0.7}
           >
             <Edit3 size={15} color="#64748B" />
-            <Text style={styles.repackText}>Need to re-pack? Edit</Text>
+            <Text style={styles.repackText}>{tText("Need to re-pack? Edit")}</Text>
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -395,7 +396,7 @@ export default function VendorOrderDetailScreen() {
             activeOpacity={0.88}
           >
             <Package size={20} color="#FFFFFF" />
-            <Text style={styles.markPackedBtnText}>Mark as Packed</Text>
+            <Text style={styles.markPackedBtnText}>{tText("Mark as Packed")}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -403,7 +404,7 @@ export default function VendorOrderDetailScreen() {
             onPress={() => router.push("/(vendor)/orders" as any)}
             activeOpacity={0.85}
           >
-            <Text style={styles.viewDetailsBtnText}>View All Orders</Text>
+            <Text style={styles.viewDetailsBtnText}>{tText("View All Orders")}</Text>
           </TouchableOpacity>
         )}
       </View>

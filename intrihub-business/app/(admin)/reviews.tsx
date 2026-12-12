@@ -39,6 +39,7 @@ import {
 } from "../../src/api/admin";
 import { Review } from "../../src/types";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const TABS = [
   { key: "all", label: "All" },
@@ -47,6 +48,7 @@ const TABS = [
 ];
 
 export default function AdminReviewsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -106,7 +108,7 @@ export default function AdminReviewsScreen() {
   const handleConfirmHide = async () => {
     if (!hideModalReview) return;
     if (!hideReason.trim()) {
-      Alert.alert("Reason Required", "Please enter a reason for hiding this review.");
+      Alert.alert(tText("Reason Required"), tText("Please enter a reason for hiding this review."));
       return;
     }
 
@@ -117,13 +119,13 @@ export default function AdminReviewsScreen() {
         setHideModalReview(null);
         setHideReason("");
         setInspectModalReview(null);
-        Alert.alert("Review Hidden", "Review has been hidden from the storefront.");
+        Alert.alert(tText("Review Hidden"), tText("Review has been hidden from the storefront."));
         loadData();
       } else {
-        Alert.alert("Error", res.error || "Could not hide review.");
+        Alert.alert(tText("Error"), res.error || "Could not hide review.");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to hide review.");
+      Alert.alert(tText("Error"), err?.message || "Failed to hide review.");
     } finally {
       setActionLoading(false);
     }
@@ -135,13 +137,13 @@ export default function AdminReviewsScreen() {
       const res = await restoreAdminReview(id);
       if (res.success) {
         setInspectModalReview(null);
-        Alert.alert("Review Published", "Review is now published on the storefront.");
+        Alert.alert(tText("Review Published"), tText("Review is now published on the storefront."));
         loadData();
       } else {
-        Alert.alert("Error", res.error || "Could not restore review.");
+        Alert.alert(tText("Error"), res.error || "Could not restore review.");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to restore review.");
+      Alert.alert(tText("Error"), err?.message || "Failed to restore review.");
     } finally {
       setActionLoading(false);
     }
@@ -149,7 +151,7 @@ export default function AdminReviewsScreen() {
 
   const handleDelete = (review: Review) => {
     Alert.alert(
-      "Delete Review",
+      tText("Delete Review"),
       `Are you sure you want to permanently delete this review?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -161,13 +163,13 @@ export default function AdminReviewsScreen() {
               const res = await deleteAdminReview(review.id);
               if (res.success) {
                 setInspectModalReview(null);
-                Alert.alert("Deleted", "Review removed permanently.");
+                Alert.alert(tText("Deleted"), tText("Review removed permanently."));
                 loadData();
               } else {
-                Alert.alert("Error", res.error || "Failed to delete review.");
+                Alert.alert(tText("Error"), res.error || "Failed to delete review.");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Something went wrong.");
+              Alert.alert(tText("Error"), e?.message || "Something went wrong.");
             }
           },
         },
@@ -228,7 +230,7 @@ export default function AdminReviewsScreen() {
               </Text>
               <View style={styles.verifiedBadge}>
                 <ShieldCheck size={11} color="#059669" />
-                <Text style={styles.verifiedText}>Verified</Text>
+                <Text style={styles.verifiedText}>{tText("Verified")}</Text>
               </View>
             </View>
           </View>
@@ -255,7 +257,7 @@ export default function AdminReviewsScreen() {
               {item.product?.name || item.productName || "Product"}
             </Text>
             {item.order?.id && (
-              <Text style={styles.productCategory}>Order #{item.order.id}</Text>
+              <Text style={styles.productCategory}>{tText("Order #")}{item.order.id}</Text>
             )}
           </View>
         </View>
@@ -271,7 +273,7 @@ export default function AdminReviewsScreen() {
           <View style={styles.hiddenReasonBox}>
             <AlertTriangle size={13} color="#DC2626" style={{ marginRight: 4 }} />
             <Text style={styles.hiddenReasonText}>
-              Reason: {item.hiddenReason}
+              {tText("Reason:")} {item.hiddenReason}
             </Text>
           </View>
         )}
@@ -279,7 +281,7 @@ export default function AdminReviewsScreen() {
         {/* Attached Media Strip */}
         {item.media && item.media.length > 0 && (
           <View style={styles.mediaRow}>
-            <Text style={styles.mediaLabel}>Media ({item.media.length}):</Text>
+            <Text style={styles.mediaLabel}>{tText("Media (")}{item.media.length}):</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {item.media.map((m) => (
                 <View key={m.id} style={styles.mediaItemWrapper}>
@@ -302,7 +304,7 @@ export default function AdminReviewsScreen() {
             style={styles.inspectBtn}
             onPress={() => setInspectModalReview(item)}
           >
-            <Text style={styles.inspectBtnText}>Details</Text>
+            <Text style={styles.inspectBtnText}>{tText("Details")}</Text>
           </TouchableOpacity>
 
           <View style={styles.btnGroup}>
@@ -315,7 +317,7 @@ export default function AdminReviewsScreen() {
                 }}
               >
                 <EyeOff size={13} color="#D97706" />
-                <Text style={styles.hideBtnText}>Hide</Text>
+                <Text style={styles.hideBtnText}>{tText("Hide")}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -323,7 +325,7 @@ export default function AdminReviewsScreen() {
                 onPress={() => handleRestore(item.id)}
               >
                 <Eye size={13} color="#FFFFFF" />
-                <Text style={styles.restoreBtnText}>Restore</Text>
+                <Text style={styles.restoreBtnText}>{tText("Restore")}</Text>
               </TouchableOpacity>
             )}
 
@@ -344,8 +346,8 @@ export default function AdminReviewsScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Review Moderation</Text>
-          <Text style={styles.headerSub}>Auto-published verified reviews</Text>
+          <Text style={styles.headerTitle}>{tText("Review Moderation")}</Text>
+          <Text style={styles.headerSub}>{tText("Auto-published verified reviews")}</Text>
         </View>
       </View>
 
@@ -355,7 +357,7 @@ export default function AdminReviewsScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by customer, product, phone, or text..."
+            placeholder={tText("Search by customer, product, phone, or text...")}
             placeholderTextColor={COLORS.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -407,8 +409,8 @@ export default function AdminReviewsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <MessageSquare size={48} color={COLORS.textTertiary} />
-              <Text style={styles.emptyTitle}>No Reviews Found</Text>
-              <Text style={styles.emptySubtitle}>No reviews matching current filter.</Text>
+              <Text style={styles.emptyTitle}>{tText("No Reviews Found")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("No reviews matching current filter.")}</Text>
             </View>
           }
         />
@@ -424,19 +426,18 @@ export default function AdminReviewsScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeaderRow}>
-              <Text style={styles.modalHeaderTitle}>Hide Review</Text>
+              <Text style={styles.modalHeaderTitle}>{tText("Hide Review")}</Text>
               <TouchableOpacity onPress={() => setHideModalReview(null)}>
                 <X size={20} color={COLORS.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <Text style={styles.modalPromptText}>
-              Enter a reason for hiding this review from the public storefront:
-            </Text>
+              {tText("Enter a reason for hiding this review from the public storefront:")} </Text>
 
             <TextInput
               style={styles.reasonInput}
-              placeholder="e.g. Inappropriate content, profanity, or customer PII..."
+              placeholder={tText("e.g. Inappropriate content, profanity, or customer PII...")}
               placeholderTextColor={COLORS.textTertiary}
               multiline
               numberOfLines={3}
@@ -450,7 +451,7 @@ export default function AdminReviewsScreen() {
                 onPress={() => setHideModalReview(null)}
                 disabled={actionLoading}
               >
-                <Text style={styles.modalCancelBtnText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>{tText("Cancel")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -461,7 +462,7 @@ export default function AdminReviewsScreen() {
                 {actionLoading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <Text style={styles.modalConfirmBtnText}>Hide Review</Text>
+                  <Text style={styles.modalConfirmBtnText}>{tText("Hide Review")}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -480,34 +481,34 @@ export default function AdminReviewsScreen() {
           <View style={styles.inspectContainer}>
             <View style={styles.inspectHeader}>
               <View>
-                <Text style={styles.inspectTitle}>Review Details</Text>
-                <Text style={styles.inspectSub}>ID: {inspectModalReview.id}</Text>
+                <Text style={styles.inspectTitle}>{tText("Review Details")}</Text>
+                <Text style={styles.inspectSub}>{tText("ID:")} {inspectModalReview.id}</Text>
               </View>
               <TouchableOpacity onPress={() => setInspectModalReview(null)} style={styles.closeBtn}>
-                <Text style={styles.closeBtnText}>Done</Text>
+                <Text style={styles.closeBtnText}>{tText("Done")}</Text>
               </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={styles.inspectContent}>
               <View style={styles.inspectSection}>
-                <Text style={styles.sectionHeading}>Product</Text>
+                <Text style={styles.sectionHeading}>{tText("Product")}</Text>
                 <Text style={styles.inspectProductName}>{inspectModalReview.product?.name || inspectModalReview.productName}</Text>
                 <View style={{ marginTop: 6 }}>{renderStars(inspectModalReview.rating)}</View>
               </View>
 
               <View style={styles.inspectSection}>
-                <Text style={styles.sectionHeading}>Customer Details</Text>
-                <Text style={styles.inspectText}>Name: {inspectModalReview.author || inspectModalReview.user?.name || "Customer"}</Text>
+                <Text style={styles.sectionHeading}>{tText("Customer Details")}</Text>
+                <Text style={styles.inspectText}>{tText("Name:")} {inspectModalReview.author || inspectModalReview.user?.name || "Customer"}</Text>
                 {inspectModalReview.user?.phone && (
-                  <Text style={styles.inspectText}>Phone: +91 {inspectModalReview.user.phone.replace(/\D/g, "").slice(-10)}</Text>
+                  <Text style={styles.inspectText}>{tText("Phone: +91")} {inspectModalReview.user.phone.replace(/\D/g, "").slice(-10)}</Text>
                 )}
                 {inspectModalReview.order?.id && (
-                  <Text style={styles.inspectText}>Order ID: #{inspectModalReview.order.id}</Text>
+                  <Text style={styles.inspectText}>{tText("Order ID: #")}{inspectModalReview.order.id}</Text>
                 )}
               </View>
 
               <View style={styles.inspectSection}>
-                <Text style={styles.sectionHeading}>Feedback Body</Text>
+                <Text style={styles.sectionHeading}>{tText("Feedback Body")}</Text>
                 {inspectModalReview.title ? (
                   <Text style={styles.inspectTitleText}>{inspectModalReview.title}</Text>
                 ) : null}
@@ -516,14 +517,14 @@ export default function AdminReviewsScreen() {
 
               {inspectModalReview.media && inspectModalReview.media.length > 0 && (
                 <View style={styles.inspectSection}>
-                  <Text style={styles.sectionHeading}>Attached Media ({inspectModalReview.media.length})</Text>
+                  <Text style={styles.sectionHeading}>{tText("Attached Media (")}{inspectModalReview.media.length})</Text>
                   <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
                     {inspectModalReview.media.map((m) => (
                       <View key={m.id} style={{ width: 80, height: 80, borderRadius: 8, overflow: "hidden", backgroundColor: "#0F172A" }}>
                         {m.type === "VIDEO" ? (
                           <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                             <Film size={24} color="#F26522" />
-                            <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700" }}>Video</Text>
+                            <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700" }}>{tText("Video")}</Text>
                           </View>
                         ) : (
                           <Image source={{ uri: m.url }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
@@ -545,7 +546,7 @@ export default function AdminReviewsScreen() {
                     }}
                   >
                     <EyeOff size={16} color="#B45309" />
-                    <Text style={styles.modalHideActionText}>Hide Review from Storefront</Text>
+                    <Text style={styles.modalHideActionText}>{tText("Hide Review from Storefront")}</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
@@ -553,7 +554,7 @@ export default function AdminReviewsScreen() {
                     onPress={() => handleRestore(inspectModalReview.id)}
                   >
                     <Eye size={16} color="#FFFFFF" />
-                    <Text style={styles.modalRestoreActionText}>Restore & Publish Review</Text>
+                    <Text style={styles.modalRestoreActionText}>{tText("Restore & Publish Review")}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -562,7 +563,7 @@ export default function AdminReviewsScreen() {
                   onPress={() => handleDelete(inspectModalReview)}
                 >
                   <Trash2 size={16} color="#DC2626" />
-                  <Text style={styles.modalDeleteActionText}>Permanently Delete</Text>
+                  <Text style={styles.modalDeleteActionText}>{tText("Permanently Delete")}</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>

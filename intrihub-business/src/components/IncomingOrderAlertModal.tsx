@@ -20,8 +20,10 @@ import { dismissOrderAlarm, startNativeOrderAlarm, stopNativeOrderAlarm } from "
 import { socketService } from "../store/socketStore";
 import { apiClient } from "../api/client";
 import RotatingOrderItemImage from "./RotatingOrderItemImage";
+import { useTranslation } from "../store/i18nStore";
 
 export default function IncomingOrderAlertModal() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { alert, isOpen, isRinging, closeAlert, stopRinging } = useOrderAlertStore();
@@ -330,18 +332,16 @@ export default function IncomingOrderAlertModal() {
 
           {/* Title & Subtitle */}
           <Text style={styles.title} numberOfLines={1}>
-            New Order Received!
-          </Text>
+            {tText("New Order Received!")} </Text>
           <Text style={styles.orderIdSubtitle} numberOfLines={1}>
-            Order #{alert.orderId}
+            {tText("Order #")}{alert.orderId}
           </Text>
 
           {/* 10-Minute SLA Expiry Countdown Badge */}
           <View style={[styles.timerBadge, isUrgentTimer && styles.timerBadgeUrgent]}>
             <Clock size={15} color={isUrgentTimer ? "#DC2626" : "#EA580C"} />
             <Text style={[styles.timerText, isUrgentTimer && styles.timerTextUrgent]}>
-              {timerDisplay} remaining to accept
-            </Text>
+              {timerDisplay} {tText("remaining to accept")} </Text>
           </View>
 
           {/* Soft Cream Order Details Box */}
@@ -355,7 +355,7 @@ export default function IncomingOrderAlertModal() {
             <View style={styles.boxTextContent}>
               <Text style={styles.boxItemsPrice} numberOfLines={1}>
                 {Number(alert.itemsCount || 1)}{" "}
-                {Number(alert.itemsCount || 1) === 1 ? "item" : "items"} • ₹
+                {Number(alert.itemsCount || 1) === 1 ? tText("item") : tText("items")} • ₹
                 {Number(alert.totalAmount || 0).toLocaleString("en-IN")}
               </Text>
               {alert.itemName ? (
@@ -382,7 +382,7 @@ export default function IncomingOrderAlertModal() {
                 onPress={handleReject}
                 activeOpacity={0.8}
               >
-                <Text style={styles.rejectBtnText}>Reject</Text>
+                <Text style={styles.rejectBtnText}>{tText("Reject")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -390,7 +390,7 @@ export default function IncomingOrderAlertModal() {
                 onPress={handleAccept}
                 activeOpacity={0.88}
               >
-                <Text style={styles.acceptBtnText}>Accept Order</Text>
+                <Text style={styles.acceptBtnText}>{tText("Accept Order")}</Text>
               </TouchableOpacity>
             </View>
           )}

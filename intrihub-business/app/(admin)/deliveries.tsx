@@ -42,6 +42,7 @@ import {
   confirmAdminDeliveryCod,
 } from "../../src/api/admin";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const getCleanPhone = (phone?: string | null) => {
   if (!phone) return "";
@@ -80,6 +81,7 @@ const COURIER_PRESETS = [
 ];
 
 export default function AdminDeliveriesScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -156,13 +158,13 @@ export default function AdminDeliveriesScreen() {
 
       if (res.success) {
         setModalVisible(false);
-        Alert.alert("Success", res.message || "Delivery updated!");
+        Alert.alert(tText("Success"), res.message || "Delivery updated!");
         loadData();
       } else {
-        Alert.alert("Update Failed", res.error || "Could not update delivery status.");
+        Alert.alert(tText("Update Failed"), res.error || "Could not update delivery status.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -172,13 +174,13 @@ export default function AdminDeliveriesScreen() {
     try {
       const res = await confirmAdminDeliveryCod(splitId, { paymentCollected: true });
       if (res.success) {
-        Alert.alert("COD Confirmed", "Cash payment collection has been recorded!");
+        Alert.alert(tText("COD Confirmed"), tText("Cash payment collection has been recorded!"));
         loadData();
       } else {
-        Alert.alert("Failed", res.error || "Could not confirm COD.");
+        Alert.alert(tText("Failed"), res.error || "Could not confirm COD.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -218,7 +220,7 @@ export default function AdminDeliveriesScreen() {
         <View style={styles.cardHeader}>
           <View style={styles.orderIdBox}>
             <Truck size={16} color="#052A51" />
-            <Text style={styles.orderIdText}>Order #{item.orderId?.slice(-8).toUpperCase()}</Text>
+            <Text style={styles.orderIdText}>{tText("Order #")}{item.orderId?.slice(-8).toUpperCase()}</Text>
           </View>
           <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
             <Text style={[styles.statusBadgeText, { color: badge.text }]}>{badge.label}</Text>
@@ -235,7 +237,7 @@ export default function AdminDeliveriesScreen() {
               <Store size={14} color="#EA580C" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.locLabel}>PICKUP FROM SELLER</Text>
+              <Text style={styles.locLabel}>{tText("PICKUP FROM SELLER")}</Text>
               <Text style={styles.locName} numberOfLines={1}>
                 {item.vendor?.businessName || "Vendor"}
               </Text>
@@ -261,7 +263,7 @@ export default function AdminDeliveriesScreen() {
               <User size={14} color="#2563EB" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.locLabel}>DELIVER TO CUSTOMER</Text>
+              <Text style={styles.locLabel}>{tText("DELIVER TO CUSTOMER")}</Text>
               <Text style={styles.locName} numberOfLines={1}>
                 {parent?.customerName || "Customer"}
               </Text>
@@ -285,32 +287,32 @@ export default function AdminDeliveriesScreen() {
         {/* Commercial & Courier Info */}
         <View style={styles.metaRow}>
           <View>
-            <Text style={styles.metaLabel}>Split Amount</Text>
+            <Text style={styles.metaLabel}>{tText("Split Amount")}</Text>
             <Text style={styles.metaVal}>₹{item.subtotal?.toLocaleString("en-IN") || 0}</Text>
           </View>
 
           {isCod ? (
             <View>
-              <Text style={styles.metaLabel}>COD Cash Status</Text>
+              <Text style={styles.metaLabel}>{tText("COD Cash Status")}</Text>
               <Text
                 style={[
                   styles.metaVal,
                   { color: item.paymentCollected ? "#059669" : "#EA580C" },
                 ]}
               >
-                {item.paymentCollected ? "✅ Cash Collected" : "⚠️ Cash Pending"}
+                {item.paymentCollected ? tText("✅ Cash Collected") : tText("⚠️ Cash Pending")}
               </Text>
             </View>
           ) : (
             <View>
-              <Text style={styles.metaLabel}>Payment</Text>
-              <Text style={[styles.metaVal, { color: "#059669" }]}>Prepaid Online</Text>
+              <Text style={styles.metaLabel}>{tText("Payment")}</Text>
+              <Text style={[styles.metaVal, { color: "#059669" }]}>{tText("Prepaid Online")}</Text>
             </View>
           )}
 
           {item.courierName ? (
             <View>
-              <Text style={styles.metaLabel}>Courier Fleet</Text>
+              <Text style={styles.metaLabel}>{tText("Courier Fleet")}</Text>
               <Text style={styles.metaVal} numberOfLines={1}>{item.courierName}</Text>
             </View>
           ) : null}
@@ -323,7 +325,7 @@ export default function AdminDeliveriesScreen() {
             onPress={() => handleOpenActionModal(item)}
           >
             <Truck size={14} color="#FFFFFF" />
-            <Text style={styles.actionBtnPrimaryText}>Assign Courier / Status</Text>
+            <Text style={styles.actionBtnPrimaryText}>{tText("Assign Courier / Status")}</Text>
           </TouchableOpacity>
 
           {isCod && !item.paymentCollected && (
@@ -332,7 +334,7 @@ export default function AdminDeliveriesScreen() {
               onPress={() => handleQuickCodConfirm(item.id)}
             >
               <CheckCircle2 size={14} color="#059669" />
-              <Text style={styles.actionBtnCodText}>Collect COD</Text>
+              <Text style={styles.actionBtnCodText}>{tText("Collect COD")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -348,8 +350,8 @@ export default function AdminDeliveriesScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Centralized Logistics</Text>
-          <Text style={styles.headerSub}>Fleet dispatch & COD cash reconciliation</Text>
+          <Text style={styles.headerTitle}>{tText("Centralized Logistics")}</Text>
+          <Text style={styles.headerSub}>{tText("Fleet dispatch & COD cash reconciliation")}</Text>
         </View>
         <View style={styles.badgeCount}>
           <Text style={styles.badgeCountText}>{counts.all}</Text>
@@ -362,7 +364,7 @@ export default function AdminDeliveriesScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search Order ID, vendor, customer, courier..."
+            placeholder={tText("Search Order ID, vendor, customer, courier...")}
             placeholderTextColor={COLORS.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -405,8 +407,8 @@ export default function AdminDeliveriesScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Truck size={48} color={COLORS.border} />
-              <Text style={styles.emptyTitle}>No Deliveries Found</Text>
-              <Text style={styles.emptySubtitle}>There are no platform delivery splits under this filter.</Text>
+              <Text style={styles.emptyTitle}>{tText("No Deliveries Found")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("There are no platform delivery splits under this filter.")}</Text>
             </View>
           }
         />
@@ -423,18 +425,18 @@ export default function AdminDeliveriesScreen() {
           <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={styles.modalTitle}>Update Delivery Dispatch</Text>
-                <Text style={styles.modalSub}>Order #{selectedSplit.orderId?.slice(-8).toUpperCase()}</Text>
+                <Text style={styles.modalTitle}>{tText("Update Delivery Dispatch")}</Text>
+                <Text style={styles.modalSub}>{tText("Order #")}{selectedSplit.orderId?.slice(-8).toUpperCase()}</Text>
               </View>
               <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeBtn}>
-                <Text style={styles.closeBtnText}>Done</Text>
+                <Text style={styles.closeBtnText}>{tText("Done")}</Text>
               </TouchableOpacity>
             </View>
 
             <ScrollView contentContainerStyle={styles.modalContent}>
               {/* Status Selector */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Fulfillment Status</Text>
+                <Text style={styles.sectionHeading}>{tText("Fulfillment Status")}</Text>
                 <View style={styles.statusChipsGrid}>
                   {[
                     { key: "ready_for_pickup", label: "Ready for Pickup" },
@@ -461,16 +463,16 @@ export default function AdminDeliveriesScreen() {
 
               {/* Courier Partner Selection */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Assign Courier / Rider</Text>
+                <Text style={styles.sectionHeading}>{tText("Assign Courier / Rider")}</Text>
                 <TextInput
                   style={styles.inputBox}
-                  placeholder="Enter courier name or driver name..."
+                  placeholder={tText("Enter courier name or driver name...")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={courierName}
                   onChangeText={setCourierName}
                 />
 
-                <Text style={[styles.subLabel, { marginTop: 10 }]}>Quick Courier Presets:</Text>
+                <Text style={[styles.subLabel, { marginTop: 10 }]}>{tText("Quick Courier Presets:")}</Text>
                 <View style={styles.presetChips}>
                   {COURIER_PRESETS.map((preset) => (
                     <TouchableOpacity
@@ -486,10 +488,10 @@ export default function AdminDeliveriesScreen() {
 
               {/* Tracking Code */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Tracking / Docket Number</Text>
+                <Text style={styles.sectionHeading}>{tText("Tracking / Docket Number")}</Text>
                 <TextInput
                   style={styles.inputBox}
-                  placeholder="e.g. TRK987654321IN or Driver Mobile No."
+                  placeholder={tText("e.g. TRK987654321IN or Driver Mobile No.")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={trackingNumber}
                   onChangeText={setTrackingNumber}
@@ -499,7 +501,7 @@ export default function AdminDeliveriesScreen() {
               {/* COD Payment Toggle */}
               {selectedSplit.parentOrder?.paymentMethod === "COD" && (
                 <View style={styles.modalSection}>
-                  <Text style={styles.sectionHeading}>COD Cash Collection</Text>
+                  <Text style={styles.sectionHeading}>{tText("COD Cash Collection")}</Text>
                   <TouchableOpacity
                     style={[
                       styles.codToggleBtn,
@@ -513,10 +515,10 @@ export default function AdminDeliveriesScreen() {
                     />
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       <Text style={styles.codToggleTitle}>
-                        {paymentCollected ? "Cash Collected from Customer" : "Cash Pending Collection"}
+                        {paymentCollected ? tText("Cash Collected from Customer") : tText("Cash Pending Collection")}
                       </Text>
                       <Text style={styles.codToggleSub}>
-                        Total Cash Due: ₹{selectedSplit.subtotal?.toLocaleString("en-IN")}
+                        {tText("Total Cash Due: ₹")}{selectedSplit.subtotal?.toLocaleString("en-IN")}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -534,7 +536,7 @@ export default function AdminDeliveriesScreen() {
                 ) : (
                   <>
                     <ShieldCheck size={18} color="#FFFFFF" />
-                    <Text style={styles.saveBtnText}>Save Logistics Updates</Text>
+                    <Text style={styles.saveBtnText}>{tText("Save Logistics Updates")}</Text>
                   </>
                 )}
               </TouchableOpacity>

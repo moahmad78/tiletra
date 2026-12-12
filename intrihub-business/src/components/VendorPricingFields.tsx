@@ -5,6 +5,7 @@ import {
   rateFromTargetPrice,
   validateVendorPricing,
 } from "../utils/pricing";
+import { useTranslation } from "../store/i18nStore";
 
 interface VendorPricingFieldsProps {
   vendorRate: string;
@@ -25,6 +26,7 @@ export default function VendorPricingFields({
   onChangeMrp,
   onValidityChange,
 }: VendorPricingFieldsProps) {
+  const { tText } = useTranslation();
   const [rateTouched, setRateTouched] = useState(false);
   const [mrpTouched, setMrpTouched] = useState(false);
   const [showReverseCalc, setShowReverseCalc] = useState(false);
@@ -64,17 +66,17 @@ export default function VendorPricingFields({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Pricing Setup</Text>
+        <Text style={styles.title}>{tText("Pricing Setup")}</Text>
         <TouchableOpacity onPress={() => setShowReverseCalc((v) => !v)}>
           <Text style={styles.calcToggle}>
-            {showReverseCalc ? "Hide Calculator" : "Set target customer price"}
+            {showReverseCalc ? tText("Hide Calculator") : tText("Set target customer price")}
           </Text>
         </TouchableOpacity>
       </View>
 
       {showReverseCalc && (
         <View style={styles.reverseBox}>
-          <Text style={styles.reverseLabel}>Target Customer Price (₹)</Text>
+          <Text style={styles.reverseLabel}>{tText("Target Customer Price (₹)")}</Text>
           <View style={styles.reverseRow}>
             <TextInput
               style={styles.reverseInput}
@@ -84,7 +86,7 @@ export default function VendorPricingFields({
               placeholder="e.g. 950"
             />
             <TouchableOpacity style={styles.reverseBtn} onPress={handleApplyTargetPrice}>
-              <Text style={styles.reverseBtnText}>Calculate Rate</Text>
+              <Text style={styles.reverseBtnText}>{tText("Calculate Rate")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -92,7 +94,7 @@ export default function VendorPricingFields({
 
       {/* Input 1: Your Rate */}
       <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Your Rate (₹) *</Text>
+        <Text style={styles.label}>{tText("Your Rate (₹) *")}</Text>
         <TextInput
           style={[
             styles.input,
@@ -116,14 +118,14 @@ export default function VendorPricingFields({
                 }}
               >
                 <Text style={styles.quickFixText}>
-                  Use ₹{result.maxVendorRate.toLocaleString("en-IN")}
+                  {tText("Use ₹")}{result.maxVendorRate.toLocaleString("en-IN")}
                 </Text>
               </TouchableOpacity>
             )}
           </View>
         ) : result.valid ? (
           <Text style={styles.validHint}>
-            ✓ Customer Price: ₹{result.sellingPrice.toLocaleString("en-IN")}
+            {tText("✓ Customer Price: ₹")}{result.sellingPrice.toLocaleString("en-IN")}
             {result.discountPercent > 0 ? ` (${result.discountPercent}% OFF)` : ""}
           </Text>
         ) : null}
@@ -131,7 +133,7 @@ export default function VendorPricingFields({
 
       {/* Input 2: Company MRP */}
       <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Company MRP (₹) *</Text>
+        <Text style={styles.label}>{tText("Company MRP (₹) *")}</Text>
         <TextInput
           style={[
             styles.input,
@@ -155,7 +157,7 @@ export default function VendorPricingFields({
                 }}
               >
                 <Text style={styles.quickFixText}>
-                  Use ₹{result.minMrp.toLocaleString("en-IN")}
+                  {tText("Use ₹")}{result.minMrp.toLocaleString("en-IN")}
                 </Text>
               </TouchableOpacity>
             )}
@@ -174,17 +176,17 @@ export default function VendorPricingFields({
       {result.valid && (
         <View style={styles.summaryCard}>
           <View style={styles.summaryCol}>
-            <Text style={styles.summaryLabel}>Customer Price</Text>
+            <Text style={styles.summaryLabel}>{tText("Customer Price")}</Text>
             <Text style={styles.summaryVal}>₹{result.sellingPrice.toLocaleString("en-IN")}</Text>
           </View>
           <View style={styles.summaryCol}>
-            <Text style={styles.summaryLabel}>Discount</Text>
+            <Text style={styles.summaryLabel}>{tText("Discount")}</Text>
             <Text style={[styles.summaryVal, { color: "#15803D" }]}>
               {result.discountPercent > 0 ? `${result.discountPercent}% OFF` : "0%"}
             </Text>
           </View>
           <View style={styles.summaryCol}>
-            <Text style={styles.summaryLabel}>Your Payout</Text>
+            <Text style={styles.summaryLabel}>{tText("Your Payout")}</Text>
             <Text style={[styles.summaryVal, { color: "#1D4ED8" }]}>
               ₹{result.vendorRate.toLocaleString("en-IN")} / {unitLabel}
             </Text>

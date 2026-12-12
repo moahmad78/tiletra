@@ -70,7 +70,7 @@ export default function VendorOrdersScreen() {
   const router = useRouter();
   const { filter } = useLocalSearchParams<{ filter?: string }>();
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const { t , tText} = useTranslation();
   const [statusFilter, setStatusFilter] = useState(
     typeof filter === "string" && filter ? filter : "all"
   );
@@ -128,14 +128,14 @@ export default function VendorOrdersScreen() {
       if (res?.success) {
         queryClient.invalidateQueries({ queryKey: ["vendor-profile"] });
         Alert.alert(
-          "Auto-Accept Updated",
+          tText("Auto-Accept Updated"),
           `Incoming orders will now be ${nextVal ? "automatically accepted (Confirmed)" : "manually reviewed (Pending)"}.`
         );
       } else {
-        Alert.alert("Error", res?.error || "Failed to update auto-accept settings");
+        Alert.alert(tText("Error"), res?.error || "Failed to update auto-accept settings");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to update settings");
+      Alert.alert(tText("Error"), err?.message || "Failed to update settings");
     } finally {
       setIsTogglingAutoAccept(false);
     }
@@ -148,10 +148,10 @@ export default function VendorOrdersScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       setModalVisible(false);
-      Alert.alert("Status Updated", "Order fulfillment status updated successfully");
+      Alert.alert(tText("Status Updated"), tText("Order fulfillment status updated successfully"));
     },
     onError: (err: any) => {
-      Alert.alert("Error", err.message || "Failed to update order status");
+      Alert.alert(tText("Error"), err.message || "Failed to update order status");
     },
   });
 
@@ -179,7 +179,7 @@ export default function VendorOrdersScreen() {
     }
     if (selectedSplit && opt.value !== selectedSplit.fulfillmentStatus) {
       Alert.alert(
-        "Update Order Status",
+        tText("Update Order Status"),
         `Change Order #${selectedSplit.orderId} to "${opt.label}"?`,
         [
           { text: "Cancel", style: "cancel" },
@@ -214,11 +214,11 @@ export default function VendorOrdersScreen() {
       <View style={styles.orderCard}>
         <View style={styles.cardHeader}>
           <View style={styles.cardHeaderLeft}>
-            <Text style={styles.orderId} numberOfLines={1}>Order #{item.orderId}</Text>
+            <Text style={styles.orderId} numberOfLines={1}>{tText("Order #")}{item.orderId}</Text>
             <Text style={styles.customerName} numberOfLines={1}>{item.customerName}</Text>
             {getCleanPhone(item.customerPhone) ? (
               <Text style={styles.customerPhone} numberOfLines={1}>
-                Phone: +91 {getCleanPhone(item.customerPhone).slice(0, 5)} {getCleanPhone(item.customerPhone).slice(5)}
+                {tText("Phone: +91")} {getCleanPhone(item.customerPhone).slice(0, 5)} {getCleanPhone(item.customerPhone).slice(5)}
               </Text>
             ) : null}
           </View>
@@ -258,10 +258,10 @@ export default function VendorOrdersScreen() {
               size={42}
               borderRadius={8}
             />
-            <Text style={styles.itemsCountText}>{item.itemsCount} material item(s)</Text>
+            <Text style={styles.itemsCountText}>{item.itemsCount} {tText("material item(s)")}</Text>
           </View>
           <View style={styles.payoutContainer}>
-            <Text style={styles.payoutLabel}>Your Payout:</Text>
+            <Text style={styles.payoutLabel}>{tText("Your Payout:")}</Text>
             <Text style={styles.payoutValue}>₹{item.vendorPayoutAmount?.toLocaleString("en-IN")}</Text>
           </View>
         </View>
@@ -285,7 +285,7 @@ export default function VendorOrdersScreen() {
               } as any)
             }
           >
-            <Text style={styles.viewDetailBtnText}>Order Details</Text>
+            <Text style={styles.viewDetailBtnText}>{tText("Order Details")}</Text>
             <ChevronRight size={14} color={COLORS.primary} />
           </TouchableOpacity>
 
@@ -321,7 +321,7 @@ export default function VendorOrdersScreen() {
               style={styles.updateStatusBtn}
               onPress={() => handleOpenStatusModal(item)}
             >
-              <Text style={styles.updateStatusBtnText}>Update Status</Text>
+              <Text style={styles.updateStatusBtnText}>{tText("Update Status")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -334,7 +334,7 @@ export default function VendorOrdersScreen() {
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 8 }}>
           <Text style={styles.headerTitle}>{t("vendor.orders") || "Warehouse Orders"}</Text>
-          <Text style={styles.headerSubtitle}>{orders.length} order fulfillment tasks</Text>
+          <Text style={styles.headerSubtitle}>{orders.length} {tText("order fulfillment tasks")}</Text>
         </View>
 
         {/* Quick Auto-Accept Toggle Button */}
@@ -362,7 +362,7 @@ export default function VendorOrdersScreen() {
                   isVendorAutoAccept ? styles.autoAcceptPillTextActive : styles.autoAcceptPillTextInactive,
                 ]}
               >
-                Auto: {isVendorAutoAccept ? "ON" : "OFF"}
+                {tText("Auto:")} {isVendorAutoAccept ? tText("ON") : tText("OFF")}
               </Text>
             </>
           )}
@@ -408,7 +408,7 @@ export default function VendorOrdersScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <ShoppingCart size={48} color={COLORS.textTertiary} />
-              <Text style={styles.emptyTitle}>No orders in this category</Text>
+              <Text style={styles.emptyTitle}>{tText("No orders in this category")}</Text>
             </View>
           }
         />
@@ -425,10 +425,10 @@ export default function VendorOrdersScreen() {
             >
               <View style={styles.modalHeader}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.modalTitle}>Update Fulfillment Status</Text>
+                  <Text style={styles.modalTitle}>{tText("Update Fulfillment Status")}</Text>
                   {selectedSplit ? (
                     <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 2 }}>
-                      Order #{selectedSplit.orderId} (Current: {(selectedSplit.fulfillmentStatus || "").toUpperCase().replace(/_/g, " ")})
+                      {tText("Order #")}{selectedSplit.orderId} {tText("(Current:")} {(selectedSplit.fulfillmentStatus || "").toUpperCase().replace(/_/g, " ")})
                     </Text>
                   ) : null}
                 </View>
@@ -437,7 +437,7 @@ export default function VendorOrdersScreen() {
                 </TouchableOpacity>
               </View>
 
-              <Text style={styles.label}>Select Status (Tap to Change)</Text>
+              <Text style={styles.label}>{tText("Select Status (Tap to Change)")}</Text>
               <View style={styles.statusOptions}>
                 {STATUS_OPTIONS.map((opt) => (
                   <TouchableOpacity
@@ -462,7 +462,7 @@ export default function VendorOrdersScreen() {
 
               {newStatus === "dispatched" ? (
                 <View style={styles.dispatchFields}>
-                  <Text style={styles.label}>Select Courier / Transport Partner *</Text>
+                  <Text style={styles.label}>{tText("Select Courier / Transport Partner *")}</Text>
 
                   {/* Selectable Courier Partners Grid */}
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.courierScroll}>
@@ -513,19 +513,19 @@ export default function VendorOrdersScreen() {
                     </View>
                   </ScrollView>
 
-                  <Text style={[styles.label, { marginTop: 10 }]}>Courier / Transport Name (Customizable)</Text>
+                  <Text style={[styles.label, { marginTop: 10 }]}>{tText("Courier / Transport Name (Customizable)")}</Text>
                   <TextInput
                     style={styles.modalInput}
-                    placeholder="e.g. VRL Logistics, Delhivery, Own Truck"
+                    placeholder={tText("e.g. VRL Logistics, Delhivery, Own Truck")}
                     placeholderTextColor="#94A3B8"
                     value={courierName}
                     onChangeText={setCourierName}
                   />
 
-                  <Text style={styles.label}>Tracking / LR / Bilty Number</Text>
+                  <Text style={styles.label}>{tText("Tracking / LR / Bilty Number")}</Text>
                   <TextInput
                     style={styles.modalInput}
-                    placeholder="e.g. VRL-98726354 / KA-01-AB-1234"
+                    placeholder={tText("e.g. VRL-98726354 / KA-01-AB-1234")}
                     placeholderTextColor="#94A3B8"
                     value={trackingNumber}
                     onChangeText={setTrackingNumber}
@@ -546,7 +546,7 @@ export default function VendorOrdersScreen() {
                 ) : (
                   <Text style={styles.modalSaveBtnText}>
                     {newStatus === "dispatched"
-                      ? "Confirm & Dispatch Order"
+                      ? tText("Confirm & Dispatch Order")
                       : newStatus === selectedSplit?.fulfillmentStatus
                         ? `Order is ${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}`
                         : `Save as "${STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus}"`}

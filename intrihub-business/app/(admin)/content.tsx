@@ -46,6 +46,7 @@ import {
 import { uploadBusinessImage } from "../../src/api/auth";
 import { OfferBanner, AdminHeroContent, AnnouncementConfig } from "../../src/types";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const CONTENT_SECTIONS = [
   { key: "banners", label: "Promo Banners" },
@@ -54,6 +55,7 @@ const CONTENT_SECTIONS = [
 ];
 
 export default function AdminContentScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -156,7 +158,7 @@ export default function AdminContentScreen() {
       if (Platform.OS === "ios") {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-          Alert.alert("Permission Required", "Gallery permission is required to upload banners.");
+          Alert.alert(tText("Permission Required"), tText("Gallery permission is required to upload banners."));
           return;
         }
       }
@@ -175,22 +177,22 @@ export default function AdminContentScreen() {
         if (res.success && res.url) {
           setBImage(res.url);
         } else {
-          Alert.alert("Upload Error", res.error || "Failed to upload image.");
+          Alert.alert(tText("Upload Error"), res.error || "Failed to upload image.");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Failed to pick image.");
+      Alert.alert(tText("Error"), e?.message || "Failed to pick image.");
     }
   };
 
   const handleSaveBanner = async () => {
     if (!bTitle.trim()) {
-      Alert.alert("Validation Error", "Please enter a banner title.");
+      Alert.alert(tText("Validation Error"), tText("Please enter a banner title."));
       return;
     }
     if (!bImage.trim()) {
-      Alert.alert("Validation Error", "Please upload a banner image.");
+      Alert.alert(tText("Validation Error"), tText("Please upload a banner image."));
       return;
     }
 
@@ -208,10 +210,10 @@ export default function AdminContentScreen() {
 
         if (res.success) {
           setBannerModalOpen(false);
-          Alert.alert("Banner Updated", "Changes published to web & mobile!");
+          Alert.alert(tText("Banner Updated"), tText("Changes published to web & mobile!"));
           loadData();
         } else {
-          Alert.alert("Update Failed", res.error || "Could not update banner.");
+          Alert.alert(tText("Update Failed"), res.error || "Could not update banner.");
         }
       } else {
         const res = await createAdminBanner({
@@ -225,14 +227,14 @@ export default function AdminContentScreen() {
 
         if (res.success) {
           setBannerModalOpen(false);
-          Alert.alert("Banner Created", "New banner is now live on homepage!");
+          Alert.alert(tText("Banner Created"), tText("New banner is now live on homepage!"));
           loadData();
         } else {
-          Alert.alert("Creation Failed", res.error || "Could not create banner.");
+          Alert.alert(tText("Creation Failed"), res.error || "Could not create banner.");
         }
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -246,7 +248,7 @@ export default function AdminContentScreen() {
         loadData();
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -267,7 +269,7 @@ export default function AdminContentScreen() {
   };
 
   const handleDeleteBanner = (banner: OfferBanner) => {
-    Alert.alert("Delete Banner", `Delete "${banner.title}" from the homepage?`, [
+    Alert.alert(tText("Delete Banner"), `Delete "${banner.title}" from the homepage?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -278,10 +280,10 @@ export default function AdminContentScreen() {
             if (res.success) {
               loadData();
             } else {
-              Alert.alert("Error", res.error || "Failed to delete banner.");
+              Alert.alert(tText("Error"), res.error || "Failed to delete banner.");
             }
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Something went wrong.");
+            Alert.alert(tText("Error"), e?.message || "Something went wrong.");
           }
         },
       },
@@ -294,12 +296,12 @@ export default function AdminContentScreen() {
     try {
       const res = await updateAdminHero(hero);
       if (res.success) {
-        Alert.alert("Hero Updated", "Desktop homepage hero content has been updated!");
+        Alert.alert(tText("Hero Updated"), tText("Desktop homepage hero content has been updated!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to update hero.");
+        Alert.alert(tText("Error"), res.error || "Failed to update hero.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -311,12 +313,12 @@ export default function AdminContentScreen() {
     try {
       const res = await updateAdminAnnouncements(announcements);
       if (res.success) {
-        Alert.alert("Announcements Updated", "Top bar announcement ticker updated!");
+        Alert.alert(tText("Announcements Updated"), tText("Top bar announcement ticker updated!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to update announcements.");
+        Alert.alert(tText("Error"), res.error || "Failed to update announcements.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -340,7 +342,7 @@ export default function AdminContentScreen() {
                 <Text style={styles.badgePillText}>{item.badge}</Text>
               </View>
             ) : null}
-            <Text style={styles.orderLabel}>Priority #{index + 1}</Text>
+            <Text style={styles.orderLabel}>{tText("Priority #")}{index + 1}</Text>
           </View>
 
           <Text style={styles.bannerTitle} numberOfLines={1}>
@@ -354,7 +356,7 @@ export default function AdminContentScreen() {
 
           <View style={styles.ctaRow}>
             <Text style={styles.ctaText}>
-              CTA: <Text style={{ fontWeight: "700" }}>{item.cta || "Shop Now"}</Text> → {item.href}
+              {tText("CTA:")} <Text style={{ fontWeight: "700" }}>{item.cta || "Shop Now"}</Text> → {item.href}
             </Text>
           </View>
 
@@ -378,7 +380,7 @@ export default function AdminContentScreen() {
             </View>
 
             <View style={styles.toggleRow}>
-              <Text style={styles.toggleLabel}>Active</Text>
+              <Text style={styles.toggleLabel}>{tText("Active")}</Text>
               <Switch
                 value={item.isActive}
                 onValueChange={() => handleToggleBannerActive(item)}
@@ -390,7 +392,7 @@ export default function AdminContentScreen() {
             <View style={styles.btnGroup}>
               <TouchableOpacity style={styles.editBtn} onPress={() => handleOpenEditBanner(item)}>
                 <Edit2 size={13} color={COLORS.accentBlue} />
-                <Text style={styles.editBtnText}>Edit</Text>
+                <Text style={styles.editBtnText}>{tText("Edit")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.delBtn} onPress={() => handleDeleteBanner(item)}>
                 <Trash2 size={13} color="#DC2626" />
@@ -410,13 +412,13 @@ export default function AdminContentScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Homepage CMS</Text>
-          <Text style={styles.headerSub}>Banners, Hero messaging & Announcements</Text>
+          <Text style={styles.headerTitle}>{tText("Homepage CMS")}</Text>
+          <Text style={styles.headerSub}>{tText("Banners, Hero messaging & Announcements")}</Text>
         </View>
         {activeSection === "banners" && (
           <TouchableOpacity style={styles.addHeaderBtn} onPress={handleOpenAddBanner}>
             <Plus size={18} color="#052A51" />
-            <Text style={styles.addHeaderBtnText}>Add</Text>
+            <Text style={styles.addHeaderBtnText}>{tText("Add")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -454,63 +456,63 @@ export default function AdminContentScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <ImageIcon size={48} color={COLORS.border} />
-              <Text style={styles.emptyTitle}>No Promo Banners</Text>
-              <Text style={styles.emptySubtitle}>Tap "+ Add" to create the first promotional slider.</Text>
+              <Text style={styles.emptyTitle}>{tText("No Promo Banners")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("Tap \"+ Add\" to create the first promotional slider.")}</Text>
             </View>
           }
         />
       ) : activeSection === "hero" ? (
         <ScrollView contentContainerStyle={styles.formScroll}>
           <View style={styles.formCard}>
-            <Text style={styles.formHeading}>Desktop Hero Headline</Text>
-            <Text style={styles.inputLabel}>Badge Tag:</Text>
+            <Text style={styles.formHeading}>{tText("Desktop Hero Headline")}</Text>
+            <Text style={styles.inputLabel}>{tText("Badge Tag:")}</Text>
             <TextInput
               style={styles.inputBox}
               value={hero.badge}
               onChangeText={(t) => setHero({ ...hero, badge: t })}
-              placeholder="e.g. Direct Factory Pricing"
+              placeholder={tText("e.g. Direct Factory Pricing")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
-            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Headline Title:</Text>
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Headline Title:")}</Text>
             <TextInput
               style={[styles.inputBox, { height: 60 }]}
               multiline
               value={hero.headline}
               onChangeText={(t) => setHero({ ...hero, headline: t })}
-              placeholder="Main title on homepage"
+              placeholder={tText("Main title on homepage")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
-            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Subtitle Description:</Text>
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Subtitle Description:")}</Text>
             <TextInput
               style={[styles.inputBox, { height: 80 }]}
               multiline
               value={hero.subheadline}
               onChangeText={(t) => setHero({ ...hero, subheadline: t })}
-              placeholder="Supporting description..."
+              placeholder={tText("Supporting description...")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
             <View style={styles.grid2}>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.inputLabel, { marginTop: 12 }]}>CTA Button Label:</Text>
+                <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("CTA Button Label:")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={hero.ctaText}
                   onChangeText={(t) => setHero({ ...hero, ctaText: t })}
-                  placeholder="e.g. Explore Tile Catalog"
+                  placeholder={tText("e.g. Explore Tile Catalog")}
                   placeholderTextColor={COLORS.textTertiary}
                 />
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={[styles.inputLabel, { marginTop: 12 }]}>CTA Target URL:</Text>
+                <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("CTA Target URL:")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={hero.ctaHref}
                   onChangeText={(t) => setHero({ ...hero, ctaHref: t })}
-                  placeholder="e.g. /shop"
+                  placeholder={tText("e.g. /shop")}
                   placeholderTextColor={COLORS.textTertiary}
                 />
               </View>
@@ -526,7 +528,7 @@ export default function AdminContentScreen() {
               ) : (
                 <>
                   <ShieldCheck size={18} color="#FFFFFF" />
-                  <Text style={styles.saveSectionBtnText}>Save Hero Content</Text>
+                  <Text style={styles.saveSectionBtnText}>{tText("Save Hero Content")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -537,8 +539,8 @@ export default function AdminContentScreen() {
           <View style={styles.formCard}>
             <View style={styles.announcementToggleRow}>
               <View>
-                <Text style={styles.formHeading}>Top Announcement Ticker</Text>
-                <Text style={styles.formSub}>Appears on the top of the storefront</Text>
+                <Text style={styles.formHeading}>{tText("Top Announcement Ticker")}</Text>
+                <Text style={styles.formSub}>{tText("Appears on the top of the storefront")}</Text>
               </View>
               <Switch
                 value={announcements.enabled}
@@ -548,35 +550,35 @@ export default function AdminContentScreen() {
               />
             </View>
 
-            <Text style={[styles.inputLabel, { marginTop: 14 }]}>Ticker Message:</Text>
+            <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Ticker Message:")}</Text>
             <TextInput
               style={[styles.inputBox, { height: 70 }]}
               multiline
               value={announcements.text}
               onChangeText={(t) => setAnnouncements({ ...announcements, text: t })}
-              placeholder="e.g. 🚚 Free Doorstep Pallet Freight on Orders Above ₹15,000"
+              placeholder={tText("e.g. 🚚 Free Doorstep Pallet Freight on Orders Above ₹15,000")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
             <View style={styles.grid2}>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.inputLabel, { marginTop: 12 }]}>Action Link Label:</Text>
+                <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Action Link Label:")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={announcements.linkText || ""}
                   onChangeText={(t) => setAnnouncements({ ...announcements, linkText: t })}
-                  placeholder="e.g. Shop Deals"
+                  placeholder={tText("e.g. Shop Deals")}
                   placeholderTextColor={COLORS.textTertiary}
                 />
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={[styles.inputLabel, { marginTop: 12 }]}>Link Route:</Text>
+                <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Link Route:")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={announcements.linkHref || ""}
                   onChangeText={(t) => setAnnouncements({ ...announcements, linkHref: t })}
-                  placeholder="e.g. /shop"
+                  placeholder={tText("e.g. /shop")}
                   placeholderTextColor={COLORS.textTertiary}
                 />
               </View>
@@ -592,7 +594,7 @@ export default function AdminContentScreen() {
               ) : (
                 <>
                   <ShieldCheck size={18} color="#FFFFFF" />
-                  <Text style={styles.saveSectionBtnText}>Save Announcement Bar</Text>
+                  <Text style={styles.saveSectionBtnText}>{tText("Save Announcement Bar")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -610,24 +612,24 @@ export default function AdminContentScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>{editingBanner ? "Edit Promo Banner" : "New Promo Banner"}</Text>
-              <Text style={styles.modalSub}>Displayed in top carousel of website & mobile app</Text>
+              <Text style={styles.modalTitle}>{editingBanner ? tText("Edit Promo Banner") : tText("New Promo Banner")}</Text>
+              <Text style={styles.modalSub}>{tText("Displayed in top carousel of website & mobile app")}</Text>
             </View>
             <TouchableOpacity onPress={() => setBannerModalOpen(false)} style={styles.closeBtn}>
-              <Text style={styles.closeBtnText}>Done</Text>
+              <Text style={styles.closeBtnText}>{tText("Done")}</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView contentContainerStyle={styles.modalContent}>
             {/* Image Picker & URL */}
             <View style={styles.modalSection}>
-              <Text style={styles.sectionHeading}>Banner Creative / Image (Upload or URL)</Text>
+              <Text style={styles.sectionHeading}>{tText("Banner Creative / Image (Upload or URL)")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginBottom: 8 }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
                   value={bImage}
                   onChangeText={setBImage}
-                  placeholder="Paste Image URL or Upload below..."
+                  placeholder={tText("Paste Image URL or Upload below...")}
                   placeholderTextColor={COLORS.textTertiary}
                 />
                 <TouchableOpacity
@@ -646,7 +648,7 @@ export default function AdminContentScreen() {
                   disabled={uploadingImage}
                 >
                   <Upload size={14} color="#052A51" />
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#052A51" }}>Upload</Text>
+                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#052A51" }}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -664,14 +666,14 @@ export default function AdminContentScreen() {
                         borderRadius: 8,
                         gap: 4,
                       }}
-                      onPress={() => Alert.alert("Confirmed 🎉", "Banner image confirmed & ready!")}
+                      onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Banner image confirmed & ready!"))}
                     >
                       <CheckCircle2 size={13} color="#FFFFFF" />
-                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>Done</Text>
+                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>{tText("Done")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.changeImgBtn} onPress={handlePickImage}>
                       <Upload size={14} color="#FFFFFF" />
-                      <Text style={styles.changeImgBtnText}>Change</Text>
+                      <Text style={styles.changeImgBtnText}>{tText("Change")}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -686,7 +688,7 @@ export default function AdminContentScreen() {
                   ) : (
                     <>
                       <Upload size={28} color={COLORS.accentBlue} />
-                      <Text style={styles.uploadPlaceholderText}>Upload Banner Image (16:9)</Text>
+                      <Text style={styles.uploadPlaceholderText}>{tText("Upload Banner Image (16:9)")}</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -695,54 +697,54 @@ export default function AdminContentScreen() {
 
             {/* Banner Copy */}
             <View style={styles.modalSection}>
-              <Text style={styles.sectionHeading}>Banner Content & Links</Text>
+              <Text style={styles.sectionHeading}>{tText("Banner Content & Links")}</Text>
 
-              <Text style={styles.inputLabel}>Badge Label:</Text>
+              <Text style={styles.inputLabel}>{tText("Badge Label:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={bBadge}
                 onChangeText={setBBadge}
-                placeholder="e.g. Limited Deal, 15% OFF"
+                placeholder={tText("e.g. Limited Deal, 15% OFF")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>Headline Title:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Headline Title:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={bTitle}
                 onChangeText={setBTitle}
-                placeholder="e.g. Flat 15% Off Bathroom Tiles"
+                placeholder={tText("e.g. Flat 15% Off Bathroom Tiles")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>Subtitle / Description:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Subtitle / Description:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={bSubtitle}
                 onChangeText={setBSubtitle}
-                placeholder="e.g. Waterproof & anti-slip glazed ceramic looks"
+                placeholder={tText("e.g. Waterproof & anti-slip glazed ceramic looks")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
               <View style={[styles.grid2, { marginTop: 10 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>CTA Text:</Text>
+                  <Text style={styles.inputLabel}>{tText("CTA Text:")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={bCta}
                     onChangeText={setBCta}
-                    placeholder="e.g. Shop Now"
+                    placeholder={tText("e.g. Shop Now")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
                 </View>
 
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>Target URL / Route:</Text>
+                  <Text style={styles.inputLabel}>{tText("Target URL / Route:")}</Text>
                   <TextInput
                     style={styles.inputBox}
                     value={bHref}
                     onChangeText={setBHref}
-                    placeholder="e.g. /shop/bathroom-tiles"
+                    placeholder={tText("e.g. /shop/bathroom-tiles")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
                 </View>
@@ -761,7 +763,7 @@ export default function AdminContentScreen() {
                 <>
                   <ShieldCheck size={18} color="#FFFFFF" />
                   <Text style={styles.saveSectionBtnText}>
-                    {editingBanner ? "Update Banner" : "Publish Banner Live"}
+                    {editingBanner ? tText("Update Banner") : tText("Publish Banner Live")}
                   </Text>
                 </>
               )}

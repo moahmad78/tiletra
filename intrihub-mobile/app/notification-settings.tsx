@@ -29,8 +29,10 @@ import * as Notifications from "expo-notifications";
 import { apiClient } from "../src/api/client";
 import { useAuthStore } from "../src/store/authStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
+import { useTranslation } from "../src/store/i18nStore";
 
 export default function NotificationSettingsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { isAuthenticated, user } = useAuthStore();
@@ -129,8 +131,8 @@ export default function NotificationSettingsScreen() {
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Notification Settings</Text>
-          <Text style={styles.headerSubtitle}>Control your alerts and push preferences</Text>
+          <Text style={styles.headerTitle}>{tText("Notification Settings")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("Control your alerts and push preferences")}</Text>
         </View>
       </View>
 
@@ -157,12 +159,12 @@ export default function NotificationSettingsScreen() {
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.systemCardTitle}>
-                {hasSystemPermission ? "Device Notifications Active" : "Device Notifications Disabled"}
+                {hasSystemPermission ? tText("Device Notifications Active") : tText("Device Notifications Disabled")}
               </Text>
               <Text style={styles.systemCardSub}>
                 {hasSystemPermission
-                  ? "Your operating system allows push notifications from IntriHub."
-                  : "Notifications are blocked by your phone's operating system settings."}
+                  ? tText("Your operating system allows push notifications from IntriHub.")
+                  : tText("Notifications are blocked by your phone's operating system settings.")}
               </Text>
             </View>
           </View>
@@ -173,7 +175,7 @@ export default function NotificationSettingsScreen() {
               onPress={handleOpenSystemSettings}
               activeOpacity={0.85}
             >
-              <Text style={styles.settingsButtonText}>Open Device Settings</Text>
+              <Text style={styles.settingsButtonText}>{tText("Open Device Settings")}</Text>
               <ExternalLink size={14} color="#FFFFFF" style={{ marginLeft: 6 }} />
             </TouchableOpacity>
           )}
@@ -182,11 +184,11 @@ export default function NotificationSettingsScreen() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color={COLORS.primary} />
-            <Text style={styles.loadingText}>Loading notification preferences...</Text>
+            <Text style={styles.loadingText}>{tText("Loading notification preferences...")}</Text>
           </View>
         ) : (
           <View style={styles.settingsSection}>
-            <Text style={styles.sectionTitle}>NOTIFICATION CATEGORIES</Text>
+            <Text style={styles.sectionTitle}>{tText("NOTIFICATION CATEGORIES")}</Text>
 
             {/* 1. Order Updates (Rule R-1: Always ON) */}
             <View style={styles.settingRow}>
@@ -195,14 +197,13 @@ export default function NotificationSettingsScreen() {
               </View>
               <View style={styles.settingDetails}>
                 <View style={styles.titleWithBadge}>
-                  <Text style={styles.settingTitle}>Order Updates</Text>
+                  <Text style={styles.settingTitle}>{tText("Order Updates")}</Text>
                   <View style={styles.mandatoryBadge}>
-                    <Text style={styles.mandatoryBadgeText}>ALWAYS ON</Text>
+                    <Text style={styles.mandatoryBadgeText}>{tText("ALWAYS ON")}</Text>
                   </View>
                 </View>
                 <Text style={styles.settingDescription}>
-                  Real-time status updates on order packing, dispatch, and delivery.
-                </Text>
+                  {tText("Real-time status updates on order packing, dispatch, and delivery.")} </Text>
               </View>
               <Switch
                 value={true}
@@ -218,10 +219,9 @@ export default function NotificationSettingsScreen() {
                 <Tag size={20} color={COLORS.accentOrange} />
               </View>
               <View style={styles.settingDetails}>
-                <Text style={styles.settingTitle}>Offers & Campaigns</Text>
+                <Text style={styles.settingTitle}>{tText("Offers & Campaigns")}</Text>
                 <Text style={styles.settingDescription}>
-                  Exclusive promotional offers, festive discounts, price drops, and clearance sales.
-                </Text>
+                  {tText("Exclusive promotional offers, festive discounts, price drops, and clearance sales.")} </Text>
               </View>
               <Switch
                 value={offersEnabled}
@@ -237,10 +237,9 @@ export default function NotificationSettingsScreen() {
                 <ShoppingCart size={20} color="#059669" />
               </View>
               <View style={styles.settingDetails}>
-                <Text style={styles.settingTitle}>Cart Reminders</Text>
+                <Text style={styles.settingTitle}>{tText("Cart Reminders")}</Text>
                 <Text style={styles.settingDescription}>
-                  Timely reminders for reserved items left in your shopping cart before stock runs out.
-                </Text>
+                  {tText("Timely reminders for reserved items left in your shopping cart before stock runs out.")} </Text>
               </View>
               <Switch
                 value={cartRemindersEnabled}
@@ -254,15 +253,11 @@ export default function NotificationSettingsScreen() {
 
         {/* Quiet Hours & Frequency Cap Info (Rules R-3 & R-4) */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>IntriHub Smart Notification Policy</Text>
+          <Text style={styles.infoTitle}>{tText("IntriHub Smart Notification Policy")}</Text>
           <Text style={styles.infoText}>
-            • <Text style={{ fontWeight: "700" }}>Quiet Hours:</Text> Non-order notifications are
-            never sent between 9:00 PM and 8:00 AM (India Time).
-          </Text>
+            • <Text style={{ fontWeight: "700" }}>{tText("Quiet Hours:")}</Text> {tText("Non-order notifications are never sent between 9:00 PM and 8:00 AM (India Time).")} </Text>
           <Text style={styles.infoText}>
-            • <Text style={{ fontWeight: "700" }}>Daily Limit:</Text> Maximum 2 promotional
-            notifications per day so you are never overwhelmed.
-          </Text>
+            • <Text style={{ fontWeight: "700" }}>{tText("Daily Limit:")}</Text> {tText("Maximum 2 promotional notifications per day so you are never overwhelmed.")} </Text>
         </View>
       </ScrollView>
     </View>

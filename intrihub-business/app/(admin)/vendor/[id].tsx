@@ -51,8 +51,10 @@ import {
 } from "../../../src/api/admin";
 import { Product } from "../../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../../src/constants/theme";
+import { useTranslation } from "../../../src/store/i18nStore";
 
 export default function AdminVendorDetailScreen() {
+  const { tText } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -123,17 +125,17 @@ export default function AdminVendorDetailScreen() {
         queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
         queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
         Alert.alert(
-          "Vendor Status Updated 🎉",
+          tText("Vendor Status Updated 🎉"),
           newStatus === "approved"
             ? `Store "${businessName}" is now APPROVED & ACTIVE on Intrihub!`
             : `Store "${businessName}" status set to ${newStatus.toUpperCase()}`
         );
       } else {
-        Alert.alert("Status Update Error", res.error || "Failed to update vendor status");
+        Alert.alert(tText("Status Update Error"), res.error || "Failed to update vendor status");
       }
     } catch (e: any) {
       setSavingVendor(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -156,11 +158,11 @@ export default function AdminVendorDetailScreen() {
             : `Items uploaded by "${businessName}" will now REQUIRE SUPER ADMIN APPROVAL before going live.`
         );
       } else {
-        Alert.alert("Error", res.error || "Failed to update upload mode");
+        Alert.alert(tText("Error"), res.error || "Failed to update upload mode");
       }
     } catch (e: any) {
       setTogglingAutoPublish(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -185,17 +187,17 @@ export default function AdminVendorDetailScreen() {
             : `Store "${vendor?.businessName}" KYC rejected with feedback note.`
         );
       } else {
-        Alert.alert("Error", res.error || "Failed to update KYC status");
+        Alert.alert(tText("Error"), res.error || "Failed to update KYC status");
       }
     } catch (e: any) {
       setUpdatingKyc(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleSaveVendor = async () => {
     if (loginMethod === "password" && !vendorPassword && !vendor.hasPassword) {
-      Alert.alert("Password Required", "Please enter or generate a password for Password Authentication.");
+      Alert.alert(tText("Password Required"), tText("Please enter or generate a password for Password Authentication."));
       return;
     }
     setSavingVendor(true);
@@ -215,15 +217,15 @@ export default function AdminVendorDetailScreen() {
       if (res.success) {
         setVendorEditModalOpen(false);
         setVendorPassword("");
-        Alert.alert("Vendor Updated", "Partner profile and login configuration saved!");
+        Alert.alert(tText("Vendor Updated"), tText("Partner profile and login configuration saved!"));
         refetch();
         queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
       } else {
-        Alert.alert("Error", res.error || "Failed to update vendor");
+        Alert.alert(tText("Error"), res.error || "Failed to update vendor");
       }
     } catch (e: any) {
       setSavingVendor(false);
-      Alert.alert("Error", e?.message || "Failed to update vendor");
+      Alert.alert(tText("Error"), e?.message || "Failed to update vendor");
     }
   };
 
@@ -251,20 +253,20 @@ export default function AdminVendorDetailScreen() {
       setSavingProduct(false);
       if (res.success) {
         setProductEditModalOpen(false);
-        Alert.alert("Product Updated", "Item catalog details updated!");
+        Alert.alert(tText("Product Updated"), tText("Item catalog details updated!"));
         refetch();
         queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       } else {
-        Alert.alert("Error", res.error || "Failed to update product");
+        Alert.alert(tText("Error"), res.error || "Failed to update product");
       }
     } catch (e: any) {
       setSavingProduct(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleDeleteProduct = (prodId: string, name: string) => {
-    Alert.alert("Delete Item", `Permanently delete "${name}"?`, [
+    Alert.alert(tText("Delete Item"), `Permanently delete "${name}"?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -275,7 +277,7 @@ export default function AdminVendorDetailScreen() {
             refetch();
             queryClient.invalidateQueries({ queryKey: ["admin-products"] });
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Failed to delete");
+            Alert.alert(tText("Error"), e?.message || "Failed to delete");
           }
         },
       },
@@ -287,8 +289,7 @@ export default function AdminVendorDetailScreen() {
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={COLORS.accentBlue} />
         <Text style={{ marginTop: 12, fontSize: 13, color: COLORS.textSecondary, fontFamily: "PlusJakartaSans_500Medium" }}>
-          Loading vendor details...
-        </Text>
+          {tText("Loading vendor details...")} </Text>
       </View>
     );
   }
@@ -297,13 +298,12 @@ export default function AdminVendorDetailScreen() {
     return (
       <View style={styles.centerContainer}>
         <Text style={{ fontSize: 14, color: COLORS.textSecondary, fontFamily: "PlusJakartaSans_500Medium", marginBottom: 14 }}>
-          Vendor not found or could not load details.
-        </Text>
+          {tText("Vendor not found or could not load details.")} </Text>
         <TouchableOpacity
           style={{ backgroundColor: "#052A51", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
           onPress={() => refetch()}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" }}>Retry</Text>
+          <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" }}>{tText("Retry")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -366,12 +366,12 @@ export default function AdminVendorDetailScreen() {
                         status === "approved" ? "#15803D" : status === "pending" ? "#B45309" : "#DC2626",
                     }}
                   >
-                    {status === "approved" ? "✓ ACTIVE" : status === "pending" ? "⏳ PENDING" : "⏸ SUSPENDED"}
+                    {status === "approved" ? tText("✓ ACTIVE") : status === "pending" ? "⏳ PENDING" : "⏸ SUSPENDED"}
                   </Text>
                 </View>
               </View>
               <Text style={styles.categorySub}>{vendor.category || "Building Materials"}</Text>
-              <Text style={styles.ownerSub}>Owner: {vendor.owner?.name || "Verified Partner"}</Text>
+              <Text style={styles.ownerSub}>{tText("Owner:")} {vendor.owner?.name || "Verified Partner"}</Text>
             </View>
           </View>
 
@@ -408,8 +408,7 @@ export default function AdminVendorDetailScreen() {
               >
                 <CheckCircle2 size={16} color="#FFFFFF" />
                 <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" }}>
-                  Approve & Activate Vendor Store
-                </Text>
+                  {tText("Approve & Activate Vendor Store")} </Text>
               </TouchableOpacity>
             ) : (
               <View style={{ flexDirection: "row", gap: 8 }}>
@@ -428,7 +427,7 @@ export default function AdminVendorDetailScreen() {
                   }}
                   onPress={() => {
                     Alert.alert(
-                      "Suspend Vendor Store",
+                      tText("Suspend Vendor Store"),
                       `Are you sure you want to suspend "${vendor.businessName}"? Their products will be hidden from customer app.`,
                       [
                         { text: "Cancel", style: "cancel" },
@@ -441,8 +440,7 @@ export default function AdminVendorDetailScreen() {
                 >
                   <AlertTriangle size={14} color="#DC2626" />
                   <Text style={{ color: "#DC2626", fontSize: 12, fontFamily: "PlusJakartaSans_700Bold" }}>
-                    Suspend Store
-                  </Text>
+                    {tText("Suspend Store")} </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -463,8 +461,7 @@ export default function AdminVendorDetailScreen() {
                 >
                   <Edit2 size={14} color="#166534" />
                   <Text style={{ color: "#166534", fontSize: 12, fontFamily: "PlusJakartaSans_700Bold" }}>
-                    Edit Store
-                  </Text>
+                    {tText("Edit Store")} </Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -477,13 +474,13 @@ export default function AdminVendorDetailScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Zap size={15} color={autoPublish ? "#16A34A" : "#D97706"} />
               <Text style={[styles.autoUploadTitle, { color: autoPublish ? "#166534" : "#92400E" }]}>
-                {autoPublish ? "⚡ Auto-Upload Mode (Direct Live)" : "⏳ Approval Required Mode"}
+                {autoPublish ? tText("⚡ Auto-Upload Mode (Direct Live)") : tText("⏳ Approval Required Mode")}
               </Text>
             </View>
             <Text style={[styles.autoUploadSubtitle, { color: autoPublish ? "#15803D" : "#78350F" }]}>
               {autoPublish
-                ? "New products uploaded by this vendor will go DIRECTLY LIVE without waiting for Super Admin review."
-                : "New products uploaded by this vendor will remain in PENDING until Super Admin approves them."}
+                ? tText("New products uploaded by this vendor will go DIRECTLY LIVE without waiting for Super Admin review.")
+                : tText("New products uploaded by this vendor will remain in PENDING until Super Admin approves them.")}
             </Text>
           </View>
 
@@ -501,7 +498,7 @@ export default function AdminVendorDetailScreen() {
             ) : (
               <>
                 <Text style={[styles.modeSwitchText, autoPublish ? styles.modeSwitchTextActive : styles.modeSwitchTextInactive]}>
-                  {autoPublish ? "DIRECT LIVE" : "APPROVAL"}
+                  {autoPublish ? tText("DIRECT LIVE") : tText("APPROVAL")}
                 </Text>
                 <View style={[styles.toggleThumb, autoPublish ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
               </>
@@ -512,22 +509,22 @@ export default function AdminVendorDetailScreen() {
         {/* Financial & Performance Stats Grid */}
         <View style={styles.statsGrid}>
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Today's Sales</Text>
+            <Text style={styles.statLabel}>{tText("Today's Sales")}</Text>
             <Text style={styles.statVal}>₹{(stats?.todaySales || 0).toLocaleString("en-IN")}</Text>
           </View>
 
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>All-Time GMV</Text>
+            <Text style={styles.statLabel}>{tText("All-Time GMV")}</Text>
             <Text style={styles.statVal}>₹{(stats?.totalSales || 0).toLocaleString("en-IN")}</Text>
           </View>
 
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Total Orders</Text>
+            <Text style={styles.statLabel}>{tText("Total Orders")}</Text>
             <Text style={styles.statVal}>{stats?.totalOrdersCount || splits.length}</Text>
           </View>
 
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Commission</Text>
+            <Text style={styles.statLabel}>{tText("Commission")}</Text>
             <Text style={styles.statVal}>{vendor.commissionRate || 15}%</Text>
           </View>
         </View>
@@ -540,7 +537,7 @@ export default function AdminVendorDetailScreen() {
           >
             <Package size={14} color={activeTab === "products" ? "#052A51" : "#64748B"} />
             <Text style={[styles.segmentBtnText, activeTab === "products" && styles.segmentBtnTextActive]}>
-              Products ({products.length})
+              {tText("Products (")}{products.length})
             </Text>
           </TouchableOpacity>
 
@@ -550,7 +547,7 @@ export default function AdminVendorDetailScreen() {
           >
             <ShoppingCart size={14} color={activeTab === "orders" ? "#052A51" : "#64748B"} />
             <Text style={[styles.segmentBtnText, activeTab === "orders" && styles.segmentBtnTextActive]}>
-              Orders ({splits.length})
+              {tText("Orders (")}{splits.length})
             </Text>
           </TouchableOpacity>
 
@@ -560,8 +557,7 @@ export default function AdminVendorDetailScreen() {
           >
             <ShieldCheck size={14} color={activeTab === "kyc" ? "#052A51" : "#64748B"} />
             <Text style={[styles.segmentBtnText, activeTab === "kyc" && styles.segmentBtnTextActive]}>
-              Bank & KYC
-            </Text>
+              {tText("Bank & KYC")} </Text>
             {vendor.kycStatus === "submitted" ? (
               <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#2563EB" }} />
             ) : null}
@@ -573,7 +569,7 @@ export default function AdminVendorDetailScreen() {
           products.length === 0 ? (
             <View style={styles.emptyCard}>
               <Package size={32} color="#94A3B8" />
-              <Text style={styles.emptyText}>This vendor has not uploaded any products yet.</Text>
+              <Text style={styles.emptyText}>{tText("This vendor has not uploaded any products yet.")}</Text>
             </View>
           ) : (
             products.map((p: any) => {
@@ -597,7 +593,7 @@ export default function AdminVendorDetailScreen() {
                     />
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.productName} numberOfLines={2}>{p.name}</Text>
-                      <Text style={styles.uploadDateText}>🕒 Uploaded: {uploadDate}</Text>
+                      <Text style={styles.uploadDateText}>{tText("🕒 Uploaded:")} {uploadDate}</Text>
 
                       <View style={styles.priceRow}>
                         <Text style={styles.priceText}>
@@ -607,8 +603,7 @@ export default function AdminVendorDetailScreen() {
                         <View style={[styles.stockPill, (p.stockBoxes ?? 0) < 10 ? styles.stockRed : styles.stockGreen]}>
                           <Boxes size={11} color={(p.stockBoxes ?? 0) < 10 ? "#DC2626" : "#16A34A"} />
                           <Text style={[styles.stockText, (p.stockBoxes ?? 0) < 10 ? styles.stockTextRed : styles.stockTextGreen]}>
-                            {p.stockBoxes ?? 0} In Stock
-                          </Text>
+                            {p.stockBoxes ?? 0} {tText("In Stock")} </Text>
                         </View>
                       </View>
                     </View>
@@ -617,7 +612,7 @@ export default function AdminVendorDetailScreen() {
                   <View style={styles.productActionRow}>
                     <TouchableOpacity style={styles.editItemBtn} onPress={() => handleOpenEditProduct(p)}>
                       <Edit2 size={13} color="#052A51" />
-                      <Text style={styles.editItemBtnText}>Edit Item Details & Stock</Text>
+                      <Text style={styles.editItemBtnText}>{tText("Edit Item Details & Stock")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.deleteItemBtn} onPress={() => handleDeleteProduct(p.id, p.name)}>
@@ -633,7 +628,7 @@ export default function AdminVendorDetailScreen() {
           splits.length === 0 ? (
             <View style={styles.emptyCard}>
               <ShoppingCart size={32} color="#94A3B8" />
-              <Text style={styles.emptyText}>No orders received for this vendor yet.</Text>
+              <Text style={styles.emptyText}>{tText("No orders received for this vendor yet.")}</Text>
             </View>
           ) : (
             splits.map((s: any) => {
@@ -651,7 +646,7 @@ export default function AdminVendorDetailScreen() {
                 <View key={s.id} style={styles.orderCard}>
                   <View style={styles.orderHeader}>
                     <View>
-                      <Text style={styles.orderIdText}>SPLIT #{s.id.slice(-8)}</Text>
+                      <Text style={styles.orderIdText}>{tText("SPLIT #")}{s.id.slice(-8)}</Text>
                       <Text style={styles.orderDateText}>🕒 {orderDate}</Text>
                     </View>
                     <View style={styles.statusBadge}>
@@ -672,7 +667,7 @@ export default function AdminVendorDetailScreen() {
 
                   <View style={styles.orderCustomerRow}>
                     <Text style={styles.customerName}>
-                      Customer: {s.parentOrder?.customerName || "Customer"}
+                      {tText("Customer:")} {s.parentOrder?.customerName || "Customer"}
                     </Text>
                     {s.parentOrder?.customerPhone && (
                       <Text style={styles.customerPhone}>+91 {s.parentOrder.customerPhone}</Text>
@@ -680,7 +675,7 @@ export default function AdminVendorDetailScreen() {
                   </View>
 
                   <View style={styles.orderAmountRow}>
-                    <Text style={styles.orderAmountLabel}>Vendor Subtotal:</Text>
+                    <Text style={styles.orderAmountLabel}>{tText("Vendor Subtotal:")}</Text>
                     <Text style={styles.orderAmountVal}>₹{(s.subtotal || 0).toLocaleString("en-IN")}</Text>
                   </View>
                 </View>
@@ -699,29 +694,29 @@ export default function AdminVendorDetailScreen() {
                   <Landmark size={18} color="#052A51" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.adminKycTitle}>Bank & Payout Account</Text>
-                  <Text style={styles.adminKycSubtitle}>Account configured for automated vendor payouts</Text>
+                  <Text style={styles.adminKycTitle}>{tText("Bank & Payout Account")}</Text>
+                  <Text style={styles.adminKycSubtitle}>{tText("Account configured for automated vendor payouts")}</Text>
                 </View>
               </View>
 
               {vendor.bankAccountNumber ? (
                 <View style={styles.adminKycGrid}>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>ACCOUNT HOLDER</Text>
+                    <Text style={styles.adminKycLabel}>{tText("ACCOUNT HOLDER")}</Text>
                     <Text style={styles.adminKycVal}>{vendor.bankAccountHolder || "—"}</Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>BANK NAME</Text>
+                    <Text style={styles.adminKycLabel}>{tText("BANK NAME")}</Text>
                     <Text style={styles.adminKycVal}>{vendor.bankName || "—"}</Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>FULL ACCOUNT NUMBER</Text>
+                    <Text style={styles.adminKycLabel}>{tText("FULL ACCOUNT NUMBER")}</Text>
                     <Text style={[styles.adminKycVal, { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontWeight: "800" }]}>
                       {vendor.bankAccountNumber}
                     </Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>IFSC CODE / UPI ID</Text>
+                    <Text style={styles.adminKycLabel}>{tText("IFSC CODE / UPI ID")}</Text>
                     <Text style={[styles.adminKycVal, { color: "#052A51", fontWeight: "800" }]}>
                       {vendor.bankIfscCode || vendor.bankUpiId || "—"}
                     </Text>
@@ -731,8 +726,7 @@ export default function AdminVendorDetailScreen() {
                 <View style={styles.adminKycEmptyBox}>
                   <AlertCircle size={15} color="#B45309" />
                   <Text style={{ fontSize: 11, color: "#92400E", fontWeight: "600", flex: 1 }}>
-                    Vendor has not submitted their bank details yet.
-                  </Text>
+                    {tText("Vendor has not submitted their bank details yet.")} </Text>
                 </View>
               )}
             </View>
@@ -745,7 +739,7 @@ export default function AdminVendorDetailScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                    <Text style={styles.adminKycTitle}>Government IDs & Shopfront</Text>
+                    <Text style={styles.adminKycTitle}>{tText("Government IDs & Shopfront")}</Text>
                     <View
                       style={{
                         paddingHorizontal: 8,
@@ -779,7 +773,7 @@ export default function AdminVendorDetailScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.adminKycSubtitle}>Aadhaar, PAN, Shopfront photo and GST proofs</Text>
+                  <Text style={styles.adminKycSubtitle}>{tText("Aadhaar, PAN, Shopfront photo and GST proofs")}</Text>
                 </View>
               </View>
 
@@ -788,7 +782,7 @@ export default function AdminVendorDetailScreen() {
                 {/* 1. PAN Card */}
                 <View style={styles.docRowBox}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.docRowTitle}>PAN Card</Text>
+                    <Text style={styles.docRowTitle}>{tText("PAN Card")}</Text>
                     <Text style={styles.docRowVal}>{vendor.panNumber || "Number not entered"}</Text>
                   </View>
                   {vendor.panDocUrl ? (
@@ -797,17 +791,17 @@ export default function AdminVendorDetailScreen() {
                       onPress={() => setPreviewDocModal({ url: vendor.panDocUrl, title: `PAN Card - ${vendor.businessName}` })}
                     >
                       <Eye size={13} color="#15803D" />
-                      <Text style={styles.adminViewDocBtnText}>View Document</Text>
+                      <Text style={styles.adminViewDocBtnText}>{tText("View Document")}</Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.noDocText}>Not uploaded</Text>
+                    <Text style={styles.noDocText}>{tText("Not uploaded")}</Text>
                   )}
                 </View>
 
                 {/* 2. Aadhaar Card */}
                 <View style={styles.docRowBox}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.docRowTitle}>Aadhaar Card</Text>
+                    <Text style={styles.docRowTitle}>{tText("Aadhaar Card")}</Text>
                     <Text style={styles.docRowVal}>{vendor.aadharNumber || "Number not entered"}</Text>
                   </View>
                   {vendor.aadharDocUrl ? (
@@ -816,17 +810,17 @@ export default function AdminVendorDetailScreen() {
                       onPress={() => setPreviewDocModal({ url: vendor.aadharDocUrl, title: `Aadhaar Card - ${vendor.businessName}` })}
                     >
                       <Eye size={13} color="#15803D" />
-                      <Text style={styles.adminViewDocBtnText}>View Document</Text>
+                      <Text style={styles.adminViewDocBtnText}>{tText("View Document")}</Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.noDocText}>Not uploaded</Text>
+                    <Text style={styles.noDocText}>{tText("Not uploaded")}</Text>
                   )}
                 </View>
 
                 {/* 3. Shopfront Photo */}
                 <View style={styles.docRowBox}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.docRowTitle}>Storefront Photo</Text>
+                    <Text style={styles.docRowTitle}>{tText("Storefront Photo")}</Text>
                     <Text style={styles.docRowVal}>{vendor.businessAddress || "Physical location"}</Text>
                   </View>
                   {vendor.shopPhotoUrl ? (
@@ -835,17 +829,17 @@ export default function AdminVendorDetailScreen() {
                       onPress={() => setPreviewDocModal({ url: vendor.shopPhotoUrl, title: `Shop Photo - ${vendor.businessName}` })}
                     >
                       <Eye size={13} color="#15803D" />
-                      <Text style={styles.adminViewDocBtnText}>View Photo</Text>
+                      <Text style={styles.adminViewDocBtnText}>{tText("View Photo")}</Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.noDocText}>Not uploaded</Text>
+                    <Text style={styles.noDocText}>{tText("Not uploaded")}</Text>
                   )}
                 </View>
 
                 {/* 4. GSTIN Certificate */}
                 <View style={styles.docRowBox}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.docRowTitle}>GST Certificate</Text>
+                    <Text style={styles.docRowTitle}>{tText("GST Certificate")}</Text>
                     <Text style={styles.docRowVal}>{vendor.gstNumber || "GST Unregistered"}</Text>
                   </View>
                   {vendor.gstDocUrl ? (
@@ -854,10 +848,10 @@ export default function AdminVendorDetailScreen() {
                       onPress={() => setPreviewDocModal({ url: vendor.gstDocUrl, title: `GST Certificate - ${vendor.businessName}` })}
                     >
                       <Eye size={13} color="#15803D" />
-                      <Text style={styles.adminViewDocBtnText}>View Document</Text>
+                      <Text style={styles.adminViewDocBtnText}>{tText("View Document")}</Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.noDocText}>Not uploaded</Text>
+                    <Text style={styles.noDocText}>{tText("Not uploaded")}</Text>
                   )}
                 </View>
 
@@ -865,15 +859,15 @@ export default function AdminVendorDetailScreen() {
                 {vendor.chequeDocUrl ? (
                   <View style={styles.docRowBox}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.docRowTitle}>Cancelled Cheque / Passbook</Text>
-                      <Text style={styles.docRowVal}>Bank account proof</Text>
+                      <Text style={styles.docRowTitle}>{tText("Cancelled Cheque / Passbook")}</Text>
+                      <Text style={styles.docRowVal}>{tText("Bank account proof")}</Text>
                     </View>
                     <TouchableOpacity
                       style={styles.adminViewDocBtn}
                       onPress={() => setPreviewDocModal({ url: vendor.chequeDocUrl, title: `Cheque / Passbook Proof - ${vendor.businessName}` })}
                     >
                       <Eye size={13} color="#15803D" />
-                      <Text style={styles.adminViewDocBtnText}>View Proof</Text>
+                      <Text style={styles.adminViewDocBtnText}>{tText("View Proof")}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : null}
@@ -882,11 +876,10 @@ export default function AdminVendorDetailScreen() {
               {/* Admin KYC Actions Bar */}
               <View style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
                 <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 6 }}>
-                  ADMIN REJECTION REASON / FEEDBACK NOTE
-                </Text>
+                  {tText("ADMIN REJECTION REASON / FEEDBACK NOTE")} </Text>
                 <TextInput
                   style={[styles.inputBox, { height: 40, fontSize: 12, marginBottom: 12 }]}
-                  placeholder="Enter rejection reason or verification note..."
+                  placeholder={tText("Enter rejection reason or verification note...")}
                   value={adminKycNote}
                   onChangeText={setAdminKycNote}
                 />
@@ -902,7 +895,7 @@ export default function AdminVendorDetailScreen() {
                     ) : (
                       <>
                         <ShieldCheck size={16} color="#FFFFFF" />
-                        <Text style={styles.adminKycBtnText}>Approve KYC ✓</Text>
+                        <Text style={styles.adminKycBtnText}>{tText("Approve KYC ✓")}</Text>
                       </>
                     )}
                   </TouchableOpacity>
@@ -911,7 +904,7 @@ export default function AdminVendorDetailScreen() {
                     style={[styles.adminKycBtn, { backgroundColor: "#DC2626", flex: 1 }]}
                     onPress={() => {
                       if (!adminKycNote.trim()) {
-                        Alert.alert("Reason Required", "Please enter a rejection reason note for the vendor.");
+                        Alert.alert(tText("Reason Required"), tText("Please enter a rejection reason note for the vendor."));
                         return;
                       }
                       handleAdminUpdateKyc("rejected");
@@ -919,7 +912,7 @@ export default function AdminVendorDetailScreen() {
                     disabled={updatingKyc}
                   >
                     <XCircle size={16} color="#FFFFFF" />
-                    <Text style={styles.adminKycBtnText}>Reject KYC ✕</Text>
+                    <Text style={styles.adminKycBtnText}>{tText("Reject KYC ✕")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -932,34 +925,33 @@ export default function AdminVendorDetailScreen() {
       <Modal visible={vendorEditModalOpen} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Edit Vendor Profile</Text>
+            <Text style={styles.modalTitle}>{tText("Edit Vendor Profile")}</Text>
             <TouchableOpacity onPress={() => setVendorEditModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Business / Store Name</Text>
+              <Text style={styles.inputLabel}>{tText("Business / Store Name")}</Text>
               <TextInput style={styles.inputBox} value={businessName} onChangeText={setBusinessName} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Email</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Email")}</Text>
               <TextInput style={styles.inputBox} value={contactEmail} onChangeText={setContactEmail} keyboardType="email-address" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Contact Phone</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Contact Phone")}</Text>
               <TextInput style={styles.inputBox} value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Commission Rate (%)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Commission Rate (%)")}</Text>
               <TextInput style={styles.inputBox} value={commissionRate} onChangeText={setCommissionRate} keyboardType="decimal-pad" />
 
-              <Text style={[styles.inputLabel, { marginTop: 16 }]}>Vendor Login Authentication Method</Text>
+              <Text style={[styles.inputLabel, { marginTop: 16 }]}>{tText("Vendor Login Authentication Method")}</Text>
               <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
                 <TouchableOpacity
                   style={[styles.statusChip, loginMethod === "otp" && styles.statusChipActive, { flex: 1, alignItems: "center" }]}
                   onPress={() => setLoginMethod("otp")}
                 >
                   <Text style={[styles.statusChipText, loginMethod === "otp" && styles.statusChipTextActive]}>
-                    Email OTP (Default)
-                  </Text>
+                    {tText("Email OTP (Default)")} </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -967,8 +959,7 @@ export default function AdminVendorDetailScreen() {
                   onPress={() => setLoginMethod("password")}
                 >
                   <Text style={[styles.statusChipText, loginMethod === "password" && styles.statusChipTextActive]}>
-                    Email + Password
-                  </Text>
+                    {tText("Email + Password")} </Text>
                 </TouchableOpacity>
               </View>
 
@@ -976,7 +967,7 @@ export default function AdminVendorDetailScreen() {
                 <View style={{ marginTop: 12, padding: 12, backgroundColor: "#FEF3C7", borderRadius: 10 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                     <Text style={{ fontSize: 11, fontWeight: "800", color: "#92400E" }}>
-                      {vendor?.hasPassword ? "Set New Password (Reset)" : "Set Account Password"}
+                      {vendor?.hasPassword ? tText("Set New Password (Reset)") : tText("Set Account Password")}
                     </Text>
                     <TouchableOpacity
                       onPress={() => {
@@ -986,28 +977,27 @@ export default function AdminVendorDetailScreen() {
                           pwd += chars.charAt(Math.floor(Math.random() * chars.length));
                         }
                         setVendorPassword(pwd);
-                        Alert.alert("Generated Password", `Password: ${pwd}`);
+                        Alert.alert(tText("Generated Password"), `Password: ${pwd}`);
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: "800", color: COLORS.accentOrange }}>Generate</Text>
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: COLORS.accentOrange }}>{tText("Generate")}</Text>
                     </TouchableOpacity>
                   </View>
                   <TextInput
                     style={[styles.inputBox, { backgroundColor: "#FFFFFF" }]}
-                    placeholder="Enter min 8 characters"
+                    placeholder={tText("Enter min 8 characters")}
                     value={vendorPassword}
                     onChangeText={setVendorPassword}
                     autoCapitalize="none"
                   />
                   <Text style={{ fontSize: 10, color: "#92400E", marginTop: 4 }}>
-                    Password is securely encrypted with scrypt. Plaintext is only shown once at creation.
-                  </Text>
+                    {tText("Password is securely encrypted with scrypt. Plaintext is only shown once at creation.")} </Text>
                 </View>
               )}
             </View>
 
             <TouchableOpacity style={styles.saveActionBtn} onPress={handleSaveVendor} disabled={savingVendor}>
-              {savingVendor ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.saveActionBtnText}>Save Vendor Profile</Text>}
+              {savingVendor ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.saveActionBtnText}>{tText("Save Vendor Profile")}</Text>}
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -1017,26 +1007,26 @@ export default function AdminVendorDetailScreen() {
       <Modal visible={productEditModalOpen} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Edit Vendor Item</Text>
+            <Text style={styles.modalTitle}>{tText("Edit Vendor Item")}</Text>
             <TouchableOpacity onPress={() => setProductEditModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Product Title</Text>
+              <Text style={styles.inputLabel}>{tText("Product Title")}</Text>
               <TextInput style={styles.inputBox} value={editProdName} onChangeText={setEditProdName} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Price Per Box (₹)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Price Per Box (₹)")}</Text>
               <TextInput style={styles.inputBox} value={editProdPriceBox} onChangeText={setEditProdPriceBox} keyboardType="decimal-pad" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Price Per Sqft (₹)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Price Per Sqft (₹)")}</Text>
               <TextInput style={styles.inputBox} value={editProdPriceSqft} onChangeText={setEditProdPriceSqft} keyboardType="decimal-pad" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Current Stock (Boxes / Units)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Current Stock (Boxes / Units)")}</Text>
               <TextInput style={styles.inputBox} value={editProdStock} onChangeText={setEditProdStock} keyboardType="number-pad" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Status</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Status")}</Text>
               <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
                 {["active", "draft", "out_of_stock"].map((st) => (
                   <TouchableOpacity
@@ -1053,7 +1043,7 @@ export default function AdminVendorDetailScreen() {
             </View>
 
             <TouchableOpacity style={styles.saveActionBtn} onPress={handleSaveProduct} disabled={savingProduct}>
-              {savingProduct ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.saveActionBtnText}>Save Item Changes</Text>}
+              {savingProduct ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.saveActionBtnText}>{tText("Save Item Changes")}</Text>}
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -1081,13 +1071,12 @@ export default function AdminVendorDetailScreen() {
               <View style={{ alignItems: "center", padding: 24, backgroundColor: "#1E293B", borderRadius: 16 }}>
                 <FileText size={64} color="#38BDF8" />
                 <Text style={{ fontSize: 14, fontWeight: "700", color: "#FFFFFF", marginTop: 12 }}>
-                  PDF Document Uploaded
-                </Text>
+                  {tText("PDF Document Uploaded")} </Text>
                 <TouchableOpacity
                   style={{ marginTop: 16, backgroundColor: "#0284C7", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
                   onPress={() => previewDocModal?.url && Linking.openURL(previewDocModal.url)}
                 >
-                  <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Open PDF Document ↗</Text>
+                  <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>{tText("Open PDF Document ↗")}</Text>
                 </TouchableOpacity>
               </View>
             ) : previewDocModal?.url ? (

@@ -44,6 +44,7 @@ import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { getImageUrl } from "../../src/constants/config";
 import { downloadInvoicePDFDirect, shareInvoicePDF } from "../../src/utils/pdfInvoiceGenerator";
 import { WriteReviewModal } from "../../src/components/WriteReviewModal";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const getCleanPhone = (phone?: string | null) => {
   if (!phone) return "";
@@ -64,6 +65,7 @@ const getCleanPhone = (phone?: string | null) => {
 };
 
 export default function OrderDetailScreen() {
+  const { tText } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -121,9 +123,9 @@ export default function OrderDetailScreen() {
   if (!order) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.errorTitle}>Order Not Found</Text>
+        <Text style={styles.errorTitle}>{tText("Order Not Found")}</Text>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Text style={styles.backButtonText}>Go Back</Text>
+          <Text style={styles.backButtonText}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -145,8 +147,8 @@ export default function OrderDetailScreen() {
 
   const handleShareInvoice = () => {
     Alert.alert(
-      "Share Invoice",
-      "Choose how you want to share this bill:",
+      tText("Share Invoice"),
+      tText("Choose how you want to share this bill:"),
       [
         {
           text: "📄 Share PDF Bill",
@@ -155,7 +157,7 @@ export default function OrderDetailScreen() {
               setDownloadingPdf(true);
               const res = await shareInvoicePDF(order);
               if (!res.success) {
-                Alert.alert("Share Error", "Could not share PDF invoice.");
+                Alert.alert(tText("Share Error"), tText("Could not share PDF invoice."));
               }
             } catch (err: any) {
               console.warn("Share PDF error:", err);
@@ -229,11 +231,11 @@ IntriHub — Every Material. Every Space.`;
       setDownloadingPdf(true);
       const res = await downloadInvoicePDFDirect(order);
       if (!res.success) {
-        Alert.alert("Invoice Error", "Could not generate tax PDF invoice. Please try again.");
+        Alert.alert(tText("Invoice Error"), tText("Could not generate tax PDF invoice. Please try again."));
       }
     } catch (err: any) {
       console.warn("In-app PDF download failed:", err);
-      Alert.alert("Invoice Error", "Could not download PDF invoice.");
+      Alert.alert(tText("Invoice Error"), tText("Could not download PDF invoice."));
     } finally {
       setDownloadingPdf(false);
     }
@@ -246,7 +248,7 @@ IntriHub — Every Material. Every Space.`;
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()}>
           <ArrowLeft size={22} color={COLORS.textWhite} />
         </TouchableOpacity>
-        <Text style={styles.navTitle}>Order #{order.id}</Text>
+        <Text style={styles.navTitle}>{tText("Order #")}{order.id}</Text>
       </View>
 
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -255,12 +257,11 @@ IntriHub — Every Material. Every Space.`;
           <View style={styles.cardHeaderRow}>
             <View style={{ flex: 1, marginRight: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                <Text style={styles.cardHeaderTitle}>Delivery Status</Text>
+                <Text style={styles.cardHeaderTitle}>{tText("Delivery Status")}</Text>
                 {order.isScheduled && (
                   <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                     <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                      SCHEDULED
-                    </Text>
+                      {tText("SCHEDULED")} </Text>
                   </View>
                 )}
               </View>
@@ -276,7 +277,7 @@ IntriHub — Every Material. Every Space.`;
               activeOpacity={0.8}
             >
               <FileText size={14} color={COLORS.primary} />
-              <Text style={styles.invoiceBadgeText}>Invoice</Text>
+              <Text style={styles.invoiceBadgeText}>{tText("Invoice")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -337,12 +338,12 @@ IntriHub — Every Material. Every Space.`;
                 <Truck size={18} color={COLORS.primary} />
                 <View style={{ marginLeft: 10, flex: 1 }}>
                   <Text style={styles.courierName}>
-                    Courier: {liveTracking?.courierName || order.courierName || "Delhivery"}
+                    {tText("Courier:")} {liveTracking?.courierName || order.courierName || "Delhivery"}
                   </Text>
-                  <Text style={styles.trackingNum}>AWB / Tracking No: {order.trackingNumber}</Text>
+                  <Text style={styles.trackingNum}>{tText("AWB / Tracking No:")} {order.trackingNumber}</Text>
                   {liveTracking?.currentStatus ? (
                     <Text style={styles.trackingStatusText}>
-                      Live Status: {liveTracking.currentStatus}
+                      {tText("Live Status:")} {liveTracking.currentStatus}
                       {liveTracking?.scans?.[0]?.location ? ` • ${liveTracking.scans[0].location}` : ""}
                     </Text>
                   ) : null}
@@ -362,7 +363,7 @@ IntriHub — Every Material. Every Space.`;
                   Linking.openURL(url);
                 }}
               >
-                <Text style={styles.trackPortalBtnText}>Track</Text>
+                <Text style={styles.trackPortalBtnText}>{tText("Track")}</Text>
                 <ExternalLink size={12} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
@@ -378,10 +379,9 @@ IntriHub — Every Material. Every Space.`;
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                     <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                      SCHEDULED
-                    </Text>
+                      {tText("SCHEDULED")} </Text>
                   </View>
-                  <Text style={{ fontSize: 13, fontWeight: "800", color: "#4C1D95" }}>Confirmed Delivery Slot</Text>
+                  <Text style={{ fontSize: 13, fontWeight: "800", color: "#4C1D95" }}>{tText("Confirmed Delivery Slot")}</Text>
                 </View>
                 <Text style={{ fontSize: 13, fontWeight: "700", color: "#6D28D9", marginTop: 3 }}>
                   {order.deliverySlot || order.estimatedDelivery}
@@ -395,12 +395,12 @@ IntriHub — Every Material. Every Space.`;
         <View style={styles.card}>
           <View style={styles.sectionHeadingRow}>
             <MapPin size={18} color={COLORS.primary} />
-            <Text style={styles.sectionHeading}>Shipping Address</Text>
+            <Text style={styles.sectionHeading}>{tText("Shipping Address")}</Text>
           </View>
 
           <Text style={styles.recipientName}>{order.customerName}</Text>
           {getCleanPhone(order.deliveryPhone || order.customerPhone) ? (
-            <Text style={styles.recipientPhone}>Phone: +91 {getCleanPhone(order.deliveryPhone || order.customerPhone)}</Text>
+            <Text style={styles.recipientPhone}>{tText("Phone: +91")} {getCleanPhone(order.deliveryPhone || order.customerPhone)}</Text>
           ) : null}
           
           {/* Detailed Address Line */}
@@ -420,14 +420,14 @@ IntriHub — Every Material. Every Space.`;
           {/* Landmark */}
           {(!order.deliveryAddress && (order.deliveryLandmark || order.shippingAddress?.landmark)) ? (
             <Text style={styles.cardLandmarkDetail}>
-              📍 Landmark: {order.deliveryLandmark || order.shippingAddress?.landmark}
+              {tText("📍 Landmark:")} {order.deliveryLandmark || order.shippingAddress?.landmark}
             </Text>
           ) : null}
 
           {/* Delivery Instructions */}
           {order.deliveryInstructions ? (
             <View style={styles.instructionBox}>
-              <Text style={styles.instructionTitle}>Delivery Instructions:</Text>
+              <Text style={styles.instructionTitle}>{tText("Delivery Instructions:")}</Text>
               <Text style={styles.instructionText}>{order.deliveryInstructions}</Text>
             </View>
           ) : null}
@@ -443,7 +443,7 @@ IntriHub — Every Material. Every Space.`;
                 <View style={styles.coordsTag}>
                   <MapPin size={12} color={COLORS.secondary} />
                   <Text style={styles.coordsTagText}>
-                    GPS: {lat.toFixed(4)}, {lng.toFixed(4)}
+                    {tText("GPS:")} {lat.toFixed(4)}, {lng.toFixed(4)}
                   </Text>
                 </View>
 
@@ -459,7 +459,7 @@ IntriHub — Every Material. Every Space.`;
                   activeOpacity={0.85}
                 >
                   <Navigation size={14} color="#fff" />
-                  <Text style={styles.navigateBtnText}>NAVIGATE</Text>
+                  <Text style={styles.navigateBtnText}>{tText("NAVIGATE")}</Text>
                 </TouchableOpacity>
               </View>
             );
@@ -470,7 +470,7 @@ IntriHub — Every Material. Every Space.`;
         <View style={styles.card}>
           <View style={styles.sectionHeadingRow}>
             <Package size={18} color={COLORS.primary} />
-            <Text style={styles.sectionHeading}>Items in this Order ({order.items?.length || 0})</Text>
+            <Text style={styles.sectionHeading}>{tText("Items in this Order (")}{order.items?.length || 0})</Text>
           </View>
 
           {order.items?.map((item: any) => {
@@ -491,7 +491,7 @@ IntriHub — Every Material. Every Space.`;
                 </Text>
                 <Text style={styles.itemVariantDetails}>{item.variantDetails}</Text>
                 <Text style={styles.itemQtyPrice}>
-                  Qty: {item.boxQuantity} Box(es) • ₹{item.totalPrice?.toLocaleString("en-IN")}
+                  {tText("Qty:")} {item.boxQuantity} {tText("Box(es) • ₹")}{item.totalPrice?.toLocaleString("en-IN")}
                 </Text>
 
                 {/* Write Review Button for Delivered Items */}
@@ -508,7 +508,7 @@ IntriHub — Every Material. Every Space.`;
                     activeOpacity={0.8}
                   >
                     <Star size={12} color="#F59E0B" fill="#F59E0B" style={{ marginRight: 4 }} />
-                    <Text style={styles.itemReviewBtnText}>Write Review</Text>
+                    <Text style={styles.itemReviewBtnText}>{tText("Write Review")}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -519,26 +519,26 @@ IntriHub — Every Material. Every Space.`;
 
         {/* Payment Summary */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeading}>Payment Summary</Text>
+          <Text style={styles.sectionHeading}>{tText("Payment Summary")}</Text>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryKey}>Subtotal</Text>
+            <Text style={styles.summaryKey}>{tText("Subtotal")}</Text>
             <Text style={styles.summaryVal}>₹{order.subtotal?.toLocaleString("en-IN")}</Text>
           </View>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryKey}>Delivery Charges</Text>
+            <Text style={styles.summaryKey}>{tText("Delivery Charges")}</Text>
             <Text style={[styles.summaryVal, order.deliveryFee === 0 && { color: COLORS.accentGreen }]}>
-              {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
+              {order.deliveryFee === 0 ? tText("FREE") : `₹${order.deliveryFee}`}
             </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.summaryRow}>
-            <Text style={styles.grandTotalKey}>Total Amount</Text>
+            <Text style={styles.grandTotalKey}>{tText("Total Amount")}</Text>
             <Text style={styles.grandTotalVal}>₹{order.total?.toLocaleString("en-IN")}</Text>
           </View>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryKey}>Payment Mode</Text>
+            <Text style={styles.summaryKey}>{tText("Payment Mode")}</Text>
             <Text style={styles.summaryVal}>
-              {order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Paid)"}
+              {order.paymentMethod === "cod" ? tText("Cash on Delivery") : tText("Online (Paid)")}
             </Text>
           </View>
 
@@ -549,7 +549,7 @@ IntriHub — Every Material. Every Space.`;
             activeOpacity={0.85}
           >
             <Download size={16} color={COLORS.primary} />
-            <Text style={styles.downloadInvoiceBtnText}>Download Tax Invoice / Bill</Text>
+            <Text style={styles.downloadInvoiceBtnText}>{tText("Download Tax Invoice / Bill")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -561,7 +561,7 @@ IntriHub — Every Material. Every Space.`;
             activeOpacity={0.85}
           >
             <Headphones size={18} color={COLORS.textWhite} />
-            <Text style={styles.supportPrimaryBtnText}>Need Help with this Order? Open Support</Text>
+            <Text style={styles.supportPrimaryBtnText}>{tText("Need Help with this Order? Open Support")}</Text>
           </TouchableOpacity>
 
           {/* Quick Helpline options */}
@@ -572,7 +572,7 @@ IntriHub — Every Material. Every Space.`;
               activeOpacity={0.8}
             >
               <PhoneCall size={14} color={COLORS.primary} />
-              <Text style={styles.quickSupportText}>Call Helpline</Text>
+              <Text style={styles.quickSupportText}>{tText("Call Helpline")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -585,7 +585,7 @@ IntriHub — Every Material. Every Space.`;
               activeOpacity={0.8}
             >
               <MessageCircle size={14} color={COLORS.accentGreen} />
-              <Text style={[styles.quickSupportText, { color: COLORS.accentGreen }]}>WhatsApp Chat</Text>
+              <Text style={[styles.quickSupportText, { color: COLORS.accentGreen }]}>{tText("WhatsApp Chat")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -620,7 +620,7 @@ IntriHub — Every Material. Every Space.`;
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <FileText size={20} color={COLORS.primary} />
-                <Text style={styles.modalHeaderTitle}>Tax Invoice & Bill</Text>
+                <Text style={styles.modalHeaderTitle}>{tText("Tax Invoice & Bill")}</Text>
               </View>
               <TouchableOpacity onPress={() => setShowInvoiceModal(false)} style={styles.closeModalBtn}>
                 <X size={20} color={COLORS.textSecondary} />
@@ -630,28 +630,28 @@ IntriHub — Every Material. Every Space.`;
             <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
               {/* Company & Bill Info */}
               <View style={styles.invoiceHeaderBox}>
-                <Text style={styles.invoiceBrand}>INTRIHUB PRIVATE LIMITED</Text>
-                <Text style={styles.invoiceSub}>Every Material. Every Space.</Text>
-                <Text style={styles.invoiceMeta}>GSTIN: 29AAAAA0000A1Z5 | Verified Tax Bill</Text>
+                <Text style={styles.invoiceBrand}>{tText("INTRIHUB PRIVATE LIMITED")}</Text>
+                <Text style={styles.invoiceSub}>{tText("Every Material. Every Space.")}</Text>
+                <Text style={styles.invoiceMeta}>{tText("GSTIN: 29AAAAA0000A1Z5 | Verified Tax Bill")}</Text>
               </View>
 
               {/* Order Meta */}
               <View style={styles.invoiceMetaGrid}>
                 <View style={styles.metaCol}>
-                  <Text style={styles.metaLabel}>Invoice / Order #</Text>
+                  <Text style={styles.metaLabel}>{tText("Invoice / Order #")}</Text>
                   <Text style={styles.metaValue}>#{order.id}</Text>
                 </View>
                 <View style={styles.metaCol}>
-                  <Text style={styles.metaLabel}>Order Date</Text>
+                  <Text style={styles.metaLabel}>{tText("Order Date")}</Text>
                   <Text style={styles.metaValue}>
-                    {order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-IN") : "Recent"}
+                    {order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-IN") : tText("Recent")}
                   </Text>
                 </View>
               </View>
 
               {/* Bill To */}
               <View style={styles.invoiceBillToBox}>
-                <Text style={styles.billToLabel}>BILLED & SHIPPED TO:</Text>
+                <Text style={styles.billToLabel}>{tText("BILLED & SHIPPED TO:")}</Text>
                 <Text style={styles.billToName}>{order.customerName}</Text>
                 {getCleanPhone(order.customerPhone) ? (
                   <Text style={styles.billToPhone}>+91 {getCleanPhone(order.customerPhone)}</Text>
@@ -667,9 +667,9 @@ IntriHub — Every Material. Every Space.`;
               {/* Itemized Table */}
               <View style={styles.invoiceTable}>
                 <View style={styles.tableHeaderRow}>
-                  <Text style={[styles.tableHead, { flex: 2 }]}>Item Description</Text>
-                  <Text style={[styles.tableHead, { flex: 1, textAlign: "center" }]}>Qty</Text>
-                  <Text style={[styles.tableHead, { flex: 1, textAlign: "right" }]}>Amount</Text>
+                  <Text style={[styles.tableHead, { flex: 2 }]}>{tText("Item Description")}</Text>
+                  <Text style={[styles.tableHead, { flex: 1, textAlign: "center" }]}>{tText("Qty")}</Text>
+                  <Text style={[styles.tableHead, { flex: 1, textAlign: "right" }]}>{tText("Amount")}</Text>
                 </View>
 
                 {order.items?.map((it: any, index: number) => (
@@ -677,7 +677,7 @@ IntriHub — Every Material. Every Space.`;
                     <Text style={[styles.tableCell, { flex: 2 }]} numberOfLines={2}>
                       {it.productName}
                     </Text>
-                    <Text style={[styles.tableCell, { flex: 1, textAlign: "center" }]}>{it.boxQuantity} Box</Text>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: "center" }]}>{it.boxQuantity} {tText("Box")}</Text>
                     <Text style={[styles.tableCell, { flex: 1, textAlign: "right", fontWeight: "700" }]}>
                       ₹{it.totalPrice?.toLocaleString("en-IN")}
                     </Text>
@@ -688,17 +688,17 @@ IntriHub — Every Material. Every Space.`;
               {/* Totals */}
               <View style={styles.invoiceTotalsBox}>
                 <View style={styles.invoiceTotalRow}>
-                  <Text style={styles.invoiceTotalKey}>Subtotal (Tax Included)</Text>
+                  <Text style={styles.invoiceTotalKey}>{tText("Subtotal (Tax Included)")}</Text>
                   <Text style={styles.invoiceTotalVal}>₹{order.subtotal?.toLocaleString("en-IN")}</Text>
                 </View>
                 <View style={styles.invoiceTotalRow}>
-                  <Text style={styles.invoiceTotalKey}>Shipping & Wooden Crate Handling</Text>
+                  <Text style={styles.invoiceTotalKey}>{tText("Shipping & Wooden Crate Handling")}</Text>
                   <Text style={styles.invoiceTotalVal}>
-                    {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
+                    {order.deliveryFee === 0 ? tText("FREE") : `₹${order.deliveryFee}`}
                   </Text>
                 </View>
                 <View style={[styles.invoiceTotalRow, styles.invoiceGrandTotalRow]}>
-                  <Text style={styles.invoiceGrandTotalKey}>Total Amount (INR)</Text>
+                  <Text style={styles.invoiceGrandTotalKey}>{tText("Total Amount (INR)")}</Text>
                   <Text style={styles.invoiceGrandTotalVal}>₹{order.total?.toLocaleString("en-IN")}</Text>
                 </View>
               </View>
@@ -712,7 +712,7 @@ IntriHub — Every Material. Every Space.`;
                 activeOpacity={0.85}
               >
                 <Share2 size={16} color={COLORS.primary} />
-                <Text style={styles.modalShareBtnText}>Share Bill</Text>
+                <Text style={styles.modalShareBtnText}>{tText("Share Bill")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -726,7 +726,7 @@ IntriHub — Every Material. Every Space.`;
                 ) : (
                   <>
                     <Download size={16} color={COLORS.textWhite} />
-                    <Text style={styles.modalDownloadBtnText}>Download Official PDF</Text>
+                    <Text style={styles.modalDownloadBtnText}>{tText("Download Official PDF")}</Text>
                   </>
                 )}
               </TouchableOpacity>

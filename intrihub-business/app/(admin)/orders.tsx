@@ -62,6 +62,7 @@ import { API_BASE_URL } from "../../src/api/client";
 import { AdminOrder } from "../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { printOrderInvoice, shareOrderInvoice } from "../../src/utils/invoicePrinter";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const getValidProductImage = (imgs?: string[], prodName?: string, catSlug?: string) => {
   if (imgs && Array.isArray(imgs) && imgs.length > 0) {
@@ -201,6 +202,7 @@ const getFormattedAddress = (order: any) => {
 };
 
 export default function AdminOrdersHubScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -292,14 +294,14 @@ export default function AdminOrdersHubScreen() {
       if (res?.success) {
         queryClient.invalidateQueries({ queryKey: ["admin-store-settings"] });
         Alert.alert(
-          "Auto-Accept Updated",
+          tText("Auto-Accept Updated"),
           `Incoming orders will now be ${nextVal ? "automatically accepted (Confirmed)" : "manually reviewed (Processing)"}.`
         );
       } else {
-        Alert.alert("Error", res?.error || "Failed to update auto-accept settings");
+        Alert.alert(tText("Error"), res?.error || "Failed to update auto-accept settings");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to update settings");
+      Alert.alert(tText("Error"), err?.message || "Failed to update settings");
     } finally {
       setIsTogglingAutoAccept(false);
     }
@@ -347,7 +349,7 @@ export default function AdminOrdersHubScreen() {
   const handleBulkDeleteOrders = () => {
     if (selectedOrderIds.length === 0) return;
     Alert.alert(
-      "Move Selected Orders to Trash",
+      tText("Move Selected Orders to Trash"),
       `Move ${selectedOrderIds.length} selected order(s) to Recycle Bin?\n\nThey can be restored from the Recycle Bin within 3 days.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -367,10 +369,10 @@ export default function AdminOrdersHubScreen() {
               queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
               queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
               queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
-              Alert.alert("Bulk Delete 🎉", `${selectedOrderIds.length} orders moved to Recycle Bin.`);
+              Alert.alert(tText("Bulk Delete 🎉"), `${selectedOrderIds.length} orders moved to Recycle Bin.`);
             } catch (e: any) {
               setBulkProcessing(false);
-              Alert.alert("Error", e?.message || "Failed bulk order delete");
+              Alert.alert(tText("Error"), e?.message || "Failed bulk order delete");
             }
           },
         },
@@ -391,19 +393,19 @@ export default function AdminOrdersHubScreen() {
       refetchOrders();
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       Alert.alert(
-        "Bulk Status Update 🎉",
+        tText("Bulk Status Update 🎉"),
         `Marked ${selectedOrderIds.length} orders as ${targetStatus.toUpperCase()}.`
       );
     } catch (e: any) {
       setBulkProcessing(false);
-      Alert.alert("Error", e?.message || "Failed bulk order status update");
+      Alert.alert(tText("Error"), e?.message || "Failed bulk order status update");
     }
   };
 
   // Handle Delete Order (Soft Delete)
   const handleDeleteOrder = (orderId: string, customerName: string) => {
     Alert.alert(
-      "Move Order to Recycle Bin",
+      tText("Move Order to Recycle Bin"),
       `Move order #${orderId.slice(-8).toUpperCase()} for "${customerName}" to Trash?\n\nIt will be preserved in the Recycle Bin for 3 days and can be restored.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -418,12 +420,12 @@ export default function AdminOrdersHubScreen() {
                 queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
                 queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
                 queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
-                Alert.alert("Moved to Trash", `Order #${orderId.slice(-8).toUpperCase()} moved to Recycle Bin.`);
+                Alert.alert(tText("Moved to Trash"), `Order #${orderId.slice(-8).toUpperCase()} moved to Recycle Bin.`);
               } else {
-                Alert.alert("Error", res.error || "Failed to delete order");
+                Alert.alert(tText("Error"), res.error || "Failed to delete order");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Failed to delete order");
+              Alert.alert(tText("Error"), e?.message || "Failed to delete order");
             }
           },
         },
@@ -455,21 +457,21 @@ export default function AdminOrdersHubScreen() {
       if (res.success) {
         setAssignModalOpen(false);
         refetchDeliveries();
-        Alert.alert("Assigned 🎉", "Courier details updated successfully!");
+        Alert.alert(tText("Assigned 🎉"), tText("Courier details updated successfully!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to assign courier");
+        Alert.alert(tText("Error"), res.error || "Failed to assign courier");
       }
     } catch (e: any) {
       setSavingAssign(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   // Confirm COD Payment
   const handleConfirmCod = async (splitId: string) => {
     Alert.alert(
-      "Confirm Cash on Delivery",
-      "Has the delivery agent collected the cash payment for this order split?",
+      tText("Confirm Cash on Delivery"),
+      tText("Has the delivery agent collected the cash payment for this order split?"),
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -480,12 +482,12 @@ export default function AdminOrdersHubScreen() {
               if (res.success) {
                 refetchDeliveries();
                 queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
-                Alert.alert("Success 🎉", "COD payment marked as Collected!");
+                Alert.alert(tText("Success 🎉"), tText("COD payment marked as Collected!"));
               } else {
-                Alert.alert("Error", res.error || "Failed to confirm COD");
+                Alert.alert(tText("Error"), res.error || "Failed to confirm COD");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Something went wrong.");
+              Alert.alert(tText("Error"), e?.message || "Something went wrong.");
             }
           },
         },
@@ -509,13 +511,13 @@ export default function AdminOrdersHubScreen() {
 
       if (res.success) {
         refetchSettings();
-        Alert.alert("Saved 🎉", "Platform shipping rate rules updated!");
+        Alert.alert(tText("Saved 🎉"), tText("Platform shipping rate rules updated!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to save shipping rates");
+        Alert.alert(tText("Error"), res.error || "Failed to save shipping rates");
       }
     } catch (e: any) {
       setSavingRates(false);
-      Alert.alert("Error", e?.message || "Failed to save shipping rates");
+      Alert.alert(tText("Error"), e?.message || "Failed to save shipping rates");
     }
   };
 
@@ -593,7 +595,7 @@ export default function AdminOrdersHubScreen() {
         {/* Vendor Partner Allocation Badge Row */}
         <View style={styles.orderVendorRow}>
           <Store size={12} color={COLORS.accentBlue} />
-          <Text style={styles.orderVendorLabel}>Vendor: </Text>
+          <Text style={styles.orderVendorLabel}>{tText("Vendor:")} </Text>
           <Text style={styles.orderVendorVal} numberOfLines={1}>
             {item.vendorName || (item.vendors && item.vendors.length > 0 ? item.vendors.map((v: any) => v.businessName).join(", ") : "Direct / Admin")}
           </Text>
@@ -605,17 +607,17 @@ export default function AdminOrdersHubScreen() {
 
         <View style={styles.metricsRow}>
           <View style={styles.metricItem}>
-            <Text style={styles.metricLabel}>Total Amount</Text>
+            <Text style={styles.metricLabel}>{tText("Total Amount")}</Text>
             <Text style={styles.metricVal}>₹{(item.totalAmount ?? item.total ?? 0).toLocaleString("en-IN")}</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
-            <Text style={styles.metricLabel}>Payment</Text>
+            <Text style={styles.metricLabel}>{tText("Payment")}</Text>
             <Text style={styles.metricVal}>{item.paymentMethod?.toUpperCase() || "COD"}</Text>
           </View>
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
-            <Text style={styles.metricLabel}>Pay Status</Text>
+            <Text style={styles.metricLabel}>{tText("Pay Status")}</Text>
             <Text style={[styles.metricVal, { color: item.paymentStatus === "paid" ? "#16A34A" : "#F59E0B" }]}>
               {item.paymentStatus?.toUpperCase() || "PENDING"}
             </Text>
@@ -629,8 +631,8 @@ export default function AdminOrdersHubScreen() {
     <View style={styles.orderCard}>
       <View style={styles.cardHeader}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.orderId}>SPLIT #{item.id?.slice(-8)}</Text>
-          <Text style={styles.vendorName}>Vendor: {item.vendor?.businessName || "Vendor Partner"}</Text>
+          <Text style={styles.orderId}>{tText("SPLIT #")}{item.id?.slice(-8)}</Text>
+          <Text style={styles.vendorName}>{tText("Vendor:")} {item.vendor?.businessName || "Vendor Partner"}</Text>
         </View>
         <View style={[styles.statusBadge, getOrderStatusStyle(item.status)]}>
           <Text style={styles.statusBadgeText}>{item.status?.toUpperCase() || "PENDING"}</Text>
@@ -639,7 +641,7 @@ export default function AdminOrdersHubScreen() {
 
       <View style={styles.customerRow}>
         <Truck size={13} color={COLORS.textSecondary} />
-        <Text style={styles.customerName}>Courier: {item.courierName || "Unassigned"}</Text>
+        <Text style={styles.customerName}>{tText("Courier:")} {item.courierName || "Unassigned"}</Text>
         {item.trackingNumber ? (
           <Text style={styles.customerPhone}>• {item.trackingNumber}</Text>
         ) : null}
@@ -652,7 +654,7 @@ export default function AdminOrdersHubScreen() {
           activeOpacity={0.85}
         >
           <Navigation size={13} color="#052A51" />
-          <Text style={styles.assignBtnText}>Assign Courier / Tracking</Text>
+          <Text style={styles.assignBtnText}>{tText("Assign Courier / Tracking")}</Text>
         </TouchableOpacity>
 
         {item.paymentMethod === "cod" && item.codStatus !== "collected" && (
@@ -662,7 +664,7 @@ export default function AdminOrdersHubScreen() {
             activeOpacity={0.85}
           >
             <DollarSign size={13} color="#16A34A" />
-            <Text style={styles.codBtnText}>Confirm COD</Text>
+            <Text style={styles.codBtnText}>{tText("Confirm COD")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -674,10 +676,9 @@ export default function AdminOrdersHubScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 6 }}>
-          <Text style={styles.headerTitle} numberOfLines={1}>Orders Hub</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{tText("Orders Hub")}</Text>
           <Text style={styles.headerSubtitle} numberOfLines={1}>
-            {orders.length} total orders • {splits.length} delivery splits
-          </Text>
+            {orders.length} {tText("total orders •")} {splits.length} {tText("delivery splits")} </Text>
         </View>
 
         {/* Quick Auto-Accept Toggle Button */}
@@ -705,7 +706,7 @@ export default function AdminOrdersHubScreen() {
                   isAdminAutoAccept ? styles.autoAcceptPillTextActive : styles.autoAcceptPillTextInactive,
                 ]}
               >
-                Auto: {isAdminAutoAccept ? "ON" : "OFF"}
+                {tText("Auto:")} {isAdminAutoAccept ? tText("ON") : tText("OFF")}
               </Text>
             </>
           )}
@@ -726,7 +727,7 @@ export default function AdminOrdersHubScreen() {
         >
           <ShoppingCart size={15} color={activeSection === "orders" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "orders" && styles.segmentBtnTextActive]}>
-            Orders ({orders.length})
+            {tText("Orders (")}{orders.length})
           </Text>
         </TouchableOpacity>
 
@@ -736,7 +737,7 @@ export default function AdminOrdersHubScreen() {
         >
           <Truck size={15} color={activeSection === "deliveries" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "deliveries" && styles.segmentBtnTextActive]}>
-            Splits ({splits.length})
+            {tText("Splits (")}{splits.length})
           </Text>
         </TouchableOpacity>
 
@@ -746,8 +747,7 @@ export default function AdminOrdersHubScreen() {
         >
           <Sliders size={15} color={activeSection === "shipping" ? "#052A51" : "#64748B"} />
           <Text style={[styles.segmentBtnText, activeSection === "shipping" && styles.segmentBtnTextActive]}>
-            Shipping Rates
-          </Text>
+            {tText("Shipping Rates")} </Text>
         </TouchableOpacity>
       </View>
 
@@ -761,10 +761,10 @@ export default function AdminOrdersHubScreen() {
                   <TouchableOpacity onPress={handleSelectAllOrders} style={styles.selectAllBtn}>
                     <CheckSquare2 size={16} color="#FFFFFF" />
                     <Text style={styles.selectAllBtnText}>
-                      {selectedOrderIds.length === orders.length ? "Deselect All" : "Select All"}
+                      {selectedOrderIds.length === orders.length ? tText("Deselect All") : tText("Select All")}
                     </Text>
                   </TouchableOpacity>
-                  <Text style={styles.batchCountText}>Selected ({selectedOrderIds.length})</Text>
+                  <Text style={styles.batchCountText}>{tText("Selected (")}{selectedOrderIds.length})</Text>
                 </View>
 
                 <TouchableOpacity onPress={handleCancelSelectMode} style={styles.cancelBatchBtn}>
@@ -776,7 +776,7 @@ export default function AdminOrdersHubScreen() {
                 <Search size={16} color={COLORS.textTertiary} />
                 <TextInput
                   style={styles.searchInput}
-                  placeholder="Search orders by ID, customer name, phone..."
+                  placeholder={tText("Search orders by ID, customer name, phone...")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={search}
                   onChangeText={setSearch}
@@ -792,7 +792,7 @@ export default function AdminOrdersHubScreen() {
                   onPress={() => setStatusFilter(st)}
                 >
                   <Text style={[styles.filterChipText, statusFilter === st && styles.filterChipTextActive]}>
-                    {st === "all" ? "All Orders" : st.toUpperCase()}
+                    {st === "all" ? tText("All Orders") : st.toUpperCase()}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -827,8 +827,7 @@ export default function AdminOrdersHubScreen() {
                   onPress={() => setVendorFilter("all")}
                 >
                   <Text style={[styles.filterChipText, vendorFilter === "all" && styles.filterChipTextActive]}>
-                    All Vendors
-                  </Text>
+                    {tText("All Vendors")} </Text>
                 </TouchableOpacity>
                 {filterVendors.map((v: any) => (
                   <TouchableOpacity
@@ -868,7 +867,7 @@ export default function AdminOrdersHubScreen() {
                 disabled={bulkProcessing}
               >
                 <Truck size={15} color="#2563EB" />
-                <Text style={[styles.batchActionBtnText, { color: "#2563EB" }]}>Dispatch ({selectedOrderIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#2563EB" }]}>{tText("Dispatch (")}{selectedOrderIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -877,7 +876,7 @@ export default function AdminOrdersHubScreen() {
                 disabled={bulkProcessing}
               >
                 <CheckCircle2 size={15} color="#16A34A" />
-                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>Deliver ({selectedOrderIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>{tText("Deliver (")}{selectedOrderIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -886,7 +885,7 @@ export default function AdminOrdersHubScreen() {
                 disabled={bulkProcessing}
               >
                 <Trash2 size={15} color="#FFFFFF" />
-                <Text style={[styles.batchActionBtnText, { color: "#FFFFFF" }]}>Trash ({selectedOrderIds.length})</Text>
+                <Text style={[styles.batchActionBtnText, { color: "#FFFFFF" }]}>{tText("Trash (")}{selectedOrderIds.length})</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -910,13 +909,12 @@ export default function AdminOrdersHubScreen() {
           <View style={styles.shippingCard}>
             <View style={styles.cardHeaderRow}>
               <Truck size={18} color="#052A51" />
-              <Text style={styles.shippingCardTitle}>Tiered Delivery Fees Engine</Text>
+              <Text style={styles.shippingCardTitle}>{tText("Tiered Delivery Fees Engine")}</Text>
             </View>
             <Text style={styles.shippingCardSub}>
-              Configure real-time calculation rules for platform deliveries, two-wheelers, and four-wheeler trucks.
-            </Text>
+              {tText("Configure real-time calculation rules for platform deliveries, two-wheelers, and four-wheeler trucks.")} </Text>
 
-            <Text style={[styles.inputLabel, { marginTop: 14 }]}>Free Delivery Order Threshold (₹)</Text>
+            <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Free Delivery Order Threshold (₹)")}</Text>
             <TextInput
               style={styles.inputBox}
               value={freeThreshold}
@@ -925,7 +923,7 @@ export default function AdminOrdersHubScreen() {
               placeholder="5000"
             />
 
-            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Standard Delivery Fee (₹)</Text>
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Standard Delivery Fee (₹)")}</Text>
             <TextInput
               style={styles.inputBox}
               value={standardFee}
@@ -936,7 +934,7 @@ export default function AdminOrdersHubScreen() {
 
             <View style={styles.twoCol}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.inputLabel}>Bike Base (₹)</Text>
+                <Text style={styles.inputLabel}>{tText("Bike Base (₹)")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={bikeRate}
@@ -946,7 +944,7 @@ export default function AdminOrdersHubScreen() {
                 />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.inputLabel}>4-Wheeler Base (₹)</Text>
+                <Text style={styles.inputLabel}>{tText("4-Wheeler Base (₹)")}</Text>
                 <TextInput
                   style={styles.inputBox}
                   value={fourWheelerRate}
@@ -957,7 +955,7 @@ export default function AdminOrdersHubScreen() {
               </View>
             </View>
 
-            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Weight Threshold for Heavy Vehicle (Kg)</Text>
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Weight Threshold for Heavy Vehicle (Kg)")}</Text>
             <TextInput
               style={styles.inputBox}
               value={weightThreshold}
@@ -966,7 +964,7 @@ export default function AdminOrdersHubScreen() {
               placeholder="25"
             />
 
-            <Text style={[styles.inputLabel, { marginTop: 12 }]}>Blocked Service Pincodes (Comma separated)</Text>
+            <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Blocked Service Pincodes (Comma separated)")}</Text>
             <TextInput
               style={styles.inputBox}
               value={blockedPincodes}
@@ -982,7 +980,7 @@ export default function AdminOrdersHubScreen() {
               {savingRates ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveRatesBtnText}>Update Shipping Rates</Text>
+                <Text style={styles.saveRatesBtnText}>{tText("Update Shipping Rates")}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -996,10 +994,10 @@ export default function AdminOrdersHubScreen() {
             <View style={styles.orderModalHeader}>
               <View>
                 <Text style={styles.orderModalTitle}>
-                  Order #{selectedOrder?.orderNumber || selectedOrder?.id?.slice(-8).toUpperCase()}
+                  {tText("Order #")}{selectedOrder?.orderNumber || selectedOrder?.id?.slice(-8).toUpperCase()}
                 </Text>
                 <Text style={styles.orderModalSub}>
-                  Placed on: {selectedOrder?.createdAt ? new Date(selectedOrder.createdAt).toLocaleString("en-IN") : ""}
+                  {tText("Placed on:")} {selectedOrder?.createdAt ? new Date(selectedOrder.createdAt).toLocaleString("en-IN") : ""}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setOrderModalOpen(false)} style={styles.closeBtn}>
@@ -1012,7 +1010,7 @@ export default function AdminOrdersHubScreen() {
                 {/* Status & Amount Highlight */}
                 <View style={styles.orderHighlightCard}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.highlightLabel}>Total Order Amount</Text>
+                    <Text style={styles.highlightLabel}>{tText("Total Order Amount")}</Text>
                     <Text style={styles.highlightAmount}>₹{(selectedOrder.total || 0).toLocaleString("en-IN")}</Text>
                   </View>
                   <View style={styles.orderStatusBadge}>
@@ -1024,27 +1022,27 @@ export default function AdminOrdersHubScreen() {
                 <View style={styles.auditSectionBox}>
                   <View style={styles.auditSectionHeader}>
                     <User size={15} color="#2563EB" />
-                    <Text style={styles.auditSectionTitle}>Customer Profile & Site Location</Text>
+                    <Text style={styles.auditSectionTitle}>{tText("Customer Profile & Site Location")}</Text>
                   </View>
 
                   <View style={styles.auditDetailRow}>
-                    <Text style={styles.auditLabel}>Contact Phone:</Text>
+                    <Text style={styles.auditLabel}>{tText("Contact Phone:")}</Text>
                     <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "800" }]}>
                       {getCleanPhone(selectedOrder.customerPhone)
                         ? `+91 ${getCleanPhone(selectedOrder.customerPhone)}`
-                        : "Not Provided"}
+                        : tText("Not Provided")}
                     </Text>
                   </View>
 
                   {selectedOrder.customerEmail ? (
                     <View style={styles.auditDetailRow}>
-                      <Text style={styles.auditLabel}>Email Address:</Text>
+                      <Text style={styles.auditLabel}>{tText("Email Address:")}</Text>
                       <Text style={styles.auditVal}>{selectedOrder.customerEmail}</Text>
                     </View>
                   ) : null}
 
                   <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
-                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>Delivery Address:</Text>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
                     <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51", lineHeight: 17 }}>
                       {getFormattedAddress(selectedOrder)}
                     </Text>
@@ -1056,7 +1054,7 @@ export default function AdminOrdersHubScreen() {
                   <View style={styles.auditSectionHeader}>
                     <Store size={15} color="#16A34A" />
                     <Text style={styles.auditSectionTitle}>
-                      Vendor Partner Allocation ({selectedOrder.vendors?.length || 1})
+                      {tText("Vendor Partner Allocation (")}{selectedOrder.vendors?.length || 1})
                     </Text>
                   </View>
 
@@ -1066,13 +1064,13 @@ export default function AdminOrdersHubScreen() {
                         <Text style={styles.allocVendorName}>{v.businessName}</Text>
                         <Text style={styles.allocVendorCat}>{v.category}</Text>
                       </View>
-                      <Text style={styles.allocVendorPhone}>Phone: +91 {v.contactPhone || "Direct"}</Text>
+                      <Text style={styles.allocVendorPhone}>{tText("Phone: +91")} {v.contactPhone || "Direct"}</Text>
                       <View style={styles.allocFinanceRow}>
                         <Text style={styles.allocFinanceText}>
-                          Subtotal: <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Subtotal:")} <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                         <Text style={styles.allocFinanceText}>
-                          Payout: <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Payout:")} <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                       </View>
                     </View>
@@ -1084,7 +1082,7 @@ export default function AdminOrdersHubScreen() {
                   <View style={styles.auditSectionHeader}>
                     <Package size={15} color="#D97706" />
                     <Text style={styles.auditSectionTitle}>
-                      Ordered Products ({selectedOrder.items?.length || 0})
+                      {tText("Ordered Products (")}{selectedOrder.items?.length || 0})
                     </Text>
                   </View>
 
@@ -1098,7 +1096,7 @@ export default function AdminOrdersHubScreen() {
                       <View style={{ flex: 1, marginLeft: 10 }}>
                         <Text style={styles.itemTitleText}>{it.productName}</Text>
                         <Text style={styles.itemVariantText}>{it.variantDetails}</Text>
-                        <Text style={styles.itemVendorText}>Seller: {it.vendorName}</Text>
+                        <Text style={styles.itemVendorText}>{tText("Seller:")} {it.vendorName}</Text>
                       </View>
                       <View style={{ alignItems: "flex-end" }}>
                         <Text style={styles.itemQtyText}>x {it.boxQuantity}</Text>
@@ -1116,7 +1114,7 @@ export default function AdminOrdersHubScreen() {
                 onPress={() => printOrderInvoice(selectedOrder, settingsData?.settings)}
               >
                 <Printer size={15} color="#FFFFFF" />
-                <Text style={styles.closeOrderModalBtnText}>Print Bill</Text>
+                <Text style={styles.closeOrderModalBtnText}>{tText("Print Bill")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1124,7 +1122,7 @@ export default function AdminOrdersHubScreen() {
                 onPress={() => shareOrderInvoice(selectedOrder, settingsData?.settings)}
               >
                 <Share2 size={15} color="#FFFFFF" />
-                <Text style={styles.closeOrderModalBtnText}>Share PDF</Text>
+                <Text style={styles.closeOrderModalBtnText}>{tText("Share PDF")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -1132,7 +1130,7 @@ export default function AdminOrdersHubScreen() {
               style={[styles.closeOrderModalBtn, { backgroundColor: "#F1F5F9", marginTop: 8 }]}
               onPress={() => setOrderModalOpen(false)}
             >
-              <Text style={[styles.closeOrderModalBtnText, { color: "#64748B" }]}>Close</Text>
+              <Text style={[styles.closeOrderModalBtnText, { color: "#64748B" }]}>{tText("Close")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1143,8 +1141,8 @@ export default function AdminOrdersHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Assign Delivery Partner</Text>
-              <Text style={styles.modalSubtitle}>Dispatch vendor parcel via courier or bike rider</Text>
+              <Text style={styles.modalTitle}>{tText("Assign Delivery Partner")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Dispatch vendor parcel via courier or bike rider")}</Text>
             </View>
             <TouchableOpacity onPress={() => setAssignModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1153,14 +1151,14 @@ export default function AdminOrdersHubScreen() {
 
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Courier Company / Rider Name</Text>
+              <Text style={styles.inputLabel}>{tText("Courier Company / Rider Name")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={courierName}
                 onChangeText={setCourierName}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Rider Contact Phone (10 Digits)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Rider Contact Phone (10 Digits)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={courierPhone}
@@ -1168,7 +1166,7 @@ export default function AdminOrdersHubScreen() {
                 keyboardType="phone-pad"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Tracking AWB / Tracking ID</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Tracking AWB / Tracking ID")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={trackingNumber}
@@ -1186,7 +1184,7 @@ export default function AdminOrdersHubScreen() {
               ) : (
                 <>
                   <Navigation size={18} color="#FFFFFF" />
-                  <Text style={styles.saveAssignBtnText}>Confirm Courier Assignment</Text>
+                  <Text style={styles.saveAssignBtnText}>{tText("Confirm Courier Assignment")}</Text>
                 </>
               )}
             </TouchableOpacity>

@@ -32,8 +32,10 @@ import {
 } from "../../src/api/admin";
 import { COLORS } from "../../src/constants/theme";
 import { Product } from "../../src/types";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function ProductApprovalsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -80,13 +82,13 @@ export default function ProductApprovalsScreen() {
       const res = await approveAdminProductPending(product.id);
       if (res.success) {
         setInspectModalVisible(false);
-        Alert.alert("Product Approved", `"${product.name}" is now live on the storefront!`);
+        Alert.alert(tText("Product Approved"), `"${product.name}" is now live on the storefront!`);
         loadData();
       } else {
-        Alert.alert("Approval Failed", res.error || "Could not approve product.");
+        Alert.alert(tText("Approval Failed"), res.error || "Could not approve product.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -101,7 +103,7 @@ export default function ProductApprovalsScreen() {
   const handleRejectConfirm = async () => {
     if (!selectedProduct) return;
     if (!rejectionReason.trim()) {
-      Alert.alert("Required", "Please provide a reason or correction request for the seller.");
+      Alert.alert(tText("Required"), tText("Please provide a reason or correction request for the seller."));
       return;
     }
     setActionLoading(true);
@@ -111,13 +113,13 @@ export default function ProductApprovalsScreen() {
         setRejectModalVisible(false);
         setInspectModalVisible(false);
         setRejectionReason("");
-        Alert.alert("Product Rejected", "Feedback has been sent to the vendor.");
+        Alert.alert(tText("Product Rejected"), tText("Feedback has been sent to the vendor."));
         loadData();
       } else {
-        Alert.alert("Rejection Failed", res.error || "Could not reject product.");
+        Alert.alert(tText("Rejection Failed"), res.error || "Could not reject product.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setActionLoading(false);
     }
@@ -163,7 +165,7 @@ export default function ProductApprovalsScreen() {
             <View style={styles.priceRow}>
               <Text style={styles.sellingPrice}>₹{item.pricePerBox || item.pricePerSqft || item.price || 0}</Text>
               {item.mrp ? <Text style={styles.mrpPrice}>₹{item.mrp}</Text> : null}
-              <Text style={styles.stockLabel}>Stock: {item.stockBoxes || item.stock || 0}</Text>
+              <Text style={styles.stockLabel}>{tText("Stock:")} {item.stockBoxes || item.stock || 0}</Text>
             </View>
           </View>
         </TouchableOpacity>
@@ -178,7 +180,7 @@ export default function ProductApprovalsScreen() {
             }}
           >
             <Eye size={15} color={COLORS.accentBlue} />
-            <Text style={styles.cardInspectBtnText}>Inspect Specs</Text>
+            <Text style={styles.cardInspectBtnText}>{tText("Inspect Specs")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -187,7 +189,7 @@ export default function ProductApprovalsScreen() {
             disabled={actionLoading}
           >
             <XCircle size={15} color="#DC2626" />
-            <Text style={styles.cardRejectBtnText}>Reject</Text>
+            <Text style={styles.cardRejectBtnText}>{tText("Reject")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -196,7 +198,7 @@ export default function ProductApprovalsScreen() {
             disabled={actionLoading}
           >
             <CheckCircle2 size={15} color="#FFFFFF" />
-            <Text style={styles.cardApproveBtnText}>Approve</Text>
+            <Text style={styles.cardApproveBtnText}>{tText("Approve")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -211,8 +213,8 @@ export default function ProductApprovalsScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Product Approvals</Text>
-          <Text style={styles.headerSub}>Vendor catalog moderation inbox</Text>
+          <Text style={styles.headerTitle}>{tText("Product Approvals")}</Text>
+          <Text style={styles.headerSub}>{tText("Vendor catalog moderation inbox")}</Text>
         </View>
         <View style={styles.badgeCount}>
           <Text style={styles.badgeCountText}>{products.length}</Text>
@@ -225,7 +227,7 @@ export default function ProductApprovalsScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by product name, category..."
+            placeholder={tText("Search by product name, category...")}
             placeholderTextColor={COLORS.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -248,8 +250,8 @@ export default function ProductApprovalsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <CheckCircle2 size={54} color="#10B981" />
-              <Text style={styles.emptyTitle}>Moderation Queue Clear!</Text>
-              <Text style={styles.emptySubtitle}>All submitted vendor products have been approved or reviewed.</Text>
+              <Text style={styles.emptyTitle}>{tText("Moderation Queue Clear!")}</Text>
+              <Text style={styles.emptySubtitle}>{tText("All submitted vendor products have been approved or reviewed.")}</Text>
             </View>
           }
         />
@@ -272,7 +274,7 @@ export default function ProductApprovalsScreen() {
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setInspectModalVisible(false)} style={styles.closeBtn}>
-                <Text style={styles.closeBtnText}>Done</Text>
+                <Text style={styles.closeBtnText}>{tText("Done")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -288,25 +290,25 @@ export default function ProductApprovalsScreen() {
 
               {/* Price & Commercials */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Commercial & Pricing</Text>
+                <Text style={styles.sectionHeading}>{tText("Commercial & Pricing")}</Text>
                 <View style={styles.specsGrid}>
                   <View style={styles.specBox}>
-                    <Text style={styles.specLabel}>Selling Price / Box</Text>
+                    <Text style={styles.specLabel}>{tText("Selling Price / Box")}</Text>
                     <Text style={styles.specValue}>₹{selectedProduct.pricePerBox || selectedProduct.price || 0}</Text>
                   </View>
 
                   <View style={styles.specBox}>
-                    <Text style={styles.specLabel}>Price / SqFt</Text>
+                    <Text style={styles.specLabel}>{tText("Price / SqFt")}</Text>
                     <Text style={styles.specValue}>₹{selectedProduct.pricePerSqft || 0}</Text>
                   </View>
 
                   <View style={styles.specBox}>
-                    <Text style={styles.specLabel}>MRP Price</Text>
+                    <Text style={styles.specLabel}>{tText("MRP Price")}</Text>
                     <Text style={styles.specValue}>₹{selectedProduct.mrp || 0}</Text>
                   </View>
 
                   <View style={styles.specBox}>
-                    <Text style={styles.specLabel}>Stock Boxes</Text>
+                    <Text style={styles.specLabel}>{tText("Stock Boxes")}</Text>
                     <Text style={styles.specValue}>{selectedProduct.stockBoxes || selectedProduct.stock || 0}</Text>
                   </View>
                 </View>
@@ -314,23 +316,23 @@ export default function ProductApprovalsScreen() {
 
               {/* Technical Specifications */}
               <View style={styles.modalSection}>
-                <Text style={styles.sectionHeading}>Specifications</Text>
+                <Text style={styles.sectionHeading}>{tText("Specifications")}</Text>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Brand:</Text>
+                  <Text style={styles.infoLabel}>{tText("Brand:")}</Text>
                   <Text style={styles.infoVal}>{selectedProduct.brand || "Intrihub Standard"}</Text>
                 </View>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Material:</Text>
+                  <Text style={styles.infoLabel}>{tText("Material:")}</Text>
                   <Text style={styles.infoVal}>{selectedProduct.material || "Standard"}</Text>
                 </View>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Finish / Look:</Text>
+                  <Text style={styles.infoLabel}>{tText("Finish / Look:")}</Text>
                   <Text style={styles.infoVal}>{selectedProduct.finish || (selectedProduct as any).look || "Standard"}</Text>
                 </View>
                 {selectedProduct.coveragePerBox ? (
                   <View style={styles.infoRow}>
-                    <Text style={styles.infoLabel}>Coverage:</Text>
-                    <Text style={styles.infoVal}>{selectedProduct.coveragePerBox} sq.ft / box</Text>
+                    <Text style={styles.infoLabel}>{tText("Coverage:")}</Text>
+                    <Text style={styles.infoVal}>{selectedProduct.coveragePerBox} {tText("sq.ft / box")}</Text>
                   </View>
                 ) : null}
               </View>
@@ -338,7 +340,7 @@ export default function ProductApprovalsScreen() {
               {/* Description */}
               {selectedProduct.description ? (
                 <View style={styles.modalSection}>
-                  <Text style={styles.sectionHeading}>Product Description</Text>
+                  <Text style={styles.sectionHeading}>{tText("Product Description")}</Text>
                   <Text style={styles.descriptionText}>{selectedProduct.description}</Text>
                 </View>
               ) : null}
@@ -355,7 +357,7 @@ export default function ProductApprovalsScreen() {
                   ) : (
                     <>
                       <ShieldCheck size={18} color="#FFFFFF" />
-                      <Text style={styles.approveBtnText}>Approve & Make Live</Text>
+                      <Text style={styles.approveBtnText}>{tText("Approve & Make Live")}</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -366,7 +368,7 @@ export default function ProductApprovalsScreen() {
                   disabled={actionLoading}
                 >
                   <XCircle size={18} color="#DC2626" />
-                  <Text style={styles.rejectBtnText}>Reject with Feedback</Text>
+                  <Text style={styles.rejectBtnText}>{tText("Reject with Feedback")}</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -383,15 +385,14 @@ export default function ProductApprovalsScreen() {
       >
         <View style={styles.dialogOverlay}>
           <View style={styles.dialogCard}>
-            <Text style={styles.dialogTitle}>Reject Product</Text>
+            <Text style={styles.dialogTitle}>{tText("Reject Product")}</Text>
             <Text style={styles.dialogSubtitle}>
-              Explain what the seller needs to correct (e.g. higher-res images, pricing adjustment).
-            </Text>
+              {tText("Explain what the seller needs to correct (e.g. higher-res images, pricing adjustment).")} </Text>
             <TextInput
               style={styles.dialogInput}
               multiline
               numberOfLines={3}
-              placeholder="e.g. Please upload actual batch photo and verify MRP..."
+              placeholder={tText("e.g. Please upload actual batch photo and verify MRP...")}
               placeholderTextColor={COLORS.textTertiary}
               value={rejectionReason}
               onChangeText={setRejectionReason}
@@ -401,14 +402,14 @@ export default function ProductApprovalsScreen() {
                 style={styles.dialogCancelBtn}
                 onPress={() => setRejectModalVisible(false)}
               >
-                <Text style={styles.dialogCancelText}>Cancel</Text>
+                <Text style={styles.dialogCancelText}>{tText("Cancel")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.dialogConfirmRejectBtn}
                 onPress={handleRejectConfirm}
                 disabled={actionLoading}
               >
-                <Text style={styles.dialogConfirmRejectText}>Confirm Reject</Text>
+                <Text style={styles.dialogConfirmRejectText}>{tText("Confirm Reject")}</Text>
               </TouchableOpacity>
             </View>
           </View>

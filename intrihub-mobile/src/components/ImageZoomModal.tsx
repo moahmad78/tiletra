@@ -23,6 +23,7 @@ import {
   RotateCcw,
 } from "lucide-react-native";
 import { COLORS, RADIUS, SPACING } from "../constants/theme";
+import { useTranslation } from "../store/i18nStore";
 
 interface ImageZoomModalProps {
   visible: boolean;
@@ -39,6 +40,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
   onClose,
   title,
 }) => {
+  const { tText } = useTranslation();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
@@ -391,8 +393,7 @@ export const ImageZoomModal: React.FC<ImageZoomModalProps> = ({
 
           {/* User Gesture Guidance Hint */}
           <Text style={styles.hintText}>
-            Pinch or double-tap to zoom in detailed view
-          </Text>
+            {tText("Pinch or double-tap to zoom in detailed view")} </Text>
 
           {/* Thumbnail Carousel (if multiple images) */}
           {images.length > 1 && (

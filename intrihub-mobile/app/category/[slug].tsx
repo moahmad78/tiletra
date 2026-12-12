@@ -17,8 +17,10 @@ import { ArrowLeft, SlidersHorizontal } from "lucide-react-native";
 import { ProductCard } from "../../src/components/ProductCard";
 import { getProducts, getCategories } from "../../src/api/products";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function CategoryScreen() {
+  const { tText } = useTranslation();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -74,8 +76,7 @@ export default function CategoryScreen() {
               onPress={() => setActiveSubcategory(null)}
             >
               <Text style={[styles.subcatText, !activeSubcategory && styles.activeSubcatText]}>
-                All
-              </Text>
+                {tText("All")} </Text>
             </TouchableOpacity>
 
             {subcategories.map((sub) => {
@@ -98,15 +99,14 @@ export default function CategoryScreen() {
 
       {/* Products Count & Sorting */}
       <View style={styles.sortRow}>
-        <Text style={styles.countText}>{products.length} Products</Text>
+        <Text style={styles.countText}>{products.length} {tText("Products")}</Text>
         <View style={styles.sortButtons}>
           <TouchableOpacity
             style={[styles.sortPill, activeSort === "popular" && styles.activeSortPill]}
             onPress={() => setActiveSort("popular")}
           >
             <Text style={[styles.sortPillText, activeSort === "popular" && styles.activeSortPillText]}>
-              Popular
-            </Text>
+              {tText("Popular")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -114,8 +114,7 @@ export default function CategoryScreen() {
             onPress={() => setActiveSort("price_asc")}
           >
             <Text style={[styles.sortPillText, activeSort === "price_asc" && styles.activeSortPillText]}>
-              Price ↑
-            </Text>
+              {tText("Price ↑")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -123,8 +122,7 @@ export default function CategoryScreen() {
             onPress={() => setActiveSort("rating")}
           >
             <Text style={[styles.sortPillText, activeSort === "rating" && styles.activeSortPillText]}>
-              Rating ★
-            </Text>
+              {tText("Rating ★")} </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -145,8 +143,8 @@ export default function CategoryScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyTitle}>No products found in this category</Text>
-              <Text style={styles.emptySub}>Check back soon or explore other categories</Text>
+              <Text style={styles.emptyTitle}>{tText("No products found in this category")}</Text>
+              <Text style={styles.emptySub}>{tText("Check back soon or explore other categories")}</Text>
             </View>
           }
         />

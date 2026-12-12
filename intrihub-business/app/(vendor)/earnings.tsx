@@ -17,8 +17,10 @@ import {
 } from "lucide-react-native";
 import { fetchVendorEarnings } from "../../src/api/vendor";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function VendorEarningsScreen() {
+  const { tText } = useTranslation();
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ["vendor-earnings"],
     queryFn: fetchVendorEarnings,
@@ -45,8 +47,8 @@ export default function VendorEarningsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Earnings & Payouts</Text>
-        <Text style={styles.headerSubtitle}>Direct bank settlements & financial overview</Text>
+        <Text style={styles.headerTitle}>{tText("Earnings & Payouts")}</Text>
+        <Text style={styles.headerSubtitle}>{tText("Direct bank settlements & financial overview")}</Text>
       </View>
 
       <ScrollView
@@ -57,34 +59,34 @@ export default function VendorEarningsScreen() {
         <View style={styles.balanceCard}>
           <View style={styles.revenueHeader}>
             <View>
-              <Text style={styles.balanceSubtitle}>Total Gross Sales</Text>
+              <Text style={styles.balanceSubtitle}>{tText("Total Gross Sales")}</Text>
               <Text style={styles.balanceAmount}>
                 ₹{totalGrossSales.toLocaleString("en-IN")}
               </Text>
             </View>
             <View style={styles.trendBadge}>
               <TrendingUp size={14} color="#10B981" />
-              <Text style={styles.trendText}>Live</Text>
+              <Text style={styles.trendText}>{tText("Live")}</Text>
             </View>
           </View>
 
           <View style={styles.statsRow}>
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Pending Payout</Text>
+              <Text style={styles.statLabel}>{tText("Pending Payout")}</Text>
               <Text style={[styles.statVal, { color: COLORS.accentAmber }]}>
                 ₹{pendingPayoutAmount.toLocaleString("en-IN")}
               </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Completed Payouts</Text>
+              <Text style={styles.statLabel}>{tText("Completed Payouts")}</Text>
               <Text style={[styles.statVal, { color: COLORS.accentGreen }]}>
                 ₹{completedPayoutAmount.toLocaleString("en-IN")}
               </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={styles.statLabel}>Settlements</Text>
+              <Text style={styles.statLabel}>{tText("Settlements")}</Text>
               <Text style={styles.statVal}>{payouts.length}</Text>
             </View>
           </View>
@@ -94,39 +96,38 @@ export default function VendorEarningsScreen() {
         <View style={styles.bankCard}>
           <View style={styles.bankHeader}>
             <Building size={18} color={COLORS.primary} />
-            <Text style={styles.bankTitle}>Settlement Bank Account</Text>
+            <Text style={styles.bankTitle}>{tText("Settlement Bank Account")}</Text>
           </View>
 
           <View style={styles.bankRow}>
-            <Text style={styles.bankKey}>Account Holder:</Text>
+            <Text style={styles.bankKey}>{tText("Account Holder:")}</Text>
             <Text style={styles.bankVal}>{vendor?.bankAccountName || vendor?.businessName || "Registered Vendor"}</Text>
           </View>
           <View style={styles.bankRow}>
-            <Text style={styles.bankKey}>Account Number:</Text>
-            <Text style={styles.bankVal}>{vendor?.bankAccountNumber ? `•••• •••• ${vendor.bankAccountNumber.slice(-4)}` : "Verified via Admin"}</Text>
+            <Text style={styles.bankKey}>{tText("Account Number:")}</Text>
+            <Text style={styles.bankVal}>{vendor?.bankAccountNumber ? `•••• •••• ${vendor.bankAccountNumber.slice(-4)}` : tText("Verified via Admin")}</Text>
           </View>
           <View style={styles.bankRow}>
-            <Text style={styles.bankKey}>IFSC Code:</Text>
+            <Text style={styles.bankKey}>{tText("IFSC Code:")}</Text>
             <Text style={styles.bankVal}>{vendor?.bankIfsc || "Verified"}</Text>
           </View>
         </View>
 
         {/* Payout History Ledger */}
-        <Text style={styles.sectionHeading}>Payout History</Text>
+        <Text style={styles.sectionHeading}>{tText("Payout History")}</Text>
 
         {payouts.length === 0 ? (
           <View style={styles.emptyCard}>
             <CreditCard size={40} color={COLORS.textTertiary} />
-            <Text style={styles.emptyTitle}>No past payouts yet</Text>
+            <Text style={styles.emptyTitle}>{tText("No past payouts yet")}</Text>
             <Text style={styles.emptySubtitle}>
-              Payouts are automatically credited to your bank account weekly following order delivery.
-            </Text>
+              {tText("Payouts are automatically credited to your bank account weekly following order delivery.")} </Text>
           </View>
         ) : (
           payouts.map((p: any) => (
             <View key={p.id} style={styles.payoutItem}>
               <View>
-                <Text style={styles.payoutItemTitle}>Order #{p.orderId}</Text>
+                <Text style={styles.payoutItemTitle}>{tText("Order #")}{p.orderId}</Text>
                 <Text style={styles.payoutItemDate}>
                   {new Date(p.createdAt).toLocaleDateString("en-IN")}
                 </Text>

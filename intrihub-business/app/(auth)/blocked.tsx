@@ -3,8 +3,10 @@ import { useRouter } from "expo-router";
 import { ShieldAlert, ShoppingBag, LogOut, ExternalLink } from "lucide-react-native";
 import { useAuthStore } from "../../src/store/authStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function BlockedCustomerScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const { user, logout } = useAuthStore();
 
@@ -20,17 +22,15 @@ export default function BlockedCustomerScreen() {
           <ShieldAlert size={48} color={COLORS.accentAmber} />
         </View>
 
-        <Text style={styles.title}>Vendor & Admin Portal Only</Text>
+        <Text style={styles.title}>{tText("Vendor & Admin Portal Only")}</Text>
         
         <Text style={styles.message}>
-          Hello <Text style={{ fontWeight: "700", color: COLORS.text }}>{user?.name || user?.email || "User"}</Text>, 
-          your account is currently registered as a <Text style={{ fontWeight: "700", color: COLORS.accentOrange }}>Customer / Buyer</Text>.
+          {tText("Hello")} <Text style={{ fontWeight: "700", color: COLORS.text }}>{user?.name || user?.email || "User"}</Text>{tText(", your account is currently registered as a")} <Text style={{ fontWeight: "700", color: COLORS.accentOrange }}>{tText("Customer / Buyer")}</Text>.
         </Text>
 
         <View style={styles.infoBox}>
           <Text style={styles.infoText}>
-            This application is restricted to verified IntriHub supply vendors and administrative staff for managing catalog inventory, warehouse dispatch, and sales analytics.
-          </Text>
+            {tText("This application is restricted to verified IntriHub supply vendors and administrative staff for managing catalog inventory, warehouse dispatch, and sales analytics.")} </Text>
         </View>
 
         <TouchableOpacity
@@ -39,7 +39,7 @@ export default function BlockedCustomerScreen() {
           activeOpacity={0.85}
         >
           <ShoppingBag size={18} color="#fff" />
-          <Text style={styles.customerAppBtnText}>Open Intrihub Customer Store</Text>
+          <Text style={styles.customerAppBtnText}>{tText("Open Intrihub Customer Store")}</Text>
           <ExternalLink size={16} color="#fff" />
         </TouchableOpacity>
 
@@ -49,7 +49,7 @@ export default function BlockedCustomerScreen() {
           activeOpacity={0.8}
         >
           <LogOut size={16} color={COLORS.error} />
-          <Text style={styles.logoutBtnText}>Switch Account / Log Out</Text>
+          <Text style={styles.logoutBtnText}>{tText("Switch Account / Log Out")}</Text>
         </TouchableOpacity>
       </View>
     </View>

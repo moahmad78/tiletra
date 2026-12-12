@@ -25,6 +25,7 @@ import {
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
 import { useOrderAlertStore } from "../store/orderAlertStore";
 import { playOrderAlarm, dismissOrderAlarm } from "../utils/orderAlarm";
+import { useTranslation } from "../store/i18nStore";
 
 interface Props {
   visible: boolean;
@@ -32,6 +33,7 @@ interface Props {
 }
 
 export default function NotificationPermissionsModal({ visible, onClose }: Props) {
+  const { tText } = useTranslation();
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [testingAlarm, setTestingAlarm] = useState(false);
   const { triggerAlert, closeAlert, isOpen: alertModalOpen } = useOrderAlertStore();
@@ -149,8 +151,8 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               <ShieldCheck size={22} color={COLORS.primary} />
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.title}>Order Alert Permissions</Text>
-              <Text style={styles.subtitle}>Critical settings to never miss high-value orders</Text>
+              <Text style={styles.title}>{tText("Order Alert Permissions")}</Text>
+              <Text style={styles.subtitle}>{tText("Critical settings to never miss high-value orders")}</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <X size={20} color={COLORS.textSecondary} />
@@ -166,10 +168,10 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.testCardTitle}>
-                    {testingAlarm ? "Siren Playing (Looping)..." : "Test Loud Order Siren"}
+                    {testingAlarm ? tText("Siren Playing (Looping)...") : tText("Test Loud Order Siren")}
                   </Text>
                   <Text style={styles.testCardSub}>
-                    {testingAlarm ? "Tap button to stop alarm" : "Simulate loud Rapido-style incoming order ring"}
+                    {testingAlarm ? tText("Tap button to stop alarm") : tText("Simulate loud Rapido-style incoming order ring")}
                   </Text>
                 </View>
               </View>
@@ -179,12 +181,12 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                 activeOpacity={0.8}
               >
                 <Play size={14} color="#FFF" style={testingAlarm ? { display: "none" } : undefined} />
-                <Text style={styles.testActionBtnText}>{testingAlarm ? "Stop" : "Test Siren"}</Text>
+                <Text style={styles.testActionBtnText}>{testingAlarm ? tText("Stop") : tText("Test Siren")}</Text>
               </TouchableOpacity>
             </View>
 
             {/* Checklist Section */}
-            <Text style={styles.sectionHeader}>REQUIRED SYSTEM PERMISSIONS</Text>
+            <Text style={styles.sectionHeader}>{tText("REQUIRED SYSTEM PERMISSIONS")}</Text>
 
             {/* 1. Push Notification Permission */}
             <View style={styles.checkItem}>
@@ -197,19 +199,18 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               </View>
               <View style={styles.checkInfoCol}>
                 <View style={styles.checkRow}>
-                  <Text style={styles.checkTitle}>Push Notifications</Text>
+                  <Text style={styles.checkTitle}>{tText("Push Notifications")}</Text>
                   <View style={[styles.badge, notifGranted ? styles.badgeSuccess : styles.badgeWarn]}>
                     <Text style={[styles.badgeText, notifGranted ? styles.badgeTextSuccess : styles.badgeTextWarn]}>
-                      {notifGranted ? "ACTIVE" : "ACTION REQUIRED"}
+                      {notifGranted ? tText("ACTIVE") : tText("ACTION REQUIRED")}
                     </Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
-                  Allows delivery orders, customer updates, and payouts to reach your phone screen immediately.
-                </Text>
+                  {tText("Allows delivery orders, customer updates, and payouts to reach your phone screen immediately.")} </Text>
                 {!notifGranted && (
                   <TouchableOpacity style={styles.actionLink} onPress={handleRequestPermission}>
-                    <Text style={styles.actionLinkText}>Enable Notifications Now</Text>
+                    <Text style={styles.actionLinkText}>{tText("Enable Notifications Now")}</Text>
                     <ExternalLink size={14} color={COLORS.primary} />
                   </TouchableOpacity>
                 )}
@@ -223,16 +224,15 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               </View>
               <View style={styles.checkInfoCol}>
                 <View style={styles.checkRow}>
-                  <Text style={styles.checkTitle}>Full-Screen Lock Alerts</Text>
+                  <Text style={styles.checkTitle}>{tText("Full-Screen Lock Alerts")}</Text>
                   <View style={[styles.badge, styles.badgeSuccess]}>
-                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>SUPPORTED</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("SUPPORTED")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
-                  On Android 14+ devices, allow IntriHub Business to show full-screen order alerts when your screen is locked.
-                </Text>
+                  {tText("On Android 14+ devices, allow IntriHub Business to show full-screen order alerts when your screen is locked.")} </Text>
                 <TouchableOpacity style={styles.actionLink} onPress={() => Linking.openSettings().catch(() => {})}>
-                  <Text style={styles.actionLinkText}>Check Special App Access in Settings</Text>
+                  <Text style={styles.actionLinkText}>{tText("Check Special App Access in Settings")}</Text>
                   <ExternalLink size={14} color={COLORS.primary} />
                 </TouchableOpacity>
               </View>
@@ -245,16 +245,15 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               </View>
               <View style={styles.checkInfoCol}>
                 <View style={styles.checkRow}>
-                  <Text style={styles.checkTitle}>Battery Unrestricted</Text>
+                  <Text style={styles.checkTitle}>{tText("Battery Unrestricted")}</Text>
                   <View style={[styles.badge, styles.badgeInfo]}>
-                    <Text style={[styles.badgeText, styles.badgeTextInfo]}>RECOMMENDED</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextInfo]}>{tText("RECOMMENDED")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
-                  Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to &quot;Unrestricted&quot; or &quot;No restrictions&quot; so orders ring even after 2 hours idle.
-                </Text>
+                  {tText("Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to &quot;Unrestricted&quot; or &quot;No restrictions&quot; so orders ring even after 2 hours idle.")} </Text>
                 <TouchableOpacity style={styles.actionLink} onPress={() => Linking.openSettings().catch(() => {})}>
-                  <Text style={styles.actionLinkText}>Open Battery Settings</Text>
+                  <Text style={styles.actionLinkText}>{tText("Open Battery Settings")}</Text>
                   <ExternalLink size={14} color={COLORS.primary} />
                 </TouchableOpacity>
               </View>
@@ -267,14 +266,13 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               </View>
               <View style={styles.checkInfoCol}>
                 <View style={styles.checkRow}>
-                  <Text style={styles.checkTitle}>Do Not Disturb Override</Text>
+                  <Text style={styles.checkTitle}>{tText("Do Not Disturb Override")}</Text>
                   <View style={[styles.badge, styles.badgeSuccess]}>
-                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>BYPASS ENABLED</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("BYPASS ENABLED")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
-                  Critical order channels (new_order_ring_v1) are configured with maximum importance to ring even when silent or DND is on.
-                </Text>
+                  {tText("Critical order channels (new_order_ring_v1) are configured with maximum importance to ring even when silent or DND is on.")} </Text>
               </View>
             </View>
 
@@ -288,7 +286,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
               onPress={onClose}
               activeOpacity={0.85}
             >
-              <Text style={styles.doneBtnText}>Done</Text>
+              <Text style={styles.doneBtnText}>{tText("Done")}</Text>
             </TouchableOpacity>
           </View>
         </View>

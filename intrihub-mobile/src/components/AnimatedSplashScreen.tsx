@@ -26,6 +26,7 @@ import Svg, {
   Text as SvgText,
   TSpan as SvgTSpan,
 } from "react-native-svg";
+import { useTranslation } from "../store/i18nStore";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const SCREEN_HEIGHT = Dimensions.get("screen").height;
@@ -39,6 +40,7 @@ export default function AnimatedSplashScreen({
   onAnimationFinish,
   isAppReady,
 }: AnimatedSplashScreenProps) {
+  const { tText } = useTranslation();
   const insets = useSafeAreaInsets();
 
   // Master Fade & Exit
@@ -548,8 +550,8 @@ export default function AnimatedSplashScreen({
             ]}
           >
             <Text style={styles.taglineText}>
-              <Text style={styles.taglineNavy}>Every Material. </Text>
-              <Text style={styles.taglineOrange}>Every Space.</Text>
+              <Text style={styles.taglineNavy}>{tText("Every Material.")} </Text>
+              <Text style={styles.taglineOrange}>{tText("Every Space.")}</Text>
             </Text>
           </Animated.View>
         </View>
@@ -812,7 +814,7 @@ export default function AnimatedSplashScreen({
                 {/* Intrihub Bag Logo Badge */}
                 <Rect x="18.5" y="16" width="14" height="8.5" rx="1.8" fill="#FFFFFF" />
                 <SvgText x="25.5" y="22" fontSize="3.8" fontWeight="900" fill="#052A51" textAnchor="middle">
-                  intri<SvgTSpan fill="#EA580C">hub</SvgTSpan>
+                  {tText("intri")}<SvgTSpan fill="#EA580C">{tText("hub")}</SvgTSpan>
                 </SvgText>
               </Svg>
             </Animated.View>
@@ -840,7 +842,7 @@ export default function AnimatedSplashScreen({
                   />
                 </Svg>
               </Animated.View>
-              <Text style={styles.loadingText}>Loading...</Text>
+              <Text style={styles.loadingText}>{tText("Loading...")}</Text>
             </View>
           </View>
         </View>

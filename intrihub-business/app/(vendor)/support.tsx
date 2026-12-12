@@ -37,6 +37,7 @@ import {
 import { useAuthStore } from "../../src/store/authStore";
 import { apiClient } from "../../src/api/client";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 interface FAQItem {
   id: string;
@@ -98,6 +99,7 @@ const VENDOR_FAQS: FAQItem[] = [
 ];
 
 export default function VendorPartnerSupportScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const { user, logout } = useAuthStore();
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>("1");
@@ -107,8 +109,8 @@ export default function VendorPartnerSupportScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      "Log Out",
-      "Are you sure you want to log out of Intrihub Business?",
+      tText("Log Out"),
+      tText("Are you sure you want to log out of Intrihub Business?"),
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -125,8 +127,8 @@ export default function VendorPartnerSupportScreen() {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      "Delete Vendor Account",
-      "Are you sure you want to permanently delete your vendor account and data? This action cannot be undone.",
+      tText("Delete Vendor Account"),
+      tText("Are you sure you want to permanently delete your vendor account and data? This action cannot be undone."),
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -136,10 +138,10 @@ export default function VendorPartnerSupportScreen() {
             try {
               await apiClient.delete("/api/mobile/auth/me");
               await logout();
-              Alert.alert("Account Deleted", "Your account has been deleted.");
+              Alert.alert(tText("Account Deleted"), tText("Your account has been deleted."));
               router.replace("/(auth)/login" as any);
             } catch (err: any) {
-              Alert.alert("Error", err?.response?.data?.error || "Failed to delete account. Please contact support.");
+              Alert.alert(tText("Error"), err?.response?.data?.error || "Failed to delete account. Please contact support.");
             }
           },
         },
@@ -152,25 +154,25 @@ export default function VendorPartnerSupportScreen() {
       "Hello Intrihub Partner Support Desk, I am an onboarded vendor partner and need operational assistance."
     );
     Linking.openURL(`https://wa.me/917090120211?text=${text}`).catch(() => {
-      Alert.alert("WhatsApp Helpline", "Message our Partner Support Desk at +91 7090120211");
+      Alert.alert(tText("WhatsApp Helpline"), tText("Message our Partner Support Desk at +91 7090120211"));
     });
   };
 
   const handleCallExecutive = () => {
     Linking.openURL("tel:+917090120211").catch(() => {
-      Alert.alert("Call Support", "Partner Hotline: +91 7090120211");
+      Alert.alert(tText("Call Support"), tText("Partner Hotline: +91 7090120211"));
     });
   };
 
   const handleEmail = () => {
     Linking.openURL("mailto:support@intrihub.com?subject=Vendor%20Partner%20Operational%20Inquiry").catch(() => {
-      Alert.alert("Email Support", "Email us at support@intrihub.com");
+      Alert.alert(tText("Email Support"), tText("Email us at support@intrihub.com"));
     });
   };
 
   const handleSendTicket = () => {
     if (!queryMessage.trim()) {
-      Alert.alert("Message Required", "Please describe your query or operational issue.");
+      Alert.alert(tText("Message Required"), tText("Please describe your query or operational issue."));
       return;
     }
 
@@ -179,8 +181,8 @@ export default function VendorPartnerSupportScreen() {
       setSendingQuery(false);
       setQueryMessage("");
       Alert.alert(
-        "Ticket Submitted 🎉",
-        "Your priority partner ticket has been logged. Our Key Account Executive will contact you via WhatsApp / Phone within 30 minutes.",
+        tText("Ticket Submitted 🎉"),
+        tText("Your priority partner ticket has been logged. Our Key Account Executive will contact you via WhatsApp / Phone within 30 minutes."),
         [{ text: "OK" }]
       );
     }, 700);
@@ -198,8 +200,8 @@ export default function VendorPartnerSupportScreen() {
           <ArrowLeft size={20} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>24/7 Partner Support Desk</Text>
-          <Text style={styles.headerSub}>Dedicated executive helpline & operations center</Text>
+          <Text style={styles.headerTitle}>{tText("24/7 Partner Support Desk")}</Text>
+          <Text style={styles.headerSub}>{tText("Dedicated executive helpline & operations center")}</Text>
         </View>
       </View>
 
@@ -208,31 +210,30 @@ export default function VendorPartnerSupportScreen() {
         <View style={styles.heroBanner}>
           <View style={styles.badge247}>
             <Headphones size={12} color="#f97316" />
-            <Text style={styles.badge247Text}>PRIORITY PARTNER DESK</Text>
+            <Text style={styles.badge247Text}>{tText("PRIORITY PARTNER DESK")}</Text>
           </View>
-          <Text style={styles.heroHeading}>How can our Operations Team assist you?</Text>
+          <Text style={styles.heroHeading}>{tText("How can our Operations Team assist you?")}</Text>
           <Text style={styles.heroSubText}>
-            Dedicated Key Account Managers & Merchant Support Executives available 24/7 for order dispatch, inventory sync, and payout settlements.
-          </Text>
+            {tText("Dedicated Key Account Managers & Merchant Support Executives available 24/7 for order dispatch, inventory sync, and payout settlements.")} </Text>
 
           <View style={styles.timingBadge}>
             <Clock size={13} color="#10B981" />
-            <Text style={styles.timingBadgeText}>Executive Desk: Active 24/7 • Fast Response</Text>
+            <Text style={styles.timingBadgeText}>{tText("Executive Desk: Active 24/7 • Fast Response")}</Text>
           </View>
         </View>
 
         {/* 3 Quick Contact Channel Cards */}
-        <Text style={styles.sectionTitle}>DIRECT EXECUTIVE CHANNELS</Text>
+        <Text style={styles.sectionTitle}>{tText("DIRECT EXECUTIVE CHANNELS")}</Text>
         <View style={styles.channelGrid}>
           {/* WhatsApp Direct */}
           <TouchableOpacity style={styles.channelCard} onPress={handleWhatsApp} activeOpacity={0.85}>
             <View style={[styles.channelIconBox, { backgroundColor: "#DCFCE7" }]}>
               <MessageCircle size={22} color="#16A34A" />
             </View>
-            <Text style={styles.channelName}>WhatsApp Chat</Text>
-            <Text style={styles.channelDesc}>Instant response for live order queries</Text>
+            <Text style={styles.channelName}>{tText("WhatsApp Chat")}</Text>
+            <Text style={styles.channelDesc}>{tText("Instant response for live order queries")}</Text>
             <View style={[styles.channelActionBtn, { backgroundColor: "#16A34A" }]}>
-              <Text style={styles.channelActionBtnText}>Chat on WhatsApp</Text>
+              <Text style={styles.channelActionBtnText}>{tText("Chat on WhatsApp")}</Text>
             </View>
           </TouchableOpacity>
 
@@ -241,10 +242,10 @@ export default function VendorPartnerSupportScreen() {
             <View style={[styles.channelIconBox, { backgroundColor: "#EFF6FF" }]}>
               <PhoneCall size={22} color="#1D4ED8" />
             </View>
-            <Text style={styles.channelName}>Priority Hotline</Text>
-            <Text style={styles.channelDesc}>+91 7090120211 (Toll-Free Helpline)</Text>
+            <Text style={styles.channelName}>{tText("Priority Hotline")}</Text>
+            <Text style={styles.channelDesc}>{tText("+91 7090120211 (Toll-Free Helpline)")}</Text>
             <View style={[styles.channelActionBtn, { backgroundColor: "#052A51" }]}>
-              <Text style={styles.channelActionBtnText}>Call Executive</Text>
+              <Text style={styles.channelActionBtnText}>{tText("Call Executive")}</Text>
             </View>
           </TouchableOpacity>
 
@@ -253,10 +254,10 @@ export default function VendorPartnerSupportScreen() {
             <View style={[styles.channelIconBox, { backgroundColor: "#FEF3C7" }]}>
               <Mail size={22} color="#D97706" />
             </View>
-            <Text style={styles.channelName}>Official Email</Text>
-            <Text style={styles.channelDesc}>support@intrihub.com for accounts & tax</Text>
+            <Text style={styles.channelName}>{tText("Official Email")}</Text>
+            <Text style={styles.channelDesc}>{tText("support@intrihub.com for accounts & tax")}</Text>
             <View style={[styles.channelActionBtn, { backgroundColor: "#D97706" }]}>
-              <Text style={styles.channelActionBtnText}>Send Email</Text>
+              <Text style={styles.channelActionBtnText}>{tText("Send Email")}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -265,11 +266,10 @@ export default function VendorPartnerSupportScreen() {
         <View style={styles.ticketCard}>
           <View style={styles.ticketHeader}>
             <HelpCircle size={20} color={COLORS.accentOrange} />
-            <Text style={styles.ticketTitle}>Submit a Partner Support Ticket</Text>
+            <Text style={styles.ticketTitle}>{tText("Submit a Partner Support Ticket")}</Text>
           </View>
           <Text style={styles.ticketSub}>
-            Have an urgent issue with an order split, inventory listing, or payout? Leave a message below:
-          </Text>
+            {tText("Have an urgent issue with an order split, inventory listing, or payout? Leave a message below:")} </Text>
 
           {/* Category Chips */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
@@ -294,7 +294,7 @@ export default function VendorPartnerSupportScreen() {
             numberOfLines={4}
             value={queryMessage}
             onChangeText={setQueryMessage}
-            placeholder="Type your message or order ID here (e.g. Need courier pickup for order #ORD-166009)..."
+            placeholder={tText("Type your message or order ID here (e.g. Need courier pickup for order #ORD-166009)...")}
             placeholderTextColor={COLORS.textTertiary}
           />
 
@@ -309,14 +309,14 @@ export default function VendorPartnerSupportScreen() {
             ) : (
               <>
                 <Send size={16} color="#FFFFFF" />
-                <Text style={styles.sendTicketBtnText}>Submit Priority Ticket</Text>
+                <Text style={styles.sendTicketBtnText}>{tText("Submit Priority Ticket")}</Text>
               </>
             )}
           </TouchableOpacity>
         </View>
 
         {/* Vendor Partner FAQs Accordion */}
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>FREQUENTLY ASKED QUESTIONS</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>{tText("FREQUENTLY ASKED QUESTIONS")}</Text>
         <View style={styles.faqList}>
           {VENDOR_FAQS.map((faq) => {
             const isExpanded = expandedFaqId === faq.id;
@@ -356,23 +356,21 @@ export default function VendorPartnerSupportScreen() {
         <View style={styles.footerCard}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <Building2 size={18} color="#052A51" />
-            <Text style={styles.footerTitle}>IntriHub Commercial Operations HQ</Text>
+            <Text style={styles.footerTitle}>{tText("IntriHub Commercial Operations HQ")}</Text>
           </View>
           <Text style={styles.footerAddress}>
-            📍 Kumari Elite, Beguru, Landmark: Bommanahalli, Bengaluru, Karnataka - 560068
-          </Text>
+            {tText("📍 Kumari Elite, Beguru, Landmark: Bommanahalli, Bengaluru, Karnataka - 560068")} </Text>
           <View style={styles.footerDivider} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <ShieldCheck size={16} color="#16A34A" />
             <Text style={styles.footerShieldText}>
-              Official 100% Verified Merchant Escrow & Transit Insurance Protected
-            </Text>
+              {tText("Official 100% Verified Merchant Escrow & Transit Insurance Protected")} </Text>
           </View>
         </View>
 
         {/* Account & Data Management (Logout & Delete Account) at the very end */}
         <View style={styles.accountActionSection}>
-          <Text style={styles.accountSectionTitle}>ACCOUNT & DATA PRIVACY</Text>
+          <Text style={styles.accountSectionTitle}>{tText("ACCOUNT & DATA PRIVACY")}</Text>
 
           {/* Log Out Button */}
           <TouchableOpacity
@@ -385,11 +383,11 @@ export default function VendorPartnerSupportScreen() {
                 <LogOut size={18} color={COLORS.error} />
               </View>
               <View style={{ marginLeft: 12, flex: 1 }}>
-                <Text style={styles.actionRowTitle}>Sign Out from Vendor Portal</Text>
-                <Text style={styles.actionRowSub}>Safely end your active merchant session</Text>
+                <Text style={styles.actionRowTitle}>{tText("Sign Out from Vendor Portal")}</Text>
+                <Text style={styles.actionRowSub}>{tText("Safely end your active merchant session")}</Text>
               </View>
             </View>
-            <Text style={styles.actionLogoutText}>Sign Out</Text>
+            <Text style={styles.actionLogoutText}>{tText("Sign Out")}</Text>
           </TouchableOpacity>
 
           {/* Delete Vendor Account Button */}
@@ -403,11 +401,11 @@ export default function VendorPartnerSupportScreen() {
                 <Trash2 size={18} color="#DC2626" />
               </View>
               <View style={{ marginLeft: 12, flex: 1 }}>
-                <Text style={[styles.actionRowTitle, { color: "#DC2626" }]}>Delete Vendor Account</Text>
-                <Text style={styles.actionRowSub}>Permanently delete vendor account and data</Text>
+                <Text style={[styles.actionRowTitle, { color: "#DC2626" }]}>{tText("Delete Vendor Account")}</Text>
+                <Text style={styles.actionRowSub}>{tText("Permanently delete vendor account and data")}</Text>
               </View>
             </View>
-            <Text style={styles.actionDeleteText}>Delete</Text>
+            <Text style={styles.actionDeleteText}>{tText("Delete")}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

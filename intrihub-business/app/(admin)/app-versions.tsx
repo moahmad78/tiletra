@@ -32,8 +32,10 @@ import {
   AppTargetConfig,
 } from "../../src/api/admin";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminAppVersionsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -92,10 +94,10 @@ export default function AdminAppVersionsScreen() {
         setFullConfig(res.config);
         loadTargetIntoForm(res.config, selectedApp, selectedPlatform);
       } else {
-        Alert.alert("Error", res.error || "Failed to load app configuration.");
+        Alert.alert(tText("Error"), res.error || "Failed to load app configuration.");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "Failed to connect to server.");
+      Alert.alert(tText("Error"), err?.message || "Failed to connect to server.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -124,19 +126,19 @@ export default function AdminAppVersionsScreen() {
   const handleSave = async () => {
     const trimmedLatest = latestVersion.trim();
     if (!trimmedLatest || !/^\d+(\.\d+){1,2}$/.test(trimmedLatest)) {
-      Alert.alert("Invalid Semver", "Latest Version must be in format X.Y.Z (e.g. 1.2.17)");
+      Alert.alert(tText("Invalid Semver"), tText("Latest Version must be in format X.Y.Z (e.g. 1.2.17)"));
       return;
     }
 
     const parsedCode = latestVersionCode.trim() ? parseInt(latestVersionCode.trim(), 10) : undefined;
     if (parsedCode !== undefined && (isNaN(parsedCode) || parsedCode <= 0)) {
-      Alert.alert("Invalid Version Code", "Version Code must be a positive integer (e.g. 36)");
+      Alert.alert(tText("Invalid Version Code"), tText("Version Code must be a positive integer (e.g. 36)"));
       return;
     }
 
     const trimmedMin = minSupportedVersion.trim();
     if (trimmedMin && !/^\d+(\.\d+){1,2}$/.test(trimmedMin)) {
-      Alert.alert("Invalid Semver", "Min Supported Version must be in format X.Y.Z (e.g. 1.2.0)");
+      Alert.alert(tText("Invalid Semver"), tText("Min Supported Version must be in format X.Y.Z (e.g. 1.2.0)"));
       return;
     }
 
@@ -144,7 +146,7 @@ export default function AdminAppVersionsScreen() {
       ? parseInt(minSupportedVersionCode.trim(), 10)
       : undefined;
     if (parsedMinCode !== undefined && (isNaN(parsedMinCode) || parsedMinCode <= 0)) {
-      Alert.alert("Invalid Min Version Code", "Min Version Code must be a positive integer (e.g. 30)");
+      Alert.alert(tText("Invalid Min Version Code"), tText("Min Version Code must be a positive integer (e.g. 30)"));
       return;
     }
 
@@ -177,14 +179,14 @@ export default function AdminAppVersionsScreen() {
         setFullConfig(res.config);
         loadTargetIntoForm(res.config, selectedApp, selectedPlatform);
         Alert.alert(
-          "Update Published! 🎉",
+          tText("Update Published! 🎉"),
           `${selectedApp === "customer" ? "Customer App" : "Business App"} (${selectedPlatform}) version set to ${trimmedLatest} (code ${parsedCode ?? "N/A"}). Live users below this version will now receive the update prompt.`
         );
       } else {
-        Alert.alert("Save Failed", res.error || "Could not update app configuration.");
+        Alert.alert(tText("Save Failed"), res.error || "Could not update app configuration.");
       }
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "An unexpected error occurred.");
+      Alert.alert(tText("Error"), err?.message || "An unexpected error occurred.");
     } finally {
       setSaving(false);
     }
@@ -194,7 +196,7 @@ export default function AdminAppVersionsScreen() {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
         <ActivityIndicator size="large" color="#052A51" />
-        <Text style={styles.loadingText}>Loading App Version Policies...</Text>
+        <Text style={styles.loadingText}>{tText("Loading App Version Policies...")}</Text>
       </View>
     );
   }
@@ -211,8 +213,8 @@ export default function AdminAppVersionsScreen() {
           <ArrowLeft size={22} color="#0F172A" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>App Versions & Releases</Text>
-          <Text style={styles.headerSub}>Manage live Play Store & In-App prompts</Text>
+          <Text style={styles.headerTitle}>{tText("App Versions & Releases")}</Text>
+          <Text style={styles.headerSub}>{tText("Manage live Play Store & In-App prompts")}</Text>
         </View>
         <TouchableOpacity
           style={styles.refreshBtn}
@@ -241,12 +243,11 @@ export default function AdminAppVersionsScreen() {
         <View style={styles.instructionsBanner}>
           <Info size={18} color="#0284C7" style={{ marginTop: 2 }} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.instructionsTitle}>How to release an update</Text>
+            <Text style={styles.instructionsTitle}>{tText("How to release an update")}</Text>
             <Text style={styles.instructionsBody}>
-              1. Build & submit release to Google Play Console.{"\n"}
-              2. When Play Store approves & makes it <Text style={{ fontWeight: "700" }}>Live</Text>, enter the new version & versionCode below.{"\n"}
-              3. Tap <Text style={{ fontWeight: "700" }}>Save Policy</Text>. Users with older versions will see the in-app update prompt automatically!
-            </Text>
+              {tText("1. Build & submit release to Google Play Console.")}{"\n"}
+              {tText("2. When Play Store approves & makes it")} <Text style={{ fontWeight: "700" }}>{tText("Live")}</Text>{tText(", enter the new version & versionCode below.")}{"\n"}
+              {tText("3. Tap")} <Text style={{ fontWeight: "700" }}>{tText("Save Policy")}</Text>{tText(". Users with older versions will see the in-app update prompt automatically!")} </Text>
           </View>
         </View>
 
@@ -269,8 +270,7 @@ export default function AdminAppVersionsScreen() {
                 selectedApp === "customer" && styles.segmentTextActive,
               ]}
             >
-              Customer App
-            </Text>
+              {tText("Customer App")} </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -290,8 +290,7 @@ export default function AdminAppVersionsScreen() {
                 selectedApp === "business" && styles.segmentTextActive,
               ]}
             >
-              Business App
-            </Text>
+              {tText("Business App")} </Text>
           </TouchableOpacity>
         </View>
 
@@ -310,8 +309,7 @@ export default function AdminAppVersionsScreen() {
                 selectedPlatform === "android" && styles.platformChipTextActive,
               ]}
             >
-              Android (Google Play)
-            </Text>
+              {tText("Android (Google Play)")} </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
@@ -326,8 +324,7 @@ export default function AdminAppVersionsScreen() {
                 selectedPlatform === "ios" && styles.platformChipTextActive,
               ]}
             >
-              iOS (App Store)
-            </Text>
+              {tText("iOS (App Store)")} </Text>
           </TouchableOpacity>
         </View>
 
@@ -335,27 +332,27 @@ export default function AdminAppVersionsScreen() {
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
             <View>
-              <Text style={styles.summaryLabel}>Package ID</Text>
+              <Text style={styles.summaryLabel}>{tText("Package ID")}</Text>
               <Text style={styles.summaryValue}>
-                {selectedApp === "business" ? "com.intrihub.business" : "com.intrihub.app"}
+                {selectedApp === "business" ? tText("com.intrihub.business") : tText("com.intrihub.app")}
               </Text>
             </View>
             <View style={styles.statusBadge}>
               <CheckCircle2 size={14} color="#15803D" />
-              <Text style={styles.statusBadgeText}>Live In Production</Text>
+              <Text style={styles.statusBadgeText}>{tText("Live In Production")}</Text>
             </View>
           </View>
         </View>
 
         {/* Main Settings Form */}
         <View style={styles.formCard}>
-          <Text style={styles.cardHeader}>Version Specifications</Text>
+          <Text style={styles.cardHeader}>{tText("Version Specifications")}</Text>
 
           {/* Latest Version & Version Code */}
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>
-                Latest Version <Text style={styles.required}>*</Text>
+                {tText("Latest Version")} <Text style={styles.required}>*</Text>
               </Text>
               <TextInput
                 style={styles.input}
@@ -365,14 +362,14 @@ export default function AdminAppVersionsScreen() {
                 placeholderTextColor="#94A3B8"
                 autoCapitalize="none"
               />
-              <Text style={styles.hint}>e.g. 1.2.17 (Semver)</Text>
+              <Text style={styles.hint}>{tText("e.g. 1.2.17 (Semver)")}</Text>
             </View>
 
             <View style={{ width: 12 }} />
 
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>
-                Version Code <Text style={styles.required}>*</Text>
+                {tText("Version Code")} <Text style={styles.required}>*</Text>
               </Text>
               <TextInput
                 style={styles.input}
@@ -382,14 +379,14 @@ export default function AdminAppVersionsScreen() {
                 placeholderTextColor="#94A3B8"
                 keyboardType="numeric"
               />
-              <Text style={styles.hint}>e.g. 36 (Integer)</Text>
+              <Text style={styles.hint}>{tText("e.g. 36 (Integer)")}</Text>
             </View>
           </View>
 
           {/* Min Supported Version & Code */}
           <View style={[styles.row, { marginTop: 14 }]}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Min Supported Version</Text>
+              <Text style={styles.label}>{tText("Min Supported Version")}</Text>
               <TextInput
                 style={styles.input}
                 value={minSupportedVersion}
@@ -398,13 +395,13 @@ export default function AdminAppVersionsScreen() {
                 placeholderTextColor="#94A3B8"
                 autoCapitalize="none"
               />
-              <Text style={styles.hint}>Older than this triggers Force Update</Text>
+              <Text style={styles.hint}>{tText("Older than this triggers Force Update")}</Text>
             </View>
 
             <View style={{ width: 12 }} />
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Min Version Code</Text>
+              <Text style={styles.label}>{tText("Min Version Code")}</Text>
               <TextInput
                 style={styles.input}
                 value={minSupportedVersionCode}
@@ -413,7 +410,7 @@ export default function AdminAppVersionsScreen() {
                 placeholderTextColor="#94A3B8"
                 keyboardType="numeric"
               />
-              <Text style={styles.hint}>Min build code allowed</Text>
+              <Text style={styles.hint}>{tText("Min build code allowed")}</Text>
             </View>
           </View>
 
@@ -422,11 +419,10 @@ export default function AdminAppVersionsScreen() {
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <ShieldAlert size={18} color={forceUpdate ? "#DC2626" : "#64748B"} />
-                <Text style={styles.switchLabel}>Force Update (Block App Access)</Text>
+                <Text style={styles.switchLabel}>{tText("Force Update (Block App Access)")}</Text>
               </View>
               <Text style={styles.switchSub}>
-                Users cannot dismiss the modal until they update on Play Store.
-              </Text>
+                {tText("Users cannot dismiss the modal until they update on Play Store.")} </Text>
             </View>
             <Switch
               value={forceUpdate}
@@ -438,7 +434,7 @@ export default function AdminAppVersionsScreen() {
 
           {/* Store URL */}
           <View style={{ marginTop: 14 }}>
-            <Text style={styles.label}>Store URL</Text>
+            <Text style={styles.label}>{tText("Store URL")}</Text>
             <TextInput
               style={styles.input}
               value={storeUrl}
@@ -452,38 +448,38 @@ export default function AdminAppVersionsScreen() {
 
         {/* Modal Appearance & Copy Card */}
         <View style={styles.formCard}>
-          <Text style={styles.cardHeader}>In-App Modal Content</Text>
+          <Text style={styles.cardHeader}>{tText("In-App Modal Content")}</Text>
 
           <View style={{ marginTop: 8 }}>
-            <Text style={styles.label}>Popup Title</Text>
+            <Text style={styles.label}>{tText("Popup Title")}</Text>
             <TextInput
               style={styles.input}
               value={title}
               onChangeText={setTitle}
-              placeholder="New Update Available! 🚀"
+              placeholder={tText("New Update Available! 🚀")}
               placeholderTextColor="#94A3B8"
             />
           </View>
 
           <View style={{ marginTop: 14 }}>
-            <Text style={styles.label}>Popup Description / Message</Text>
+            <Text style={styles.label}>{tText("Popup Description / Message")}</Text>
             <TextInput
               style={[styles.input, { height: 70, textAlignVertical: "top" }]}
               value={message}
               onChangeText={setMessage}
-              placeholder="A fresh update of IntriHub is available with faster catalog browsing..."
+              placeholder={tText("A fresh update of IntriHub is available with faster catalog browsing...")}
               placeholderTextColor="#94A3B8"
               multiline
             />
           </View>
 
           <View style={{ marginTop: 14 }}>
-            <Text style={styles.label}>Release Notes (One per line)</Text>
+            <Text style={styles.label}>{tText("Release Notes (One per line)")}</Text>
             <TextInput
               style={[styles.input, { height: 90, textAlignVertical: "top" }]}
               value={releaseNotesText}
               onChangeText={setReleaseNotesText}
-              placeholder="Faster catalog & tiles browsing&#10;Smooth checkout and order tracking&#10;Android 15 performance fixes"
+              placeholder={tText("Faster catalog & tiles browsing&#10;Smooth checkout and order tracking&#10;Android 15 performance fixes")}
               placeholderTextColor="#94A3B8"
               multiline
             />
@@ -502,7 +498,7 @@ export default function AdminAppVersionsScreen() {
           ) : (
             <>
               <Save size={20} color="#FFFFFF" />
-              <Text style={styles.saveBtnText}>Save & Publish App Policy</Text>
+              <Text style={styles.saveBtnText}>{tText("Save & Publish App Policy")}</Text>
             </>
           )}
         </TouchableOpacity>

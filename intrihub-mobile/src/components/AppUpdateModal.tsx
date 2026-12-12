@@ -11,8 +11,10 @@ import {
 import { DownloadCloud, X, AlertTriangle } from "lucide-react-native";
 import { useAppUpdateCheck } from "../hooks/useAppUpdateCheck";
 import { APP_VERSION } from "../constants/config";
+import { useTranslation } from "../store/i18nStore";
 
 export default function AppUpdateModal() {
+  const { tText } = useTranslation();
   const {
     modalVisible,
     updateInfo,
@@ -95,7 +97,7 @@ export default function AppUpdateModal() {
             adjustsFontSizeToFit
             minimumFontScale={0.85}
           >
-            {isForce ? "Update Required" : "New Update Available"}
+            {isForce ? tText("Update Required") : tText("New Update Available")}
           </Text>
 
           {/* Centered Subtitle (Strictly Single Line) */}
@@ -118,7 +120,7 @@ export default function AppUpdateModal() {
                   activeOpacity={0.7}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Text style={styles.laterBtnText}>Later</Text>
+                  <Text style={styles.laterBtnText}>{tText("Later")}</Text>
                 </TouchableOpacity>
 
                 {/* Subtle vertical separator */}
@@ -135,7 +137,7 @@ export default function AppUpdateModal() {
               activeOpacity={0.88}
             >
               <DownloadCloud size={19} color="#FFFFFF" strokeWidth={2.3} />
-              <Text style={styles.updateBtnText}>Update Now</Text>
+              <Text style={styles.updateBtnText}>{tText("Update Now")}</Text>
             </TouchableOpacity>
           </View>
         </View>

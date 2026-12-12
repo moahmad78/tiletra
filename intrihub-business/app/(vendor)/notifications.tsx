@@ -28,6 +28,7 @@ import {
   NotificationItem,
 } from "../../src/store/notificationStore";
 import { getBusinessNotificationTheme } from "../../src/utils/notificationThemes";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const SWIPE_DELETE_THRESHOLD = -88;
 
@@ -48,6 +49,7 @@ function SwipeableBusinessNotifCard({
   onAccept,
   onReject,
 }: SwipeableCardProps) {
+  const { tText } = useTranslation();
   const translateX = useRef(new Animated.Value(0)).current;
   const theme = getBusinessNotificationTheme(item.notifType, item.type);
   const IconComp = theme.Icon;
@@ -84,7 +86,7 @@ function SwipeableBusinessNotifCard({
     <View style={styles.swipeContainer}>
       <View style={styles.swipeDeleteBackdrop}>
         <Trash2 size={18} color="#FFFFFF" />
-        <Text style={styles.swipeDeleteText}>Remove</Text>
+        <Text style={styles.swipeDeleteText}>{tText("Remove")}</Text>
       </View>
 
       <Animated.View
@@ -209,7 +211,7 @@ function SwipeableBusinessNotifCard({
             </View>
           ) : (
             <View style={styles.cardFooter}>
-              <Text style={styles.swipeHintText}>Swipe left to remove</Text>
+              <Text style={styles.swipeHintText}>{tText("Swipe left to remove")}</Text>
               <View
                 style={[
                   styles.ctaPill,
@@ -228,6 +230,7 @@ function SwipeableBusinessNotifCard({
 }
 
 export default function NotificationsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -287,7 +290,7 @@ export default function NotificationsScreen() {
   const handleAccept = (item: NotificationItem) => {
     markAsRead(item.id);
     Alert.alert(
-      "Order Accepted",
+      tText("Order Accepted"),
       `Order #${item.orderId || "item"} accepted successfully!`
     );
     removeNotification(item.id);
@@ -296,7 +299,7 @@ export default function NotificationsScreen() {
   const handleReject = (item: NotificationItem) => {
     markAsRead(item.id);
     Alert.alert(
-      "Order Rejected",
+      tText("Order Rejected"),
       `Order #${item.orderId || "item"} marked as rejected.`
     );
     removeNotification(item.id);
@@ -335,8 +338,8 @@ export default function NotificationsScreen() {
 
   const handleClearAll = () => {
     Alert.alert(
-      "Clear All Notifications",
-      "Are you sure you want to remove all alerts?",
+      tText("Clear All Notifications"),
+      tText("Are you sure you want to remove all alerts?"),
       [
         { text: "Cancel", style: "cancel" },
         { text: "Clear All", style: "destructive", onPress: () => clearAll() },
@@ -356,7 +359,7 @@ export default function NotificationsScreen() {
           <ArrowLeft size={22} color="#0F172A" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Inbox</Text>
+          <Text style={styles.headerTitle}>{tText("Inbox")}</Text>
           <Text style={styles.headerSubtitle}>
             {unreadCount > 0
               ? `${unreadCount} unread · ${notifications.length} updates`
@@ -372,7 +375,7 @@ export default function NotificationsScreen() {
               activeOpacity={0.7}
             >
               <CheckCheck size={16} color="#0284C7" />
-              <Text style={styles.markAllReadText}>Read All</Text>
+              <Text style={styles.markAllReadText}>{tText("Read All")}</Text>
             </TouchableOpacity>
           )}
 
@@ -401,10 +404,9 @@ export default function NotificationsScreen() {
             <View style={styles.emptyIconCircle}>
               <CheckCircle2 size={40} color="#10B981" />
             </View>
-            <Text style={styles.emptyTitle}>All Caught Up!</Text>
+            <Text style={styles.emptyTitle}>{tText("All Caught Up!")}</Text>
             <Text style={styles.emptySubtitle}>
-              No pending notifications or alerts right now.
-            </Text>
+              {tText("No pending notifications or alerts right now.")} </Text>
           </View>
         ) : (
           notifications.map((item) => (

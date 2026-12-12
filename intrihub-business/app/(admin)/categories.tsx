@@ -39,8 +39,10 @@ import {
 } from "../../src/api/admin";
 import { uploadBusinessImage } from "../../src/api/auth";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminCategoriesScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -61,7 +63,7 @@ export default function AdminCategoriesScreen() {
       if (Platform.OS === "ios") {
         const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (status !== "granted") {
-          Alert.alert("Permission Required", "Gallery permission is required to upload category images.");
+          Alert.alert(tText("Permission Required"), tText("Gallery permission is required to upload category images."));
           return;
         }
       }
@@ -79,14 +81,14 @@ export default function AdminCategoriesScreen() {
 
         if (res.success && res.url) {
           setImage(res.url);
-          Alert.alert("Uploaded 🎉", "Category image uploaded successfully!");
+          Alert.alert(tText("Uploaded 🎉"), tText("Category image uploaded successfully!"));
         } else {
-          Alert.alert("Upload Error", res.error || "Failed to upload image.");
+          Alert.alert(tText("Upload Error"), res.error || "Failed to upload image.");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Failed to upload category image.");
+      Alert.alert(tText("Error"), e?.message || "Failed to upload category image.");
     }
   };
 
@@ -129,7 +131,7 @@ export default function AdminCategoriesScreen() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert("Validation Error", "Category name is required.");
+      Alert.alert(tText("Validation Error"), tText("Category name is required."));
       return;
     }
 
@@ -147,11 +149,11 @@ export default function AdminCategoriesScreen() {
         setSaving(false);
         if (res.success) {
           setModalOpen(false);
-          Alert.alert("Updated", "Category updated successfully!");
+          Alert.alert(tText("Updated"), tText("Category updated successfully!"));
           refetch();
           queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
         } else {
-          Alert.alert("Error", res.error || "Failed to update category.");
+          Alert.alert(tText("Error"), res.error || "Failed to update category.");
         }
       } else {
         const res = await createAdminCategory({
@@ -165,22 +167,22 @@ export default function AdminCategoriesScreen() {
         setSaving(false);
         if (res.success) {
           setModalOpen(false);
-          Alert.alert("Created", "Category created successfully!");
+          Alert.alert(tText("Created"), tText("Category created successfully!"));
           refetch();
           queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
         } else {
-          Alert.alert("Error", res.error || "Failed to create category.");
+          Alert.alert(tText("Error"), res.error || "Failed to create category.");
         }
       }
     } catch (e: any) {
       setSaving(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleDelete = (cat: any) => {
     Alert.alert(
-      "Delete Category",
+      tText("Delete Category"),
       `Are you sure you want to delete "${cat.name}"? Products in this category may be unlinked.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -191,14 +193,14 @@ export default function AdminCategoriesScreen() {
             try {
               const res = await deleteAdminCategory(cat.id);
               if (res.success) {
-                Alert.alert("Deleted", "Category has been removed.");
+                Alert.alert(tText("Deleted"), tText("Category has been removed."));
                 refetch();
                 queryClient.invalidateQueries({ queryKey: ["admin-categories"] });
               } else {
-                Alert.alert("Error", res.error || "Failed to delete category.");
+                Alert.alert(tText("Error"), res.error || "Failed to delete category.");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Something went wrong.");
+              Alert.alert(tText("Error"), e?.message || "Something went wrong.");
             }
           },
         },
@@ -229,14 +231,13 @@ export default function AdminCategoriesScreen() {
               <View style={styles.productCountBadge}>
                 <Package size={11} color={COLORS.accentBlue} />
                 <Text style={styles.productCountText}>
-                  {item.productCount || 0} Products
-                </Text>
+                  {item.productCount || 0} {tText("Products")} </Text>
               </View>
 
               {item.calculatorType && item.calculatorType !== "none" ? (
                 <View style={styles.calculatorBadge}>
                   <Calculator size={11} color="#D97706" />
-                  <Text style={styles.calculatorText}>Tile Calculator</Text>
+                  <Text style={styles.calculatorText}>{tText("Tile Calculator")}</Text>
                 </View>
               ) : null}
             </View>
@@ -250,7 +251,7 @@ export default function AdminCategoriesScreen() {
             activeOpacity={0.85}
           >
             <Edit2 size={14} color={COLORS.accentBlue} />
-            <Text style={styles.editBtnText}>Edit</Text>
+            <Text style={styles.editBtnText}>{tText("Edit")}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -259,7 +260,7 @@ export default function AdminCategoriesScreen() {
             activeOpacity={0.85}
           >
             <Trash2 size={14} color="#DC2626" />
-            <Text style={styles.deleteBtnText}>Delete</Text>
+            <Text style={styles.deleteBtnText}>{tText("Delete")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -270,10 +271,9 @@ export default function AdminCategoriesScreen() {
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Category Master</Text>
+          <Text style={styles.headerTitle}>{tText("Category Master")}</Text>
           <Text style={styles.headerSubtitle}>
-            {categories.length} taxonomy categories & calculators
-          </Text>
+            {categories.length} {tText("taxonomy categories & calculators")} </Text>
         </View>
 
         <TouchableOpacity
@@ -282,7 +282,7 @@ export default function AdminCategoriesScreen() {
           activeOpacity={0.85}
         >
           <Plus size={16} color="#FFFFFF" />
-          <Text style={styles.addCategoryBtnText}>Add Category</Text>
+          <Text style={styles.addCategoryBtnText}>{tText("Add Category")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -291,7 +291,7 @@ export default function AdminCategoriesScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search category name or slug..."
+            placeholder={tText("Search category name or slug...")}
             placeholderTextColor={COLORS.textTertiary}
             value={search}
             onChangeText={setSearch}
@@ -323,7 +323,7 @@ export default function AdminCategoriesScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>
-              {editingCategory ? "Edit Category" : "Create New Category"}
+              {editingCategory ? tText("Edit Category") : tText("Create New Category")}
             </Text>
             <TouchableOpacity onPress={() => setModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -332,7 +332,7 @@ export default function AdminCategoriesScreen() {
 
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Category Name *</Text>
+              <Text style={styles.inputLabel}>{tText("Category Name *")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={name}
@@ -347,30 +347,30 @@ export default function AdminCategoriesScreen() {
                     );
                   }
                 }}
-                placeholder="e.g. Vitrified Tiles, Bath Fittings"
+                placeholder={tText("e.g. Vitrified Tiles, Bath Fittings")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Slug URL Path</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Slug URL Path")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={slug}
                 onChangeText={setSlug}
-                placeholder="vitrified-tiles"
+                placeholder={tText("vitrified-tiles")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Description</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Description")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 60, textAlignVertical: "top", paddingTop: 8 }]}
                 multiline
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Short category summary for buyers..."
+                placeholder={tText("Short category summary for buyers...")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Category Image URL / Upload</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Category Image URL / Upload")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -385,7 +385,7 @@ export default function AdminCategoriesScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -393,15 +393,15 @@ export default function AdminCategoriesScreen() {
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: image }} style={styles.attachedImageThumb} contentFit="cover" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>Category Image Attached</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("Category Image Attached")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{image}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "Category image confirmed & ready!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Category image confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -412,7 +412,7 @@ export default function AdminCategoriesScreen() {
                 </View>
               ) : null}
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Calculator Type</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Calculator Type")}</Text>
               <View style={styles.calculatorOptionsRow}>
                 {[
                   { key: "none", label: "Standard (None)" },
@@ -450,7 +450,7 @@ export default function AdminCategoriesScreen() {
                 <>
                   <CheckCircle2 size={18} color="#FFFFFF" />
                   <Text style={styles.saveBtnText}>
-                    {editingCategory ? "Update Category" : "Create Category"}
+                    {editingCategory ? tText("Update Category") : tText("Create Category")}
                   </Text>
                 </>
               )}

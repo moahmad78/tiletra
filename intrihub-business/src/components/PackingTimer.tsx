@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { Clock, AlertTriangle } from "lucide-react-native";
+import { useTranslation } from "../store/i18nStore";
 
 interface PackingTimerProps {
   /** ISO 8601 timestamp string — the packing deadline */
@@ -19,6 +20,7 @@ interface PackingTimerProps {
  * - Shows "SLA BREACHED" banner when time runs out
  */
 export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
+  const { tText } = useTranslation();
   const [secondsLeft, setSecondsLeft] = useState<number>(() =>
     Math.max(0, Math.floor((new Date(deadline).getTime() - Date.now()) / 1000))
   );
@@ -89,10 +91,9 @@ export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
       <Animated.View style={[styles.container, { backgroundColor: "rgba(239,68,68,0.15)", opacity: pulseAnim }]}>
         <AlertTriangle size={18} color="#EF4444" />
         <View style={styles.content}>
-          <Text style={[styles.label, { color: "#EF4444" }]}>SLA BREACHED</Text>
+          <Text style={[styles.label, { color: "#EF4444" }]}>{tText("SLA BREACHED")}</Text>
           <Text style={[styles.subLabel, { color: "#EF4444" }]}>
-            Packing time exceeded — Admin has been notified
-          </Text>
+            {tText("Packing time exceeded — Admin has been notified")} </Text>
         </View>
       </Animated.View>
     );
@@ -109,12 +110,12 @@ export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
       <Clock size={18} color={timerColor} />
       <View style={styles.content}>
         <Text style={[styles.label, { color: timerColor }]}>
-          Pack and mark Ready in{" "}
+          {tText("Pack and mark Ready in")}{" "}
           <Text style={styles.timeDisplay}>{timeDisplay}</Text>
         </Text>
         <Text style={styles.subLabel}>
           {isCritical
-            ? "⚠️ Pack immediately — deadline almost here!"
+            ? tText("⚠️ Pack immediately — deadline almost here!")
             : isWarning
             ? "Hurry up — time is running out!"
             : "Tap 'Ready' once you've packed the order"}

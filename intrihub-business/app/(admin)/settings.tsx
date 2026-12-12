@@ -32,8 +32,10 @@ import {
 import { fetchAdminStoreSettings, updateAdminStoreSettings } from "../../src/api/admin";
 import { StoreSettings } from "../../src/types";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function AdminSettingsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -111,7 +113,7 @@ export default function AdminSettingsScreen() {
     const trimmed = newPincode.trim();
     if (!trimmed) return;
     if (pincodesList.includes(trimmed)) {
-      Alert.alert("Already Added", `Pincode ${trimmed} is already in the restricted list.`);
+      Alert.alert(tText("Already Added"), `Pincode ${trimmed} is already in the restricted list.`);
       return;
     }
     setPincodesList([...pincodesList, trimmed]);
@@ -146,13 +148,13 @@ export default function AdminSettingsScreen() {
       });
 
       if (res.success) {
-        Alert.alert("Settings Saved", "Global store configuration and delivery fees updated!");
+        Alert.alert(tText("Settings Saved"), tText("Global store configuration and delivery fees updated!"));
         loadData();
       } else {
-        Alert.alert("Save Failed", res.error || "Failed to update settings.");
+        Alert.alert(tText("Save Failed"), res.error || "Failed to update settings.");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     } finally {
       setSaving(false);
     }
@@ -174,8 +176,8 @@ export default function AdminSettingsScreen() {
           <ArrowLeft size={22} color="#FFFFFF" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>Global Store Settings</Text>
-          <Text style={styles.headerSub}>Shipping charges, GST & COD guardrails</Text>
+          <Text style={styles.headerTitle}>{tText("Global Store Settings")}</Text>
+          <Text style={styles.headerSub}>{tText("Shipping charges, GST & COD guardrails")}</Text>
         </View>
       </View>
 
@@ -202,11 +204,9 @@ export default function AdminSettingsScreen() {
           <Smartphone size={20} color="#1D4ED8" />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 13, fontWeight: "700", color: "#1E40AF" }}>
-              App Release & Versions
-            </Text>
+              {tText("App Release & Versions")} </Text>
             <Text style={{ fontSize: 11, color: "#3B82F6", marginTop: 2 }}>
-              Update live Play Store version codes & trigger in-app updates
-            </Text>
+              {tText("Update live Play Store version codes & trigger in-app updates")} </Text>
           </View>
         </TouchableOpacity>
 
@@ -214,10 +214,10 @@ export default function AdminSettingsScreen() {
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <Building2 size={18} color={COLORS.accentOrange} />
-            <Text style={styles.sectionHeading}>Store Identity & Tax (GST)</Text>
+            <Text style={styles.sectionHeading}>{tText("Store Identity & Tax (GST)")}</Text>
           </View>
 
-          <Text style={styles.inputLabel}>Brand / Store Name:</Text>
+          <Text style={styles.inputLabel}>{tText("Brand / Store Name:")}</Text>
           <TextInput
             style={styles.inputBox}
             value={storeName}
@@ -228,7 +228,7 @@ export default function AdminSettingsScreen() {
 
           <View style={styles.grid2}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>Support Email:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Support Email:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={email}
@@ -240,12 +240,12 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>Platform GSTIN:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Platform GSTIN:")}</Text>
               <TextInput
                 style={[styles.inputBox, { fontWeight: "800", textTransform: "uppercase" }]}
                 value={gstNumber}
                 onChangeText={(t) => setGstNumber(t.toUpperCase())}
-                placeholder="29AABCT1234F1Z8"
+                placeholder={tText("29AABCT1234F1Z8")}
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -253,7 +253,7 @@ export default function AdminSettingsScreen() {
 
           <View style={styles.grid2}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>Primary Phone:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Primary Phone:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={contactPhone}
@@ -265,7 +265,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={[styles.inputLabel, { marginTop: 10 }]}>WhatsApp Desk:</Text>
+              <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("WhatsApp Desk:")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={whatsappNumber}
@@ -277,13 +277,13 @@ export default function AdminSettingsScreen() {
             </View>
           </View>
 
-          <Text style={[styles.inputLabel, { marginTop: 10 }]}>Warehouse / HQ Address:</Text>
+          <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Warehouse / HQ Address:")}</Text>
           <TextInput
             style={[styles.inputBox, { height: 60, textAlignVertical: "top", paddingTop: 8 }]}
             multiline
             value={address}
             onChangeText={setAddress}
-            placeholder="Intrihub Central Supply Hub..."
+            placeholder={tText("Intrihub Central Supply Hub...")}
             placeholderTextColor={COLORS.textTertiary}
           />
         </View>
@@ -294,8 +294,8 @@ export default function AdminSettingsScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Truck size={18} color={COLORS.accentOrange} />
               <View>
-                <Text style={styles.sectionHeading}>Shipping & Freight Rules</Text>
-                <Text style={styles.sectionSub}>Manage delivery fees & free shipping slab</Text>
+                <Text style={styles.sectionHeading}>{tText("Shipping & Freight Rules")}</Text>
+                <Text style={styles.sectionSub}>{tText("Manage delivery fees & free shipping slab")}</Text>
               </View>
             </View>
             <Switch
@@ -322,8 +322,8 @@ export default function AdminSettingsScreen() {
               ]}
             >
               {deliveryFeeEnabled
-                ? "Delivery Charges are ACTIVE"
-                : "100% Free Shipping Active Storewide"}
+                ? tText("Delivery Charges are ACTIVE")
+                : tText("100% Free Shipping Active Storewide")}
             </Text>
             <Text
               style={[
@@ -333,13 +333,13 @@ export default function AdminSettingsScreen() {
             >
               {deliveryFeeEnabled
                 ? `Standard freight fee of ₹${standardDeliveryFee} applies on orders under ₹${freeDeliveryThreshold}.`
-                : "All customers receive ₹0 delivery fee across all categories."}
+                : tText("All customers receive ₹0 delivery fee across all categories.")}
             </Text>
           </View>
 
           <View style={[styles.grid2, !deliveryFeeEnabled && { opacity: 0.5 }]}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Standard Freight Fee (₹):</Text>
+              <Text style={styles.inputLabel}>{tText("Standard Freight Fee (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -350,7 +350,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>Free Shipping Threshold (₹):</Text>
+              <Text style={styles.inputLabel}>{tText("Free Shipping Threshold (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -362,10 +362,10 @@ export default function AdminSettingsScreen() {
           </View>
 
           {/* Vehicle Rates & Weights */}
-          <Text style={[styles.subHeading, { marginTop: 14 }]}>Vehicle Weight Slabs (Auto Selected):</Text>
+          <Text style={[styles.subHeading, { marginTop: 14 }]}>{tText("Vehicle Weight Slabs (Auto Selected):")}</Text>
           <View style={styles.grid3}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>🛵 Bike Rate (₹):</Text>
+              <Text style={styles.inputLabel}>{tText("🛵 Bike Rate (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -375,7 +375,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>🚚 Truck Rate (₹):</Text>
+              <Text style={styles.inputLabel}>{tText("🚚 Truck Rate (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -385,7 +385,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>⚖️ Max Weight (kg):</Text>
+              <Text style={styles.inputLabel}>{tText("⚖️ Max Weight (kg):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -396,18 +396,18 @@ export default function AdminSettingsScreen() {
           </View>
 
           <View style={{ marginTop: 10 }}>
-            <Text style={styles.inputLabel}>Estimated Delivery Promise:</Text>
+            <Text style={styles.inputLabel}>{tText("Estimated Delivery Promise:")}</Text>
             <TextInput
               style={styles.inputBox}
               value={estimatedDelivery}
               onChangeText={setEstimatedDelivery}
-              placeholder="e.g. Within 60 Minutes"
+              placeholder={tText("e.g. Within 60 Minutes")}
               placeholderTextColor={COLORS.textTertiary}
             />
           </View>
 
           <View style={{ marginTop: 10 }}>
-            <Text style={styles.inputLabel}>Low Stock Alert Threshold (Boxes):</Text>
+            <Text style={styles.inputLabel}>{tText("Low Stock Alert Threshold (Boxes):")}</Text>
             <TextInput
               style={styles.inputBox}
               keyboardType="numeric"
@@ -423,8 +423,8 @@ export default function AdminSettingsScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <ShieldCheck size={18} color={COLORS.accentOrange} />
               <View>
-                <Text style={styles.sectionHeading}>Cash on Delivery (COD) Rules</Text>
-                <Text style={styles.sectionSub}>Set order limits & restricted zones</Text>
+                <Text style={styles.sectionHeading}>{tText("Cash on Delivery (COD) Rules")}</Text>
+                <Text style={styles.sectionSub}>{tText("Set order limits & restricted zones")}</Text>
               </View>
             </View>
             <Switch
@@ -436,7 +436,7 @@ export default function AdminSettingsScreen() {
           </View>
 
           <View style={[!codEnabled && { opacity: 0.5 }]}>
-            <Text style={styles.inputLabel}>Maximum Order Value for COD (₹):</Text>
+            <Text style={styles.inputLabel}>{tText("Maximum Order Value for COD (₹):")}</Text>
             <TextInput
               style={styles.inputBox}
               keyboardType="numeric"
@@ -445,11 +445,10 @@ export default function AdminSettingsScreen() {
               editable={codEnabled}
             />
             <Text style={styles.helperText}>
-              Orders above ₹{parseInt(codMaxLimit, 10)?.toLocaleString("en-IN") || 0} will enforce online prepaid checkout.
-            </Text>
+              {tText("Orders above ₹")}{parseInt(codMaxLimit, 10)?.toLocaleString("en-IN") || 0} {tText("will enforce online prepaid checkout.")} </Text>
 
             {/* Blocked Pincodes Tag Manager */}
-            <Text style={[styles.inputLabel, { marginTop: 14 }]}>Restricted COD Pincodes:</Text>
+            <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Restricted COD Pincodes:")}</Text>
             <View style={styles.addPincodeRow}>
               <TextInput
                 style={[styles.inputBox, { flex: 1 }]}
@@ -457,7 +456,7 @@ export default function AdminSettingsScreen() {
                 maxLength={6}
                 value={newPincode}
                 onChangeText={setNewPincode}
-                placeholder="Enter 6-digit pincode..."
+                placeholder={tText("Enter 6-digit pincode...")}
                 placeholderTextColor={COLORS.textTertiary}
                 editable={codEnabled}
               />
@@ -467,7 +466,7 @@ export default function AdminSettingsScreen() {
                 disabled={!codEnabled}
               >
                 <Plus size={16} color="#FFFFFF" />
-                <Text style={styles.addPinBtnText}>Block</Text>
+                <Text style={styles.addPinBtnText}>{tText("Block")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -485,7 +484,7 @@ export default function AdminSettingsScreen() {
                 </View>
               ))}
               {pincodesList.length === 0 && (
-                <Text style={styles.noPinsText}>No pincodes restricted. COD is active everywhere.</Text>
+                <Text style={styles.noPinsText}>{tText("No pincodes restricted. COD is active everywhere.")}</Text>
               )}
             </View>
           </View>
@@ -502,7 +501,7 @@ export default function AdminSettingsScreen() {
           ) : (
             <>
               <Save size={18} color="#FFFFFF" />
-              <Text style={styles.globalSaveBtnText}>Save Store Configuration</Text>
+              <Text style={styles.globalSaveBtnText}>{tText("Save Store Configuration")}</Text>
             </>
           )}
         </TouchableOpacity>

@@ -113,7 +113,7 @@ const getCleanPhone = (phone?: string | null) => {
 export default function AdminAccountMasterHubScreen() {
   const router = useRouter();
   const { user, logout, setUser } = useAuthStore();
-  const { t, language, languages } = useTranslation();
+  const { t, language, languages , tText} = useTranslation();
   const [langModalOpen, setLangModalOpen] = useState(false);
   const currentLangObj = languages.find((l) => l.code === language);
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
@@ -308,7 +308,7 @@ export default function AdminAccountMasterHubScreen() {
   // Handle Profile Update
   const handleSaveProfile = async () => {
     if (!name.trim()) {
-      Alert.alert("Validation Error", "Name cannot be empty.");
+      Alert.alert(tText("Validation Error"), tText("Name cannot be empty."));
       return;
     }
     setIsUpdatingProfile(true);
@@ -318,13 +318,13 @@ export default function AdminAccountMasterHubScreen() {
       if (res.success && res.user) {
         setUser(res.user);
         setProfileModalOpen(false);
-        Alert.alert("Success", "Admin identity updated successfully!");
+        Alert.alert(tText("Success"), tText("Admin identity updated successfully!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to update profile");
+        Alert.alert(tText("Error"), res.error || "Failed to update profile");
       }
     } catch (e: any) {
       setIsUpdatingProfile(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -344,14 +344,14 @@ export default function AdminAccountMasterHubScreen() {
       setSavingSettings(false);
       if (res.success) {
         setStoreInfoModalOpen(false);
-        Alert.alert("Settings Saved 🎉", "Store details & helpline contact updated!");
+        Alert.alert(tText("Settings Saved 🎉"), tText("Store details & helpline contact updated!"));
         refetchSettings();
       } else {
-        Alert.alert("Error", res.error || "Failed to save settings");
+        Alert.alert(tText("Error"), res.error || "Failed to save settings");
       }
     } catch (e: any) {
       setSavingSettings(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -367,14 +367,14 @@ export default function AdminAccountMasterHubScreen() {
       setSavingSettings(false);
       if (res.success) {
         setPoliciesModalOpen(false);
-        Alert.alert("Legal Updated 🎉", "Customer policies updated across app!");
+        Alert.alert(tText("Legal Updated 🎉"), tText("Customer policies updated across app!"));
         refetchSettings();
       } else {
-        Alert.alert("Error", res.error || "Failed to save policies");
+        Alert.alert(tText("Error"), res.error || "Failed to save policies");
       }
     } catch (e: any) {
       setSavingSettings(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -397,14 +397,14 @@ export default function AdminAccountMasterHubScreen() {
       });
       setSavingSettings(false);
       if (res.success) {
-        Alert.alert("CMS Published 🎉", "Brand logos, headings, taglines & captions updated across Website & Mobile App!");
+        Alert.alert(tText("CMS Published 🎉"), tText("Brand logos, headings, taglines & captions updated across Website & Mobile App!"));
         refetchSettings();
       } else {
-        Alert.alert("Error", res.error || "Failed to save CMS settings");
+        Alert.alert(tText("Error"), res.error || "Failed to save CMS settings");
       }
     } catch (e: any) {
       setSavingSettings(false);
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -429,21 +429,21 @@ export default function AdminAccountMasterHubScreen() {
 
         if (res.success && res.url) {
           onUploaded(res.url);
-          Alert.alert("Uploaded 🎉", "Image uploaded successfully!");
+          Alert.alert(tText("Uploaded 🎉"), tText("Image uploaded successfully!"));
         } else {
-          Alert.alert("Upload Error", res.error || "Could not upload image");
+          Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
       }
     } catch (e: any) {
       setUploadingImage(false);
-      Alert.alert("Error", e?.message || "Something went wrong during upload");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong during upload");
     }
   };
 
   // Handle Category Creation
   const handleCreateCategory = async () => {
     if (!newCatName.trim()) {
-      Alert.alert("Validation Error", "Category name is required.");
+      Alert.alert(tText("Validation Error"), tText("Category name is required."));
       return;
     }
     const slug = newCatSlug.trim() || newCatName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -461,12 +461,12 @@ export default function AdminAccountMasterHubScreen() {
         setNewCatDesc("");
         setNewCatImage("");
         refetchCats();
-        Alert.alert("Category Created 🎉", `Category "${newCatName}" is now active!`);
+        Alert.alert(tText("Category Created 🎉"), `Category "${newCatName}" is now active!`);
       } else {
-        Alert.alert("Error", res.error || "Failed to create category");
+        Alert.alert(tText("Error"), res.error || "Failed to create category");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -474,7 +474,7 @@ export default function AdminAccountMasterHubScreen() {
     const safeId = String(id || "");
     const safeName = String(catName || "Category");
     if (!safeId) return;
-    Alert.alert("Delete Category", `Permanently delete category "${safeName}"?`, [
+    Alert.alert(tText("Delete Category"), `Permanently delete category "${safeName}"?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -484,7 +484,7 @@ export default function AdminAccountMasterHubScreen() {
             await deleteAdminCategory(safeId);
             refetchCats();
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Failed to delete");
+            Alert.alert(tText("Error"), e?.message || "Failed to delete");
           }
         },
       },
@@ -494,7 +494,7 @@ export default function AdminAccountMasterHubScreen() {
   // Handle Coupon Creation
   const handleCreateCoupon = async () => {
     if (!newCouponCode.trim()) {
-      Alert.alert("Validation Error", "Coupon code is required.");
+      Alert.alert(tText("Validation Error"), tText("Coupon code is required."));
       return;
     }
     try {
@@ -507,12 +507,12 @@ export default function AdminAccountMasterHubScreen() {
       if (res.success) {
         setNewCouponCode("");
         refetchCoupons();
-        Alert.alert("Coupon Created 🎉", `Coupon "${newCouponCode.toUpperCase()}" active!`);
+        Alert.alert(tText("Coupon Created 🎉"), `Coupon "${newCouponCode.toUpperCase()}" active!`);
       } else {
-        Alert.alert("Error", res.error || "Failed to create coupon");
+        Alert.alert(tText("Error"), res.error || "Failed to create coupon");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
@@ -520,7 +520,7 @@ export default function AdminAccountMasterHubScreen() {
     const safeId = String(id || "");
     const safeCode = String(code || "Coupon");
     if (!safeId) return;
-    Alert.alert("Delete Coupon", `Delete coupon "${safeCode}"?`, [
+    Alert.alert(tText("Delete Coupon"), `Delete coupon "${safeCode}"?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -530,7 +530,7 @@ export default function AdminAccountMasterHubScreen() {
             await deleteAdminCoupon(safeId);
             refetchCoupons();
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Failed to delete");
+            Alert.alert(tText("Error"), e?.message || "Failed to delete");
           }
         },
       },
@@ -540,7 +540,7 @@ export default function AdminAccountMasterHubScreen() {
   // Handle Banner Creation
   const handleCreateBanner = async () => {
     if (!newBannerTitle.trim() || !newBannerImage.trim()) {
-      Alert.alert("Validation Error", "Banner title and image URL are required.");
+      Alert.alert(tText("Validation Error"), tText("Banner title and image URL are required."));
       return;
     }
     try {
@@ -555,19 +555,19 @@ export default function AdminAccountMasterHubScreen() {
         setNewBannerSubtitle("");
         setNewBannerImage("");
         refetchBanners();
-        Alert.alert("Banner Created 🎉", "Promotional carousel banner published!");
+        Alert.alert(tText("Banner Created 🎉"), tText("Promotional carousel banner published!"));
       } else {
-        Alert.alert("Error", res.error || "Failed to create banner");
+        Alert.alert(tText("Error"), res.error || "Failed to create banner");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Something went wrong.");
+      Alert.alert(tText("Error"), e?.message || "Something went wrong.");
     }
   };
 
   const handleDeleteBanner = (id: any) => {
     const safeId = String(id || "");
     if (!safeId) return;
-    Alert.alert("Delete Banner", "Remove this banner from homepage?", [
+    Alert.alert(tText("Delete Banner"), tText("Remove this banner from homepage?"), [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -577,7 +577,7 @@ export default function AdminAccountMasterHubScreen() {
             await deleteAdminContentBanner(safeId);
             refetchBanners();
           } catch (e: any) {
-            Alert.alert("Error", e?.message || "Failed to delete");
+            Alert.alert(tText("Error"), e?.message || "Failed to delete");
           }
         },
       },
@@ -589,21 +589,21 @@ export default function AdminAccountMasterHubScreen() {
     try {
       const res = await restoreAdminTrashItem(type, id);
       if (res.success) {
-        Alert.alert("Restored 🎉", `Successfully restored "${title}" back to active state!`);
+        Alert.alert(tText("Restored 🎉"), `Successfully restored "${title}" back to active state!`);
         refetchTrash();
         queryClient.invalidateQueries({ queryKey: ["admin-products"] });
         queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       } else {
-        Alert.alert("Error", res.error || "Failed to restore item");
+        Alert.alert(tText("Error"), res.error || "Failed to restore item");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to restore item");
+      Alert.alert(tText("Error"), e?.message || "Failed to restore item");
     }
   };
 
   const handleDeleteForever = (type: "product" | "order", id: string, title: string) => {
     Alert.alert(
-      "Permanent Purge",
+      tText("Permanent Purge"),
       `Are you sure you want to permanently delete "${title}" from the database?\n\nThis cannot be restored.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -614,13 +614,13 @@ export default function AdminAccountMasterHubScreen() {
             try {
               const res = await deleteAdminTrashItemPermanently(type, id);
               if (res.success) {
-                Alert.alert("Purged", "Item permanently removed.");
+                Alert.alert(tText("Purged"), tText("Item permanently removed."));
                 refetchTrash();
               } else {
-                Alert.alert("Error", res.error || "Failed to delete");
+                Alert.alert(tText("Error"), res.error || "Failed to delete");
               }
             } catch (e: any) {
-              Alert.alert("Error", e?.message || "Failed to delete");
+              Alert.alert(tText("Error"), e?.message || "Failed to delete");
             }
           },
         },
@@ -641,22 +641,22 @@ export default function AdminAccountMasterHubScreen() {
         refetchSettlements();
         setEditingVendorId(null);
       } else {
-        Alert.alert("Error", res.error || "Failed to update settlement rules");
+        Alert.alert(tText("Error"), res.error || "Failed to update settlement rules");
       }
     } catch (e: any) {
-      Alert.alert("Error", e?.message || "Failed to update settlement rules");
+      Alert.alert(tText("Error"), e?.message || "Failed to update settlement rules");
     }
   };
 
   // Handle 1-Tap Pay Vendor Today (Commission Deducted)
   const handlePayVendorToday = (v: any) => {
     if (v.netPayableToVendor <= 0) {
-      Alert.alert("Notice", `No pending balance to settle for ${v.businessName}.`);
+      Alert.alert(tText("Notice"), `No pending balance to settle for ${v.businessName}.`);
       return;
     }
 
     Alert.alert(
-      "Pay Vendor Today (Commission Deducted)",
+      tText("Pay Vendor Today (Commission Deducted)"),
       `Execute payout settlement for ${v.businessName}?\n\n• Gross Amount: ₹${v.pendingGross.toLocaleString("en-IN")}\n• Platform Commission (${v.commissionRate}%): -₹${v.platformCommissionCut.toLocaleString("en-IN")}\n━━━━━━━━━━━━━━━━━━━\n• Net Payout to Vendor: ₹${v.netPayableToVendor.toLocaleString("en-IN")}\n\nBank: ${v.bankName || "UPI"} (${v.bankUpiId || v.bankAccountNumber || "Direct Transfer"})`,
       [
         { text: "Cancel", style: "cancel" },
@@ -668,14 +668,14 @@ export default function AdminAccountMasterHubScreen() {
               const res = await executeAdminVendorPayout({ vendorId: v.id });
               setSettlingVendorId(null);
               if (res.success) {
-                Alert.alert("Payout Settled 🎉", res.message || "Vendor marked as paid!");
+                Alert.alert(tText("Payout Settled 🎉"), res.message || "Vendor marked as paid!");
                 refetchSettlements();
               } else {
-                Alert.alert("Error", res.error || "Failed to execute payout");
+                Alert.alert(tText("Error"), res.error || "Failed to execute payout");
               }
             } catch (e: any) {
               setSettlingVendorId(null);
-              Alert.alert("Error", e?.message || "Failed to execute payout");
+              Alert.alert(tText("Error"), e?.message || "Failed to execute payout");
             }
           },
         },
@@ -685,8 +685,8 @@ export default function AdminAccountMasterHubScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      "Secure Sign Out",
-      "Are you sure you want to sign out of the Super Admin Console?",
+      tText("Secure Sign Out"),
+      tText("Are you sure you want to sign out of the Super Admin Console?"),
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -748,7 +748,7 @@ export default function AdminAccountMasterHubScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionHeader}>STORE & HOMEPAGE CMS CONTROL</Text>
+      <Text style={styles.sectionHeader}>{tText("STORE & HOMEPAGE CMS CONTROL")}</Text>
 
       {/* CMS Control Center Card */}
       <TouchableOpacity
@@ -764,14 +764,13 @@ export default function AdminAccountMasterHubScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.menuTitle, { color: "#1E3A8A" }]}>CMS Control</Text>
+            <Text style={[styles.menuTitle, { color: "#1E3A8A" }]}>{tText("CMS Control")}</Text>
             <View style={[styles.trashCountPill, { backgroundColor: "#2563EB" }]}>
-              <Text style={styles.trashCountPillText}>7 MODULES</Text>
+              <Text style={styles.trashCountPillText}>{tText("7 MODULES")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
-            Store Info, Tax Invoice PDF, Policies, Banners, Coupons, Logos & Headings
-          </Text>
+            {tText("Store Info, Tax Invoice PDF, Policies, Banners, Coupons, Logos & Headings")} </Text>
         </View>
         <ChevronRight size={18} color="#1D4ED8" />
       </TouchableOpacity>
@@ -787,19 +786,18 @@ export default function AdminAccountMasterHubScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.menuTitle, { color: "#065F46" }]}>Guides & Blog CMS</Text>
+            <Text style={[styles.menuTitle, { color: "#065F46" }]}>{tText("Guides & Blog CMS")}</Text>
             <View style={[styles.trashCountPill, { backgroundColor: "#059669" }]}>
-              <Text style={styles.trashCountPillText}>LIVE</Text>
+              <Text style={styles.trashCountPillText}>{tText("LIVE")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
-            Publish & manage buying guides, articles, and SEO posts for /guides
-          </Text>
+            {tText("Publish & manage buying guides, articles, and SEO posts for /guides")} </Text>
         </View>
         <ChevronRight size={18} color="#059669" />
       </TouchableOpacity>
 
-      <Text style={[styles.sectionHeader, { marginTop: 18 }]}>OPERATIONS & AUDIT</Text>
+      <Text style={[styles.sectionHeader, { marginTop: 18 }]}>{tText("OPERATIONS & AUDIT")}</Text>
 
       {/* App Versions & Release Management */}
       <TouchableOpacity
@@ -812,14 +810,13 @@ export default function AdminAccountMasterHubScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.menuTitle, { color: "#0369A1" }]}>App Versions & In-App Updates</Text>
+            <Text style={[styles.menuTitle, { color: "#0369A1" }]}>{tText("App Versions & In-App Updates")}</Text>
             <View style={[styles.trashCountPill, { backgroundColor: "#0284C7" }]}>
-              <Text style={styles.trashCountPillText}>RELEASE</Text>
+              <Text style={styles.trashCountPillText}>{tText("RELEASE")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
-            Configure live Play Store versions, semver enforcement, and force-update prompts
-          </Text>
+            {tText("Configure live Play Store versions, semver enforcement, and force-update prompts")} </Text>
         </View>
         <ChevronRight size={18} color="#0284C7" />
       </TouchableOpacity>
@@ -835,7 +832,7 @@ export default function AdminAccountMasterHubScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.menuTitle, { color: "#166534" }]}>Vendor Settlements & Commission Engine</Text>
+            <Text style={[styles.menuTitle, { color: "#166534" }]}>{tText("Vendor Settlements & Commission Engine")}</Text>
             {totalPendingSettlement > 0 && (
               <View style={[styles.trashCountPill, { backgroundColor: "#16A34A" }]}>
                 <Text style={styles.trashCountPillText}>₹{(totalPendingSettlement / 1000).toFixed(0)}k</Text>
@@ -843,8 +840,7 @@ export default function AdminAccountMasterHubScreen() {
             )}
           </View>
           <Text style={[styles.menuSub, { color: "#15803D" }]}>
-            Set commission % rates, payout days (1, 3, 7d), autopay toggle & 1-tap Pay Today
-          </Text>
+            {tText("Set commission % rates, payout days (1, 3, 7d), autopay toggle & 1-tap Pay Today")} </Text>
         </View>
         <ChevronRight size={18} color="#16A34A" />
       </TouchableOpacity>
@@ -859,8 +855,8 @@ export default function AdminAccountMasterHubScreen() {
           <MessageSquare size={20} color="#CA8A04" />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.menuTitle}>Customer Reviews Moderation ({reviews.length})</Text>
-          <Text style={styles.menuSub}>Moderate star ratings, feedback, publish or reject</Text>
+          <Text style={styles.menuTitle}>{tText("Customer Reviews Moderation (")}{reviews.length})</Text>
+          <Text style={styles.menuSub}>{tText("Moderate star ratings, feedback, publish or reject")}</Text>
         </View>
         <ChevronRight size={18} color="#94A3B8" />
       </TouchableOpacity>
@@ -876,7 +872,7 @@ export default function AdminAccountMasterHubScreen() {
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.menuTitle, { color: "#991B1B" }]}>Recycle Bin & Trash</Text>
+            <Text style={[styles.menuTitle, { color: "#991B1B" }]}>{tText("Recycle Bin & Trash")}</Text>
             {trashTotalCount > 0 && (
               <View style={styles.trashCountPill}>
                 <Text style={styles.trashCountPillText}>{trashTotalCount}</Text>
@@ -884,8 +880,7 @@ export default function AdminAccountMasterHubScreen() {
             )}
           </View>
           <Text style={[styles.menuSub, { color: "#B91C1C" }]}>
-            Mistouch protection: deleted products & orders kept for 3 days with audit logs
-          </Text>
+            {tText("Mistouch protection: deleted products & orders kept for 3 days with audit logs")} </Text>
         </View>
         <ChevronRight size={18} color="#DC2626" />
       </TouchableOpacity>
@@ -902,7 +897,7 @@ export default function AdminAccountMasterHubScreen() {
         <View style={{ flex: 1 }}>
           <Text style={styles.menuTitle}>{t("profile.language") || "Language Preference"}</Text>
           <Text style={styles.menuSub}>
-            {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : "English"}
+            {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : tText("English")}
           </Text>
         </View>
         <ChevronRight size={18} color="#94A3B8" />
@@ -911,24 +906,24 @@ export default function AdminAccountMasterHubScreen() {
       {/* Logout Action */}
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.85}>
         <LogOut size={18} color="#DC2626" />
-        <Text style={styles.logoutBtnText}>Secure Session Sign Out</Text>
+        <Text style={styles.logoutBtnText}>{tText("Secure Session Sign Out")}</Text>
       </TouchableOpacity>
 
       {/* 1. Edit Profile Modal */}
       <Modal visible={profileModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setProfileModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Admin Identity & Profile</Text>
+            <Text style={styles.modalTitle}>{tText("Admin Identity & Profile")}</Text>
             <TouchableOpacity onPress={() => setProfileModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Admin Full Name</Text>
+              <Text style={styles.inputLabel}>{tText("Admin Full Name")}</Text>
               <TextInput style={styles.inputBox} value={name} onChangeText={setName} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Primary Mobile Number</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Primary Mobile Number")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={phone}
@@ -936,7 +931,7 @@ export default function AdminAccountMasterHubScreen() {
                 keyboardType="phone-pad"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Profile Picture / Avatar URL</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Profile Picture / Avatar URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -950,22 +945,22 @@ export default function AdminAccountMasterHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
               {avatarUrl ? (
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: avatarUrl }} style={[styles.attachedImageThumb, { borderRadius: 20 }]} contentFit="cover" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>Avatar Image Attached</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("Avatar Image Attached")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{avatarUrl}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "Profile Avatar image confirmed & saved!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Profile Avatar image confirmed & saved!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -978,7 +973,7 @@ export default function AdminAccountMasterHubScreen() {
 
               <View style={styles.lockedRow}>
                 <Lock size={14} color="#64748B" />
-                <Text style={styles.lockedText}>Role: SUPER_ADMIN (Platform Master Control)</Text>
+                <Text style={styles.lockedText}>{tText("Role: SUPER_ADMIN (Platform Master Control)")}</Text>
               </View>
             </View>
 
@@ -990,7 +985,7 @@ export default function AdminAccountMasterHubScreen() {
               {isUpdatingProfile ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Profile Identity</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Profile Identity")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1002,8 +997,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>CMS Control Center</Text>
-              <Text style={styles.modalSubtitle}>Store Info, Invoice CMS, Policies, Banners & Branding</Text>
+              <Text style={styles.modalTitle}>{tText("CMS Control Center")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Store Info, Invoice CMS, Policies, Banners & Branding")}</Text>
             </View>
             <TouchableOpacity onPress={() => setCmsModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1021,8 +1016,8 @@ export default function AdminAccountMasterHubScreen() {
                 <Building2 size={20} color="#1D4ED8" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: "#1E3A8A" }]}>Store Details & Support Helpline</Text>
-                <Text style={styles.menuSub}>Brand name, GSTIN, Support phone, WhatsApp, timings & warehouse address</Text>
+                <Text style={[styles.menuTitle, { color: "#1E3A8A" }]}>{tText("Store Details & Support Helpline")}</Text>
+                <Text style={styles.menuSub}>{tText("Brand name, GSTIN, Support phone, WhatsApp, timings & warehouse address")}</Text>
               </View>
               <ChevronRight size={18} color="#2563EB" />
             </TouchableOpacity>
@@ -1038,14 +1033,13 @@ export default function AdminAccountMasterHubScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={[styles.menuTitle, { color: "#9A3412" }]}>Tax Invoice & Bill PDF CMS</Text>
+                  <Text style={[styles.menuTitle, { color: "#9A3412" }]}>{tText("Tax Invoice & Bill PDF CMS")}</Text>
                   <View style={[styles.trashCountPill, { backgroundColor: "#EA580C" }]}>
-                    <Text style={styles.trashCountPillText}>PDF BILL</Text>
+                    <Text style={styles.trashCountPillText}>{tText("PDF BILL")}</Text>
                   </View>
                 </View>
                 <Text style={styles.menuSub}>
-                  Customize GSTIN, Support Phone, Digital Signature Name, Terms & Watermark Logo
-                </Text>
+                  {tText("Customize GSTIN, Support Phone, Digital Signature Name, Terms & Watermark Logo")} </Text>
               </View>
               <ChevronRight size={18} color="#EA580C" />
             </TouchableOpacity>
@@ -1060,8 +1054,8 @@ export default function AdminAccountMasterHubScreen() {
                 <ShieldCheck size={20} color="#7C3AED" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: "#5B21B6" }]}>Customer Policies & Legal Texts</Text>
-                <Text style={styles.menuSub}>Help Center, Privacy Policy, Terms, 7-Day Returns Guarantee</Text>
+                <Text style={[styles.menuTitle, { color: "#5B21B6" }]}>{tText("Customer Policies & Legal Texts")}</Text>
+                <Text style={styles.menuSub}>{tText("Help Center, Privacy Policy, Terms, 7-Day Returns Guarantee")}</Text>
               </View>
               <ChevronRight size={18} color="#7C3AED" />
             </TouchableOpacity>
@@ -1077,12 +1071,12 @@ export default function AdminAccountMasterHubScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={[styles.menuTitle, { color: "#0369A1" }]}>Hero Banners & Carousel Slides</Text>
+                  <Text style={[styles.menuTitle, { color: "#0369A1" }]}>{tText("Hero Banners & Carousel Slides")}</Text>
                   <View style={[styles.trashCountPill, { backgroundColor: "#0284C7" }]}>
-                    <Text style={styles.trashCountPillText}>{banners.length} SLIDES</Text>
+                    <Text style={styles.trashCountPillText}>{banners.length} {tText("SLIDES")}</Text>
                   </View>
                 </View>
-                <Text style={styles.menuSub}>Upload, arrange, and manage promotional hero banners</Text>
+                <Text style={styles.menuSub}>{tText("Upload, arrange, and manage promotional hero banners")}</Text>
               </View>
               <ChevronRight size={18} color="#0284C7" />
             </TouchableOpacity>
@@ -1098,12 +1092,12 @@ export default function AdminAccountMasterHubScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={[styles.menuTitle, { color: "#B45309" }]}>Promo Coupons & Discount Engine</Text>
+                  <Text style={[styles.menuTitle, { color: "#B45309" }]}>{tText("Promo Coupons & Discount Engine")}</Text>
                   <View style={[styles.trashCountPill, { backgroundColor: "#D97706" }]}>
-                    <Text style={styles.trashCountPillText}>{coupons.length} COUPS</Text>
+                    <Text style={styles.trashCountPillText}>{coupons.length} {tText("COUPS")}</Text>
                   </View>
                 </View>
-                <Text style={styles.menuSub}>Create discount codes, set min order amounts & expiry</Text>
+                <Text style={styles.menuSub}>{tText("Create discount codes, set min order amounts & expiry")}</Text>
               </View>
               <ChevronRight size={18} color="#D97706" />
             </TouchableOpacity>
@@ -1118,8 +1112,8 @@ export default function AdminAccountMasterHubScreen() {
                 <Smartphone size={20} color="#9333EA" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: "#6B21A8" }]}>App & Website Branding Logos</Text>
-                <Text style={styles.menuSub}>Update dark/light header logos, favicon, and brand assets</Text>
+                <Text style={[styles.menuTitle, { color: "#6B21A8" }]}>{tText("App & Website Branding Logos")}</Text>
+                <Text style={styles.menuSub}>{tText("Update dark/light header logos, favicon, and brand assets")}</Text>
               </View>
               <ChevronRight size={18} color="#9333EA" />
             </TouchableOpacity>
@@ -1134,8 +1128,8 @@ export default function AdminAccountMasterHubScreen() {
                 <Type size={20} color="#475569" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: "#334155" }]}>Storefront Headings & Captions</Text>
-                <Text style={styles.menuSub}>Section titles, subheadings, hero taglines & banners</Text>
+                <Text style={[styles.menuTitle, { color: "#334155" }]}>{tText("Storefront Headings & Captions")}</Text>
+                <Text style={styles.menuSub}>{tText("Section titles, subheadings, hero taglines & banners")}</Text>
               </View>
               <ChevronRight size={18} color="#475569" />
             </TouchableOpacity>
@@ -1148,8 +1142,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Store Details & Support Helpline</Text>
-              <Text style={styles.modalSubtitle}>Configure Store Info, Support Phone, Email & Warehouse</Text>
+              <Text style={styles.modalTitle}>{tText("Store Details & Support Helpline")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Configure Store Info, Support Phone, Email & Warehouse")}</Text>
             </View>
             <TouchableOpacity onPress={() => setStoreInfoModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1157,18 +1151,18 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Brand / Legal Business Name</Text>
+              <Text style={styles.inputLabel}>{tText("Brand / Legal Business Name")}</Text>
               <TextInput style={styles.inputBox} value={storeName} onChangeText={setStoreName} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>GST Identification Number (GSTIN)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("GST Identification Number (GSTIN)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={gstNumber}
                 onChangeText={setGstNumber}
-                placeholder="06AAAAA0000A1Z5"
+                placeholder={tText("06AAAAA0000A1Z5")}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Customer Care Phone (In-App Call)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Customer Care Phone (In-App Call)")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={supportPhone}
@@ -1176,7 +1170,7 @@ export default function AdminAccountMasterHubScreen() {
                 keyboardType="phone-pad"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>WhatsApp Helpline Number</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("WhatsApp Helpline Number")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={whatsappNumber}
@@ -1184,7 +1178,7 @@ export default function AdminAccountMasterHubScreen() {
                 keyboardType="phone-pad"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Support Email</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Support Email")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={supportEmail}
@@ -1192,14 +1186,14 @@ export default function AdminAccountMasterHubScreen() {
                 keyboardType="email-address"
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Working Hours</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Working Hours")}</Text>
               <TextInput
                 style={styles.inputBox}
                 value={supportTimings}
                 onChangeText={setSupportTimings}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Fulfillment Warehouse Address</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Fulfillment Warehouse Address")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 60, paddingTop: 8 }]}
                 value={storeAddress}
@@ -1216,7 +1210,7 @@ export default function AdminAccountMasterHubScreen() {
               {savingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Store & Support Details</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Store & Support Details")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1228,8 +1222,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Tax Invoice & Bill PDF CMS</Text>
-              <Text style={styles.modalSubtitle}>GSTIN, Signature Name, Terms & Watermark Logo</Text>
+              <Text style={styles.modalTitle}>{tText("Tax Invoice & Bill PDF CMS")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("GSTIN, Signature Name, Terms & Watermark Logo")}</Text>
             </View>
             <TouchableOpacity onPress={() => setInvoicePdfModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1238,34 +1232,32 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                📄 Company & Header Details
-              </Text>
+                {tText("📄 Company & Header Details")} </Text>
 
-              <Text style={styles.inputLabel}>Company GSTIN</Text>
-              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder="29AAAAA0000A1Z5" />
+              <Text style={styles.inputLabel}>{tText("Company GSTIN")}</Text>
+              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29AAAAA0000A1Z5")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Bill Support Phone</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Phone")}</Text>
               <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="+91 7090120211" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Bill Support Email</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Email")}</Text>
               <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="support@intrihub.com" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                ✍️ Authorized Signature & Branding
-              </Text>
+                {tText("✍️ Authorized Signature & Branding")} </Text>
 
-              <Text style={styles.inputLabel}>Digital Signature Name / Text</Text>
+              <Text style={styles.inputLabel}>{tText("Digital Signature Name / Text")}</Text>
               <TextInput style={styles.inputBox} value={invSigText} onChangeText={setInvSigText} placeholder="INTRIHUB" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Signature Subtitle / Title</Text>
-              <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder="Authorized Signatory" />
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Signature Subtitle / Title")}</Text>
+              <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder={tText("Authorized Signatory")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Verification Badge Text</Text>
-              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder="✔ Digitally Signed" />
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Verification Badge Text")}</Text>
+              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("✔ Digitally Signed")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Watermark & Header Logo URL</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Watermark & Header Logo URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -1279,22 +1271,22 @@ export default function AdminAccountMasterHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
               {invWatermarkUrl ? (
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: invWatermarkUrl }} style={styles.attachedImageThumb} contentFit="contain" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>Logo Attached & Active</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("Logo Attached & Active")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{invWatermarkUrl}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "Invoice Watermark Logo confirmed & ready!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Invoice Watermark Logo confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -1308,10 +1300,9 @@ export default function AdminAccountMasterHubScreen() {
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                📜 Terms, Notes & Footer
-              </Text>
+                {tText("📜 Terms, Notes & Footer")} </Text>
 
-              <Text style={styles.inputLabel}>Invoice Terms & Notes (One per line)</Text>
+              <Text style={styles.inputLabel}>{tText("Invoice Terms & Notes (One per line)")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, textAlignVertical: "top" }]}
                 multiline
@@ -1320,7 +1311,7 @@ export default function AdminAccountMasterHubScreen() {
                 onChangeText={setInvTermsNotes}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Footer Tagline Text</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Footer Tagline Text")}</Text>
               <TextInput style={styles.inputBox} value={invFooterTagline} onChangeText={setInvFooterTagline} />
             </View>
 
@@ -1341,13 +1332,13 @@ export default function AdminAccountMasterHubScreen() {
                     invoiceWatermarkUrl: invWatermarkUrl,
                   });
                   if (res.success) {
-                    Alert.alert("Success", "Tax Invoice & Bill PDF CMS settings updated successfully!");
+                    Alert.alert(tText("Success"), tText("Tax Invoice & Bill PDF CMS settings updated successfully!"));
                     refetchSettings();
                   } else {
-                    Alert.alert("Error", res.error || "Failed to update invoice settings");
+                    Alert.alert(tText("Error"), res.error || "Failed to update invoice settings");
                   }
                 } catch (err: any) {
-                  Alert.alert("Error", err.message || "Failed to save settings");
+                  Alert.alert(tText("Error"), err.message || "Failed to save settings");
                 } finally {
                   setIsUpdatingSettings(false);
                 }
@@ -1357,7 +1348,7 @@ export default function AdminAccountMasterHubScreen() {
               {isUpdatingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Invoice & Bill CMS Settings</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Invoice & Bill CMS Settings")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1369,8 +1360,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Hero Banners & Carousel Slides</Text>
-              <Text style={styles.modalSubtitle}>Manage Promotional Carousel Slides ({banners.length})</Text>
+              <Text style={styles.modalTitle}>{tText("Hero Banners & Carousel Slides")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Manage Promotional Carousel Slides (")}{banners.length})</Text>
             </View>
             <TouchableOpacity onPress={() => setBannersModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1379,21 +1370,20 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 8 }}>
-                ➕ Add New Banner Slide
-              </Text>
+                {tText("➕ Add New Banner Slide")} </Text>
               <TextInput
                 style={styles.inputBox}
                 value={newBannerTitle}
                 onChangeText={setNewBannerTitle}
-                placeholder="Banner Title (e.g. Festival Super Sale)"
+                placeholder={tText("Banner Title (e.g. Festival Super Sale)")}
               />
-              <Text style={[styles.inputLabel, { marginTop: 8 }]}>Banner Image URL</Text>
+              <Text style={[styles.inputLabel, { marginTop: 8 }]}>{tText("Banner Image URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
                   value={newBannerImage}
                   onChangeText={setNewBannerImage}
-                  placeholder="Banner Image URL (https://...)"
+                  placeholder={tText("Banner Image URL (https://...)")}
                 />
                 <TouchableOpacity
                   style={styles.uploadMiniBtn}
@@ -1401,22 +1391,22 @@ export default function AdminAccountMasterHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
               {newBannerImage ? (
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: newBannerImage }} style={styles.attachedImageThumb} contentFit="cover" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>Slide Image Attached</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("Slide Image Attached")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{newBannerImage}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "Banner slide image confirmed & ready!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Banner slide image confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -1431,13 +1421,13 @@ export default function AdminAccountMasterHubScreen() {
                 style={[styles.inputBox, { marginTop: 8 }]}
                 value={newBannerCta}
                 onChangeText={setNewBannerCta}
-                placeholder="Click Link Target (e.g. /category/tiles)"
+                placeholder={tText("Click Link Target (e.g. /category/tiles)")}
               />
               <TouchableOpacity
                 style={[styles.saveActionBtn, { marginTop: 12, backgroundColor: "#0284C7" }]}
                 onPress={handleCreateBanner}
               >
-                <Text style={styles.saveActionBtnText}>Add Banner Slide</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Add Banner Slide")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -1448,7 +1438,7 @@ export default function AdminAccountMasterHubScreen() {
                 ) : null}
                 <View style={{ flex: 1, marginLeft: 10 }}>
                   <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51" }}>{b.title || "Banner Slide"}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B" }}>Target: {b.href || b.linkUrl || "None"}</Text>
+                  <Text style={{ fontSize: 10, color: "#64748B" }}>{tText("Target:")} {b.href || b.linkUrl || "None"}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => handleDeleteBanner(b.id)}
@@ -1467,8 +1457,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Promo Coupons & Discount Engine</Text>
-              <Text style={styles.modalSubtitle}>Manage Store Discount Codes ({coupons.length})</Text>
+              <Text style={styles.modalTitle}>{tText("Promo Coupons & Discount Engine")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Manage Store Discount Codes (")}{coupons.length})</Text>
             </View>
             <TouchableOpacity onPress={() => setCouponsModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1477,27 +1467,26 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 8 }}>
-                ➕ Create New Coupon Code
-              </Text>
+                {tText("➕ Create New Coupon Code")} </Text>
               <TextInput
                 style={styles.inputBox}
                 value={newCouponCode}
                 onChangeText={(t) => setNewCouponCode(t.toUpperCase())}
-                placeholder="Coupon Code (e.g. INTRI100)"
+                placeholder={tText("Coupon Code (e.g. INTRI100)")}
               />
               <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
                   value={newCouponValue}
                   onChangeText={setNewCouponValue}
-                  placeholder="Discount Amount (₹)"
+                  placeholder={tText("Discount Amount (₹)")}
                   keyboardType="numeric"
                 />
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
                   value={newCouponMinOrder}
                   onChangeText={setNewCouponMinOrder}
-                  placeholder="Min Order Amount (₹)"
+                  placeholder={tText("Min Order Amount (₹)")}
                   keyboardType="numeric"
                 />
               </View>
@@ -1505,7 +1494,7 @@ export default function AdminAccountMasterHubScreen() {
                 style={[styles.saveActionBtn, { marginTop: 12, backgroundColor: "#D97706" }]}
                 onPress={handleCreateCoupon}
               >
-                <Text style={styles.saveActionBtnText}>Create Coupon Code</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Create Coupon Code")}</Text>
               </TouchableOpacity>
             </View>
 
@@ -1514,7 +1503,7 @@ export default function AdminAccountMasterHubScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: "900", color: "#D97706" }}>{c.code}</Text>
                   <Text style={{ fontSize: 10, color: "#64748B" }}>
-                    Flat ₹{c.value || c.discountValue} OFF on orders above ₹{c.minOrderValue || 0}
+                    {tText("Flat ₹")}{c.value || c.discountValue} {tText("OFF on orders above ₹")}{c.minOrderValue || 0}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -1534,8 +1523,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>App & Website Branding Logos</Text>
-              <Text style={styles.modalSubtitle}>Header Logos, Favicon & Brand Assets</Text>
+              <Text style={styles.modalTitle}>{tText("App & Website Branding Logos")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Header Logos, Favicon & Brand Assets")}</Text>
             </View>
             <TouchableOpacity onPress={() => setLogosModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1543,7 +1532,7 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Main Website Logo URL</Text>
+              <Text style={styles.inputLabel}>{tText("Main Website Logo URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -1557,22 +1546,22 @@ export default function AdminAccountMasterHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
               {websiteLogo ? (
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: websiteLogo }} style={styles.attachedImageThumb} contentFit="contain" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>Website Logo Attached</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("Website Logo Attached")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{websiteLogo}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "Website Logo confirmed & saved!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Website Logo confirmed & saved!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -1583,7 +1572,7 @@ export default function AdminAccountMasterHubScreen() {
                 </View>
               ) : null}
 
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Mobile App Icon URL</Text>
+              <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Mobile App Icon URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                 <TextInput
                   style={[styles.inputBox, { flex: 1 }]}
@@ -1597,22 +1586,22 @@ export default function AdminAccountMasterHubScreen() {
                   disabled={uploadingImage}
                 >
                   <Camera size={14} color="#052A51" />
-                  <Text style={styles.uploadMiniBtnText}>Upload</Text>
+                  <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
               {appIcon ? (
                 <View style={styles.attachedImageRow}>
                   <Image source={{ uri: appIcon }} style={[styles.attachedImageThumb, { borderRadius: 10 }]} contentFit="cover" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.attachedImageLabel}>App Icon Attached</Text>
+                    <Text style={styles.attachedImageLabel}>{tText("App Icon Attached")}</Text>
                     <Text style={styles.attachedImageSub} numberOfLines={1}>{appIcon}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert("Confirmed 🎉", "App Launcher Icon confirmed & ready!")}
+                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("App Launcher Icon confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
-                    <Text style={styles.doneImageBtnText}>Done</Text>
+                    <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.removeImageBtn}
@@ -1632,7 +1621,7 @@ export default function AdminAccountMasterHubScreen() {
               {savingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Brand Logos & Assets</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Brand Logos & Assets")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1644,8 +1633,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Storefront Headings & Captions</Text>
-              <Text style={styles.modalSubtitle}>Homepage Section Titles, Taglines & Subheadings</Text>
+              <Text style={styles.modalTitle}>{tText("Storefront Headings & Captions")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Homepage Section Titles, Taglines & Subheadings")}</Text>
             </View>
             <TouchableOpacity onPress={() => setHeadingsModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1653,19 +1642,19 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Homepage Main Hero Headline</Text>
+              <Text style={styles.inputLabel}>{tText("Homepage Main Hero Headline")}</Text>
               <TextInput style={styles.inputBox} value={heroHeadline} onChangeText={setHeroHeadline} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Hero Tagline / Subtitle</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Hero Tagline / Subtitle")}</Text>
               <TextInput style={styles.inputBox} value={heroTagline} onChangeText={setHeroTagline} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Top Announcement / Deals Bar</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Top Announcement / Deals Bar")}</Text>
               <TextInput style={styles.inputBox} value={dealsBarText} onChangeText={setDealsBarText} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Trending Products Heading</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Trending Products Heading")}</Text>
               <TextInput style={styles.inputBox} value={trendingHeading} onChangeText={setTrendingHeading} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Bestsellers Heading</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bestsellers Heading")}</Text>
               <TextInput style={styles.inputBox} value={bestsellersHeading} onChangeText={setBestsellersHeading} />
             </View>
 
@@ -1677,7 +1666,7 @@ export default function AdminAccountMasterHubScreen() {
               {savingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Headings & Captions</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Headings & Captions")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1688,14 +1677,14 @@ export default function AdminAccountMasterHubScreen() {
       <Modal visible={policiesModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPoliciesModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Customer Policies & Legal Texts</Text>
+            <Text style={styles.modalTitle}>{tText("Customer Policies & Legal Texts")}</Text>
             <TouchableOpacity onPress={() => setPoliciesModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
-              <Text style={styles.inputLabel}>Help Center & FAQ Guidelines</Text>
+              <Text style={styles.inputLabel}>{tText("Help Center & FAQ Guidelines")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, paddingTop: 8 }]}
                 value={policyHelp}
@@ -1703,7 +1692,7 @@ export default function AdminAccountMasterHubScreen() {
                 multiline
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>7-Day Returns & Refund Policy</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("7-Day Returns & Refund Policy")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, paddingTop: 8 }]}
                 value={policyReturns}
@@ -1711,7 +1700,7 @@ export default function AdminAccountMasterHubScreen() {
                 multiline
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Terms of Service</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Terms of Service")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, paddingTop: 8 }]}
                 value={policyTerms}
@@ -1719,7 +1708,7 @@ export default function AdminAccountMasterHubScreen() {
                 multiline
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Privacy Policy</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Privacy Policy")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, paddingTop: 8 }]}
                 value={policyPrivacy}
@@ -1736,7 +1725,7 @@ export default function AdminAccountMasterHubScreen() {
               {savingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Publish Updated Policies</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Publish Updated Policies")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -1750,8 +1739,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Vendor Settlement Engine</Text>
-              <Text style={styles.modalSubtitle}>Commission Rates, Settlement Cycles & Instant Payouts</Text>
+              <Text style={styles.modalTitle}>{tText("Vendor Settlement Engine")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Commission Rates, Settlement Cycles & Instant Payouts")}</Text>
             </View>
             <TouchableOpacity onPress={() => setSettlementsModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -1761,17 +1750,16 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent}>
             {/* Top Stat Card */}
             <View style={styles.settlementSummaryCard}>
-              <Text style={styles.settlementSummaryLabel}>Total Pending Vendor Payables</Text>
+              <Text style={styles.settlementSummaryLabel}>{tText("Total Pending Vendor Payables")}</Text>
               <Text style={styles.settlementSummaryAmount}>
                 ₹{totalPendingSettlement.toLocaleString("en-IN")}
               </Text>
               <Text style={styles.settlementSummarySub}>
-                Commission is automatically deducted before calculating payable amounts.
-              </Text>
+                {tText("Commission is automatically deducted before calculating payable amounts.")} </Text>
             </View>
 
             <Text style={[styles.sectionTitle, { marginTop: 12, marginBottom: 8 }]}>
-              Vendor Settlement Accounts ({settlementVendors.length})
+              {tText("Vendor Settlement Accounts (")}{settlementVendors.length})
             </Text>
 
             {settlementsLoading ? (
@@ -1780,7 +1768,7 @@ export default function AdminAccountMasterHubScreen() {
               </View>
             ) : settlementVendors.length === 0 ? (
               <View style={styles.emptyCenter}>
-                <Text style={{ color: "#64748B" }}>No registered vendors found.</Text>
+                <Text style={{ color: "#64748B" }}>{tText("No registered vendors found.")}</Text>
               </View>
             ) : (
               settlementVendors.map((v: any) => {
@@ -1807,14 +1795,14 @@ export default function AdminAccountMasterHubScreen() {
                         }}
                       >
                         <Edit2 size={12} color="#052A51" />
-                        <Text style={styles.editCommBtnText}>{isEditing ? "Done" : "Edit Rules"}</Text>
+                        <Text style={styles.editCommBtnText}>{isEditing ? tText("Done") : tText("Edit Rules")}</Text>
                       </TouchableOpacity>
                     </View>
 
                     {/* Rule Editor Box (when expanded) */}
                     {isEditing && (
                       <View style={styles.ruleEditorBox}>
-                        <Text style={styles.ruleLabel}>Platform Commission Rate (%):</Text>
+                        <Text style={styles.ruleLabel}>{tText("Platform Commission Rate (%):")}</Text>
                         <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                           <TextInput
                             style={[styles.inputBox, { flex: 1, height: 38 }]}
@@ -1827,11 +1815,11 @@ export default function AdminAccountMasterHubScreen() {
                             style={[styles.saveActionBtn, { marginTop: 0, paddingHorizontal: 16, height: 38 }]}
                             onPress={() => handleUpdateSettlementRules(v.id, { commissionRate: parseFloat(editingCommRate) || 10 })}
                           >
-                            <Text style={styles.saveActionBtnText}>Save %</Text>
+                            <Text style={styles.saveActionBtnText}>{tText("Save %")}</Text>
                           </TouchableOpacity>
                         </View>
 
-                        <Text style={[styles.ruleLabel, { marginTop: 10 }]}>Settlement Cycle:</Text>
+                        <Text style={[styles.ruleLabel, { marginTop: 10 }]}>{tText("Settlement Cycle:")}</Text>
                         <View style={{ flexDirection: "row", gap: 6 }}>
                           {[
                             { days: 1, label: "1 Day (Daily)" },
@@ -1860,13 +1848,13 @@ export default function AdminAccountMasterHubScreen() {
                         </View>
 
                         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-                          <Text style={styles.ruleLabel}>Autopay Mode:</Text>
+                          <Text style={styles.ruleLabel}>{tText("Autopay Mode:")}</Text>
                           <TouchableOpacity
                             style={[styles.autopayBtn, v.autopay && styles.autopayBtnActive]}
                             onPress={() => handleUpdateSettlementRules(v.id, { autopay: !v.autopay })}
                           >
                             <Text style={[styles.autopayText, v.autopay && styles.autopayTextActive]}>
-                              {v.autopay ? "AUTOPAY: ON" : "MANUAL PAYOUT"}
+                              {v.autopay ? tText("AUTOPAY: ON") : tText("MANUAL PAYOUT")}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1876,13 +1864,13 @@ export default function AdminAccountMasterHubScreen() {
                     {/* Financial Breakdown Grid */}
                     <View style={styles.settleGrid}>
                       <View style={styles.settleGridCol}>
-                        <Text style={styles.settleGridLabel}>Unsettled Gross</Text>
+                        <Text style={styles.settleGridLabel}>{tText("Unsettled Gross")}</Text>
                         <Text style={styles.settleGridVal}>₹{v.pendingGross.toLocaleString("en-IN")}</Text>
                       </View>
 
                       <View style={[styles.settleGridCol, { backgroundColor: "#FEF2F2" }]}>
                         <Text style={[styles.settleGridLabel, { color: "#DC2626" }]}>
-                          Our Cut ({v.commissionRate}%)
+                          {tText("Our Cut (")}{v.commissionRate}%)
                         </Text>
                         <Text style={[styles.settleGridVal, { color: "#DC2626" }]}>
                           -₹{v.platformCommissionCut.toLocaleString("en-IN")}
@@ -1890,7 +1878,7 @@ export default function AdminAccountMasterHubScreen() {
                       </View>
 
                       <View style={[styles.settleGridCol, { backgroundColor: "#F0FDF4" }]}>
-                        <Text style={[styles.settleGridLabel, { color: "#166534" }]}>Net Payable</Text>
+                        <Text style={[styles.settleGridLabel, { color: "#166534" }]}>{tText("Net Payable")}</Text>
                         <Text style={[styles.settleGridVal, { color: "#16A34A", fontWeight: "900" }]}>
                           ₹{v.netPayableToVendor.toLocaleString("en-IN")}
                         </Text>
@@ -1901,9 +1889,9 @@ export default function AdminAccountMasterHubScreen() {
                     <View style={styles.settleCardFooter}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.bankDetailText}>
-                          Payout A/C: {v.bankName || "UPI"} {v.bankUpiId ? `(${v.bankUpiId})` : v.bankAccountNumber ? `(ending ${v.bankAccountNumber.slice(-4)})` : "(Not Configured)"}
+                          {tText("Payout A/C:")} {v.bankName || "UPI"} {v.bankUpiId ? `(${v.bankUpiId})` : v.bankAccountNumber ? `(ending ${v.bankAccountNumber.slice(-4)})` : "(Not Configured)"}
                         </Text>
-                        <Text style={styles.cycleDetailText}>Cycle: Every {v.settlementDays} days • {v.autopay ? "Autopay" : "Manual"}</Text>
+                        <Text style={styles.cycleDetailText}>{tText("Cycle: Every")} {v.settlementDays} {tText("days •")} {v.autopay ? tText("Autopay") : tText("Manual")}</Text>
                       </View>
 
                       <TouchableOpacity
@@ -1925,8 +1913,7 @@ export default function AdminAccountMasterHubScreen() {
                                 v.netPayableToVendor === 0 && { color: "#94A3B8" },
                               ]}
                             >
-                              Pay Today
-                            </Text>
+                              {tText("Pay Today")} </Text>
                           </>
                         )}
                       </TouchableOpacity>
@@ -1943,7 +1930,7 @@ export default function AdminAccountMasterHubScreen() {
       <Modal visible={reviewsModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setReviewsModalOpen(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Reviews Moderation</Text>
+            <Text style={styles.modalTitle}>{tText("Reviews Moderation")}</Text>
             <TouchableOpacity onPress={() => setReviewsModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
@@ -1952,7 +1939,7 @@ export default function AdminAccountMasterHubScreen() {
             {reviews.length === 0 ? (
               <View style={styles.emptyCenter}>
                 <MessageSquare size={36} color="#94A3B8" />
-                <Text style={styles.emptyCenterText}>No customer reviews pending moderation.</Text>
+                <Text style={styles.emptyCenterText}>{tText("No customer reviews pending moderation.")}</Text>
               </View>
             ) : (
               reviews.map((r: any) => (
@@ -1972,7 +1959,7 @@ export default function AdminAccountMasterHubScreen() {
                         refetchReviews();
                       }}
                     >
-                      <Text style={styles.smallActionBtnText}>Approve</Text>
+                      <Text style={styles.smallActionBtnText}>{tText("Approve")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.smallActionBtn, { backgroundColor: "#DC2626" }]}
@@ -1981,7 +1968,7 @@ export default function AdminAccountMasterHubScreen() {
                         refetchReviews();
                       }}
                     >
-                      <Text style={styles.smallActionBtnText}>Reject</Text>
+                      <Text style={styles.smallActionBtnText}>{tText("Reject")}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1996,8 +1983,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Recycle Bin & Trash</Text>
-              <Text style={styles.modalSubtitle}>3-Day Mistouch Protection & Audit Log</Text>
+              <Text style={styles.modalTitle}>{tText("Recycle Bin & Trash")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("3-Day Mistouch Protection & Audit Log")}</Text>
             </View>
             <TouchableOpacity onPress={() => setTrashModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -2017,7 +2004,7 @@ export default function AdminAccountMasterHubScreen() {
                   trashSubTab === "products" && styles.trashTabBtnTextActive,
                 ]}
               >
-                Deleted Products ({deletedProducts.length})
+                {tText("Deleted Products (")}{deletedProducts.length})
               </Text>
             </TouchableOpacity>
 
@@ -2032,7 +2019,7 @@ export default function AdminAccountMasterHubScreen() {
                   trashSubTab === "orders" && styles.trashTabBtnTextActive,
                 ]}
               >
-                Deleted Orders ({deletedOrders.length})
+                {tText("Deleted Orders (")}{deletedOrders.length})
               </Text>
             </TouchableOpacity>
           </View>
@@ -2046,8 +2033,8 @@ export default function AdminAccountMasterHubScreen() {
               deletedProducts.length === 0 ? (
                 <View style={styles.emptyCenter}>
                   <Trash2 size={40} color="#CBD5E1" />
-                  <Text style={styles.emptyCenterTitle}>Trash is Empty</Text>
-                  <Text style={styles.emptyCenterText}>No deleted products found in the last 3 days.</Text>
+                  <Text style={styles.emptyCenterTitle}>{tText("Trash is Empty")}</Text>
+                  <Text style={styles.emptyCenterText}>{tText("No deleted products found in the last 3 days.")}</Text>
                 </View>
               ) : (
                 deletedProducts.map((p: any) => (
@@ -2055,7 +2042,7 @@ export default function AdminAccountMasterHubScreen() {
                     <View style={styles.trashCardHeader}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.trashTitle}>{p.name}</Text>
-                        <Text style={styles.trashVendor}>Vendor: {p.vendorName || "Direct / Admin"}</Text>
+                        <Text style={styles.trashVendor}>{tText("Vendor:")} {p.vendorName || "Direct / Admin"}</Text>
                       </View>
                       <View style={styles.countdownBadge}>
                         <Clock size={11} color="#DC2626" />
@@ -2068,13 +2055,13 @@ export default function AdminAccountMasterHubScreen() {
                       <View style={styles.auditRow}>
                         <UserCheck size={12} color="#64748B" />
                         <Text style={styles.auditText}>
-                          Deleted by: <Text style={styles.boldText}>{p.deletedByName}</Text> ({p.deletedByRole})
+                          {tText("Deleted by:")} <Text style={styles.boldText}>{p.deletedByName}</Text> ({p.deletedByRole})
                         </Text>
                       </View>
                       <View style={styles.auditRow}>
                         <Calendar size={12} color="#64748B" />
                         <Text style={styles.auditText}>
-                          Deleted on: {new Date(p.deletedAt).toLocaleString("en-IN")}
+                          {tText("Deleted on:")} {new Date(p.deletedAt).toLocaleString("en-IN")}
                         </Text>
                       </View>
                     </View>
@@ -2086,7 +2073,7 @@ export default function AdminAccountMasterHubScreen() {
                         onPress={() => handleRestore("product", p.id, p.name)}
                       >
                         <RotateCcw size={13} color="#16A34A" />
-                        <Text style={styles.restoreBtnText}>Restore</Text>
+                        <Text style={styles.restoreBtnText}>{tText("Restore")}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -2094,7 +2081,7 @@ export default function AdminAccountMasterHubScreen() {
                         onPress={() => handleOpenDetailModal(p, "product")}
                       >
                         <Eye size={13} color="#2563EB" />
-                        <Text style={styles.viewDetailBtnText}>View Details</Text>
+                        <Text style={styles.viewDetailBtnText}>{tText("View Details")}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -2102,7 +2089,7 @@ export default function AdminAccountMasterHubScreen() {
                         onPress={() => handleDeleteForever("product", p.id, p.name)}
                       >
                         <Trash2 size={13} color="#DC2626" />
-                        <Text style={styles.purgeBtnText}>Purge</Text>
+                        <Text style={styles.purgeBtnText}>{tText("Purge")}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -2111,19 +2098,19 @@ export default function AdminAccountMasterHubScreen() {
             ) : deletedOrders.length === 0 ? (
               <View style={styles.emptyCenter}>
                 <Trash2 size={40} color="#CBD5E1" />
-                <Text style={styles.emptyCenterTitle}>Trash is Empty</Text>
-                <Text style={styles.emptyCenterText}>No deleted orders found in the last 3 days.</Text>
+                <Text style={styles.emptyCenterTitle}>{tText("Trash is Empty")}</Text>
+                <Text style={styles.emptyCenterText}>{tText("No deleted orders found in the last 3 days.")}</Text>
               </View>
             ) : (
               deletedOrders.map((o: any) => (
                 <View key={o.id} style={styles.trashCard}>
                   <View style={styles.trashCardHeader}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.trashTitle}>ORDER #{o.id?.slice(-8).toUpperCase()}</Text>
+                      <Text style={styles.trashTitle}>{tText("ORDER #")}{o.id?.slice(-8).toUpperCase()}</Text>
                       <Text style={styles.trashVendor}>
-                        Customer: {o.customerName} {o.customerPhone ? `(${o.customerPhone})` : ""}
+                        {tText("Customer:")} {o.customerName} {o.customerPhone ? `(${o.customerPhone})` : ""}
                       </Text>
-                      <Text style={styles.trashPrice}>Total: ₹{(o.total || 0).toLocaleString("en-IN")}</Text>
+                      <Text style={styles.trashPrice}>{tText("Total: ₹")}{(o.total || 0).toLocaleString("en-IN")}</Text>
                     </View>
                     <View style={styles.countdownBadge}>
                       <Clock size={11} color="#DC2626" />
@@ -2136,13 +2123,13 @@ export default function AdminAccountMasterHubScreen() {
                     <View style={styles.auditRow}>
                       <UserCheck size={12} color="#64748B" />
                       <Text style={styles.auditText}>
-                        Deleted by: <Text style={styles.boldText}>{o.deletedByName}</Text> ({o.deletedByRole})
+                        {tText("Deleted by:")} <Text style={styles.boldText}>{o.deletedByName}</Text> ({o.deletedByRole})
                       </Text>
                     </View>
                     <View style={styles.auditRow}>
                       <Calendar size={12} color="#64748B" />
                       <Text style={styles.auditText}>
-                        Deleted on: {new Date(o.deletedAt).toLocaleString("en-IN")}
+                        {tText("Deleted on:")} {new Date(o.deletedAt).toLocaleString("en-IN")}
                       </Text>
                     </View>
                   </View>
@@ -2154,7 +2141,7 @@ export default function AdminAccountMasterHubScreen() {
                       onPress={() => handleRestore("order", o.id, `Order #${o.id?.slice(-6)}`)}
                     >
                       <RotateCcw size={13} color="#16A34A" />
-                      <Text style={styles.restoreBtnText}>Restore</Text>
+                      <Text style={styles.restoreBtnText}>{tText("Restore")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -2162,7 +2149,7 @@ export default function AdminAccountMasterHubScreen() {
                       onPress={() => handleOpenDetailModal(o, "order")}
                     >
                       <Eye size={13} color="#2563EB" />
-                      <Text style={styles.viewDetailBtnText}>View Details</Text>
+                      <Text style={styles.viewDetailBtnText}>{tText("View Details")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -2170,7 +2157,7 @@ export default function AdminAccountMasterHubScreen() {
                       onPress={() => handleDeleteForever("order", o.id, `Order #${o.id?.slice(-6)}`)}
                     >
                       <Trash2 size={13} color="#DC2626" />
-                      <Text style={styles.purgeBtnText}>Purge</Text>
+                      <Text style={styles.purgeBtnText}>{tText("Purge")}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -2186,7 +2173,7 @@ export default function AdminAccountMasterHubScreen() {
           <View style={styles.auditDetailModal}>
             <View style={styles.detailHeader}>
               <Text style={styles.detailModalTitle}>
-                {selectedTrashItem?.itemType === "product" ? "Deleted Product Details" : "Deleted Order Details"}
+                {selectedTrashItem?.itemType === "product" ? tText("Deleted Product Details") : tText("Deleted Order Details")}
               </Text>
               <TouchableOpacity onPress={() => setDetailModalOpen(false)}>
                 <X size={18} color="#64748B" />
@@ -2196,14 +2183,14 @@ export default function AdminAccountMasterHubScreen() {
             {selectedTrashItem && (
               <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 10, paddingVertical: 10 }}>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Title / Identifier:</Text>
+                  <Text style={styles.detailLabel}>{tText("Title / Identifier:")}</Text>
                   <Text style={styles.detailValue}>
                     {selectedTrashItem.name || `Order #${selectedTrashItem.id?.slice(-8).toUpperCase()}`}
                   </Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Deleted By:</Text>
+                  <Text style={styles.detailLabel}>{tText("Deleted By:")}</Text>
                   <Text style={styles.detailValue}>
                     {selectedTrashItem.deletedByName} ({selectedTrashItem.deletedByRole})
                   </Text>
@@ -2211,13 +2198,13 @@ export default function AdminAccountMasterHubScreen() {
 
                 {selectedTrashItem.deletedByPhone ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Contact Phone:</Text>
+                    <Text style={styles.detailLabel}>{tText("Contact Phone:")}</Text>
                     <Text style={styles.detailValue}>{selectedTrashItem.deletedByPhone}</Text>
                   </View>
                 ) : null}
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Exact Deletion Time:</Text>
+                  <Text style={styles.detailLabel}>{tText("Exact Deletion Time:")}</Text>
                   <Text style={styles.detailValue}>
                     {new Date(selectedTrashItem.deletedAt).toLocaleString("en-IN", {
                       weekday: "short",
@@ -2232,7 +2219,7 @@ export default function AdminAccountMasterHubScreen() {
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Auto-Purge Expiry:</Text>
+                  <Text style={styles.detailLabel}>{tText("Auto-Purge Expiry:")}</Text>
                   <Text style={[styles.detailValue, { color: "#DC2626" }]}>
                     {new Date(selectedTrashItem.expiresAt).toLocaleString("en-IN")} ({selectedTrashItem.countdownText})
                   </Text>
@@ -2241,24 +2228,24 @@ export default function AdminAccountMasterHubScreen() {
                 {selectedTrashItem.itemType === "product" ? (
                   <>
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Vendor:</Text>
+                      <Text style={styles.detailLabel}>{tText("Vendor:")}</Text>
                       <Text style={styles.detailValue}>{selectedTrashItem.vendorName || "Direct / Admin"}</Text>
                     </View>
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Category:</Text>
+                      <Text style={styles.detailLabel}>{tText("Category:")}</Text>
                       <Text style={styles.detailValue}>{selectedTrashItem.categoryName || selectedTrashItem.categorySlug}</Text>
                     </View>
                   </>
                 ) : (
                   <>
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Customer:</Text>
+                      <Text style={styles.detailLabel}>{tText("Customer:")}</Text>
                       <Text style={styles.detailValue}>
                         {selectedTrashItem.customerName} ({selectedTrashItem.customerPhone || "N/A"})
                       </Text>
                     </View>
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Order Total:</Text>
+                      <Text style={styles.detailLabel}>{tText("Order Total:")}</Text>
                       <Text style={[styles.detailValue, { fontWeight: "900", color: "#052A51" }]}>
                         ₹{(selectedTrashItem.total || 0).toLocaleString("en-IN")}
                       </Text>
@@ -2272,7 +2259,7 @@ export default function AdminAccountMasterHubScreen() {
               style={styles.closeDetailBtn}
               onPress={() => setDetailModalOpen(false)}
             >
-              <Text style={styles.closeDetailBtnText}>Close Details</Text>
+              <Text style={styles.closeDetailBtnText}>{tText("Close Details")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -2283,8 +2270,8 @@ export default function AdminAccountMasterHubScreen() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={styles.modalTitle}>Tax Invoice & Bill PDF CMS</Text>
-              <Text style={styles.modalSubtitle}>Customize Invoice GSTIN, Support Phone, Signature, Terms & Notes</Text>
+              <Text style={styles.modalTitle}>{tText("Tax Invoice & Bill PDF CMS")}</Text>
+              <Text style={styles.modalSubtitle}>{tText("Customize Invoice GSTIN, Support Phone, Signature, Terms & Notes")}</Text>
             </View>
             <TouchableOpacity onPress={() => setInvoicePdfModalOpen(false)} style={styles.closeBtn}>
               <X size={20} color={COLORS.textSecondary} />
@@ -2293,43 +2280,40 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                📄 Company & Header Details
-              </Text>
+                {tText("📄 Company & Header Details")} </Text>
               
-              <Text style={styles.inputLabel}>Company GSTIN</Text>
-              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder="29AAAAA0000A1Z5" />
+              <Text style={styles.inputLabel}>{tText("Company GSTIN")}</Text>
+              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29AAAAA0000A1Z5")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Bill Support Phone</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Phone")}</Text>
               <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="+91 7090120211" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Bill Support Email</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Email")}</Text>
               <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="support@intrihub.com" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                ✍️ Authorized Signature & Branding
-              </Text>
+                {tText("✍️ Authorized Signature & Branding")} </Text>
 
-              <Text style={styles.inputLabel}>Digital Signature Name / Text</Text>
+              <Text style={styles.inputLabel}>{tText("Digital Signature Name / Text")}</Text>
               <TextInput style={styles.inputBox} value={invSigText} onChangeText={setInvSigText} placeholder="INTRIHUB" />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Signature Subtitle / Title</Text>
-              <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder="Authorized Signatory" />
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Signature Subtitle / Title")}</Text>
+              <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder={tText("Authorized Signatory")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Verification Badge Text</Text>
-              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder="✔ Digitally Signed" />
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Verification Badge Text")}</Text>
+              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("✔ Digitally Signed")} />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Watermark & Header Logo URL</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Watermark & Header Logo URL")}</Text>
               <TextInput style={styles.inputBox} value={invWatermarkUrl} onChangeText={setInvWatermarkUrl} placeholder="https://www.intrihub.com/logo/intri-web-logo.png" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                📜 Terms, Notes & Footer
-              </Text>
+                {tText("📜 Terms, Notes & Footer")} </Text>
 
-              <Text style={styles.inputLabel}>Invoice Terms & Notes (One per line)</Text>
+              <Text style={styles.inputLabel}>{tText("Invoice Terms & Notes (One per line)")}</Text>
               <TextInput
                 style={[styles.inputBox, { height: 80, textAlignVertical: "top" }]}
                 multiline
@@ -2338,7 +2322,7 @@ export default function AdminAccountMasterHubScreen() {
                 onChangeText={setInvTermsNotes}
               />
 
-              <Text style={[styles.inputLabel, { marginTop: 12 }]}>Footer Tagline Text</Text>
+              <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Footer Tagline Text")}</Text>
               <TextInput style={styles.inputBox} value={invFooterTagline} onChangeText={setInvFooterTagline} />
             </View>
 
@@ -2359,14 +2343,14 @@ export default function AdminAccountMasterHubScreen() {
                     invoiceWatermarkUrl: invWatermarkUrl,
                   });
                   if (res.success) {
-                    Alert.alert("Success", "Tax Invoice & Bill PDF CMS settings updated successfully!");
+                    Alert.alert(tText("Success"), tText("Tax Invoice & Bill PDF CMS settings updated successfully!"));
                     refetchSettings();
                     setInvoicePdfModalOpen(false);
                   } else {
-                    Alert.alert("Error", res.error || "Failed to update invoice settings");
+                    Alert.alert(tText("Error"), res.error || "Failed to update invoice settings");
                   }
                 } catch (err: any) {
-                  Alert.alert("Error", err.message || "Failed to save settings");
+                  Alert.alert(tText("Error"), err.message || "Failed to save settings");
                 } finally {
                   setIsUpdatingSettings(false);
                 }
@@ -2376,7 +2360,7 @@ export default function AdminAccountMasterHubScreen() {
               {isUpdatingSettings ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.saveActionBtnText}>Save Invoice & Bill CMS Settings</Text>
+                <Text style={styles.saveActionBtnText}>{tText("Save Invoice & Bill CMS Settings")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>

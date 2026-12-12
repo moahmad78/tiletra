@@ -33,8 +33,10 @@ import { Product } from "../../src/types";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { getImageUrl } from "../../src/api/client";
 import ProductEditChoiceModal from "../../src/components/ProductEditChoiceModal";
+import { useTranslation } from "../../src/store/i18nStore";
 
 export default function VendorProductsScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -61,7 +63,7 @@ export default function VendorProductsScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
     },
     onError: (err: any) => {
-      Alert.alert("Error", err.message || "Failed to update product status");
+      Alert.alert(tText("Error"), err.message || "Failed to update product status");
     },
   });
 
@@ -72,13 +74,13 @@ export default function VendorProductsScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
     },
     onError: (err: any) => {
-      Alert.alert("Error", err.message || "Failed to delete product");
+      Alert.alert(tText("Error"), err.message || "Failed to delete product");
     },
   });
 
   const handleDelete = (id: string, name: string) => {
     Alert.alert(
-      "Delete Product",
+      tText("Delete Product"),
       `Are you sure you want to remove "${name}" from your catalog?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -112,21 +114,21 @@ export default function VendorProductsScreen() {
 
               {item.approvalStatus === "pending" ? (
                 <View style={[styles.statusBadge, { backgroundColor: "#FEF3C7" }]}>
-                  <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>⏳ PENDING</Text>
+                  <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>{tText("⏳ PENDING")}</Text>
                 </View>
               ) : item.approvalStatus === "rejected" ? (
                 <View style={[styles.statusBadge, { backgroundColor: "#FEE2E2" }]}>
-                  <Text style={[styles.statusBadgeText, { color: "#DC2626" }]}>✕ REJECTED</Text>
+                  <Text style={[styles.statusBadgeText, { color: "#DC2626" }]}>{tText("✕ REJECTED")}</Text>
                 </View>
               ) : (
                 <View style={[styles.statusBadge, { backgroundColor: "#DCFCE7" }]}>
-                  <Text style={[styles.statusBadgeText, { color: "#16A34A" }]}>✓ LIVE</Text>
+                  <Text style={[styles.statusBadgeText, { color: "#16A34A" }]}>{tText("✓ LIVE")}</Text>
                 </View>
               )}
             </View>
 
             <Text style={styles.stockCount}>
-              Stock: <Text style={{ fontWeight: "800", color: COLORS.text }}>{item.stockBoxes} Boxes</Text>
+              {tText("Stock:")} <Text style={{ fontWeight: "800", color: COLORS.text }}>{item.stockBoxes} {tText("Boxes")}</Text>
             </Text>
           </View>
 
@@ -138,10 +140,10 @@ export default function VendorProductsScreen() {
 
           <View style={styles.pricingRow}>
             <Text style={styles.pricePerBox}>
-              ₹{item.pricePerBox?.toLocaleString("en-IN")} <Text style={styles.unitText}>/ Box</Text>
+              ₹{item.pricePerBox?.toLocaleString("en-IN")} <Text style={styles.unitText}>{tText("/ Box")}</Text>
             </Text>
             {item.pricePerSqft ? (
-              <Text style={styles.pricePerSqft}>₹{item.pricePerSqft} / sq.ft</Text>
+              <Text style={styles.pricePerSqft}>₹{item.pricePerSqft} {tText("/ sq.ft")}</Text>
             ) : null}
           </View>
 
@@ -150,7 +152,7 @@ export default function VendorProductsScreen() {
             <View style={styles.rejectionBox}>
               <AlertTriangle size={13} color="#DC2626" />
               <Text style={styles.rejectionText} numberOfLines={2}>
-                <Text style={{ fontWeight: "800", color: "#DC2626" }}>Admin Note: </Text>
+                <Text style={{ fontWeight: "800", color: "#DC2626" }}>{tText("Admin Note:")} </Text>
                 {item.rejectionReason || "Details require review. Please update specs/pricing."}
               </Text>
             </View>
@@ -163,7 +165,7 @@ export default function VendorProductsScreen() {
               onPress={() => setChoiceModalProduct(item)}
             >
               <Edit2 size={15} color={COLORS.primary} />
-              <Text style={styles.actionBtnText}>Edit</Text>
+              <Text style={styles.actionBtnText}>{tText("Edit")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -182,7 +184,7 @@ export default function VendorProductsScreen() {
                   { color: isActive ? COLORS.accentAmber : COLORS.accentGreen },
                 ]}
               >
-                {isActive ? "Pause" : "Activate"}
+                {isActive ? tText("Pause") : tText("Activate")}
               </Text>
             </TouchableOpacity>
 
@@ -191,7 +193,7 @@ export default function VendorProductsScreen() {
               onPress={() => handleDelete(item.id, item.name)}
             >
               <Trash2 size={15} color={COLORS.error} />
-              <Text style={[styles.actionBtnText, { color: COLORS.error }]}>Delete</Text>
+              <Text style={[styles.actionBtnText, { color: COLORS.error }]}>{tText("Delete")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -204,8 +206,8 @@ export default function VendorProductsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Product Catalog</Text>
-          <Text style={styles.headerSubtitle}>{products.length} materials listed</Text>
+          <Text style={styles.headerTitle}>{tText("Product Catalog")}</Text>
+          <Text style={styles.headerSubtitle}>{products.length} {tText("materials listed")}</Text>
         </View>
         <TouchableOpacity
           style={styles.addBtn}
@@ -213,7 +215,7 @@ export default function VendorProductsScreen() {
           activeOpacity={0.85}
         >
           <Plus size={16} color="#fff" />
-          <Text style={styles.addBtnText}>New Product</Text>
+          <Text style={styles.addBtnText}>{tText("New Product")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -223,7 +225,7 @@ export default function VendorProductsScreen() {
           <Search size={18} color={COLORS.textTertiary} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search products by name or spec..."
+            placeholder={tText("Search products by name or spec...")}
             placeholderTextColor={COLORS.textTertiary}
             value={search}
             onChangeText={setSearch}
@@ -265,16 +267,15 @@ export default function VendorProductsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <Package size={48} color={COLORS.textTertiary} />
-              <Text style={styles.emptyTitle}>No products found</Text>
+              <Text style={styles.emptyTitle}>{tText("No products found")}</Text>
               <Text style={styles.emptySubtitle}>
-                Add your tile, stone, sanitary, or hardware catalog items to begin selling.
-              </Text>
+                {tText("Add your tile, stone, sanitary, or hardware catalog items to begin selling.")} </Text>
               <TouchableOpacity
                 style={styles.emptyAddBtn}
                 onPress={() => router.push("/(vendor)/add-product" as any)}
               >
                 <Plus size={16} color="#fff" />
-                <Text style={styles.emptyAddBtnText}>Add Your First Product</Text>
+                <Text style={styles.emptyAddBtnText}>{tText("Add Your First Product")}</Text>
               </TouchableOpacity>
             </View>
           }

@@ -41,6 +41,7 @@ import {
   deleteAdminGuide,
 } from "../../src/api/admin";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 const TABS = [
   { key: "ALL", label: "All" },
@@ -63,6 +64,7 @@ const CATEGORIES = [
 ];
 
 export default function AdminGuidesScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -103,7 +105,7 @@ export default function AdminGuidesScreen() {
         setGuides([]);
       }
     } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to load guides");
+      Alert.alert(tText("Error"), err.message || "Failed to load guides");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -173,23 +175,23 @@ export default function AdminGuidesScreen() {
 
   const handleSave = async (statusOverride?: "DRAFT" | "PUBLISHED" | "SCHEDULED") => {
     if (!title.trim()) {
-      Alert.alert("Validation", "Please enter a post title");
+      Alert.alert(tText("Validation"), tText("Please enter a post title"));
       return;
     }
     if (!slug.trim()) {
-      Alert.alert("Validation", "Please enter a URL slug");
+      Alert.alert(tText("Validation"), tText("Please enter a URL slug"));
       return;
     }
     if (!featuredImage.trim()) {
-      Alert.alert("Validation", "Please enter a featured image URL");
+      Alert.alert(tText("Validation"), tText("Please enter a featured image URL"));
       return;
     }
     if (!featuredImageAlt.trim()) {
-      Alert.alert("Validation", "Please enter alt text for the featured image (required for SEO)");
+      Alert.alert(tText("Validation"), tText("Please enter alt text for the featured image (required for SEO)"));
       return;
     }
     if (!content.trim()) {
-      Alert.alert("Validation", "Please enter content body");
+      Alert.alert(tText("Validation"), tText("Please enter content body"));
       return;
     }
 
@@ -214,24 +216,24 @@ export default function AdminGuidesScreen() {
       if (editingGuide) {
         const res = await updateAdminGuide(editingGuide.id, payload);
         if (res.success) {
-          Alert.alert("Success", "Guide updated successfully!");
+          Alert.alert(tText("Success"), tText("Guide updated successfully!"));
           setModalVisible(false);
           loadData();
         } else {
-          Alert.alert("Error", res.error || "Failed to update guide");
+          Alert.alert(tText("Error"), res.error || "Failed to update guide");
         }
       } else {
         const res = await createAdminGuide(payload);
         if (res.success) {
-          Alert.alert("Success", "Guide published successfully!");
+          Alert.alert(tText("Success"), tText("Guide published successfully!"));
           setModalVisible(false);
           loadData();
         } else {
-          Alert.alert("Error", res.error || "Failed to create guide");
+          Alert.alert(tText("Error"), res.error || "Failed to create guide");
         }
       }
     } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to save guide");
+      Alert.alert(tText("Error"), err.message || "Failed to save guide");
     } finally {
       setActionLoading(false);
     }
@@ -239,7 +241,7 @@ export default function AdminGuidesScreen() {
 
   const handleDelete = (guide: any) => {
     Alert.alert(
-      "Confirm Delete",
+      tText("Confirm Delete"),
       `Are you sure you want to delete "${guide.title}"?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -250,13 +252,13 @@ export default function AdminGuidesScreen() {
             try {
               const res = await deleteAdminGuide(guide.id);
               if (res.success) {
-                Alert.alert("Deleted", "Guide removed successfully");
+                Alert.alert(tText("Deleted"), tText("Guide removed successfully"));
                 loadData();
               } else {
-                Alert.alert("Error", res.error || "Failed to delete");
+                Alert.alert(tText("Error"), res.error || "Failed to delete");
               }
             } catch (err: any) {
-              Alert.alert("Error", err.message || "Failed to delete");
+              Alert.alert(tText("Error"), err.message || "Failed to delete");
             }
           },
         },
@@ -290,8 +292,8 @@ export default function AdminGuidesScreen() {
           <ArrowLeft size={22} color={COLORS.slate[800]} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Guides & Blog</Text>
-          <Text style={styles.headerSubtitle}>Publish content to /guides</Text>
+          <Text style={styles.headerTitle}>{tText("Guides & Blog")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("Publish content to /guides")}</Text>
         </View>
         <TouchableOpacity style={styles.addButton} onPress={openCreateModal}>
           <Plus size={20} color="#FFFFFF" />
@@ -303,7 +305,7 @@ export default function AdminGuidesScreen() {
         <Search size={18} color={COLORS.slate[400]} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search guides, slugs, categories..."
+          placeholder={tText("Search guides, slugs, categories...")}
           placeholderTextColor={COLORS.slate[400]}
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -339,20 +341,20 @@ export default function AdminGuidesScreen() {
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={COLORS.emerald[600]} />
-          <Text style={styles.loadingText}>Loading guides...</Text>
+          <Text style={styles.loadingText}>{tText("Loading guides...")}</Text>
         </View>
       ) : filteredGuides.length === 0 ? (
         <View style={styles.emptyContainer}>
           <BookOpen size={48} color={COLORS.slate[300]} />
-          <Text style={styles.emptyTitle}>No Guides Found</Text>
+          <Text style={styles.emptyTitle}>{tText("No Guides Found")}</Text>
           <Text style={styles.emptySubtitle}>
             {searchQuery
-              ? "Try adjusting your search criteria"
-              : "Create your first guide post to publish on /guides"}
+              ? tText("Try adjusting your search criteria")
+              : tText("Create your first guide post to publish on /guides")}
           </Text>
           <TouchableOpacity style={styles.emptyButton} onPress={openCreateModal}>
             <Plus size={16} color="#FFFFFF" />
-            <Text style={styles.emptyButtonText}>New Guide Post</Text>
+            <Text style={styles.emptyButtonText}>{tText("New Guide Post")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -460,7 +462,7 @@ export default function AdminGuidesScreen() {
               <X size={22} color={COLORS.slate[700]} />
             </TouchableOpacity>
             <Text style={styles.modalHeaderTitle}>
-              {editingGuide ? "Edit Guide Post" : "New Guide Post"}
+              {editingGuide ? tText("Edit Guide Post") : tText("New Guide Post")}
             </Text>
             <TouchableOpacity
               onPress={() => setPreviewVisible(!previewVisible)}
@@ -468,7 +470,7 @@ export default function AdminGuidesScreen() {
             >
               <Eye size={16} color={COLORS.emerald[700]} />
               <Text style={styles.previewToggleText}>
-                {previewVisible ? "Editor" : "Preview"}
+                {previewVisible ? tText("Editor") : tText("Preview")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -482,7 +484,7 @@ export default function AdminGuidesScreen() {
                 </View>
                 <Text style={styles.previewTitle}>{title || "Untitled Post"}</Text>
                 <Text style={styles.previewAuthor}>
-                  By {authorName} • {readTime}
+                  {tText("By")} {authorName} • {readTime}
                 </Text>
                 {featuredImage ? (
                   <Image source={{ uri: featuredImage }} style={styles.previewFeaturedImg} />
@@ -495,10 +497,10 @@ export default function AdminGuidesScreen() {
               <View style={styles.formContainer}>
                 {/* Title */}
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>Post Title *</Text>
+                  <Text style={styles.fieldLabel}>{tText("Post Title *")}</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="e.g., 2026 Buying Guide for Kitchen Tiles"
+                    placeholder={tText("e.g., 2026 Buying Guide for Kitchen Tiles")}
                     placeholderTextColor={COLORS.slate[400]}
                     value={title}
                     onChangeText={handleTitleChange}
@@ -507,12 +509,12 @@ export default function AdminGuidesScreen() {
 
                 {/* Slug */}
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>URL Slug *</Text>
+                  <Text style={styles.fieldLabel}>{tText("URL Slug *")}</Text>
                   <View style={styles.slugInputRow}>
                     <Text style={styles.slugPrefix}>/guides/</Text>
                     <TextInput
                       style={[styles.textInput, styles.slugInput]}
-                      placeholder="kitchen-tiles-buying-guide"
+                      placeholder={tText("kitchen-tiles-buying-guide")}
                       placeholderTextColor={COLORS.slate[400]}
                       value={slug}
                       onChangeText={(val) =>
@@ -529,7 +531,7 @@ export default function AdminGuidesScreen() {
                 {/* Category & Status */}
                 <View style={styles.fieldRow}>
                   <View style={[styles.fieldGroup, { flex: 1 }]}>
-                    <Text style={styles.fieldLabel}>Category</Text>
+                    <Text style={styles.fieldLabel}>{tText("Category")}</Text>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillScroll}>
                       {CATEGORIES.map((c) => (
                         <TouchableOpacity
@@ -556,7 +558,7 @@ export default function AdminGuidesScreen() {
 
                 {/* Status Toggle */}
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>Status</Text>
+                  <Text style={styles.fieldLabel}>{tText("Status")}</Text>
                   <View style={styles.statusSelectRow}>
                     {(["PUBLISHED", "DRAFT", "SCHEDULED"] as const).map((st) => (
                       <TouchableOpacity
@@ -582,7 +584,7 @@ export default function AdminGuidesScreen() {
 
                 {/* Featured Image */}
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>Featured Image URL *</Text>
+                  <Text style={styles.fieldLabel}>{tText("Featured Image URL *")}</Text>
                   <TextInput
                     style={styles.textInput}
                     placeholder="https://... or /api/uploads/..."
@@ -598,12 +600,12 @@ export default function AdminGuidesScreen() {
                 {/* Featured Image Alt Text */}
                 <View style={styles.fieldGroup}>
                   <View style={styles.contentHeaderRow}>
-                    <Text style={styles.fieldLabel}>Featured Image Alt Text *</Text>
-                    <Text style={[styles.fieldHelper, { color: COLORS.emerald[700] }]}>Required for SEO</Text>
+                    <Text style={styles.fieldLabel}>{tText("Featured Image Alt Text *")}</Text>
+                    <Text style={[styles.fieldHelper, { color: COLORS.emerald[700] }]}>{tText("Required for SEO")}</Text>
                   </View>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Descriptive explanation for search engines..."
+                    placeholder={tText("Descriptive explanation for search engines...")}
                     placeholderTextColor={COLORS.slate[400]}
                     value={featuredImageAlt}
                     onChangeText={setFeaturedImageAlt}
@@ -612,10 +614,10 @@ export default function AdminGuidesScreen() {
 
                 {/* Excerpt */}
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>Excerpt / Short Summary</Text>
+                  <Text style={styles.fieldLabel}>{tText("Excerpt / Short Summary")}</Text>
                   <TextInput
                     style={[styles.textInput, styles.textAreaSm]}
-                    placeholder="Quick summary for card feeds..."
+                    placeholder={tText("Quick summary for card feeds...")}
                     placeholderTextColor={COLORS.slate[400]}
                     multiline
                     numberOfLines={2}
@@ -627,12 +629,12 @@ export default function AdminGuidesScreen() {
                 {/* Keywords & Tags */}
                 <View style={styles.fieldGroup}>
                   <View style={styles.contentHeaderRow}>
-                    <Text style={styles.fieldLabel}>Keywords & Tags</Text>
-                    <Text style={styles.fieldHelper}>Comma-separated</Text>
+                    <Text style={styles.fieldLabel}>{tText("Keywords & Tags")}</Text>
+                    <Text style={styles.fieldHelper}>{tText("Comma-separated")}</Text>
                   </View>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="e.g. eco-friendly, green materials, 2026"
+                    placeholder={tText("e.g. eco-friendly, green materials, 2026")}
                     placeholderTextColor={COLORS.slate[400]}
                     value={keywords}
                     onChangeText={setKeywords}
@@ -642,8 +644,8 @@ export default function AdminGuidesScreen() {
                 {/* Content Body with Quick Tag Helpers */}
                 <View style={styles.fieldGroup}>
                   <View style={styles.contentHeaderRow}>
-                    <Text style={styles.fieldLabel}>Content Body *</Text>
-                    <Text style={styles.fieldHelper}>HTML / Rich Text</Text>
+                    <Text style={styles.fieldLabel}>{tText("Content Body *")}</Text>
+                    <Text style={styles.fieldHelper}>{tText("HTML / Rich Text")}</Text>
                   </View>
 
                   {/* Format Quick Bars */}
@@ -664,13 +666,13 @@ export default function AdminGuidesScreen() {
                       style={styles.formatBtn}
                       onPress={() => insertFormatting("<strong>", "</strong>")}
                     >
-                      <Text style={styles.formatBtnText}>Bold</Text>
+                      <Text style={styles.formatBtnText}>{tText("Bold")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.formatBtn}
                       onPress={() => insertFormatting("<em>", "</em>")}
                     >
-                      <Text style={styles.formatBtnText}>Italic</Text>
+                      <Text style={styles.formatBtnText}>{tText("Italic")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.formatBtn}
@@ -681,7 +683,7 @@ export default function AdminGuidesScreen() {
                         )
                       }
                     >
-                      <Text style={styles.formatBtnText}>+ Link</Text>
+                      <Text style={styles.formatBtnText}>{tText("+ Link")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.formatBtn}
@@ -691,13 +693,13 @@ export default function AdminGuidesScreen() {
                         )
                       }
                     >
-                      <Text style={styles.formatBtnText}>+ Image</Text>
+                      <Text style={styles.formatBtnText}>{tText("+ Image")}</Text>
                     </TouchableOpacity>
                   </View>
 
                   <TextInput
                     style={[styles.textInput, styles.textAreaLg]}
-                    placeholder="Write your article body (HTML headings, paragraphs, lists)..."
+                    placeholder={tText("Write your article body (HTML headings, paragraphs, lists)...")}
                     placeholderTextColor={COLORS.slate[400]}
                     multiline
                     numberOfLines={10}
@@ -710,24 +712,23 @@ export default function AdminGuidesScreen() {
                 <View style={styles.seoCard}>
                   <View style={styles.seoHeader}>
                     <Globe size={16} color={COLORS.emerald[600]} />
-                    <Text style={styles.seoTitle}>SEO & Meta Tags</Text>
+                    <Text style={styles.seoTitle}>{tText("SEO & Meta Tags")}</Text>
                   </View>
 
                   <View style={styles.fieldGroup}>
                     <View style={styles.labelCountRow}>
-                      <Text style={styles.fieldLabel}>Meta Title</Text>
+                      <Text style={styles.fieldLabel}>{tText("Meta Title")}</Text>
                       <Text
                         style={[
                           styles.charCount,
                           metaTitle.length > 60 && styles.charCountWarning,
                         ]}
                       >
-                        {metaTitle.length}/60 chars
-                      </Text>
+                        {metaTitle.length}{tText("/60 chars")} </Text>
                     </View>
                     <TextInput
                       style={styles.textInput}
-                      placeholder="Title tag displayed on Google"
+                      placeholder={tText("Title tag displayed on Google")}
                       placeholderTextColor={COLORS.slate[400]}
                       value={metaTitle}
                       onChangeText={setMetaTitle}
@@ -736,19 +737,18 @@ export default function AdminGuidesScreen() {
 
                   <View style={styles.fieldGroup}>
                     <View style={styles.labelCountRow}>
-                      <Text style={styles.fieldLabel}>Meta Description</Text>
+                      <Text style={styles.fieldLabel}>{tText("Meta Description")}</Text>
                       <Text
                         style={[
                           styles.charCount,
                           metaDescription.length > 160 && styles.charCountWarning,
                         ]}
                       >
-                        {metaDescription.length}/160 chars
-                      </Text>
+                        {metaDescription.length}{tText("/160 chars")} </Text>
                     </View>
                     <TextInput
                       style={[styles.textInput, styles.textAreaSm]}
-                      placeholder="Google search summary snippet..."
+                      placeholder={tText("Google search summary snippet...")}
                       placeholderTextColor={COLORS.slate[400]}
                       multiline
                       numberOfLines={2}
@@ -768,7 +768,7 @@ export default function AdminGuidesScreen() {
               onPress={() => handleSave("DRAFT")}
               disabled={actionLoading}
             >
-              <Text style={styles.draftBtnText}>Save Draft</Text>
+              <Text style={styles.draftBtnText}>{tText("Save Draft")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -780,7 +780,7 @@ export default function AdminGuidesScreen() {
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Text style={styles.publishBtnText}>
-                  {editingGuide ? "Update & Publish" : "Publish Post"}
+                  {editingGuide ? tText("Update & Publish") : tText("Publish Post")}
                 </Text>
               )}
             </TouchableOpacity>

@@ -43,6 +43,7 @@ import { apiClient, setStoredTokens, clearStoredTokens } from "../../src/api/cli
 import { useAuthStore } from "../../src/store/authStore";
 import { registerDevicePushToken } from "../../src/hooks/usePushNotifications";
 import { COLORS, SHADOWS } from "../../src/constants/theme";
+import { useTranslation } from "../../src/store/i18nStore";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -83,6 +84,7 @@ function GoogleOfficialIcon() {
 }
 
 export default function BusinessLoginScreen() {
+  const { tText } = useTranslation();
   const router = useRouter();
   const searchParams = useLocalSearchParams<{ error?: string }>();
   const insets = useSafeAreaInsets();
@@ -430,8 +432,7 @@ export default function BusinessLoginScreen() {
             contentFit="contain"
           />
           <Text style={styles.brandSubtitle}>
-            Sign in to manage orders, catalog & payouts
-          </Text>
+            {tText("Sign in to manage orders, catalog & payouts")} </Text>
         </View>
 
         {/* Main Authentication Card */}
@@ -441,15 +442,14 @@ export default function BusinessLoginScreen() {
             <View style={styles.lockoutBanner}>
               <View style={styles.lockoutHeader}>
                 <AlertTriangle size={18} color="#DC2626" />
-                <Text style={styles.lockoutTitle}>Security Lockout Active</Text>
+                <Text style={styles.lockoutTitle}>{tText("Security Lockout Active")}</Text>
               </View>
               <Text style={styles.lockoutSubtitle}>
-                Too many failed login attempts. Further attempts from this IP are blocked for security.
-              </Text>
+                {tText("Too many failed login attempts. Further attempts from this IP are blocked for security.")} </Text>
               <View style={styles.countdownBadge}>
                 <Clock size={16} color="#DC2626" />
                 <Text style={styles.countdownText}>
-                  Try again in {formatLockoutTime(lockoutSeconds)}
+                  {tText("Try again in")} {formatLockoutTime(lockoutSeconds)}
                 </Text>
               </View>
 
@@ -464,8 +464,7 @@ export default function BusinessLoginScreen() {
                     <ActivityIndicator size="small" color="#DC2626" />
                   ) : (
                     <Text style={styles.adminResetBtnText}>
-                      ⚡ Admin / Tester Override: Clear Lockout
-                    </Text>
+                      {tText("⚡ Admin / Tester Override: Clear Lockout")} </Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -496,20 +495,19 @@ export default function BusinessLoginScreen() {
                       <GoogleOfficialIcon />
                     </View>
                     <Text style={[styles.googleBtnText, isLocked && styles.textDisabled]}>
-                      Continue with Google
-                    </Text>
+                      {tText("Continue with Google")} </Text>
                   </>
                 )}
               </TouchableOpacity>
 
               <View style={styles.dividerRow}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>OR BUSINESS EMAIL</Text>
+                <Text style={styles.dividerText}>{tText("OR BUSINESS EMAIL")}</Text>
                 <View style={styles.dividerLine} />
               </View>
 
               {/* Clean Single-Line Email Input */}
-              <Text style={styles.inputLabel}>Business Email</Text>
+              <Text style={styles.inputLabel}>{tText("Business Email")}</Text>
               <View style={[styles.inputWrapper, isLocked && styles.inputWrapperDisabled]}>
                 <Mail size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
                 <TextInput
@@ -538,7 +536,7 @@ export default function BusinessLoginScreen() {
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <>
-                    <Text style={styles.primaryBtnText}>Continue</Text>
+                    <Text style={styles.primaryBtnText}>{tText("Continue")}</Text>
                     <ArrowRight size={18} color="#FFFFFF" />
                   </>
                 )}
@@ -546,16 +544,16 @@ export default function BusinessLoginScreen() {
             </View>
           ) : step === "password" ? (
             <View>
-              <Text style={styles.otpHeading}>Enter Password</Text>
+              <Text style={styles.otpHeading}>{tText("Enter Password")}</Text>
               <Text style={styles.otpSubtitle}>
-                Logging into account <Text style={{ fontWeight: "700", color: COLORS.primary }}>{email}</Text>
+                {tText("Logging into account")} <Text style={{ fontWeight: "700", color: COLORS.primary }}>{email}</Text>
               </Text>
 
               <View style={[styles.inputWrapper, isLocked && styles.inputWrapperDisabled]}>
                 <Lock size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, { paddingRight: 40 }]}
-                  placeholder="Enter your vendor password"
+                  placeholder={tText("Enter your vendor password")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={password}
                   onChangeText={(val) => {
@@ -585,7 +583,7 @@ export default function BusinessLoginScreen() {
                 ) : (
                   <>
                     <KeyRound size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
-                    <Text style={styles.primaryBtnText}>Sign In with Password</Text>
+                    <Text style={styles.primaryBtnText}>{tText("Sign In with Password")}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -604,7 +602,7 @@ export default function BusinessLoginScreen() {
                 ) : (
                   <>
                     <Mail size={16} color={COLORS.primary} style={{ marginRight: 6 }} />
-                    <Text style={styles.secondaryActionBtnText}>Sign In with Verification Code (OTP)</Text>
+                    <Text style={styles.secondaryActionBtnText}>{tText("Sign In with Verification Code (OTP)")}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -617,20 +615,19 @@ export default function BusinessLoginScreen() {
                   setPassword("");
                 }}
               >
-                <Text style={styles.backToInputText}>Change Email Address</Text>
+                <Text style={styles.backToInputText}>{tText("Change Email Address")}</Text>
               </TouchableOpacity>
             </View>
           ) : step === "otp" ? (
             <View>
-              <Text style={styles.otpHeading}>Enter 6-Digit Code</Text>
+              <Text style={styles.otpHeading}>{tText("Enter 6-Digit Code")}</Text>
               <Text style={styles.otpSubtitle}>
-                We sent a secure verification code to{" "}
+                {tText("We sent a secure verification code to")}{" "}
                 <Text style={{ fontWeight: "700", color: COLORS.primary }}>{email}</Text>
               </Text>
               {email.toLowerCase().includes("review") && (
                 <Text style={{ fontSize: 12, color: "#10B981", fontWeight: "700", textAlign: "center", marginBottom: 12 }}>
-                  Testing Account: Use OTP 123456 or sign in with password below
-                </Text>
+                  {tText("Testing Account: Use OTP 123456 or sign in with password below")} </Text>
               )}
 
               <Pressable
@@ -649,7 +646,7 @@ export default function BusinessLoginScreen() {
                       color: "#0F172A",
                     },
                   ]}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder={tText("Enter 6-digit OTP")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={otp}
                   onChangeText={(val) => {
@@ -674,7 +671,7 @@ export default function BusinessLoginScreen() {
                 {loading ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.primaryBtnText}>Verify & Enter Portal</Text>
+                  <Text style={styles.primaryBtnText}>{tText("Verify & Enter Portal")}</Text>
                 )}
               </TouchableOpacity>
 
@@ -687,17 +684,17 @@ export default function BusinessLoginScreen() {
                 }}
               >
                 <KeyRound size={16} color={COLORS.primary} style={{ marginRight: 6 }} />
-                <Text style={styles.secondaryActionBtnText}>Sign In with Password Instead</Text>
+                <Text style={styles.secondaryActionBtnText}>{tText("Sign In with Password Instead")}</Text>
               </TouchableOpacity>
 
               <View style={styles.resendRow}>
                 {canResend && !isLocked ? (
                   <TouchableOpacity onPress={handleSendOtp}>
-                    <Text style={styles.resendTextActive}>Resend Verification Code</Text>
+                    <Text style={styles.resendTextActive}>{tText("Resend Verification Code")}</Text>
                   </TouchableOpacity>
                 ) : (
                   <Text style={styles.resendTextInactive}>
-                    {isLocked ? "Resend unavailable during lockout" : `Resend code in ${timer}s`}
+                    {isLocked ? tText("Resend unavailable during lockout") : `Resend code in ${timer}s`}
                   </Text>
                 )}
               </View>
@@ -709,7 +706,7 @@ export default function BusinessLoginScreen() {
                   setError("");
                 }}
               >
-                <Text style={styles.backToInputText}>Change Email Address</Text>
+                <Text style={styles.backToInputText}>{tText("Change Email Address")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -736,7 +733,7 @@ export default function BusinessLoginScreen() {
 
               <Text style={styles.unapprovedTitle}>
                 {unapprovedDetails.reason === "PENDING_APPROVAL"
-                  ? "Application Under Review"
+                  ? tText("Application Under Review")
                   : unapprovedDetails.reason === "SUSPENDED"
                   ? "Account Suspended"
                   : unapprovedDetails.reason === "REJECTED"
@@ -759,7 +756,7 @@ export default function BusinessLoginScreen() {
               <View style={styles.unapprovedInfoBox}>
                 <Text style={styles.unapprovedInfoText}>
                   {unapprovedDetails.reason === "PENDING_APPROVAL"
-                    ? "Our onboarding desk verifies GST/trade documents within 24–48 hours. You will receive notification as soon as your store is approved."
+                    ? tText("Our onboarding desk verifies GST/trade documents within 24–48 hours. You will receive notification as soon as your store is approved.")
                     : unapprovedDetails.reason === "SUSPENDED" || unapprovedDetails.reason === "REJECTED"
                     ? "Please reach out to our partner operations desk for assistance or to submit clarification documents."
                     : "Only approved vendor partners can access the IntriHub Business portal. Apply now to sell your tile catalog to thousands of buyers."}
@@ -774,7 +771,7 @@ export default function BusinessLoginScreen() {
                   activeOpacity={0.85}
                 >
                   <UserPlus size={18} color="#FFFFFF" />
-                  <Text style={styles.applyPartnerBtnText}>Apply as a Vendor Partner</Text>
+                  <Text style={styles.applyPartnerBtnText}>{tText("Apply as a Vendor Partner")}</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
@@ -783,7 +780,7 @@ export default function BusinessLoginScreen() {
                   activeOpacity={0.85}
                 >
                   <Headphones size={18} color="#FFFFFF" />
-                  <Text style={styles.supportPartnerBtnText}>Contact Partner Support</Text>
+                  <Text style={styles.supportPartnerBtnText}>{tText("Contact Partner Support")}</Text>
                 </TouchableOpacity>
               )}
 
@@ -794,7 +791,7 @@ export default function BusinessLoginScreen() {
                 activeOpacity={0.85}
               >
                 <ExternalLink size={16} color="#052A51" />
-                <Text style={styles.websiteBtnText}>Visit our Website (intrihub.com)</Text>
+                <Text style={styles.websiteBtnText}>{tText("Visit our Website (intrihub.com)")}</Text>
               </TouchableOpacity>
 
               {/* Change Email Button */}
@@ -807,7 +804,7 @@ export default function BusinessLoginScreen() {
                 activeOpacity={0.8}
               >
                 <ArrowLeft size={16} color={COLORS.accentOrange} />
-                <Text style={styles.changeEmailBtnText}>Try a Different Email Address</Text>
+                <Text style={styles.changeEmailBtnText}>{tText("Try a Different Email Address")}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -825,8 +822,8 @@ export default function BusinessLoginScreen() {
               <UserPlus size={20} color={COLORS.accentOrange} />
             </View>
             <View style={styles.actionInfo}>
-              <Text style={styles.actionTitle}>Want to Sell on Intrihub?</Text>
-              <Text style={styles.actionDesc}>Apply as a Vendor Partner in 2 minutes</Text>
+              <Text style={styles.actionTitle}>{tText("Want to Sell on Intrihub?")}</Text>
+              <Text style={styles.actionDesc}>{tText("Apply as a Vendor Partner in 2 minutes")}</Text>
             </View>
             <ChevronRight size={18} color="#94A3B8" />
           </TouchableOpacity>
@@ -841,8 +838,8 @@ export default function BusinessLoginScreen() {
               <Headphones size={20} color="#059669" />
             </View>
             <View style={styles.actionInfo}>
-              <Text style={styles.actionTitle}>Partner & Executive Desk</Text>
-              <Text style={styles.actionDesc}>Call +91 7090120211 / 24/7 Helpline</Text>
+              <Text style={styles.actionTitle}>{tText("Partner & Executive Desk")}</Text>
+              <Text style={styles.actionDesc}>{tText("Call +91 7090120211 / 24/7 Helpline")}</Text>
             </View>
             <ChevronRight size={18} color="#94A3B8" />
           </TouchableOpacity>

@@ -115,13 +115,12 @@ export default function AdminSidebar({
 
   return (
     <aside
-      className={`fixed top-0 left-0 bottom-0 z-50 bg-[#052a51] text-white flex flex-col transition-all duration-300 border-r border-white/10 notranslate ${
+      className={`fixed top-0 left-0 bottom-0 z-50 bg-[#052a51] text-white flex flex-col transition-all duration-300 border-r border-white/10 ${
         collapsed ? "w-[72px]" : "w-[250px]"
       }`}
-      translate="no"
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-white/10 notranslate" translate="no">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
         {!collapsed && (
           <Link href="/admin" className="flex items-center gap-2 notranslate" translate="no">
             <div className="bg-white px-2.5 py-1 rounded-xl shadow-2xs flex items-center">
@@ -155,7 +154,7 @@ export default function AdminSidebar({
       </div>
 
       {/* Navigation List */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5 scrollbar-none notranslate" translate="no">
+      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5 scrollbar-none">
         {navItems.map((item) => {
           const isCurrent = item.exact
             ? pathname === item.href
@@ -174,18 +173,17 @@ export default function AdminSidebar({
                   onItemClick();
                 }
               }}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all group relative cursor-pointer notranslate ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all group relative cursor-pointer ${
                 isActive
                   ? "bg-[#F26522] text-white shadow-sm"
                   : "text-white/75 hover:bg-white/10 hover:text-white active:bg-white/20"
               }`}
-              translate="no"
               title={collapsed ? item.name : undefined}
             >
               <Icon size={18} className="shrink-0 pointer-events-none" />
 
               {!collapsed && (
-                <span className="truncate flex-1 notranslate pointer-events-none" translate="no">
+                <span className="truncate flex-1 pointer-events-none">
                   {item.name}
                 </span>
               )}
