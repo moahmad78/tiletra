@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.trim() || "";
     const status = searchParams.get("status") || "all";
+    const dateFilter = searchParams.get("dateFilter") || "all"; // all | today | yesterday | 7days | this_month
+    const vendorId = searchParams.get("vendorId")?.trim() || "";
     const limit = Math.min(Number(searchParams.get("limit")) || 40, 100);
 
     const where: any = {};
@@ -24,6 +26,31 @@ export async function GET(req: NextRequest) {
     } else {
       where.orderStatus = { not: "deleted" };
     }
+
+    if (dateFilter !== "all") {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (dateFilter === "today") {
+        where.createdAt = { gte: startOfToday };
+      } else if (dateFilter === "yesterday") {
+        const startOfYesterday = new Date(startOfToday.getTime() - 24 * 60 * 60 * 1000);
+        where.createdAt = { gte: startOfYesterday, lt: startOfToday };
+      } else if (dateFilter === "7days") {
+        where.createdAt = { gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) };
+      } else if (dateFilter === "this_month") {
+        where.createdAt = { gte: new Date(now.getFullYear(), now.getMonth(), 1) };
+      }
+    }
+
+    if (vendorId && vendorId !== "all") {
+      const vendorSplits = await prisma.vendorOrderSplit.findMany({
+        where: { vendorId },
+        select: { orderId: true },
+      });
+      const vendorOrderIds = Array.from(new Set(vendorSplits.map((s) => s.orderId)));
+      where.id = { in: vendorOrderIds };
+    }
+
     if (search) {
       where.OR = [
         { id: { contains: search, mode: "insensitive" } },

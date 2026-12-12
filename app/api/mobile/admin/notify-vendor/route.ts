@@ -15,7 +15,15 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { vendorId, productId, productName, stockBoxes, customMessage } = body;
+    const {
+      vendorId,
+      productId,
+      productName,
+      stockBoxes,
+      customMessage,
+      alertType = "restock", // restock | delay | cancellation
+      orderId,
+    } = body;
 
     if (!vendorId) {
       return mobileApiResponse({ success: false, error: "vendorId is required" }, 400);
@@ -30,10 +38,25 @@ export async function POST(req: NextRequest) {
       return mobileApiResponse({ success: false, error: "Vendor not found" }, 404);
     }
 
-    const title = "⚠️ Urgent Inventory Restock Notice";
-    const message =
+    let title = "⚠️ Urgent Inventory Restock Notice";
+    let message =
       customMessage ||
       `Restock Alert: Your product "${productName || "Catalog Item"}" has only ${stockBoxes ?? 0} units left in stock. Please restock immediately to avoid losing customer orders.`;
+    let targetScreen = "/(vendor)/inventory";
+
+    if (alertType === "delay") {
+      title = "⏰ Urgent Order Delay Alert";
+      message =
+        customMessage ||
+        `Order Delay Warning: Order ${orderId ? `#${orderId}` : "split"} is overdue for packing/dispatch. Please process immediately to avoid SLA breach.`;
+      targetScreen = "/(vendor)/orders";
+    } else if (alertType === "cancellation") {
+      title = "🚨 High Cancellation Alert";
+      message =
+        customMessage ||
+        `Cancellation Alert: Multiple recent cancellations detected on your store (${orderId ? `latest #${orderId}` : "recent orders"}). Please keep stock & availability updated.`;
+      targetScreen = "/(vendor)/orders";
+    }
 
     // 1. Create In-App Notification record for Vendor
     if (vendor.ownerId) {
@@ -53,19 +76,19 @@ export async function POST(req: NextRequest) {
       vendorId,
       title,
       body: message,
-      data: { productId, stockBoxes, screen: "/(vendor)/inventory" },
+      data: { productId, stockBoxes, orderId, alertType, screen: targetScreen },
     });
 
     // 3. Confirm to Admin via Push Notification
     await notifyAdminPush({
       title: "✅ Vendor Notice Sent",
-      body: `Restock notice dispatched to ${vendor.businessName} for ${productName || "Item"}.`,
+      body: `${alertType === "delay" ? "Delay" : alertType === "cancellation" ? "Cancellation" : "Restock"} alert dispatched to ${vendor.businessName}.`,
       data: { screen: "/(admin)/dashboard" },
     });
 
     return mobileApiResponse({
       success: true,
-      message: `Restock notice sent successfully to ${vendor.businessName}!`,
+      message: `Alert sent successfully to ${vendor.businessName}!`,
     });
   } catch (err: any) {
     console.error("Admin notify vendor error:", err);

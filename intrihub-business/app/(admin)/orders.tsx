@@ -48,6 +48,7 @@ import {
 } from "lucide-react-native";
 import {
   fetchAdminOrders,
+  fetchAdminVendors,
   updateAdminOrder,
   deleteAdminOrder,
   fetchAdminDeliveries,
@@ -207,6 +208,8 @@ export default function AdminOrdersHubScreen() {
   const [activeSection, setActiveSection] = useState<"orders" | "deliveries" | "shipping">("orders");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [vendorFilter, setVendorFilter] = useState("all");
 
   // Multi-Selection / Batch Selection Mode State (Hold to Mark)
   const [isSelectMode, setIsSelectMode] = useState(false);
@@ -234,6 +237,12 @@ export default function AdminOrdersHubScreen() {
   const [blockedPincodes, setBlockedPincodes] = useState("");
   const [savingRates, setSavingRates] = useState(false);
 
+  const { data: vendorsListData } = useQuery({
+    queryKey: ["admin-vendors-filter"],
+    queryFn: () => fetchAdminVendors({ status: "approved" }),
+  });
+  const filterVendors = vendorsListData?.vendors || [];
+
   // 1. Orders Query
   const {
     data: ordersData,
@@ -241,11 +250,13 @@ export default function AdminOrdersHubScreen() {
     refetch: refetchOrders,
     isRefetching: ordersRefetching,
   } = useQuery({
-    queryKey: ["admin-orders", search, statusFilter],
+    queryKey: ["admin-orders", search, statusFilter, dateFilter, vendorFilter],
     queryFn: () =>
       fetchAdminOrders({
         search: search.trim() || undefined,
         status: statusFilter === "all" ? undefined : statusFilter,
+        dateFilter: dateFilter === "all" ? undefined : dateFilter,
+        vendorId: vendorFilter === "all" ? undefined : vendorFilter,
       }),
   });
 
@@ -786,6 +797,52 @@ export default function AdminOrdersHubScreen() {
                 </TouchableOpacity>
               ))}
             </ScrollView>
+
+            {/* Date-wise Filter */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.chipsScroll, { marginTop: 6 }]}>
+              {[
+                { key: "all", label: "All Dates" },
+                { key: "today", label: "Today" },
+                { key: "yesterday", label: "Yesterday" },
+                { key: "7days", label: "Last 7 Days" },
+                { key: "this_month", label: "This Month" },
+              ].map((d) => (
+                <TouchableOpacity
+                  key={d.key}
+                  style={[styles.filterChip, dateFilter === d.key && styles.filterChipActive]}
+                  onPress={() => setDateFilter(d.key)}
+                >
+                  <Text style={[styles.filterChipText, dateFilter === d.key && styles.filterChipTextActive]}>
+                    {d.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            {/* Vendor-wise Filter */}
+            {filterVendors.length > 0 && (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.chipsScroll, { marginTop: 6 }]}>
+                <TouchableOpacity
+                  style={[styles.filterChip, vendorFilter === "all" && styles.filterChipActive]}
+                  onPress={() => setVendorFilter("all")}
+                >
+                  <Text style={[styles.filterChipText, vendorFilter === "all" && styles.filterChipTextActive]}>
+                    All Vendors
+                  </Text>
+                </TouchableOpacity>
+                {filterVendors.map((v: any) => (
+                  <TouchableOpacity
+                    key={v.id}
+                    style={[styles.filterChip, vendorFilter === v.id && styles.filterChipActive]}
+                    onPress={() => setVendorFilter(v.id)}
+                  >
+                    <Text style={[styles.filterChipText, vendorFilter === v.id && styles.filterChipTextActive]}>
+                      {v.businessName}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
           </View>
 
           {ordersLoading ? (

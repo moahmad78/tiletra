@@ -131,6 +131,64 @@ export async function GET(req: NextRequest) {
 
     const fallbackProductImage = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop";
 
+    // 5. Vendor Delay & Cancellation Risk Monitor
+    const now = new Date();
+    const [delayedSplitsRaw, cancelledSplitsRaw] = await Promise.all([
+      prisma.vendorOrderSplit.findMany({
+        where: {
+          OR: [
+            { slaBreach: true },
+            {
+              fulfillmentStatus: { in: ["processing", "confirmed", "pending_approval"] },
+              packingDeadline: { lt: now },
+            },
+          ],
+        },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+        include: {
+          vendor: { select: { id: true, businessName: true, contactPhone: true } },
+        },
+      }),
+      prisma.vendorOrderSplit.findMany({
+        where: { fulfillmentStatus: "cancelled" },
+        orderBy: { updatedAt: "desc" },
+        take: 40,
+        include: {
+          vendor: { select: { id: true, businessName: true, contactPhone: true } },
+        },
+      }),
+    ]);
+
+    const delayedByVendorMap = new Map<string, { vendorId: string; businessName: string; contactPhone: string | null; count: number; latestOrderId: string }>();
+    for (const s of delayedSplitsRaw) {
+      if (!s.vendor) continue;
+      const cur = delayedByVendorMap.get(s.vendorId) || {
+        vendorId: s.vendorId,
+        businessName: s.vendor.businessName,
+        contactPhone: s.vendor.contactPhone,
+        count: 0,
+        latestOrderId: s.orderId,
+      };
+      cur.count += 1;
+      delayedByVendorMap.set(s.vendorId, cur);
+    }
+
+    const cancelledByVendorMap = new Map<string, { vendorId: string; businessName: string; contactPhone: string | null; count: number; latestOrderId: string; latestReason: string | null }>();
+    for (const s of cancelledSplitsRaw) {
+      if (!s.vendor) continue;
+      const cur = cancelledByVendorMap.get(s.vendorId) || {
+        vendorId: s.vendorId,
+        businessName: s.vendor.businessName,
+        contactPhone: s.vendor.contactPhone,
+        count: 0,
+        latestOrderId: s.orderId,
+        latestReason: s.cancelReason || null,
+      };
+      cur.count += 1;
+      cancelledByVendorMap.set(s.vendorId, cur);
+    }
+
     return mobileApiResponse({
       success: true,
       stats: {
@@ -350,6 +408,10 @@ export async function GET(req: NextRequest) {
           vendor: p.vendor,
         };
       }),
+      vendorOperationsMonitor: {
+        delayedVendors: Array.from(delayedByVendorMap.values()),
+        cancelledVendors: Array.from(cancelledByVendorMap.values()),
+      },
     });
   } catch (err: any) {
     console.error("Mobile admin dashboard error:", err);

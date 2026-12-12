@@ -14,6 +14,10 @@ export async function fetchAdminDashboard(): Promise<{
   recentOrders?: AdminDashboardData["recentOrders"];
   pendingVendors?: AdminDashboardData["pendingVendors"];
   lowStockProducts?: AdminDashboardData["lowStockProducts"];
+  vendorOperationsMonitor?: {
+    delayedVendors: Array<{ vendorId: string; businessName: string; contactPhone: string | null; count: number; latestOrderId: string }>;
+    cancelledVendors: Array<{ vendorId: string; businessName: string; contactPhone: string | null; count: number; latestOrderId: string; latestReason: string | null }>;
+  };
   error?: string;
 }> {
   const res = await apiClient.get("/api/mobile/admin/dashboard");
@@ -180,6 +184,8 @@ export async function deleteAdminProduct(id: string): Promise<{
 export async function fetchAdminOrders(params?: {
   search?: string;
   status?: string;
+  dateFilter?: string;
+  vendorId?: string;
   limit?: number;
 }): Promise<{
   success: boolean;
@@ -1097,5 +1103,19 @@ export async function resolveAdminPricingReview(
     approve,
     reason,
   });
+  return res.data;
+}
+
+// 15. Admin Vendor Risk Alert (Delay / Cancellation / Restock)
+export async function notifyAdminVendorAlert(data: {
+  vendorId: string;
+  alertType: "restock" | "delay" | "cancellation";
+  orderId?: string;
+  productId?: string;
+  productName?: string;
+  stockBoxes?: number;
+  customMessage?: string;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  const res = await apiClient.post("/api/mobile/admin/notify-vendor", data);
   return res.data;
 }

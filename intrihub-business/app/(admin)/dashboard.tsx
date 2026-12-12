@@ -54,6 +54,7 @@ import {
 import {
   fetchAdminDashboard,
   notifyAdminVendorRestock,
+  notifyAdminVendorAlert,
   fetchAdminRevenueAnalytics,
 } from "../../src/api/admin";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
@@ -187,6 +188,27 @@ export default function AdminDashboardScreen() {
     }
   };
 
+  const handleSendRiskAlert = async (
+    vendorId: string,
+    businessName: string,
+    alertType: "delay" | "cancellation",
+    orderId?: string
+  ) => {
+    setNotifyingVendorId(vendorId);
+    try {
+      const res = await notifyAdminVendorAlert({ vendorId, alertType, orderId });
+      if (res.success) {
+        Alert.alert("Alert Dispatched", res.message || `Alert sent to ${businessName}`);
+      } else {
+        Alert.alert("Error", res.error || "Failed to send alert");
+      }
+    } catch (e: any) {
+      Alert.alert("Error", e?.message || "Failed to send alert");
+    } finally {
+      setNotifyingVendorId(null);
+    }
+  };
+
   const handleOpenOrderDetail = (order: any) => {
     setSelectedOrder(order);
     setOrderModalOpen(true);
@@ -204,6 +226,8 @@ export default function AdminDashboardScreen() {
   const recentOrders = data?.recentOrders || [];
   const pendingVendors = data?.pendingVendors || [];
   const lowStockProducts = data?.lowStockProducts || [];
+  const delayedVendors = data?.vendorOperationsMonitor?.delayedVendors || [];
+  const cancelledVendors = data?.vendorOperationsMonitor?.cancelledVendors || [];
 
   const revSummary = revenueData?.summary;
   const revVendors = revenueData?.vendors || [];
@@ -361,6 +385,68 @@ export default function AdminDashboardScreen() {
             </Text>
           </View>
         </TouchableOpacity>
+
+        {/* Vendor Delay & Cancellation Risk Monitor */}
+        {(delayedVendors.length > 0 || cancelledVendors.length > 0) && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeaderRow}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <ShieldAlert size={18} color="#B45309" />
+                <Text style={[styles.sectionTitle, { color: "#B45309" }]}>
+                  Vendor Risk Monitor ({delayedVendors.length + cancelledVendors.length})
+                </Text>
+              </View>
+            </View>
+
+            {delayedVendors.map((dv) => (
+              <View key={`delay-${dv.vendorId}`} style={[styles.alertCard, { borderColor: "#FCD34D", backgroundColor: "#FFFBEB" }]}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 13, fontWeight: "800", color: "#92400E" }}>
+                      ⏰ {dv.businessName} — {dv.count} Delayed Order(s)
+                    </Text>
+                    <Text style={{ fontSize: 11, color: "#78350F", marginTop: 2 }}>
+                      Latest Order: #{dv.latestOrderId}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={{ backgroundColor: "#D97706", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}
+                    disabled={notifyingVendorId === dv.vendorId}
+                    onPress={() => handleSendRiskAlert(dv.vendorId, dv.businessName, "delay", dv.latestOrderId)}
+                  >
+                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
+                      {notifyingVendorId === dv.vendorId ? "Sending..." : "Alert Vendor"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+
+            {cancelledVendors.map((cv) => (
+              <View key={`cancel-${cv.vendorId}`} style={[styles.alertCard, { borderColor: "#FCA5A5", backgroundColor: "#FEF2F2" }]}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 13, fontWeight: "800", color: "#991B1B" }}>
+                      🚨 {cv.businessName} — {cv.count} Cancelled Order(s)
+                    </Text>
+                    <Text style={{ fontSize: 11, color: "#7F1D1D", marginTop: 2 }}>
+                      Latest: #{cv.latestOrderId}{cv.latestReason ? ` · ${cv.latestReason}` : ""}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={{ backgroundColor: "#DC2626", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}
+                    disabled={notifyingVendorId === cv.vendorId}
+                    onPress={() => handleSendRiskAlert(cv.vendorId, cv.businessName, "cancellation", cv.latestOrderId)}
+                  >
+                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
+                      {notifyingVendorId === cv.vendorId ? "Sending..." : "Alert Vendor"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Low Stock & Inventory Alerts */}
         {lowStockProducts.length > 0 && (
