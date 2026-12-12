@@ -794,42 +794,71 @@ export async function sendCustomerOrderStatusPush(
     },
   });
 
-  // Also send transactional email for CONFIRMED, DISPATCHED (with tracking), and DELIVERED
-  if (status === "CONFIRMED" || status === "DISPATCHED" || status === "DELIVERED") {
+  // Also send transactional email (CONFIRMED, DISPATCHED, DELIVERED) + WhatsApp (all 4 stages)
+  if (
+    status === "CONFIRMED" ||
+    status === "PACKED" ||
+    status === "DISPATCHED" ||
+    status === "DELIVERED"
+  ) {
     try {
       const order = await prisma.order.findUnique({
         where: { id: orderId },
         select: {
           customerEmail: true,
+          customerPhone: true,
           customerName: true,
           total: true,
           courierName: true,
           trackingNumber: true,
           estimatedDelivery: true,
+          user: {
+            select: { phone: true },
+          },
           items: {
             select: { productName: true, boxQuantity: true, totalPrice: true },
             take: 5,
           },
         },
       });
-      const recipient = order?.customerEmail?.trim();
-      if (recipient && recipient.includes("@") && !recipient.endsWith(".local")) {
-        const { renderOrderStatusEmailHtml } = await import("@/lib/email-templates");
-        const { deliverEmail } = await import("@/lib/mail");
-        const { subject, html } = renderOrderStatusEmailHtml({
+
+      if (status === "CONFIRMED" || status === "DISPATCHED" || status === "DELIVERED") {
+        const recipient = order?.customerEmail?.trim();
+        if (recipient && recipient.includes("@") && !recipient.endsWith(".local")) {
+          const { renderOrderStatusEmailHtml } = await import("@/lib/email-templates");
+          const { deliverEmail } = await import("@/lib/mail");
+          const { subject, html } = renderOrderStatusEmailHtml({
+            orderId,
+            stage: status,
+            customerName: order?.customerName,
+            total: extra?.total ?? order?.total,
+            courierName: extra?.courierName ?? order?.courierName,
+            trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
+            estimatedDelivery: order?.estimatedDelivery,
+            items: order?.items,
+          });
+          await deliverEmail({ to: recipient, subject, html });
+        }
+      }
+
+      const customerPhone = (order?.customerPhone || order?.user?.phone || "").trim();
+      if (customerPhone) {
+        const { sendOrderStatusWhatsApp } = await import("@/lib/autobot/whatsapp");
+        await sendOrderStatusWhatsApp({
+          phone: customerPhone,
+          customerName: order?.customerName,
           orderId,
           stage: status,
-          customerName: order?.customerName,
           total: extra?.total ?? order?.total,
           courierName: extra?.courierName ?? order?.courierName,
           trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
-          estimatedDelivery: order?.estimatedDelivery,
-          items: order?.items,
         });
-        await deliverEmail({ to: recipient, subject, html });
       }
-    } catch (emailErr) {
-      console.warn("[sendCustomerOrderStatusPush] Order email send skipped/failed:", emailErr);
+    } catch (emailOrWaErr) {
+      console.warn(
+        "[sendCustomerOrderStatusPush] Order email/WhatsApp send skipped/failed:",
+        emailOrWaErr
+      );
     }
   }
 }

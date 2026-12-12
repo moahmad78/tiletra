@@ -355,4 +355,84 @@ export async function sendVendorWelcomeWhatsApp(params: {
   }
 }
 
+export type OrderWhatsAppStage = "CONFIRMED" | "PACKED" | "DISPATCHED" | "DELIVERED";
+
+/**
+ * Automatically send branded order status update via WhatsApp Cloud API.
+ * Covers Order Confirmed, Packed, Out for Delivery (Dispatched), and Order Delivered.
+ * Safe non-throwing wrapper so order processing never fails if WABA env vars aren't set.
+ */
+export async function sendOrderStatusWhatsApp(params: {
+  phone?: string | null;
+  customerName?: string | null;
+  orderId: string;
+  stage: OrderWhatsAppStage;
+  total?: number | null;
+  courierName?: string | null;
+  trackingNumber?: string | null;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const phone = (params.phone || "").trim();
+    if (!phone) {
+      return { success: false, error: "Customer phone number missing" };
+    }
+
+    const name = (params.customerName || "Valued Customer").trim();
+    const totalLine =
+      typeof params.total === "number" && params.total > 0
+        ? `💰 *Order Total:* ₹${params.total.toLocaleString("en-IN")}\n`
+        : "";
+    const trackUrl = `https://www.intrihub.com/open-app/order/${encodeURIComponent(
+      params.orderId
+    )}?orderId=${encodeURIComponent(params.orderId)}`;
+
+    let headline = "";
+    let bodyText = "";
+    if (params.stage === "CONFIRMED") {
+      headline = `✅ *Order Confirmed — #${params.orderId}*`;
+      bodyText = `Hi ${name}, thank you for ordering with *IntriHub Pvt Ltd*! Your order has been confirmed and our store partner is preparing your materials.`;
+    } else if (params.stage === "PACKED") {
+      headline = `📦 *Order Packed — #${params.orderId}*`;
+      bodyText = `Hi ${name}, your IntriHub order #${params.orderId} is packed and ready for dispatch.`;
+    } else if (params.stage === "DISPATCHED") {
+      headline = `🚚 *Out for Delivery — #${params.orderId}*`;
+      const courierBits = [
+        params.courierName ? `Courier: ${params.courierName}` : "",
+        params.trackingNumber ? `LR/AWB: ${params.trackingNumber}` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      bodyText = `Hi ${name}, your IntriHub order #${params.orderId} is out for delivery and on the way to your site.${
+        courierBits ? `\n🚛 *Tracking:* ${courierBits}` : ""
+      }`;
+    } else {
+      headline = `🎉 *Order Delivered — #${params.orderId}*`;
+      bodyText = `Hi ${name}, your IntriHub order #${params.orderId} has been delivered safely! Thank you for building with *IntriHub Pvt Ltd*.`;
+    }
+
+    const message = [
+      headline,
+      "",
+      bodyText,
+      totalLine ? totalLine.trimEnd() : null,
+      "",
+      `🔗 *Track / View Order:* ${trackUrl}`,
+      `📞 *Support:* +91 70901 20211`,
+      "",
+      `— *IntriHub Pvt Ltd*`,
+    ]
+      .filter((line) => line !== null)
+      .join("\n");
+
+    const res = await sendWhatsAppMessage(phone, message);
+    if (!res.success) {
+      console.warn("[sendOrderStatusWhatsApp] Failed:", res.error);
+    }
+    return { success: res.success, error: res.error };
+  } catch (err: any) {
+    console.warn("[sendOrderStatusWhatsApp] Exception:", err?.message || err);
+    return { success: false, error: err?.message || "WhatsApp send failed" };
+  }
+}
+
 
