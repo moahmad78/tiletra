@@ -77,9 +77,18 @@ export async function approveVendor(vendorId: string, commissionRate?: number) {
     safeRevalidate("/admin/vendors");
     safeRevalidate("/vendor");
 
+    const { sendVendorWelcomeWhatsApp } = await import("@/lib/autobot/whatsapp");
+    const waRes = await sendVendorWelcomeWhatsApp({
+      phone: updated.contactPhone,
+      businessName: updated.businessName,
+      username: updated.contactEmail,
+    });
+
     return {
       success: true,
       vendor: updated,
+      whatsappSent: waRes.success,
+      whatsappError: waRes.error,
       message: `Vendor "${updated.businessName}" has been approved!`,
     };
   } catch (error: any) {
@@ -516,9 +525,19 @@ export async function createVendorManually(data: {
     safeRevalidate("/admin/vendors");
     safeRevalidate("/vendor");
 
+    const { sendVendorWelcomeWhatsApp } = await import("@/lib/autobot/whatsapp");
+    const waRes = await sendVendorWelcomeWhatsApp({
+      phone: cleanPhone,
+      businessName: vendor.businessName,
+      username: email,
+      password: plainPassword,
+    });
+
     return {
       success: true,
       vendor,
+      whatsappSent: waRes.success,
+      whatsappError: waRes.error,
       credentials: {
         username: email,
         phone: cleanPhone,

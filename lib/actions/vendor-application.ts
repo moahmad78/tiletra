@@ -302,9 +302,19 @@ export async function createVendorFromApplication(
     safeRevalidate("/admin/vendors");
     safeRevalidate("/vendor");
 
+    const { sendVendorWelcomeWhatsApp } = await import("@/lib/autobot/whatsapp");
+    const waRes = await sendVendorWelcomeWhatsApp({
+      phone: cleanPhone,
+      businessName: vendor.businessName,
+      username: email,
+      password: plainPassword,
+    });
+
     return {
       success: true,
       vendor,
+      whatsappSent: waRes.success,
+      whatsappError: waRes.error,
       credentials: {
         username: email,
         phone: cleanPhone,

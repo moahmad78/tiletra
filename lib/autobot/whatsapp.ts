@@ -320,3 +320,39 @@ export async function fetchWhatsAppTemplates(): Promise<{
   }
 }
 
+/**
+ * Automatically send branded vendor welcome & login credentials via WhatsApp Cloud API.
+ * Safe non-throwing wrapper so vendor creation/approval never fails if WABA env vars aren't set.
+ */
+export async function sendVendorWelcomeWhatsApp(params: {
+  phone?: string | null;
+  businessName: string;
+  username: string;
+  password?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const phone = (params.phone || "").trim();
+    if (!phone) {
+      return { success: false, error: "Vendor phone number missing" };
+    }
+    const { generateNotificationMessage } = await import(
+      "@/lib/notifications/whatsapp-templates"
+    );
+    const message = generateNotificationMessage("vendor", {
+      businessName: params.businessName,
+      username: params.username,
+      password: params.password,
+      phone,
+    });
+    const res = await sendWhatsAppMessage(phone, message);
+    if (!res.success) {
+      console.warn("[sendVendorWelcomeWhatsApp] Failed:", res.error);
+    }
+    return { success: res.success, error: res.error };
+  } catch (err: any) {
+    console.warn("[sendVendorWelcomeWhatsApp] Exception:", err?.message || err);
+    return { success: false, error: err?.message || "WhatsApp send failed" };
+  }
+}
+
+
