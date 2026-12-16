@@ -10,6 +10,7 @@ import JsonLd from "@/components/JsonLd";
 import {
   BASE_SITE_URL,
   getCanonicalUrl,
+  truncateAtWord,
   generateBreadcrumbSchema,
   generateItemListSchema,
   generateFAQSchema,
@@ -53,10 +54,13 @@ export async function generateMetadata({
   const canonicalUrl = getCanonicalUrl(`/shop/${category.slug}/${location.slug}`);
   let cleanTitle = `${category.name} in ${location.name}`;
   if (cleanTitle.length > 48) {
-    cleanTitle = cleanTitle.slice(0, 48).trim().replace(/[,\-:|—\s]+$/, "");
+    cleanTitle = truncateAtWord(cleanTitle, 48);
   }
-  const subAreasText = location.serviceableSubAreas?.slice(0, 3).join(", ") || location.area;
-  const description = `Buy ${category.name} in ${location.name}, ${location.city}. Direct site delivery with ${location.dispatchWindow.toLowerCase()} across ${subAreasText}. Factory rates & verified GST invoice.`;
+  const subAreasText = location.serviceableSubAreas?.slice(0, 2).join(", ") || location.area;
+  const description = truncateAtWord(
+    `Buy ${category.name} in ${location.name}, ${location.city} at factory rates with GST invoice. ${location.dispatchWindow} to ${subAreasText}.`,
+    158
+  );
 
   return {
     title: cleanTitle,

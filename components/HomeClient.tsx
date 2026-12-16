@@ -31,6 +31,8 @@ interface HomeClientProps {
   bestsellers: Product[];
   newArrivals: Product[];
   banners: HomeBannerInput[];
+  /** Page H1. Keyword landing pages pass their own so the page keeps exactly one H1. */
+  h1Text?: string | null;
 }
 
 export default function HomeClient({
@@ -39,6 +41,7 @@ export default function HomeClient({
   bestsellers = [],
   newArrivals = [],
   banners = [],
+  h1Text,
 }: HomeClientProps) {
 
   // Filter distinct product lists to prevent duplicate carousels
@@ -79,7 +82,7 @@ export default function HomeClient({
   return (
     <main className="min-h-screen bg-white">
       <h1 className="sr-only">
-        IntriHub — Every Material. Every Space. | Buy Standard Tiles, Hardware Supplies &amp; Construction Items Online
+        {h1Text || "Buy Tiles, Hardware, Electrical & Building Materials Online in Bengaluru"}
       </h1>
       <Header />
 

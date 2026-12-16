@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { generateBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Shipping & Freight Policy | IntriHub Express Logistics",
+  title: "Shipping & Freight Policy",
   description: "IntriHub shipping policy: 60-minute express deliveries across Bengaluru and 3-7 day pallet freight delivery nationwide with breakage protection.",
   alternates: {
     canonical: "https://www.intrihub.com/shipping-policy",

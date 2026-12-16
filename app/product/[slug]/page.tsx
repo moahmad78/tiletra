@@ -3,7 +3,7 @@ import { getProductBySlug, getProducts } from "@/lib/actions/products";
 import { prisma } from "@/lib/prisma";
 import ProductDetailsClient from "@/components/ProductDetailsClient";
 import { notFound, redirect } from "next/navigation";
-import { BASE_SITE_URL, getCanonicalUrl, generateProductSchema, generateBreadcrumbSchema } from "@/lib/seo";
+import { BASE_SITE_URL, getCanonicalUrl, generateProductSchema, generateBreadcrumbSchema, truncateAtWord } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { getRedirectForPath } from "@/lib/redirects";
 
@@ -47,7 +47,7 @@ export async function generateMetadata({
       ? product.name
       : `${product.name} in Bangalore`;
     if (title.length > 48) {
-      title = title.slice(0, 48).trim().replace(/[,\-:|—\s]+$/, "");
+      title = truncateAtWord(title, 48);
     }
     const cleanDesc = (product.description || "")
       .replace(/#{1,6}\s+[^\n]+/g, "")
@@ -55,7 +55,7 @@ export async function generateMetadata({
       .replace(/\s+/g, " ")
       .trim();
     description = cleanDesc.length > 10
-      ? cleanDesc.slice(0, 150)
+      ? truncateAtWord(cleanDesc, 155)
       : `Buy ${product.name} online on IntriHub. Direct building & interior materials with rapid site delivery across Bangalore.`;
   }
 

@@ -13,6 +13,7 @@ import {
   generateArticleSchema,
   generateBreadcrumbSchema,
   safeJsonLd,
+  truncateAtWord,
 } from "@/lib/seo";
 
 export const revalidate = 60; // ISR revalidate every 60 seconds
@@ -45,14 +46,22 @@ export async function generateMetadata({
 
   const canonicalUrl = getCanonicalUrl(`/guides/${guide.slug}`);
   const rawTitle = guide.metaTitle || guide.title;
-  const title = rawTitle.replace(/\s*[|•-]\s*IntriHub.*$/i, "").trim();
-  const description =
+  // Drop bracketed asides such as "(Formula with Wastage Buffer)" from the <title>.
+  const title = rawTitle
+    .replace(/\s*[|•-]\s*IntriHub.*$/i, "")
+    .replace(/\s*\([^)]*\)/g, "")
+    .trim();
+  // Long guide titles drop the "| IntriHub" suffix; never cut them mid-phrase.
+  const documentTitle = title.length > 49 ? { absolute: title } : title;
+  const description = truncateAtWord(
     guide.metaDescription ||
-    guide.excerpt ||
-    "Explore comprehensive technical buying advice and material selection guidance on IntriHub.";
+      guide.excerpt ||
+      "Explore comprehensive technical buying advice and material selection guidance on IntriHub.",
+    158
+  );
 
   return {
-    title,
+    title: documentTitle,
     description,
     alternates: {
       canonical: canonicalUrl,

@@ -210,7 +210,11 @@ export function middleware(request: NextRequest) {
     decodedPath.includes("electrical-material-provider") ||
     (!pathname.startsWith("/api") && !pathname.startsWith("/_next") && /[A-Z]/.test(pathname))
   ) {
-    if (decodedPath.includes("electrical-material-provider")) {
+    // Skip the destination itself, otherwise this redirects to itself forever.
+    if (
+      decodedPath.includes("electrical-material-provider") &&
+      decodedPath.replace(/\/+$/, "") !== "/electrical-material-provider-india"
+    ) {
       return NextResponse.redirect("https://www.intrihub.com/electrical-material-provider-india", {
         status: 301,
         headers: {

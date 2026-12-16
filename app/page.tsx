@@ -8,10 +8,10 @@ import { generateHomepageFaqSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "IntriHub – Every Material. Every Space.",
+    absolute: "Buy Tiles, Hardware & Building Materials Online | IntriHub",
   },
   description:
-    "Shop tiles, hardware, electrical, lighting and construction materials online with IntriHub. Quality materials, competitive prices and fast delivery across Bengaluru.",
+    "Buy tiles, hardware, electrical, plywood and construction materials online at factory-direct prices. GST invoice, 60-minute delivery in Bengaluru, pan-India shipping.",
   alternates: {
     canonical: "https://www.intrihub.com/",
   },

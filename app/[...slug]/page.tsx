@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { BASE_SITE_URL, generateSeoKeywordPageSchemas, generateHomepageFaqSchema } from "@/lib/seo";
+import { BASE_SITE_URL, generateSeoKeywordPageSchemas, generateHomepageFaqSchema, truncateAtWord } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import SeoLandingPageClient, {
   type SeoLandingPageData,
@@ -101,8 +101,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const keywordItem = getKeywordBySlug(slug);
   if (keywordItem) {
+    // Keyword titles already end in "- IntriHub"; the layout template adds "| IntriHub" again.
+    const keywordTitle = truncateAtWord(
+      keywordItem.title.replace(/\s*[|•-]\s*Intrihub.*$/gi, "").trim(),
+      48
+    );
     return {
-      title: keywordItem.title,
+      title: keywordTitle,
       description: keywordItem.desc,
       alternates: {
         canonical: `${BASE_SITE_URL}/${keywordItem.slug}`,
@@ -153,7 +158,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const rawTitle = page.title || "";
   let cleanTitle = rawTitle.replace(/\s*[|•-]\s*Intrihub.*$/gi, "").trim();
   if (cleanTitle.length > 48) {
-    cleanTitle = cleanTitle.slice(0, 48).trim().replace(/[,\-:|—\s]+$/, "");
+    cleanTitle = truncateAtWord(cleanTitle, 48);
   }
 
   return {
@@ -216,15 +221,13 @@ export default async function SeoLandingPage({ params }: PageProps) {
     return (
       <>
         <JsonLd data={faqSchema} id={`homepage-faq-${keywordItem.slug}`} />
-        <h1 className="sr-only">
-          {keywordItem.h1Text || keywordItem.title}
-        </h1>
         <HomeClient
           categories={categories}
           trending={trending}
           bestsellers={bestsellers}
           newArrivals={newArrivals}
           banners={banners}
+          h1Text={keywordItem.h1Text || keywordItem.title}
         />
       </>
     );

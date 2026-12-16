@@ -9,6 +9,7 @@ import { getRedirectForPath } from "@/lib/redirects";
 import {
   BASE_SITE_URL,
   getCanonicalUrl,
+  truncateAtWord,
   generateBreadcrumbSchema,
   generateItemListSchema,
   generateFAQSchema,
@@ -60,7 +61,7 @@ export async function generateMetadata({
   const indexable = isCategoryIndexable(category.slug, categoryProducts.length, seo);
   let cleanMetaTitle = seo.metaTitle.replace(/\s*\|\s*IntriHub/gi, "").trim();
   if (cleanMetaTitle.length > 48) {
-    cleanMetaTitle = cleanMetaTitle.slice(0, 48).trim().replace(/[,\-:|—\s]+$/, "");
+    cleanMetaTitle = truncateAtWord(cleanMetaTitle, 48);
   }
   const canonicalUrl = getCanonicalUrl(`/shop/${category.slug}`);
 

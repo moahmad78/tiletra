@@ -12,6 +12,11 @@ import { isFinalCategorySlug } from "@/lib/redirects/category-map";
 import { USP_ITEMS } from "@/lib/data/usps";
 import { SEO_KEYWORDS } from "@/lib/seo-keywords";
 
+// Real date the static/programmatic landing-page content last changed.
+// Bump this when that content is edited. Never use new Date() here: a lastmod
+// that changes on every request tells Google the dates are meaningless.
+const CONTENT_LAST_UPDATED = new Date("2026-12-16T00:00:00.000Z");
+
 export const revalidate = 3600; // Revalidate every 1 hour
 
 // Strict regex patterns for paths that MUST NEVER appear in public sitemap
@@ -286,7 +291,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((g: { slug: string }) => Boolean(g.slug) && !g.slug.toLowerCase().includes("test"))
       .map((g: { slug: string; updatedAt?: Date | null }) => ({
         url: `${BASE_SITE_URL}/guides/${encodeURIComponent(g.slug)}`,
-        lastModified: g.updatedAt instanceof Date ? g.updatedAt : new Date(),
+        lastModified: g.updatedAt instanceof Date ? g.updatedAt : CONTENT_LAST_UPDATED,
         changeFrequency: "weekly",
         priority: 0.85,
       }));
@@ -302,7 +307,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : defaultCategories.map((c: { slug: string; name: string; updatedAt?: Date | null; productCount?: number }) => ({
             slug: c.slug,
             name: c.name,
-            updatedAt: new Date(),
+            updatedAt: CONTENT_LAST_UPDATED,
             productCount: c.productCount || 0,
           }));
 
@@ -311,7 +316,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? products
         : defaultProducts
             .filter((p: { status?: string; slug: string }) => (p.status || "active") === "active" && !p.slug.toLowerCase().includes("test"))
-            .map((p: { slug: string }) => ({ slug: p.slug, updatedAt: new Date() }));
+            .map((p: { slug: string }) => ({ slug: p.slug, updatedAt: CONTENT_LAST_UPDATED }));
 
     const categoryRoutes: MetadataRoute.Sitemap = resolvedCategories
       .filter((cat: { slug: string; productCount: number }) => {
@@ -331,7 +336,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((prod: { slug: string }) => Boolean(prod.slug) && !prod.slug.toLowerCase().includes("test"))
       .map((prod: { slug: string; updatedAt?: Date | null }) => ({
         url: `${BASE_SITE_URL}/product/${encodeURIComponent(prod.slug)}`,
-        lastModified: prod.updatedAt instanceof Date ? prod.updatedAt : new Date(),
+        lastModified: prod.updatedAt instanceof Date ? prod.updatedAt : CONTENT_LAST_UPDATED,
         changeFrequency: "weekly",
         priority: 0.8,
       }));
@@ -350,7 +355,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const locationRoutes: MetadataRoute.Sitemap = approvedLocationEntries.map((entry) => ({
       url: `${BASE_SITE_URL}${entry.urlPath}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_UPDATED,
       changeFrequency: "weekly" as const,
       priority: entry.priority,
     }));
@@ -360,7 +365,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((page) => Boolean(page.slug) && !page.slug.toLowerCase().includes("test"))
       .map((page) => ({
         url: `${BASE_SITE_URL}/${page.slug}`,
-        lastModified: new Date(),
+        lastModified: CONTENT_LAST_UPDATED,
         changeFrequency: page.pageType === "PRICE_INTENT" ? ("weekly" as const) : ("monthly" as const),
         priority: page.pageType === "CATEGORY" ? 0.8 : 0.6,
       }));
@@ -368,7 +373,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // QuickCommerce & Local Dukan SEO Keywords
     const seoKeywordRoutes: MetadataRoute.Sitemap = SEO_KEYWORDS.map((item) => ({
       url: `${BASE_SITE_URL}/${item.slug}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_UPDATED,
       changeFrequency: "weekly" as const,
       priority: 0.85,
     }));
@@ -413,7 +418,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => Boolean(p.slug) && (p.status || "active") === "active" && !p.slug.toLowerCase().includes("test"))
       .map((prod) => ({
         url: `${BASE_SITE_URL}/product/${encodeURIComponent(prod.slug)}`,
-        lastModified: new Date(),
+        lastModified: CONTENT_LAST_UPDATED,
         changeFrequency: "weekly",
         priority: 0.8,
       }));
@@ -426,14 +431,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
     ).map((entry) => ({
       url: `${BASE_SITE_URL}${entry.urlPath}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_UPDATED,
       changeFrequency: "weekly" as const,
       priority: entry.priority,
     }));
 
     const fallbackSeoRoutes: MetadataRoute.Sitemap = SEO_PAGES_SEED_DATA.map((page) => ({
       url: `${BASE_SITE_URL}/${page.slug}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_UPDATED,
       changeFrequency: page.pageType === "PRICE_INTENT" ? ("weekly" as const) : ("monthly" as const),
       priority: page.pageType === "CATEGORY" ? 0.8 : 0.6,
     }));
@@ -447,7 +452,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const fallbackSeoKeywordRoutes: MetadataRoute.Sitemap = SEO_KEYWORDS.map((item) => ({
       url: `${BASE_SITE_URL}/${item.slug}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_UPDATED,
       changeFrequency: "weekly" as const,
       priority: 0.85,
     }));

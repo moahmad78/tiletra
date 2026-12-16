@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { generateBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | IntriHub Data Protection & Security",
+  title: "Privacy Policy",
   description: "Learn how IntriHub protects your personal data, secures transactions, and complies with Indian data protection regulations for construction material delivery.",
   alternates: {
     canonical: "https://www.intrihub.com/privacy-policy",

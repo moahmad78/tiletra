@@ -18,6 +18,29 @@ export function safeJsonLd(data: any): string {
 }
 
 /**
+ * Shortens text to at most `max` characters without cutting a word in half.
+ * Adds an ellipsis only when the text was shortened.
+ */
+export function truncateAtWord(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const base = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.replace(/[,\-:;|—\s]+$/, "")}…`;
+}
+
+/**
+ * Offer.priceValidUntil one year ahead, so product rich results never expire
+ * on a hard-coded date.
+ */
+export function getPriceValidUntil(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
  * Normalizes and formats a preferred canonical URL
  * Strips query parameters, trailing slashes, and enforces HTTPS + canonical domain
  */
@@ -50,8 +73,12 @@ export function generateRootGraphSchema() {
         name: "IntriHub",
         alternateName: ["IntriHub", "Intrihub.com", "IntriHub Quickcommerce", "IntriHub Private Limited"],
         legalName: "IntriHub Private Limited",
-        identifier: "U43299KA2026PTC230136",
-        leiCode: "U43299KA2026PTC230136",
+        // CIN (Corporate Identification Number). Not an LEI, so it must not go in leiCode.
+        identifier: {
+          "@type": "PropertyValue",
+          propertyID: "CIN",
+          value: "U43299KA2026PTC230136",
+        },
         slogan: "Every Material. Every Space.",
         url: BASE_SITE_URL,
         logo: `${BASE_SITE_URL}/logo/intri-web-logo.png`,
@@ -110,17 +137,11 @@ export function generateRootGraphSchema() {
           "@id": `${BASE_SITE_URL}/#organization`,
         },
         description:
-          "Sahil Sheikh is a 23-year-old visionary Indian tech entrepreneur, software engineer, and the Founder, CEO & CTO of Intrihub Quickcommerce. He pioneered the technology that connects and digitalizes traditional local markets, hardware stores, and building material trade across Bharat, empowering local shopkeepers and representing India on the global stage.",
-        birthDate: "2003-03-02",
-        birthPlace: "Badahara Baraipar, Maharajganj, Uttar Pradesh, India",
+          "Sahil Sheikh is the Founder, CEO & CTO of IntriHub, a Bengaluru-based marketplace that brings local hardware stores and building-material vendors online with factory-direct pricing and same-day site delivery.",
         nationality: "Indian",
         alumniOf: {
           "@type": "CollegeOrUniversity",
           name: "Jamia Hamdard University",
-        },
-        parent: {
-          "@type": "Person",
-          name: "Mr. Ibrahim Sheikh",
         },
         email: "sahil@intrihub.com",
         url: `${BASE_SITE_URL}/founder`,
@@ -201,8 +222,11 @@ export function generateOrganizationSchema() {
       "India's First Local Trade Digitalizer",
     ],
     legalName: "IntriHub Private Limited",
-    identifier: "U43299KA2026PTC230136",
-    leiCode: "U43299KA2026PTC230136",
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "CIN",
+      value: "U43299KA2026PTC230136",
+    },
     slogan: "Every Material. Every Space.",
     url: BASE_SITE_URL,
     logo: `${BASE_SITE_URL}/logo/intri-web-logo.png`,
@@ -405,8 +429,12 @@ export function generateProductSchema(product: {
   );
   const images =
     rawImages.length > 0
-      ? rawImages.map((img) =>
-          img.startsWith("http") ? img : `${BASE_SITE_URL}${img.startsWith("/") ? img : `/${img}`}`
+      ? Array.from(
+          new Set(
+            rawImages.map((img) =>
+              img.startsWith("http") ? img : `${BASE_SITE_URL}${img.startsWith("/") ? img : `/${img}`}`
+            )
+          )
         )
       : [`${BASE_SITE_URL}/images/intrihub-og-image.jpg`];
 
@@ -435,7 +463,7 @@ export function generateProductSchema(product: {
       url: productUrl,
       priceCurrency: "INR",
       price: priceVal,
-      priceValidUntil: "2026-12-31",
+      priceValidUntil: getPriceValidUntil(),
       itemCondition: "https://schema.org/NewCondition",
       availability:
         product.inStock !== false

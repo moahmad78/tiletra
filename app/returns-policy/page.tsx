@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { generateBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Returns & Replacement Policy | IntriHub Buyer Protection",
+  title: "Returns & Replacement Policy",
   description: "Read IntriHub hassle-free 7-day return and instant transit damage replacement policy for tiles, electrical, plumbing, and building materials.",
   alternates: {
     canonical: "https://www.intrihub.com/returns-policy",

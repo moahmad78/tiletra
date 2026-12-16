@@ -76,7 +76,6 @@ export default function AboutPage() {
       name: "IntriHub",
       legalName: "IntriHub Private Limited",
       identifier: "U43299KA2026PTC230136",
-      leiCode: "U43299KA2026PTC230136",
       alternateName: ["IntriHub", "IntriHub QuickCommerce", "IntriHub Private Limited"],
       url: BASE_SITE_URL,
       logo: `${BASE_SITE_URL}/logo/intri-web-logo.png`,
@@ -591,42 +590,36 @@ export default function AboutPage() {
                 {
                   title: "Vitrified & Designer Tiles",
                   desc: "GVT, PGVT, Moroccan encaustic, Italian marble looks, full-body vitrified, and outdoor pavers.",
-                  category: "tiles",
                   category: "tiles-flooring",
                   tag: "High Demand",
                 },
                 {
                   title: "Bath & Sanitaryware",
                   desc: "Rimless wall-hung closets, brass chrome faucets, counter basins, shower columns, and cisterns.",
-                  category: "sanitaryware",
                   category: "sanitaryware-bath",
                   tag: "Grade-1 Brass",
                 },
                 {
                   title: "Electrical & Wiring",
                   desc: "FR PVC insulated copper wires, modular switchboards, MCBs, distribution boards, and conduit pipes.",
-                  category: "electrical",
                   category: "electricals-wires",
                   tag: "IS Certified",
                 },
                 {
                   title: "Plumbing & PVC Piping",
                   desc: "CPVC & UPVC pipes, brass fittings, ball valves, solvent cements, and drainage sumps.",
-                  category: "plumbing",
                   category: "plumbing-tanks",
                   tag: "Pressure Tested",
                 },
                 {
                   title: "Plywood & Hardware",
                   desc: "Boiling water resistant (BWR) ply, soft-close hydraulic hinges, mortise handles, and architectural hardware.",
-                  category: "plywood-hardware",
                   category: "plywood-laminates-surfaces",
                   tag: "Termite Proof",
                 },
                 {
                   title: "Tile Adhesives & Grouts",
                   desc: "Polymer-modified adhesives, epoxy grouts, waterproofing membranes, and tile leveling spacers.",
-                  category: "adhesives",
                   category: "waterproofing-adhesives",
                   tag: "High Bond",
                 },
@@ -646,7 +639,6 @@ export default function AboutPage() {
                   </div>
 
                   <Link
-                    href={`/category/${cat.category}`}
                     href={`/shop/${cat.category}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#052a51] hover:text-[#F26522] transition-colors"
                   >
