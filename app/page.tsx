@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     absolute: "Buy Tiles, Hardware & Building Materials Online | IntriHub",
   },
   description:
-    "Buy tiles, hardware, electrical, plywood and construction materials online at factory-direct prices. GST invoice, 60-minute delivery in Bengaluru, pan-India shipping.",
+    "Buy tiles, hardware, electrical, plywood & building materials online at factory prices. GST invoice, 60-minute delivery in Bengaluru, shipping across India.",
   alternates: {
     canonical: "https://www.intrihub.com/",
   },

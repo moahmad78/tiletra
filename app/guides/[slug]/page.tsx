@@ -130,8 +130,13 @@ export default async function BuyingGuideDetailPage({
     title: guide.title,
     description: guide.metaDescription || guide.excerpt || guide.title,
     slug: guide.slug,
-    publishedTime: guide.publishedAt ? new Date(guide.publishedAt).toISOString() : new Date().toISOString(),
-    modifiedTime: guide.updatedAt ? new Date(guide.updatedAt).toISOString() : new Date().toISOString(),
+    // Never fall back to "now": a date that changes per request is fake freshness.
+    publishedTime: guide.publishedAt ? new Date(guide.publishedAt).toISOString() : undefined,
+    modifiedTime: guide.updatedAt
+      ? new Date(guide.updatedAt).toISOString()
+      : guide.publishedAt
+        ? new Date(guide.publishedAt).toISOString()
+        : undefined,
     images: guide.featuredImage ? [guide.featuredImage] : [`${BASE_SITE_URL}/logo/intri-web-logo.png`],
     authorName: guide.authorName || "Intrihub Editorial Team",
   });

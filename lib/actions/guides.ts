@@ -319,12 +319,11 @@ export async function getGuidePostBySlug(slug: string) {
     });
 
     if (post) {
-      // Increment views asynchronously without blocking
-      prisma.guidePost
-        .update({
-          where: { id: post.id },
-          data: { viewsCount: { increment: 1 } },
-        })
+      // Increment views asynchronously without blocking.
+      // Raw SQL on purpose: a Prisma update would also bump the @updatedAt column,
+      // which feeds the guide's dateModified / article:modified_time, so every
+      // page view would look like a content edit to search engines.
+      prisma.$executeRaw`UPDATE "GuidePost" SET "viewsCount" = "viewsCount" + 1 WHERE "id" = ${post.id}`
         .catch(() => {});
 
       return post;

@@ -29,6 +29,13 @@ export default function VendorLayout({
     }
   }, [isAuthenticated, isAuthPage, router, loading]);
 
+  // Public pages (apply, login, signup) need no session, so render them straight
+  // away. Waiting for the client auth check left crawlers with an empty
+  // "Loading..." shell instead of the page content.
+  if (isAuthPage) {
+    return <div className="min-h-screen bg-[#F3F4F5]">{children}</div>;
+  }
+
   if (!mounted || loading) {
     return (
       <div className="min-h-screen bg-[#052a51] flex items-center justify-center p-4">
@@ -38,10 +45,6 @@ export default function VendorLayout({
         </div>
       </div>
     );
-  }
-
-  if (isAuthPage) {
-    return <div className="min-h-screen bg-[#F3F4F5]">{children}</div>;
   }
 
   if (!isAuthenticated) {

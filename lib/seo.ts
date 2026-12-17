@@ -654,7 +654,7 @@ export function generateArticleSchema(guide: {
   title: string;
   description: string;
   slug: string;
-  publishedTime: string;
+  publishedTime?: string;
   modifiedTime?: string;
   images?: string[];
   authorName?: string;

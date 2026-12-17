@@ -1,0 +1,143 @@
+# IntriHub: 30-din SEO + GEO + AEO plan
+
+**Shuru:** 17 Dec 2026 · **Khatam:** 15 Jan 2027
+**Goal:** Google (Search, AI Overviews), ChatGPT, Perplexity, Gemini, Bing Copilot, sab jagah "building materials / tiles / hardware online Bangalore" type searches mein IntriHub dikhe.
+
+**Starting point (17 Dec):** AEOTester score 116/127 (91%), SEO health 64/100 (16 Dec audit). Sabse bade gaps: off-site brand presence lagbhag zero, category × area pages 91% duplicate, product data kamzor, Google Business Profile nahi.
+
+**Kaun kya karega**
+- **Claude:** code, content likhna, audits, schema, deploy. Roz subah ka scheduled task us din ke Claude tasks karta hai aur report deta hai.
+- **Aap:** jo kaam sirf account owner kar sakta hai (Google/Bing accounts, Business Profile, listings, posting, faisle). Har din ki list mein "Aap" ke tasks hain.
+
+**Rules (daily task ke liye)**
+- Har code change ke baad `npx tsc --noEmit`, `npm run seo:check` aur `npm run build` pass hone chahiye. Fail ho toh push mat karo.
+- Prices, specs, reviews, numbers kabhi invent mat karo. Sirf site/DB/catalog ka asli data ya user ka diya data.
+- Hidden text, keyword stuffing, fake reviews, doorway pages nahi.
+- Har din ke end mein yahan us din ke boxes tick karo aur `## Log` mein 2-3 line likho.
+
+---
+
+## Week 1: Technical foundation (17–23 Dec)
+
+### Day 1 · 17 Dec (Wed): Scan + quick fixes
+- [x] Claude: AEOTester audit (live site) → `docs/seo/aeotester-report.md`
+- [x] Claude: guides ki `dateModified` har view par "abhi" ban jaati thi (view counter `@updatedAt` bump karta tha). Fix: raw SQL increment, "now" fallback hataya
+- [x] Claude: `/vendor/apply` server HTML mein khaali tha (vendor layout "Loading…" dikhata tha). Public pages ab seedha render
+- [x] Claude: homepage meta description 167 → 156 chars
+- [ ] Aap: Google Search Console → Sitemaps → `sitemap.xml` resubmit
+- [ ] Aap: Search Console → URL Inspection → `/electrical-material-provider-india` → Request indexing
+- [ ] Aap: Bing Webmaster Tools par site add karo (Search Console se import, 2 minute)
+
+### Day 2 · 18 Dec (Thu): Crawlers + IndexNow
+- [ ] Claude: `app/robots.ts` ko `app/robots.txt/route.ts` mein badlo taaki `Content-Signal: search=yes, ai-input=yes, ai-train=yes` likh sakein; `scripts/seo-check.ts` update karo
+- [ ] Claude: OAI-SearchBot, ChatGPT-User, Bingbot, Applebot-Extended ke explicit rules
+- [ ] Claude: IndexNow key file (`public/<key>.txt`) + `scripts/indexnow-submit.ts` (sitemap ke URLs Bing/Yandex ko bhejta hai)
+- [ ] Aap: Bing Webmaster verify ho gaya ho toh batao
+
+### Day 3 · 19 Dec (Fri): Duplicate area pages ka faisla
+- [ ] Claude: har category × area page ka similarity data + recommendation (`docs/seo/area-pages-review.md`)
+- [ ] Aap: faisla: (A) har area ka sirf 1 page index, baaki noindex; ya (B) top 20 pages par unique content
+- [ ] Claude: faisla implement + sitemap update
+
+### Day 4 · 20 Dec (Sat): "Dukan" keyword pages 1/3
+- [ ] Claude: 20 keyword landing pages (homepage clone + sirf H1 alag) mein se 7 par dikhne wala unique intro (Hinglish + English), local FAQs, internal links
+
+### Day 5 · 21 Dec (Sun): "Dukan" pages 2/3
+- [ ] Claude: agle 7 pages
+
+### Day 6 · 22 Dec (Mon): "Dukan" pages 3/3
+- [ ] Claude: aakhri 6 pages; jo page unique nahi ban sakta use homepage par 301
+
+### Day 7 · 23 Dec (Tue): Week 1 review
+- [ ] Claude: AEOTester + crawl dobara, score compare, `docs/seo/week-1-report.md`
+- [ ] Aap: Search Console → Pages (Indexing) report ka screenshot bhejo
+
+## Week 2: Brand entity + GEO (24–30 Dec)
+
+### Day 8 · 24 Dec (Wed): Google Business Profile
+- [ ] Claude: GBP ke liye description (750 chars), categories, services list, 5 starter posts (`docs/seo/gbp-kit.md`)
+- [ ] Aap: business.google.com par profile banao/claim karo (Begur address), verification shuru karo
+
+### Day 9 · 25 Dec (Thu): Social profiles + sameAs
+- [ ] Aap: LinkedIn company page, Instagram, Facebook, YouTube ke live links bhejo (jo hain)
+- [ ] Claude: `lib/siteConfig.ts` `SOCIAL_LINKS` bharo, bios likho (same NAP)
+
+### Day 10 · 26 Dec (Fri): Citations (NAP)
+- [ ] Claude: Justdial, IndiaMART, Sulekha, TradeIndia, Bing Places ke liye copy-paste kit (`docs/seo/citations-kit.md`)
+- [ ] Aap: listings submit karo (har jagah naam, address, phone bilkul same)
+
+### Day 11 · 27 Dec (Sat): Product data cleanup
+- [ ] Claude: kachre product names/attributes ki list + suggested sahi naam (`docs/seo/product-fixes.md`), jaise `important-granite-3257`, `sadarali-7912`, AAC block par "Vitrified"
+- [ ] Aap: admin panel mein naam/attributes update karo (ya Claude ko DB update ki permission do)
+
+### Day 12 · 28 Dec (Sun): Unique product descriptions
+- [ ] Claude: 24 products jinki description same hai ("Engineered for maximum reliability…") unke liye unique, factual descriptions (catalog data se)
+- [ ] Aap: admin mein paste / approve
+
+### Day 13 · 29 Dec (Mon): Markdown for AI agents
+- [ ] Claude: guides aur key pages ke liye `Accept: text/markdown` par Markdown response + `<link rel="alternate" type="text/markdown">`; `llms-full.txt`
+
+### Day 14 · 30 Dec (Tue): Week 2 review + AI visibility
+- [ ] Claude: web par brand mentions check, AI-search style queries ki list jahan IntriHub dikhna chahiye, AEOTester dobara
+- [ ] Aap: ChatGPT/Perplexity/Gemini mein 5 queries poocho, screenshot bhejo (list Claude dega)
+
+## Week 3: Content jo cite ho (31 Dec – 6 Jan)
+
+### Day 15 · 31 Dec (Wed): Keyword research + calendar
+- [ ] Claude: Bangalore building-material keywords, intent, SERP check; `docs/seo/content-calendar.md`
+
+### Day 16 · 1 Jan (Thu): Guide: tiles price per sq ft in Bangalore
+- [ ] Claude: guide sirf IntriHub catalog ke asli prices se (table + top par 50-word direct answer + FAQ)
+
+### Day 17 · 2 Jan (Fri): Guide: AAC blocks vs red bricks
+- [ ] Claude: comparison table, cost per sq ft wall (catalog prices), FAQ
+
+### Day 18 · 3 Jan (Sat): Guide: cement brands & price in Bangalore
+- [ ] Claude: catalog ke cement products se
+
+### Day 19 · 4 Jan (Sun): Guide: bathroom fittings checklist
+- [ ] Claude: checklist + internal links to sanitaryware/plumbing
+
+### Day 20 · 5 Jan (Mon): Purane 12 guides ko "answer-first" banao
+- [ ] Claude: har guide ke top par 40–60 words ka seedha jawab, FAQ, "last updated" date (asli)
+
+### Day 21 · 6 Jan (Tue): Week 3 review
+- [ ] Claude: indexing status, naye guides IndexNow se submit, report
+
+## Week 4: Authority + speed + conversion (7–15 Jan)
+
+### Day 22 · 7 Jan (Wed): Internal linking
+- [ ] Claude: guides ↔ categories ↔ products link matrix, orphan check
+
+### Day 23 · 8 Jan (Thu): Speed (TTFB)
+- [ ] Claude: nginx HTML caching for ISR pages (VPS par, aapki permission ke saath); target TTFB < 600ms
+- [ ] Aap: VPS change ki permission
+
+### Day 24 · 9 Jan (Fri): Images
+- [ ] Claude: jin products par generic category image hai unki list; OG images plan
+- [ ] Aap: asli product photos upload
+
+### Day 25 · 10 Jan (Sat): Guide: plywood grades (BWP vs BWR vs MR)
+- [ ] Claude
+
+### Day 26 · 11 Jan (Sun): Guide: modular switch brands comparison
+- [ ] Claude
+
+### Day 27 · 12 Jan (Mon): Community answers
+- [ ] Claude: Reddit (r/bangalore, r/IndianHomeImprovement) aur Quora ke 10 sawaalon ke helpful jawab drafts (spam nahi, disclosure ke saath)
+- [ ] Aap: apne account se post karo
+
+### Day 28 · 13 Jan (Tue): Reviews
+- [ ] Claude: delivered orders ke customers ke liye GBP review request WhatsApp/email template
+- [ ] Aap: bhejo (sirf asli customers ko, koi incentive nahi)
+
+### Day 29 · 14 Jan (Wed): Full re-audit
+- [ ] Claude: SEO audit + AEOTester + crawl, 16 Dec se compare
+
+### Day 30 · 15 Jan (Thu): 30-din report + agla plan
+- [ ] Claude: report (kya badla, rankings/indexing, kya kaam aaya) + 60-din plan
+
+---
+
+## Log
+- **17 Dec (Day 1):** AEOTester live scan 116/127 (91%). Guide dates, vendor/apply SSR, homepage description fix. Plan bana, daily scheduled task set.
