@@ -127,7 +127,7 @@ export default function SearchModal({
                 onClose();
               }
             }}
-            placeholder="Search tiles, wires, pipes, paints, plywood..."
+            placeholder="Search wires, switches, paint, plywood, tiles..."
             className="flex-1 text-sm sm:text-base font-semibold text-[#052a51] placeholder-gray-400 focus:outline-none bg-transparent"
           />
           {query && (

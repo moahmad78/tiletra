@@ -16,7 +16,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useAuthStore, type CustomerAddress } from "@/lib/auth-store";
-import { useCartStore } from "@/lib/cart-store";
+import { useCartStore, lineUnitPrice, lineTotal } from "@/lib/cart-store";
 import AddressStep from "@/components/checkout-v2/AddressStep";
 import DeliveryStep from "@/components/checkout-v2/DeliveryStep";
 import PaymentStep, { type PaymentData } from "@/components/checkout-v2/PaymentStep";
@@ -239,8 +239,8 @@ export default function CheckoutV2Page() {
           .filter(Boolean)
           .join(" · "),
         boxQuantity: i.quantity,
-        pricePerBox: i.variant.pricePerBox,
-        totalPrice: i.variant.pricePerBox * i.quantity,
+        pricePerBox: lineUnitPrice(i),
+        totalPrice: lineTotal(i),
         image: i.variant.image || i.product.images[0] || "/placeholders/product.svg",
       })),
       subtotal,
@@ -264,6 +264,10 @@ export default function CheckoutV2Page() {
       deliverySlot: scheduledDelivery.deliverySlot || undefined,
     });
 
+    if (!res.success && (res as any).requiresLogin) {
+      openLoginModal({ type: "checkout" });
+      throw new Error("Please log in again to place your order.");
+    }
     if (!res.success || !res.order) {
       throw new Error(res.error || "Failed to create order");
     }
@@ -337,6 +341,14 @@ export default function CheckoutV2Page() {
       });
 
       const orderData = await res.json();
+      if (orderData?.requiresLogin) {
+        // Session expired on the server: sign in again before any money is taken.
+        toast.error("Please log in again to place your order.");
+        openLoginModal({ type: "checkout" });
+        isPayingRef.current = false;
+        setIsProcessingPayment(false);
+        return;
+      }
       if (!res.ok || !orderData.order_id) {
         console.error("[Checkout-V2] Server Order Creation Error:", orderData);
         toast.error(orderData.error || "Failed to initiate online payment order");

@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { resolveActingVendorId, isAdminCaller } from "@/lib/vendor-acting";
 import type { Product } from "@/lib/data/products";
 import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { createProduct, updateProduct, deleteProduct, CreateProductInput } from "./products";
@@ -127,7 +128,7 @@ export async function registerVendor(input: VendorApplicationInput) {
 export async function getVendorProfile(vendorId?: string) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return null;
     const vendor = await prisma.vendor.findUnique({
       where: { id: effectiveVendorId },
@@ -250,7 +251,7 @@ export async function updateVendorDeliverySettings(
 ) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, error: "Vendor ID required" };
 
     const updateData: any = {
@@ -316,7 +317,7 @@ export async function getVendorProducts(
 ): Promise<Product[]> {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return [];
 
     const where: any = { vendorId: effectiveVendorId };
@@ -442,7 +443,7 @@ async function ensureVendorRecord(vendorId: string) {
 export async function createVendorProduct(vendorId: string, input: CreateProductInput) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, error: "Vendor ID required" };
 
     const vendor = await ensureVendorRecord(effectiveVendorId);
@@ -454,7 +455,18 @@ export async function createVendorProduct(vendorId: string, input: CreateProduct
 
     // Determine auto-publish status directly from DB record or direct live publish request
     const isAutoPublish = Boolean(vendor.autoPublishEnabled);
-    const approvalStatus = input.approvalStatus === "approved" || isAutoPublish ? "approved" : (input.approvalStatus || "approved");
+    // Admin/CPO uploads are approved; vendors go live directly only with auto-publish on.
+    const isSuperActor = context?.actor.type === "ADMIN" || context?.actor.type === "CPO";
+    if (!isSuperActor) {
+      // Sales/review badges are IntriHub's to award, not the vendor's.
+      const strip = (tags: any) =>
+        Array.isArray(tags) ? tags.filter((t: any) => t !== "BEST_SELLER" && t !== "TOP_RATED") : tags;
+      if ((input as any).tags) (input as any).tags = strip((input as any).tags);
+      if (Array.isArray(input.variants)) {
+        input.variants = input.variants.map((v: any) => (v?.tags ? { ...v, tags: strip(v.tags) } : v));
+      }
+    }
+    const approvalStatus = isSuperActor || isAutoPublish ? "approved" : "pending";
 
     const createdByAdminId = context?.actor.type === "ADMIN" ? context.actor.adminId : undefined;
     const updatedByAdminId = context?.actor.type === "ADMIN" ? context.actor.adminId : undefined;
@@ -543,7 +555,7 @@ export async function updateVendorProduct(
 ) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, error: "Vendor ID required" };
 
     const vendor = await ensureVendorRecord(effectiveVendorId);
@@ -631,6 +643,7 @@ export async function toggleVendorAutoPublish(
   adminUserId?: string
 ) {
   try {
+    if (!(await isAdminCaller())) return { success: false, error: "Unauthorized" };
     const vendor = await prisma.vendor.update({
       where: { id: vendorId },
       data: { autoPublishEnabled },
@@ -676,7 +689,7 @@ export async function toggleVendorProductStatus(
 ) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, error: "Vendor ID required" };
 
     const existing = await prisma.product.findUnique({
@@ -764,7 +777,7 @@ export async function toggleVendorProductStatus(
 export async function deleteVendorProduct(vendorId: string, productId: string) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, error: "Vendor ID required" };
 
     const authCheck = await verifyVendorAuth(effectiveVendorId, undefined);
@@ -807,7 +820,7 @@ export async function deleteVendorProduct(vendorId: string, productId: string) {
 export async function getVendorDashboardStats(vendorId?: string) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) {
       return {
         totalProducts: 0,
@@ -1145,10 +1158,46 @@ export async function updateVendorKycDocuments(
 }
 
 // 12. Vendor Orders Query (Strictly Scoped by vendorId)
+/**
+ * Light snapshot for the vendor web panel's backup poll: this vendor's open orders from the last
+ * 24h. The header compares ids between polls so a missed socket event still rings the alert.
+ */
+export async function getVendorOrderAlertSnapshot(vendorId?: string) {
+  try {
+    const context = await resolveVendorContext();
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+    if (!effectiveVendorId) return { success: false as const, orders: [] };
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const splits = await prisma.vendorOrderSplit.findMany({
+      where: {
+        vendorId: effectiveVendorId,
+        createdAt: { gte: since },
+        fulfillmentStatus: { in: ["pending_vendor_approval", "pending", "processing", "confirmed"] },
+      },
+      select: { id: true, orderId: true, subtotal: true, fulfillmentStatus: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    return {
+      success: true as const,
+      orders: splits.map((sp) => ({
+        splitId: sp.id,
+        orderId: sp.orderId,
+        subtotal: sp.subtotal,
+        status: sp.fulfillmentStatus,
+        createdAt: sp.createdAt.toISOString(),
+      })),
+    };
+  } catch (error) {
+    console.error("getVendorOrderAlertSnapshot error:", error);
+    return { success: false as const, orders: [] };
+  }
+}
+
 export async function getVendorOrders(vendorId?: string) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return [];
 
     const splits = await prisma.vendorOrderSplit.findMany({
@@ -1157,6 +1206,15 @@ export async function getVendorOrders(vendorId?: string) {
     });
 
     const orderIds = splits.map((s) => s.orderId);
+    // How many vendors share each order, for the legacy-item rule below.
+    const vendorCountByOrder = new Map<string, number>();
+    const allSplitsForOrders = await prisma.vendorOrderSplit.findMany({
+      where: { orderId: { in: orderIds } },
+      select: { orderId: true },
+    });
+    for (const sp of allSplitsForOrders) {
+      vendorCountByOrder.set(sp.orderId, (vendorCountByOrder.get(sp.orderId) || 0) + 1);
+    }
     const parentOrders = await prisma.order.findMany({
       where: { id: { in: orderIds } },
       include: {
@@ -1197,7 +1255,7 @@ export async function getVendorOrders(vendorId?: string) {
           return it.product.vendorId === split.vendorId;
         }
         // Fallback ONLY if the order is single-vendor legacy without stamped vendorId
-        return splits.length === 1 && split.vendorId === effectiveVendorId;
+        return vendorCountByOrder.get(split.orderId) === 1 && split.vendorId === effectiveVendorId;
       });
       const rawItems = vendorItems;
 
@@ -1341,7 +1399,9 @@ export async function updateVendorDeliveryMethod(
   deliveryMethod: "self" | "platform"
 ) {
   try {
-    if (!vendorId) return { success: false, error: "Vendor ID is required" };
+    const actingVendorId = await resolveActingVendorId(vendorId);
+    if (!actingVendorId) return { success: false, error: "Unauthorized" };
+    vendorId = actingVendorId;
 
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
@@ -1378,7 +1438,7 @@ export async function updateVendorFulfillmentStatus(
 ) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!splitId || !effectiveVendorId) {
       return { success: false, error: "Split ID and Vendor ID are required" };
     }
@@ -1394,13 +1454,26 @@ export async function updateVendorFulfillmentStatus(
       return { success: false, error: "Order split not found or unauthorized" };
     }
 
-    const normalizedStatus = status.toLowerCase();
+    const normalizedStatus = status.trim().toLowerCase().replace(/\s+/g, "_");
     const isDelivered = normalizedStatus === "delivered";
     const isConfirmed = normalizedStatus === "confirmed";
-    const isReadyForPickup = normalizedStatus === "ready_for_pickup";
+    const isReadyForPickup = normalizedStatus === "ready_for_pickup" || normalizedStatus === "packed";
+
+    const { splitStatusRank, syncParentOrderFromSplits } = await import("@/lib/order-status-notify");
+    const previousRank = splitStatusRank(existing.fulfillmentStatus);
+    const nextRank = splitStatusRank(normalizedStatus);
+    const isAdminActor = context?.actor.type === "ADMIN";
+    // A closed share (rejected / expired / cancelled) cannot be revived, and a vendor cannot move an
+    // order backwards (e.g. delivered -> confirmed), which would confuse the customer timeline.
+    if (previousRank < 0 && nextRank >= 0) {
+      return { success: false, error: "This order was already closed for your store and can no longer be updated." };
+    }
+    if (!isAdminActor && nextRank >= 0 && previousRank >= 0 && nextRank < previousRank) {
+      return { success: false, error: `Order is already ${existing.fulfillmentStatus.replace(/_/g, " ")}; it cannot be moved back.` };
+    }
 
     const updateData: any = {
-      fulfillmentStatus: normalizedStatus,
+      fulfillmentStatus: normalizedStatus === "packed" ? "ready_for_pickup" : normalizedStatus,
       trackingNumber: trackingNumber !== undefined ? trackingNumber.trim() : existing.trackingNumber,
       courierName: courierName !== undefined ? courierName.trim() : existing.courierName,
       ...(context?.actor.type === "ADMIN" ? { updatedByAdminId: context.actor.adminId } : {}),
@@ -1423,11 +1496,15 @@ export async function updateVendorFulfillmentStatus(
 
     // Finalize Commission & Payout calculations when reaching "delivered" status
     if (isDelivered) {
-      const commissionAmount = Number(((existing.subtotal * existing.commissionRate) / 100).toFixed(2));
-      const vendorPayoutAmount = Number((existing.subtotal - commissionAmount).toFixed(2));
-      updateData.commissionAmount = commissionAmount;
-      updateData.vendorPayoutAmount = vendorPayoutAmount;
-      updateData.deliveredAt = new Date();
+      // v2 shares already hold the exact payout (vendor rate x qty) fixed at checkout; recomputing it
+      // as subtotal x margin% would pay the vendor the wrong amount. Only legacy shares are recomputed.
+      if (existing.pricingVersion !== 2) {
+        const commissionAmount = Number(((existing.subtotal * existing.commissionRate) / 100).toFixed(2));
+        const vendorPayoutAmount = Number((existing.subtotal - commissionAmount).toFixed(2));
+        updateData.commissionAmount = commissionAmount;
+        updateData.vendorPayoutAmount = vendorPayoutAmount;
+      }
+      updateData.deliveredAt = existing.deliveredAt || new Date();
 
       // If online paid or confirmed collected, mark paymentCollected true
       if (paymentCollected !== false) {
@@ -1439,6 +1516,15 @@ export async function updateVendorFulfillmentStatus(
       where: { id: existing.id },
       data: updateData,
     });
+
+    // Any action by the vendor on this order means they have seen it: stop the ringing escalation
+    // (otherwise the 10-minute SLA cron would expire a share the vendor is already packing).
+    await prisma.orderAlert
+      .updateMany({
+        where: { orderId: existing.orderId, vendorId: effectiveVendorId, acknowledgedAt: null },
+        data: { acknowledgedAt: new Date() },
+      })
+      .catch(() => {});
 
     if (context?.actor.type === "ADMIN") {
       await logAdminAuditAction({
@@ -1453,48 +1539,32 @@ export async function updateVendorFulfillmentStatus(
       });
     }
 
-    // Sync tracking & courier to parent Order record so Admin Console & Customer App reflect it instantly
+    // Sync tracking & courier to the parent order, then derive the order status from ALL vendor
+    // shares (slowest one wins) and alert the customer once per real stage change.
     try {
-      await prisma.order.update({
-        where: { id: existing.orderId },
-        data: {
-          ...(updateData.trackingNumber ? { trackingNumber: updateData.trackingNumber } : {}),
-          ...(updateData.courierName ? { courierName: updateData.courierName } : {}),
-          ...(isConfirmed ? { orderStatus: "Confirmed" } : {}),
-          ...(normalizedStatus === "dispatched" ? { orderStatus: "dispatched" } : {}),
-          ...(isDelivered ? { orderStatus: "delivered", deliveredAt: new Date() } : {}),
-        },
-      });
+      if (updateData.trackingNumber || updateData.courierName) {
+        await prisma.order.update({
+          where: { id: existing.orderId },
+          data: {
+            ...(updateData.trackingNumber ? { trackingNumber: updateData.trackingNumber } : {}),
+            ...(updateData.courierName ? { courierName: updateData.courierName } : {}),
+          },
+        });
+      }
     } catch (parentSyncErr) {
       console.warn("Parent order tracking sync warning:", parentSyncErr);
     }
 
-    // Real-time Push Notification Dispatch to Customer App (Flipkart/Zomato style)
-    let parentOrder: { userId: string | null; total: number } | null = null;
+    let parentStatus: string | null = null;
     try {
-      parentOrder = await prisma.order.findUnique({
-        where: { id: existing.orderId },
-        select: { userId: true, total: true },
+      const syncRes = await syncParentOrderFromSplits(existing.orderId, {
+        updatedBy: isAdminActor ? "admin" : "vendor",
+        packedSplit: isReadyForPickup && previousRank < 2,
+        extra: { courierName: updateData.courierName || undefined, trackingNumber: updateData.trackingNumber || undefined },
       });
-
-      if (parentOrder?.userId) {
-        const { sendCustomerOrderStatusPush } = await import("@/lib/push-notifications");
-        if (isConfirmed) {
-          await sendCustomerOrderStatusPush(parentOrder.userId, existing.orderId, "CONFIRMED", { total: parentOrder.total });
-        } else if (isReadyForPickup || normalizedStatus === "packed") {
-          await sendCustomerOrderStatusPush(parentOrder.userId, existing.orderId, "PACKED", { total: parentOrder.total });
-        } else if (normalizedStatus === "dispatched" || normalizedStatus === "out_for_delivery") {
-          await sendCustomerOrderStatusPush(parentOrder.userId, existing.orderId, "DISPATCHED", {
-            total: parentOrder.total,
-            courierName: updateData.courierName,
-            trackingNumber: updateData.trackingNumber,
-          });
-        } else if (isDelivered) {
-          await sendCustomerOrderStatusPush(parentOrder.userId, existing.orderId, "DELIVERED", { total: parentOrder.total });
-        }
-      }
-    } catch (pushErr) {
-      console.warn("Customer status push notification warning:", pushErr);
+      parentStatus = syncRes?.status || null;
+    } catch (syncErr) {
+      console.warn("Parent order status sync warning:", syncErr);
     }
 
     // Real-Time Socket Broadcast to customer, vendor, and admin rooms
@@ -1503,15 +1573,11 @@ export async function updateVendorFulfillmentStatus(
       const orderRooms = [
         `order_${existing.orderId}`,
         `order:${existing.orderId}`,
-        `vendor:${vendorId}`,
-        `vendor_${vendorId}`,
-        vendorId,
+        `vendor:${effectiveVendorId}`,
+        `vendor_${effectiveVendorId}`,
         "admin-room",
         "admin",
       ];
-      if (parentOrder?.userId) {
-        orderRooms.push(`user:${parentOrder.userId}`, `user_${parentOrder.userId}`, parentOrder.userId);
-      }
 
       await emitSocketEvent({
         rooms: orderRooms,
@@ -1520,7 +1586,8 @@ export async function updateVendorFulfillmentStatus(
           orderId: existing.orderId,
           splitId: updated.id,
           fulfillmentStatus: updated.fulfillmentStatus,
-          orderStatus: normalizedStatus === "dispatched" ? "dispatched" : isDelivered ? "delivered" : isConfirmed ? "Confirmed" : updated.fulfillmentStatus,
+          status: updated.fulfillmentStatus,
+          orderStatus: parentStatus || undefined,
           trackingNumber: updated.trackingNumber,
           courierName: updated.courierName,
           packingDeadline: updated.packingDeadline,
@@ -1534,7 +1601,7 @@ export async function updateVendorFulfillmentStatus(
         data: {
           orderId: existing.orderId,
           splitId: updated.id,
-          vendorId,
+          vendorId: effectiveVendorId,
           fulfillmentStatus: updated.fulfillmentStatus,
           packingDeadline: updated.packingDeadline,
           slaBreach: updated.slaBreach,
@@ -1604,7 +1671,7 @@ export async function updateVendorFulfillmentBulk(
 ) {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!splitIds || splitIds.length === 0 || !effectiveVendorId) {
       return { success: false, error: "Split IDs and Vendor ID are required" };
     }
@@ -1620,19 +1687,30 @@ export async function updateVendorFulfillmentBulk(
       return { success: false, error: "No matching order splits found" };
     }
 
+    const { splitStatusRank, syncParentOrderFromSplits } = await import("@/lib/order-status-notify");
+    const isAdminActor = context?.actor.type === "ADMIN";
+    const nextRank = splitStatusRank(normalizedStatus);
     let updatedCount = 0;
+    let skippedCount = 0;
     for (const split of splits) {
+      const previousRank = splitStatusRank(split.fulfillmentStatus);
+      if ((previousRank < 0 && nextRank >= 0) || (!isAdminActor && nextRank >= 0 && nextRank < previousRank)) {
+        skippedCount++;
+        continue;
+      }
       const updateData: any = {
         fulfillmentStatus: normalizedStatus,
         ...(context?.actor.type === "ADMIN" ? { updatedByAdminId: context.actor.adminId } : {}),
       };
 
       if (isDelivered) {
-        const commissionAmount = Number(((split.subtotal * split.commissionRate) / 100).toFixed(2));
-        const vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
-        updateData.commissionAmount = commissionAmount;
-        updateData.vendorPayoutAmount = vendorPayoutAmount;
-        updateData.deliveredAt = new Date();
+        if (split.pricingVersion !== 2) {
+          const commissionAmount = Number(((split.subtotal * split.commissionRate) / 100).toFixed(2));
+          const vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
+          updateData.commissionAmount = commissionAmount;
+          updateData.vendorPayoutAmount = vendorPayoutAmount;
+        }
+        updateData.deliveredAt = split.deliveredAt || new Date();
         updateData.paymentCollected = true;
       }
 
@@ -1641,6 +1719,17 @@ export async function updateVendorFulfillmentBulk(
         data: updateData,
       });
       updatedCount++;
+      await prisma.orderAlert
+        .updateMany({
+          where: { orderId: split.orderId, vendorId: effectiveVendorId, acknowledgedAt: null },
+          data: { acknowledgedAt: new Date() },
+        })
+        .catch(() => {});
+
+      await syncParentOrderFromSplits(split.orderId, {
+        updatedBy: isAdminActor ? "admin" : "vendor",
+        packedSplit: nextRank === 2 && previousRank < 2,
+      }).catch((err) => console.warn("Bulk parent status sync warning:", err));
     }
 
     if (context?.actor.type === "ADMIN") {
@@ -1663,7 +1752,11 @@ export async function updateVendorFulfillmentBulk(
     return {
       success: true,
       count: updatedCount,
-      message: `Successfully updated ${updatedCount} order(s) to "${status}"!`,
+      skipped: skippedCount,
+      message:
+        skippedCount > 0
+          ? `Updated ${updatedCount} order(s) to "${status}". ${skippedCount} skipped (already further along or closed).`
+          : `Successfully updated ${updatedCount} order(s) to "${status}"!`,
     };
   } catch (error: any) {
     console.error("updateVendorFulfillmentBulk error:", error);
@@ -1674,6 +1767,7 @@ export async function updateVendorFulfillmentBulk(
 // 15. Super Admin Platform Centralized Logistics Orders Query
 export async function getPlatformDeliveryOrders() {
   try {
+    if (!(await isAdminCaller())) return [];
     const splits = await prisma.vendorOrderSplit.findMany({
       where: { deliveryMethod: "platform" },
       orderBy: { createdAt: "desc" },
@@ -1763,6 +1857,7 @@ export async function updatePlatformDeliveryStatus(
   paymentCollected?: boolean
 ) {
   try {
+    if (!(await isAdminCaller())) return { success: false, error: "Unauthorized" };
     if (!splitId) return { success: false, error: "Split ID required" };
 
     const existing = await prisma.vendorOrderSplit.findUnique({
@@ -1785,11 +1880,15 @@ export async function updatePlatformDeliveryStatus(
     }
 
     if (isDelivered) {
-      const commissionAmount = Number(((existing.subtotal * existing.commissionRate) / 100).toFixed(2));
-      const vendorPayoutAmount = Number((existing.subtotal - commissionAmount).toFixed(2));
-      updateData.commissionAmount = commissionAmount;
-      updateData.vendorPayoutAmount = vendorPayoutAmount;
-      updateData.deliveredAt = new Date();
+      // v2 shares already hold the exact payout (vendor rate x qty) fixed at checkout; recomputing it
+      // as subtotal x margin% would pay the vendor the wrong amount. Only legacy shares are recomputed.
+      if (existing.pricingVersion !== 2) {
+        const commissionAmount = Number(((existing.subtotal * existing.commissionRate) / 100).toFixed(2));
+        const vendorPayoutAmount = Number((existing.subtotal - commissionAmount).toFixed(2));
+        updateData.commissionAmount = commissionAmount;
+        updateData.vendorPayoutAmount = vendorPayoutAmount;
+      }
+      updateData.deliveredAt = existing.deliveredAt || new Date();
       if (paymentCollected !== false) {
         updateData.paymentCollected = true;
       }
@@ -1799,6 +1898,26 @@ export async function updatePlatformDeliveryStatus(
       where: { id: splitId },
       data: updateData,
     });
+
+    try {
+      if (updateData.trackingNumber || updateData.courierName) {
+        await prisma.order.update({
+          where: { id: existing.orderId },
+          data: {
+            ...(updateData.trackingNumber ? { trackingNumber: updateData.trackingNumber } : {}),
+            ...(updateData.courierName ? { courierName: updateData.courierName } : {}),
+          },
+        });
+      }
+      const { splitStatusRank, syncParentOrderFromSplits } = await import("@/lib/order-status-notify");
+      await syncParentOrderFromSplits(existing.orderId, {
+        updatedBy: "admin",
+        packedSplit: splitStatusRank(normalizedStatus) === 2 && splitStatusRank(existing.fulfillmentStatus) < 2,
+        extra: { courierName: updateData.courierName || undefined, trackingNumber: updateData.trackingNumber || undefined },
+      });
+    } catch (syncErr) {
+      console.warn("Platform delivery parent sync warning:", syncErr);
+    }
 
     safeRevalidate("/admin/deliveries");
     safeRevalidate("/admin/orders");
@@ -1885,7 +2004,7 @@ export async function loginVendor(username: string, password?: string) {
         rejectionReason: vendor.rejectionReason,
         ownerName: vendor.owner?.name || vendor.businessName,
         ownerId: vendor.ownerId,
-        autoAcceptOrders: vendor.autoAcceptOrders ?? false,
+        autoAcceptOrders: vendor.autoAcceptOrders ?? true,
         mustChangePassword: vendor.owner?.mustChangePassword ?? false,
       },
     };
@@ -1897,6 +2016,7 @@ export async function loginVendor(username: string, password?: string) {
 
 export async function getVendorAutoAcceptStatus(vendorId: string) {
   try {
+    vendorId = (await resolveActingVendorId(vendorId)) || "";
     if (!vendorId) return { success: false, autoAcceptOrders: false };
     const vendor = await prisma.vendor.findUnique({
       where: { id: vendorId },
@@ -1911,6 +2031,7 @@ export async function getVendorAutoAcceptStatus(vendorId: string) {
 
 export async function toggleVendorAutoAcceptOrders(vendorId: string, autoAccept: boolean) {
   try {
+    vendorId = (await resolveActingVendorId(vendorId)) || "";
     if (!vendorId) return { success: false, error: "Vendor ID required" };
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
@@ -1929,6 +2050,7 @@ export async function toggleVendorAutoAcceptOrders(vendorId: string, autoAccept:
 
 export async function getVendorOnlineStatus(vendorId: string) {
   try {
+    vendorId = (await resolveActingVendorId(vendorId)) || "";
     if (!vendorId) return { success: false, isOnline: false };
     const vendor = await prisma.vendor.findUnique({
       where: { id: vendorId },
@@ -1943,6 +2065,7 @@ export async function getVendorOnlineStatus(vendorId: string) {
 
 export async function toggleVendorOnlineStatus(vendorId: string, isOnline: boolean) {
   try {
+    vendorId = (await resolveActingVendorId(vendorId)) || "";
     if (!vendorId) return { success: false, error: "Vendor ID required" };
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
@@ -2029,7 +2152,7 @@ export async function updateVendorDeliverySlotsConfig(
 }> {
   try {
     const context = await resolveVendorContext();
-    const effectiveVendorId = context ? context.vendorId : vendorId;
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
     if (!effectiveVendorId) return { success: false, isCustom: false, error: "Vendor ID is required" };
 
     const sanitized = slots ? sanitizeDeliverySlots(slots) : null;
@@ -2070,3 +2193,44 @@ export async function updateVendorDeliverySlotsConfig(
 }
 
 
+
+/**
+ * Quantity tiers of one of the signed-in vendor's products, for the edit form.
+ * Tier rows hold vendor rates, so they are only returned to the owning vendor workspace.
+ */
+export async function getVendorProductPriceTiers(productId: string) {
+  try {
+    // The owning vendor, or an admin/CPO editing any product.
+    const isSuper = await isAdminCaller();
+    const context = await resolveVendorContext();
+    if (!isSuper && !context?.vendorId) return { success: false as const, error: "Not signed in as a vendor" };
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: {
+        vendorId: true,
+        vendorRate: true,
+        priceTiers: {
+          select: { minQuantity: true, maxQuantity: true, price: true, customerType: true, variantId: true },
+          orderBy: { minQuantity: "asc" },
+        },
+      },
+    });
+    if (!product || (!isSuper && product.vendorId !== context?.vendorId)) {
+      return { success: false as const, error: "Unauthorized: You do not own this product" };
+    }
+    return {
+      success: true as const,
+      vendorRate: product.vendorRate !== null ? Number(product.vendorRate) : null,
+      tiers: product.priceTiers.map((t) => ({
+        minQuantity: Number(t.minQuantity),
+        maxQuantity: t.maxQuantity ?? null,
+        price: Number(t.price),
+        customerType: t.customerType || "all",
+        variantId: t.variantId ?? null,
+      })),
+    };
+  } catch (error) {
+    console.error("Error fetching product price tiers:", error);
+    return { success: false as const, error: "Failed to load quantity pricing" };
+  }
+}

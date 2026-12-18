@@ -14,7 +14,7 @@ import {
   ChevronUp,
   Clock,
 } from "lucide-react";
-import { type CartItem } from "@/lib/cart-store";
+import { type CartItem, lineTotal } from "@/lib/cart-store";
 import { toast } from "sonner";
 
 interface OrderSummaryV2Props {
@@ -121,7 +121,7 @@ export default function OrderSummaryV2({
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xs font-black text-[#052a51]">
-                      ₹{(variant.pricePerBox * item.quantity).toLocaleString("en-IN")}
+                      ₹{lineTotal(item).toLocaleString("en-IN")}
                     </span>
                     {(variant as any)?.mrp && (variant as any).mrp > variant.pricePerBox && (
                       <span className="text-[10px] text-gray-400 line-through">

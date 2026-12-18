@@ -12,6 +12,7 @@ import {
   TextInput,
   FlatList,
   Share,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import { getDiscountPercent } from "../../src/utils/pricing";
@@ -42,6 +43,8 @@ import { WriteReviewModal } from "../../src/components/WriteReviewModal";
 import { ImageZoomModal } from "../../src/components/ImageZoomModal";
 import { useCartStore } from "../../src/store/cartStore";
 import { useWishlistStore } from "../../src/store/wishlistStore";
+import { useAuthStore } from "../../src/store/authStore";
+import { usePostLoginStore } from "../../src/store/postLoginStore";
 import { Product, ProductVariant } from "../../src/types";
 import { ProductCard } from "../../src/components/ProductCard";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
@@ -406,6 +409,24 @@ export default function ProductDetailScreen() {
   const handleBuyNow = () => {
     if (!product) return;
     addItem(product, selectedVariant || product.variants?.[0] || null, quantity);
+    // Guests can browse, add to cart and wishlist, but buying needs an account.
+    if (!useAuthStore.getState().isAuthenticated) {
+      Alert.alert(
+        tText("Login to Buy"),
+        tText("Please log in to place your order. Your item is saved in the cart."),
+        [
+          { text: tText("Not now"), style: "cancel" },
+          {
+            text: tText("Login"),
+            onPress: () => {
+              usePostLoginStore.getState().setRedirect("/(tabs)/cart");
+              router.push("/(auth)/login");
+            },
+          },
+        ]
+      );
+      return;
+    }
     router.push("/(tabs)/cart");
   };
 

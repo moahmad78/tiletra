@@ -17,13 +17,13 @@ export const AnimatedSearchPlaceholder: React.FC<AnimatedSearchPlaceholderProps>
   const dynamicPhrases = useMemo(() => {
     if (phrases && phrases.length > 0) return phrases;
     return [
-      t("search.vitrifiedTiles") || "Search vitrified tiles...",
-      t("search.luxurySanitaryware") || "Search luxury sanitaryware...",
-      t("search.adhesivesGrouts") || "Search tile adhesives & grouts...",
-      t("search.cpFittings") || "Search CP bathroom fittings...",
-      t("search.graniteStone") || "Search granite & natural stone...",
-      t("search.paintsFinishes") || "Search paints & wall finishes...",
       t("search.electricalFittings") || "Search electrical fittings...",
+      t("search.paintsFinishes") || "Search paints & wall finishes...",
+      t("search.plywoodLaminates") || "Search plywood & laminates...",
+      t("search.hardwareFittings") || "Search hinges, handles & hardware...",
+      t("search.vitrifiedTiles") || "Search vitrified tiles...",
+      t("search.popCeiling") || "Search POP & false ceiling...",
+      t("search.cpFittings") || "Search CP bathroom fittings...",
     ];
   }, [phrases, t]);
 

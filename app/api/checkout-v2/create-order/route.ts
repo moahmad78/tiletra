@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import Razorpay from "razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { calcSellingPrice } from "@/lib/pricing";
-import { getCategoryMarginPct } from "@/lib/pricing-server";
+import { getCategoryMarginPct, resolveLineVendorRate } from "@/lib/pricing-server";
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -17,6 +17,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Too many payment initialization requests. Please wait a moment." },
         { status: 429 }
+      );
+    }
+
+    // Payment can only start for a signed-in customer: otherwise money could be taken
+    // for an order that is then refused for having no account.
+    const { getAuthenticatedUser } = await import("@/lib/auth-helpers");
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json(
+        { error: "Please log in to continue.", requiresLogin: true },
+        { status: 401 }
       );
     }
 
@@ -85,6 +96,7 @@ export async function POST(request: NextRequest) {
             : variant.product?.vendorRate
               ? Number(variant.product.vendorRate)
               : 0;
+          let tierUnitPrice: number | null = null;
           if (vRate > 0) {
             const marginPct = await getCategoryMarginPct(
               prisma,
@@ -92,6 +104,14 @@ export async function POST(request: NextRequest) {
               variant.product?.categorySlug
             );
             unitPrice = calcSellingPrice(vRate, marginPct);
+            const tiered = await resolveLineVendorRate(prisma, {
+              productId: variant.productId,
+              variantId: variant.id,
+              baseVendorRate: vRate,
+              productRefRate: variant.product?.vendorRate ? Number(variant.product.vendorRate) : null,
+              qty: quantity,
+            });
+            if (tiered.tierApplied) tierUnitPrice = calcSellingPrice(tiered.vendorRate, marginPct);
           } else {
             unitPrice =
               Number((variant as any).price || variant.pricePerBox || 0) ||
@@ -114,6 +134,9 @@ export async function POST(request: NextRequest) {
               { status: 409 }
             );
           }
+
+          // Quantity tier: the client sends the base unit price (checked above); the tier rate applies on top.
+          if (tierUnitPrice !== null && tierUnitPrice < unitPrice) unitPrice = tierUnitPrice;
         }
       } else if (item.productId) {
         const product = await prisma.product.findUnique({
@@ -124,7 +147,13 @@ export async function POST(request: NextRequest) {
           const pRate = product.vendorRate ? Number(product.vendorRate) : 0;
           if (pRate > 0) {
             const marginPct = await getCategoryMarginPct(prisma, product.categoryId, product.categorySlug);
-            unitPrice = calcSellingPrice(pRate, marginPct);
+            const tiered = await resolveLineVendorRate(prisma, {
+              productId: product.id,
+              baseVendorRate: pRate,
+              productRefRate: pRate,
+              qty: quantity,
+            });
+            unitPrice = calcSellingPrice(tiered.vendorRate, marginPct);
           } else {
             unitPrice = product.pricePerSqft || 0;
           }

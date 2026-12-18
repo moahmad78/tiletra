@@ -14,18 +14,28 @@ class SocketService {
       return;
     }
 
+    // Reuse the dropped socket instead of opening a second one (duplicate events).
+    if (this.socket) {
+      if (userId) this.currentUserId = userId;
+      this.socket.connect();
+      return;
+    }
+    if (userId) this.currentUserId = userId;
+
     this.socket = io(SOCKET_URL, {
       path: "/socket.io",
       transports: ["websocket", "polling"],
       reconnection: true,
-      reconnectionAttempts: 10,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 2000,
+      reconnectionDelayMax: 20000,
       timeout: 10000,
     });
 
     this.socket.on("connect", () => {
-      if (userId) {
-        this.joinUserRoom(userId);
+      // Re-join on every (re)connect: the server forgets rooms when the link drops.
+      if (this.currentUserId) {
+        this.joinUserRoom(this.currentUserId);
       }
     });
 

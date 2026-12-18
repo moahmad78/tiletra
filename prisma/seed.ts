@@ -118,44 +118,8 @@ async function main() {
 
   // 3. Seed Sample Offer Banners
   console.log("🎨 Seeding offer banners...");
-  const sampleBanners = [
-    {
-      id: "slide-1",
-      badge: "Special Offer",
-      title: "Flat 20% Off Vitrified Tiles",
-      subtitle: "Premium Italian marble & concrete looks",
-      cta: "Shop Now",
-      href: "/shop/floor-tiles",
-      image: "/placeholders/product.svg",
-      bgGradient: "from-[#052a51]/95 via-[#052a51]/80 to-transparent",
-      isActive: true,
-      order: 0,
-    },
-    {
-      id: "slide-2",
-      badge: "Factory Direct",
-      title: "Morbi & Bangalore Direct Supply",
-      subtitle: "Direct factory rates for premium vitrified tiles, granite & bathware",
-      cta: "Explore Catalog",
-      href: "/shop",
-      image: "/placeholders/product.svg",
-      bgGradient: "from-[#0c3966]/95 via-[#052a51]/85 to-transparent",
-      isActive: true,
-      order: 1,
-    },
-    {
-      id: "slide-3",
-      badge: "Confidence First",
-      title: "Order a Tile Sample Box",
-      subtitle: "Check finish & light in your home before buying",
-      cta: "Get Samples",
-      href: "/shop",
-      image: "/placeholders/product.svg",
-      bgGradient: "from-[#1a1c29]/95 via-[#052a51]/85 to-transparent",
-      isActive: true,
-      order: 2,
-    },
-  ];
+  const { HOMEPAGE_BANNERS } = await import("../lib/data/homepage-banners");
+  const sampleBanners = HOMEPAGE_BANNERS.map((b) => ({ ...b, isActive: true }));
 
   for (const b of sampleBanners) {
     await prisma.offerBanner.upsert({

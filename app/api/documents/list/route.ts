@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 import { getOrCreateDefaultProfile } from "@/lib/autobot/profile";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const profile = await getOrCreateDefaultProfile();
     if (!profile) {
@@ -41,6 +44,8 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const fileName = searchParams.get("fileName");

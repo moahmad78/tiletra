@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useVendorAuth } from "@/lib/vendor-auth";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
 import { endWorkspaceSession } from "@/lib/vendor-workspace-auth";
@@ -11,7 +11,8 @@ import LanguageSelector from "@/components/translate/LanguageSelector";
 import { useSocket } from "@/lib/socket";
 import { toast } from "sonner";
 import { broadcastLiveEvent } from "@/lib/live-sync";
-import { getVendorOnlineStatus, toggleVendorOnlineStatus } from "@/lib/actions/vendor";
+import { getVendorOnlineStatus, toggleVendorOnlineStatus, getVendorOrderAlertSnapshot, updateVendorFulfillmentStatus } from "@/lib/actions/vendor";
+import VendorOrderAlert, { useVendorOrderAlerts } from "@/components/vendor/VendorOrderAlert";
 
 export default function VendorHeader({
   onMobileMenuToggle,
@@ -94,26 +95,90 @@ export default function VendorHeader({
     } catch {}
   };
 
+  // Order ids already alerted (socket or poll), so one order never rings twice.
+  const seenOrderIdsRef = useRef<Set<string> | null>(null);
+
+  // ── Backup poll every 30s: catches orders whose socket event was missed (Wi-Fi drop,
+  // socket server restart, laptop asleep). The first poll only records what already exists.
+  useEffect(() => {
+    if (!vendor?.id) return;
+    let cancelled = false;
+    const poll = async () => {
+      const res = await getVendorOrderAlertSnapshot(vendor.id).catch(() => null);
+      if (cancelled || !res?.success) return;
+      const alerts = useVendorOrderAlerts.getState();
+      const waiting = (o: { status: string }) => o.status === "pending_vendor_approval";
+      // An order accepted or rejected elsewhere (the app, another tab) stops ringing here.
+      for (const q of alerts.queue) {
+        const live = res.orders.find((o) => o.orderId === q.orderId);
+        if (q.needsApproval && (!live || !waiting(live))) alerts.remove(q.orderId);
+      }
+      const first = !seenOrderIdsRef.current;
+      if (first) seenOrderIdsRef.current = new Set();
+      for (const o of res.orders) {
+        if (seenOrderIdsRef.current!.has(o.orderId)) continue;
+        seenOrderIdsRef.current!.add(o.orderId);
+        // On opening the panel, only orders still waiting for approval are announced.
+        if (first && !waiting(o)) continue;
+        setUnreadCount((c) => c + 1);
+        broadcastLiveEvent("order:new", { orderId: o.orderId, total: o.subtotal });
+        alerts.push({ orderId: o.orderId, splitId: o.splitId, amount: o.subtotal, needsApproval: waiting(o), createdAt: o.createdAt });
+      }
+    };
+    poll();
+    const timer = setInterval(poll, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vendor?.id]);
+
   // ── Real-Time Socket.IO Listener for Vendor Room ──
   const vendorRoom = vendor?.id ? `vendor:${vendor.id}` : null;
   useSocket(vendorRoom, {
     "new-order": (data: any) => {
       console.log("⚡ [VENDOR SOCKET] new-order received:", data);
-      playChime();
+      const incomingId = String(data?.orderId || data?.id || "");
+      if (incomingId && seenOrderIdsRef.current?.has(incomingId)) return;
+      if (incomingId) seenOrderIdsRef.current?.add(incomingId);
       setUnreadCount((c) => c + 1);
       broadcastLiveEvent("order:new", data);
-
-      toast.success(`🎉 New Order #${data.orderId || data.id || "Received"}!`, {
-        description: `${data.customerName || "Customer"} placed an order for ₹${(data.total || 0).toLocaleString("en-IN")}`,
-        duration: 9000,
-        action: {
-          label: "View & Pack",
-          onClick: () => router.push(`/vendor/orders`),
-        },
+      if (!incomingId) {
+        playChime();
+        return;
+      }
+      const needsApproval =
+        data?.requiresManualApproval === true ||
+        data?.isAutoAccepted === false ||
+        String(data?.status || data?.fulfillmentStatus || "").toLowerCase() === "pending_vendor_approval";
+      useVendorOrderAlerts.getState().push({
+        orderId: incomingId,
+        splitId: data?.splitId,
+        amount: Number(data?.subtotal ?? data?.total ?? 0),
+        customerName: data?.customerName,
+        needsApproval,
+        createdAt: data?.createdAt,
       });
+      // The socket payload may lack the split id: fetch it so "Accept" works from the alert.
+      if (!data?.splitId && vendor?.id) {
+        getVendorOrderAlertSnapshot(vendor.id)
+          .then((r) => {
+            const sp = r?.success ? r.orders.find((o) => o.orderId === incomingId) : null;
+            if (sp) useVendorOrderAlerts.getState().push({ orderId: incomingId, splitId: sp.splitId, needsApproval: sp.status === "pending_vendor_approval" });
+          })
+          .catch(() => {});
+      }
     },
     "order-status-updated": (data: any) => {
       console.log("⚡ [VENDOR SOCKET] order-status-updated:", data);
+      const changedId = String(data?.orderId || data?.id || "");
+      if (changedId) useVendorOrderAlerts.getState().remove(changedId);
       broadcastLiveEvent("order:status-updated", data);
       toast.info(`📦 Order Status Updated`, {
         description: `Order #${data.orderId || data.id} status changed to ${data.status || data.newStatus}`,
@@ -138,8 +203,17 @@ export default function VendorHeader({
   };
 
   return (
+    <>
+    <VendorOrderAlert
+      onAccept={async (item) => {
+        if (!item.splitId || !vendor?.id) return false;
+        const r: any = await updateVendorFulfillmentStatus(item.splitId, vendor.id, "confirmed");
+        if (r?.success) broadcastLiveEvent("order:status-updated", { orderId: item.orderId, status: "confirmed" });
+        return Boolean(r?.success);
+      }}
+    />
     <header className="h-16 bg-white border-b border-gray-200/80 sticky top-0 z-30 px-4 md:px-8 flex items-center justify-between shadow-xs">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3 min-w-0 flex-1">
         <button
           onClick={onMobileMenuToggle}
           className="md:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
@@ -148,10 +222,10 @@ export default function VendorHeader({
           <Menu size={20} />
         </button>
 
-        <div>
-          <h1 className="text-sm md:text-base font-extrabold text-[#052a51] flex items-center gap-2">
-            <Store size={18} className="text-emerald-600" />
-            {vendor?.businessName || "Vendor Portal"}
+        <div className="min-w-0">
+          <h1 className="text-sm md:text-base font-extrabold text-[#052a51] flex items-center gap-2 min-w-0">
+            <Store size={18} className="text-emerald-600 shrink-0" />
+            <span className="truncate">{vendor?.businessName || "Vendor Portal"}</span>
           </h1>
           <p className="text-[11px] text-gray-500 hidden md:block">
             Multi-Vendor Seller Panel • {vendor?.category || "Building Materials"}
@@ -159,14 +233,15 @@ export default function VendorHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0 pl-2">
         {/* Store Online / Offline Toggle */}
         <button
           type="button"
           onClick={handleToggleOnline}
           disabled={updatingStatus}
           title={isOnline ? "Store is ONLINE (Click to go offline)" : "Store is OFFLINE (Click to go online)"}
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black transition-all shadow-xs border cursor-pointer ${
+          aria-label={isOnline ? "Store is online. Tap to go offline" : "Store is offline. Tap to go online"}
+          className={`inline-flex items-center gap-2 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition-all shadow-xs border cursor-pointer ${
             isOnline
               ? "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 hover:border-emerald-400"
               : "bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100 hover:border-rose-400"
@@ -182,7 +257,7 @@ export default function VendorHeader({
               }`}
             ></span>
           </span>
-          <span className="font-extrabold tracking-tight">
+          <span className="hidden sm:inline font-extrabold tracking-tight">
             {updatingStatus ? "Saving..." : isOnline ? "Online" : "Offline"}
           </span>
           <span className="hidden xl:inline text-[10px] font-semibold text-gray-500 border-l border-gray-300 pl-1.5">
@@ -219,8 +294,8 @@ export default function VendorHeader({
         </Link>
 
         {/* User Account / Logout */}
-        <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
-          <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center">
+        <div className="flex items-center gap-1 sm:gap-2 sm:pl-2 sm:border-l border-gray-200">
+          <div className="hidden sm:flex w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs items-center justify-center">
             {vendor?.businessName ? vendor.businessName.charAt(0).toUpperCase() : "V"}
           </div>
           <div className="hidden lg:block text-left">
@@ -232,12 +307,14 @@ export default function VendorHeader({
           <button
             onClick={handleLogout}
             title="Log out from Vendor Panel"
-            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors ml-1"
+            aria-label="Log out"
+            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors sm:ml-1"
           >
             <LogOut size={16} />
           </button>
         </div>
       </div>
     </header>
+    </>
   );
 }

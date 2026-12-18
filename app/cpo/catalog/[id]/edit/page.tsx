@@ -9,6 +9,8 @@ import type { Category } from "@/lib/data/categories";
 import { UNIT_OF_SALE_OPTIONS } from "@/lib/units";
 import ImageUploadManager from "@/components/admin/ImageUploadManager";
 import UnifiedVariantManager from "@/components/shared/UnifiedVariantManager";
+import PriceTierEditor, { type EditableTier } from "@/components/vendor/PriceTierEditor";
+import { getVendorProductPriceTiers } from "@/lib/actions/vendor";
 import CpoVendorChooserModal from "@/components/cpo/CpoVendorChooserModal";
 import { getActiveCpoWorkspaceStatus, selectCpoVendor } from "@/lib/cpo/auth";
 import {
@@ -46,6 +48,18 @@ export default function CpoEditProductPage() {
   const [categoryName, setCategoryName] = useState("Floor Tiles");
   const [material, setMaterial] = useState("Vitrified");
   const [unitOfSale, setUnitOfSale] = useState("box");
+  // null until loaded, so a failed load never wipes saved tiers on save
+  const [priceTiers, setPriceTiers] = useState<EditableTier[] | null>(null);
+  const [tierBaseRate, setTierBaseRate] = useState<number | null>(null);
+  useEffect(() => {
+    if (!productId) return;
+    getVendorProductPriceTiers(productId).then((r) => {
+      if (r.success) {
+        setPriceTiers(r.tiers);
+        setTierBaseRate(r.vendorRate);
+      }
+    });
+  }, [productId]);
   const [description, setDescription] = useState("");
   const [images, setImages] = useState<string[]>([]);
 
@@ -208,6 +222,7 @@ export default function CpoEditProductPage() {
     setSaving(true);
     try {
       const res = await updateProduct(productId, {
+      ...(priceTiers !== null ? { priceTiers } : {}),
         name: name.trim(),
         categorySlug,
         categoryName,
@@ -513,6 +528,15 @@ export default function CpoEditProductPage() {
           defaultStock={variants[0]?.stockBoxes || 50}
           unitOfSale={unitOfSale}
         />
+
+        {priceTiers !== null && (
+          <PriceTierEditor
+            tiers={priceTiers}
+            onChange={setPriceTiers}
+            baseVendorRate={tierBaseRate}
+            unitLabel={unitOfSale || "unit"}
+          />
+        )}
 
         {/* 4b. Packaging Specifications */}
         <div className="bg-white rounded-3xl p-6 border border-gray-200/90 shadow-xs space-y-4">

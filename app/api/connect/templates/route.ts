@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_TEMPLATES, renderTemplateText } from "@/lib/connect/template-engine";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     let dbTemplates = await prisma.connectTemplate.findMany({
       orderBy: { updatedAt: "desc" },
@@ -19,6 +22,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { templateText, context } = body;

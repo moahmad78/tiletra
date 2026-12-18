@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -11,6 +12,7 @@ import {
   buildOrderItemPricingSnapshot,
   checkCouponMarginFloor,
   getCategoryMarginPct,
+  resolveLineVendorRate,
 } from "@/lib/pricing-server";
 import Razorpay from "razorpay";
 import crypto from "crypto";
@@ -61,8 +63,37 @@ export type CreateOrderInput = {
   slotId?: string;
 };
 
+/**
+ * The signed-in customer placing this order: web session cookie, or the mobile app's Bearer token
+ * (when called from a mobile API route). Never the userId the client sends.
+ */
+async function resolveOrderingUserId(): Promise<string | null> {
+  try {
+    const { getCustomerSession } = await import("@/lib/server-auth");
+    const session = await getCustomerSession();
+    if (session?.userId) return session.userId;
+  } catch {}
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    if (h.get("authorization")) {
+      const { getAuthenticatedMobileUser } = await import("@/lib/mobile-auth");
+      const mobileUser = await getAuthenticatedMobileUser({ headers: h } as unknown as Request);
+      if (mobileUser?.id) return mobileUser.id;
+    }
+  } catch {}
+  return null;
+}
+
 export async function createOrder(input: CreateOrderInput) {
   try {
+    // Guests can browse, fill the cart and wishlist, but buying needs a signed-in account.
+    const verifiedUserId = await resolveOrderingUserId();
+    if (!verifiedUserId) {
+      return { success: false, requiresLogin: true, error: "Please log in to place your order." };
+    }
+    input = { ...input, userId: verifiedUserId };
+
     const orderId = input.id || `ORD-${Date.now().toString().slice(-6)}`;
 
     const cleanPhone = input.customerPhone.replace(/\D/g, "");
@@ -182,7 +213,8 @@ export async function createOrder(input: CreateOrderInput) {
           });
 
           if (variant) {
-            itemVendorId = variant.product?.vendorId || (item as any).vendorId || null;
+            // Taken from the catalogue only; a vendorId sent by the browser is never trusted.
+            itemVendorId = variant.product?.vendorId || null;
             if (!item.productId && variant.product?.id) {
               item.productId = variant.product.id;
             }
@@ -193,10 +225,23 @@ export async function createOrder(input: CreateOrderInput) {
               variant.product?.categorySlug
             );
 
-            const vRateNum = variant.vendorRate
+            const baseVRate = variant.vendorRate
               ? Number(variant.vendorRate)
               : variant.product?.vendorRate
                 ? Number(variant.product.vendorRate)
+                : 0;
+            // Quantity tier lowers the vendor rate; selling price, commission and payout all follow it.
+            const vRateNum =
+              baseVRate > 0
+                ? (
+                    await resolveLineVendorRate(tx, {
+                      productId: variant.productId,
+                      variantId: variant.id,
+                      baseVendorRate: baseVRate,
+                      productRefRate: variant.product?.vendorRate ? Number(variant.product.vendorRate) : null,
+                      qty: boxQty,
+                    })
+                  ).vendorRate
                 : 0;
 
             if (vRateNum > 0) {
@@ -268,7 +313,18 @@ export async function createOrder(input: CreateOrderInput) {
           if (product) {
             itemVendorId = product.vendorId || null;
             itemMarginPct = await getCategoryMarginPct(tx, product.categoryId, product.categorySlug);
-            const pRateNum = product.vendorRate ? Number(product.vendorRate) : 0;
+            const baseRate = product.vendorRate ? Number(product.vendorRate) : 0;
+            const pRateNum =
+              baseRate > 0
+                ? (
+                    await resolveLineVendorRate(tx, {
+                      productId: item.productId,
+                      baseVendorRate: baseRate,
+                      productRefRate: baseRate,
+                      qty: boxQty,
+                    })
+                  ).vendorRate
+                : 0;
             if (pRateNum > 0) {
               itemVendorRate = pRateNum;
               itemMrp = product.mrp ?? null;
@@ -371,7 +427,7 @@ export async function createOrder(input: CreateOrderInput) {
       let finalPaymentStatus = "Pending";
       let finalPaymentCollected = false;
 
-      if (input.paymentMethod === "COD") {
+      if (String(input.paymentMethod || "").toUpperCase() === "COD") {
         // COD orders must ALWAYS be pending until manually collected
         finalPaymentStatus = "Pending";
         finalPaymentCollected = false;
@@ -582,7 +638,7 @@ export async function createOrder(input: CreateOrderInput) {
             vendor: p.vendor,
             commissionRate: p.vendor.commissionRate ?? 15,
             deliveryMethod: p.vendor.deliveryMethod || "self",
-            autoAcceptOrders: p.vendor.autoAcceptOrders ?? false,
+            autoAcceptOrders: p.vendor.autoAcceptOrders ?? true,
             weightKg: p.weightKg || 2.5,
             isBulky: Boolean(p.isBulky),
           });
@@ -664,7 +720,7 @@ export async function createOrder(input: CreateOrderInput) {
 
         // Check 1: Payment
         let check1 = false;
-        if (input.paymentMethod === "COD") {
+        if (String(input.paymentMethod || "").toUpperCase() === "COD") {
           check1 = true;
         } else if (finalPaymentStatus === "Paid" && finalPaymentCollected) {
           check1 = true;
@@ -735,7 +791,7 @@ export async function createOrder(input: CreateOrderInput) {
         // Check 7: COD cap check
         let check7 = false;
         if (check6) {
-          if (input.paymentMethod === "COD") {
+          if (String(input.paymentMethod || "").toUpperCase() === "COD") {
             if (customerCompletedOrdersCount === 0 && calculatedTotal > codAutoAcceptCap) {
               failReason = `COD order total (₹${calculatedTotal}) exceeds first-time customer cap (₹${codAutoAcceptCap})`;
             } else {
@@ -746,8 +802,12 @@ export async function createOrder(input: CreateOrderInput) {
           }
         }
 
-        // Stock availability is the primary decider for automatic acceptance
-        const isEligible = allItemsInStock && (check1 || input.paymentMethod === "COD");
+        // Stock availability is the primary decider for automatic acceptance, and only for vendors who
+        // turned "Auto-accept orders" ON. With it OFF, every order waits for the vendor to accept it.
+        const vendorAutoAccept = Boolean(v.autoAcceptOrders);
+        if (!vendorAutoAccept) failReason = "MANUAL_ACCEPT: Vendor auto-accept is OFF, vendor must accept this order";
+        const isEligible =
+          vendorAutoAccept && allItemsInStock && (check1 || String(input.paymentMethod || "").toUpperCase() === "COD");
         const readyBy = isEligible ? new Date(now.getTime() + readyMinutes * 60 * 1000) : null;
         const cancelExpires = isEligible ? new Date(now.getTime() + cancelWindowMinutes * 60 * 1000) : null;
 
@@ -755,7 +815,9 @@ export async function createOrder(input: CreateOrderInput) {
           isEligible,
           reason: isEligible
             ? "AUTOMATIC_ACCEPTANCE: Inventory stock verified & deducted"
-            : (stockReviewNotes || failReason || "MANUAL_FALLBACK: Low or out of stock items requiring vendor confirmation"),
+            : !vendorAutoAccept
+              ? failReason
+              : (stockReviewNotes || failReason || "MANUAL_FALLBACK: Low or out of stock items requiring vendor confirmation"),
           status: isEligible ? "confirmed" : "pending_vendor_approval",
           readyBy,
           cancelWindowExpiresAt: cancelExpires,
@@ -771,7 +833,12 @@ export async function createOrder(input: CreateOrderInput) {
       let parentReadyBy: Date | null = null;
       let parentCancelWindowExpiresAt: Date | null = null;
 
-      if (allItemsInStock) {
+      // The parent is confirmed only when every vendor's share was auto-accepted; otherwise the
+      // customer would be told "Confirmed" while a vendor still has to approve (or may reject).
+      const everySplitAutoAccepted =
+        splitEvaluations.size > 0 && Array.from(splitEvaluations.values()).every((e) => e.isEligible);
+
+      if (allItemsInStock && everySplitAutoAccepted) {
         // AUTOMATIC ACCEPTANCE: Stock quantity >= ordered quantity
         parentAutoAccepted = true;
         parentOrderStatus = "Confirmed";
@@ -801,8 +868,8 @@ export async function createOrder(input: CreateOrderInput) {
           discount: calculatedDiscount,
           total: calculatedTotal,
           paymentStatus: finalPaymentStatus,
-          paymentMethod: input.paymentMethod,
-          codConfirmed: input.paymentMethod === "COD" || Boolean(input.codConfirmed),
+          paymentMethod: String(input.paymentMethod || "").toUpperCase() === "COD" ? "COD" : input.paymentMethod,
+          codConfirmed: String(input.paymentMethod || "").toUpperCase() === "COD" || Boolean(input.codConfirmed),
           paymentCollected: finalPaymentCollected,
           paymentId: input.paymentId || (finalPaymentCollected ? input.razorpayPaymentId : null),
           razorpayOrderId: input.razorpayOrderId || null,
@@ -814,7 +881,7 @@ export async function createOrder(input: CreateOrderInput) {
           confirmedAt: parentConfirmedAt,
           readyBy: parentReadyBy,
           cancelWindowExpiresAt: parentCancelWindowExpiresAt,
-          pricingExpiresAt: input.paymentMethod !== "COD" ? new Date(Date.now() + 15 * 60 * 1000) : null,
+          pricingExpiresAt: String(input.paymentMethod || "").toUpperCase() !== "COD" ? new Date(Date.now() + 15 * 60 * 1000) : null,
           pricingVersion: verifiedItems.some((i) => i.pricingVersion === 2) ? 2 : 1,
           estimatedDelivery:
             finalIsScheduled && finalDeliverySlot ? `Scheduled: ${finalDeliverySlot}` : currentEstDelivery,
@@ -969,8 +1036,10 @@ export async function createOrder(input: CreateOrderInput) {
           },
         });
 
-        // Create OrderAlert record for vendor notification tracking
-        if (evalResult.isEligible) {
+        // Create OrderAlert record for vendor notification tracking. Every new vendor share rings
+        // until the vendor acts on it: auto-accepted ones (10-min SLA) and stock-check ones
+        // (repeat ring only, never auto-cancelled; see app/api/cron/order-alerts).
+        {
           try {
             await tx.orderAlert.create({
               data: {
@@ -1016,8 +1085,14 @@ export async function createOrder(input: CreateOrderInput) {
         await prisma.notification.create({
           data: {
             userId: order.userId,
-            title: order.isScheduled ? `Order #${order.id} Confirmed (Scheduled) ⏰` : `Order #${order.id} Confirmed!`,
-            message: order.isScheduled
+            title: !order.autoAccepted
+              ? `Order #${order.id} Placed`
+              : order.isScheduled
+              ? `Order #${order.id} Confirmed (Scheduled) ⏰`
+              : `Order #${order.id} Confirmed!`,
+            message: !order.autoAccepted
+              ? `We received your order. The store is checking stock and will confirm it shortly.`
+              : order.isScheduled
               ? `Your order is confirmed and scheduled for delivery on ${order.deliverySlot}.`
               : `Thank you for your order! Your ${order.items?.length || 1} item(s) are being prepared for dispatch.`,
             type: "order_placed",
@@ -1036,12 +1111,11 @@ export async function createOrder(input: CreateOrderInput) {
         console.warn("[createOrder] Cart reminder cancel error:", e);
       }
 
-      // Dispatch Mobile Push Notification to Customer (Flipkart/Zomato style)
+      // Stock-check orders: tell the customer it is waiting for the store (the confirmed alert
+      // follows from syncParentOrderFromSplits when the vendor accepts).
       try {
-        const { sendCustomerOrderStatusPush, sendPushToUser } = await import("@/lib/push-notifications");
-        if (order.autoAccepted) {
-          await sendCustomerOrderStatusPush(order.userId, order.id, "CONFIRMED", { total: order.total });
-        } else {
+        const { sendPushToUser } = await import("@/lib/push-notifications");
+        if (!order.autoAccepted) {
           await sendPushToUser(order.userId, {
             title: `Order #${order.id} Placed (Stock Verification)`,
             body: `Your order for ₹${order.total.toLocaleString("en-IN")} is pending vendor approval due to stock verification.`,
@@ -1050,6 +1124,17 @@ export async function createOrder(input: CreateOrderInput) {
         }
       } catch (e) {
         console.warn("Customer mobile push notification error:", e);
+      }
+    }
+
+    // Order confirmed: push + email + WhatsApp to every customer, guests included.
+    // (The in-app inbox row was written above.)
+    if (order.autoAccepted) {
+      try {
+        const { sendCustomerOrderStatusPush } = await import("@/lib/push-notifications");
+        await sendCustomerOrderStatusPush(order.userId, order.id, "CONFIRMED", { total: order.total, skipInApp: true });
+      } catch (e) {
+        console.warn("Customer order-confirmed alert error:", e);
       }
     }
 
@@ -1160,7 +1245,13 @@ export async function createOrder(input: CreateOrderInput) {
 
         // Strict vendor isolation: Only include items belonging to this vendor split
         const splitItems = order.items.filter((it: any) => it.vendorId === split.vendorId);
-        const effectiveVendorItems = splitItems.length > 0 ? splitItems : order.items;
+        // Unstamped (legacy) items are only shown when this vendor is the order's sole vendor.
+        const effectiveVendorItems =
+          splitItems.length > 0
+            ? splitItems
+            : splitsForSocket.length === 1
+              ? order.items.filter((it: any) => !it.vendorId)
+              : [];
 
         const vendorAlertData = {
           orderId: order.id,
@@ -1203,6 +1294,7 @@ export async function getOrders(options?: {
   phone?: string;
   limit?: number;
 }) {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const where: any = {};
     if (options?.status && options.status !== "All") {
@@ -1229,6 +1321,7 @@ export async function getOrders(options?: {
 }
 
 export async function getOrderById(id: string) {
+  if (await denyUnlessStaff()) return null as never;
   try {
     const order = await prisma.order.findUnique({
       where: { id },
@@ -1246,6 +1339,18 @@ export async function getOrderById(id: string) {
 
 export async function getCustomerOrders(params: { userId?: string; phone?: string; email?: string }) {
   try {
+    // From a browser, a customer only ever sees their own orders: the phone/email/id the page sends
+    // is replaced by the signed-in account's own details (staff may look anyone up).
+    const { isBrowserActionCall, sessionUserId } = await import("@/lib/action-guard");
+    if (await isBrowserActionCall()) {
+      const { isAdminCaller } = await import("@/lib/vendor-acting");
+      if (!(await isAdminCaller())) {
+        const me = await sessionUserId();
+        if (!me) return [];
+        const self = await prisma.user.findUnique({ where: { id: me }, select: { phone: true, email: true } });
+        params = { userId: me, phone: self?.phone || undefined, email: self?.email || undefined };
+      }
+    }
     const orConditions: any[] = [];
 
     // Match exact userId if valid DB id (not synthetic)
@@ -1287,6 +1392,7 @@ export async function getCustomerOrders(params: { userId?: string; phone?: strin
 }
 
 export async function getOrdersByPhone(phone: string) {
+  if (await denyUnlessStaff()) return [] as never;
   return getCustomerOrders({ phone });
 }
 
@@ -1294,89 +1400,19 @@ export async function updateOrderStatus(id: string, orderStatus: string) {
   try {
     const auth = await requireAdminAction();
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
-    const order = await prisma.order.update({
-      where: { id },
-      data: { orderStatus },
-      include: { items: true },
-    });
 
-    const cleanCustomerPhone = order.customerPhone.replace(/\D/g, "");
-    const targetRooms = [
-      "admin",
-      ...(order.userId ? [`user:${order.userId}`] : []),
-      ...(cleanCustomerPhone ? [`phone:${cleanCustomerPhone}`] : []),
-    ];
+    // One canonical status + a single alert per real stage change (push, inbox, email, WhatsApp,
+    // live socket). Admin may correct a status backwards; that never re-sends an old alert.
+    const { advanceOrderStatus } = await import("@/lib/order-status-notify");
+    await advanceOrderStatus({ orderId: id, nextStatus: orderStatus, allowRegression: true, updatedBy: "admin" });
 
-    try {
-      const { emitSocketEvent } = await import("@/lib/socket-server-emit");
-      await emitSocketEvent({
-        event: "order-status-updated",
-        rooms: targetRooms,
-        data: {
-          orderId: order.id,
-          orderStatus: order.orderStatus,
-          trackingNumber: order.trackingNumber,
-          courierName: order.courierName,
-          estimatedDelivery: order.estimatedDelivery,
-          updatedAt: order.updatedAt,
-        },
-      });
-    } catch (e) {
-      console.error("Failed to emit order-status-updated socket event:", e);
-    }
-
-    // Customer In-App Notification
-    if (order.userId && !order.userId.startsWith("usr-")) {
-      try {
-        const statusLabel =
-          orderStatus === "dispatched" || orderStatus === "shipped"
-            ? "Dispatched"
-            : orderStatus === "delivered"
-            ? "Delivered"
-            : orderStatus === "cancelled"
-            ? "Cancelled"
-            : "Updated";
-        await prisma.notification.create({
-          data: {
-            userId: order.userId,
-            title: `Order #${order.id} ${statusLabel}!`,
-            message: `Your order status has been updated to ${orderStatus.toUpperCase()}.${
-              order.trackingNumber ? ` Tracking Number: ${order.trackingNumber}` : ""
-            }`,
-            type: "order_status",
-            link: "/account/orders",
-          },
-        });
-      } catch (e) {
-        console.error("Failed to create status update customer notification:", e);
-      }
-
-      // Dispatch Mobile Push Notification
-      try {
-        const { sendPushToUser } = await import("@/lib/push-notifications");
-        const statusLabel =
-          orderStatus === "dispatched" || orderStatus === "shipped"
-            ? "Dispatched"
-            : orderStatus === "delivered"
-            ? "Delivered"
-            : orderStatus === "cancelled"
-            ? "Cancelled"
-            : `Updated to ${orderStatus}`;
-        await sendPushToUser(order.userId, {
-          title: `Order #${order.id} ${statusLabel}!`,
-          body: `Your order status is now ${orderStatus.toUpperCase()}.${
-            order.trackingNumber ? ` Tracking: ${order.trackingNumber}` : ""
-          }`,
-          data: { orderId: order.id, type: "order_status", status: orderStatus },
-        });
-      } catch (e) {
-        console.warn("Mobile push notification error on status update:", e);
-      }
-    }
+    const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+    if (!order) return { success: false, error: "Order not found" };
 
     safeRevalidate("/admin/orders");
     safeRevalidate(`/admin/orders/${id}`);
     safeRevalidate("/account/orders");
+    safeRevalidate("/vendor/orders");
 
     return { success: true, order };
   } catch (error: any) {
@@ -1393,28 +1429,18 @@ export async function updateOrderStatusBulk(ids: string[], newStatus: string) {
       return { success: false, error: "No order IDs provided for bulk status update" };
     }
 
-    const result = await prisma.order.updateMany({
-      where: { id: { in: ids } },
-      data: { orderStatus: newStatus },
-    });
-
-    // Real-Time Socket Broadcast
-    try {
-      const { emitSocketEvent } = await import("@/lib/socket-server-emit");
-      for (const id of ids) {
-        await emitSocketEvent({
-          event: "order-status-updated",
-          room: "admin",
-          data: {
-            orderId: id,
-            orderStatus: newStatus,
-            updatedAt: new Date(),
-          },
-        });
-      }
-    } catch (e) {
-      console.error("Failed to emit bulk order-status-updated socket event:", e);
+    const { advanceOrderStatus } = await import("@/lib/order-status-notify");
+    let changed = 0;
+    for (const id of ids) {
+      const res = await advanceOrderStatus({ orderId: id, nextStatus: newStatus, allowRegression: true, updatedBy: "admin" }).catch(
+        (e) => {
+          console.warn(`[updateOrderStatusBulk] ${id} failed:`, e);
+          return null;
+        }
+      );
+      if (res?.changed) changed++;
     }
+    const result = { count: changed };
 
     safeRevalidate("/admin/orders");
     safeRevalidate("/admin");
@@ -1439,40 +1465,18 @@ export async function updateOrderTracking(
   try {
     const auth = await requireAdminAction();
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
-    const order = await prisma.order.update({
-      where: { id },
-      data: {
-        courierName: data.courierName,
-        trackingNumber: data.trackingNumber,
-        orderStatus: "Dispatched",
-      },
-      include: { items: true },
+    // Save courier details and move the order to Dispatched (never backwards from Out for
+    // Delivery / Delivered); the customer gets the "on the way" alert with the tracking number.
+    const { advanceOrderStatus } = await import("@/lib/order-status-notify");
+    await advanceOrderStatus({
+      orderId: id,
+      nextStatus: "Dispatched",
+      updatedBy: "admin",
+      data: { courierName: data.courierName, trackingNumber: data.trackingNumber },
+      extra: { courierName: data.courierName, trackingNumber: data.trackingNumber },
     });
-
-    const cleanCustomerPhone = order.customerPhone.replace(/\D/g, "");
-    const targetRooms = [
-      "admin",
-      ...(order.userId ? [`user:${order.userId}`] : []),
-      ...(cleanCustomerPhone ? [`phone:${cleanCustomerPhone}`] : []),
-    ];
-
-    try {
-      const { emitSocketEvent } = await import("@/lib/socket-server-emit");
-      await emitSocketEvent({
-        event: "order-status-updated",
-        rooms: targetRooms,
-        data: {
-          orderId: order.id,
-          orderStatus: order.orderStatus,
-          trackingNumber: order.trackingNumber,
-          courierName: order.courierName,
-          estimatedDelivery: order.estimatedDelivery,
-          updatedAt: order.updatedAt,
-        },
-      });
-    } catch (e) {
-      console.error("Failed to emit order-status-updated socket event:", e);
-    }
+    const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+    if (!order) return { success: false, error: "Order not found" };
 
     safeRevalidate("/admin/orders");
     safeRevalidate(`/admin/orders/${id}`);
@@ -1628,15 +1632,50 @@ export async function createRazorpayOrder({
       for (const item of items) {
         const boxQty = Math.max(1, parseInt(String(item.boxQuantity || (item as any).quantity || (item as any).boxes || 1), 10));
         let pricePerBox = item.pricePerBox || 0;
+        // Same pricing as createOrder(): vendor rate + category margin, with quantity tiers.
         if (item.variantId && item.variantId !== "default") {
-          const v = await prisma.productVariant.findUnique({ where: { id: item.variantId } });
+          const v = await prisma.productVariant.findUnique({
+            where: { id: item.variantId },
+            include: { product: { select: { vendorRate: true, categoryId: true, categorySlug: true } } },
+          });
           if (v) {
-            pricePerBox = v.pricePerBox || (v.pricePerSqft ? v.pricePerSqft * (v.sqftPerBox || 1) : pricePerBox);
+            const baseVRate = v.vendorRate
+              ? Number(v.vendorRate)
+              : v.product?.vendorRate
+                ? Number(v.product.vendorRate)
+                : 0;
+            if (baseVRate > 0) {
+              const marginPct = await getCategoryMarginPct(prisma, v.product?.categoryId, v.product?.categorySlug);
+              const { vendorRate } = await resolveLineVendorRate(prisma, {
+                productId: v.productId,
+                variantId: v.id,
+                baseVendorRate: baseVRate,
+                productRefRate: v.product?.vendorRate ? Number(v.product.vendorRate) : null,
+                qty: boxQty,
+              });
+              pricePerBox = calcSellingPrice(vendorRate, marginPct);
+            } else {
+              pricePerBox =
+                Number((v as any).price || v.pricePerBox || 0) ||
+                (v.pricePerSqft ? v.pricePerSqft * (v.sqftPerBox || 1) : pricePerBox);
+            }
           }
         } else if (item.productId) {
           const p = await prisma.product.findUnique({ where: { id: item.productId } });
           if (p) {
-            pricePerBox = p.pricePerSqft || pricePerBox;
+            const baseRate = p.vendorRate ? Number(p.vendorRate) : 0;
+            if (baseRate > 0) {
+              const marginPct = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug);
+              const { vendorRate } = await resolveLineVendorRate(prisma, {
+                productId: p.id,
+                baseVendorRate: baseRate,
+                productRefRate: baseRate,
+                qty: boxQty,
+              });
+              pricePerBox = calcSellingPrice(vendorRate, marginPct);
+            } else {
+              pricePerBox = p.pricePerSqft || pricePerBox;
+            }
           }
         }
         subtotal += pricePerBox * boxQty;
@@ -1760,6 +1799,62 @@ export type CancelOrderInput = {
   vendorId?: string;
 };
 
+/**
+ * cancelOrder is callable from any browser, so the caller must prove who they are:
+ * a customer only their own order, a vendor only an order it has a share of,
+ * admin/CPO any order, and "system" only the cron job (CRON_SECRET) or an admin.
+ */
+async function authorizeOrderCancel(
+  order: { id: string; userId: string | null },
+  cancelledBy: CancelOrderInput["cancelledBy"],
+  vendorId?: string
+): Promise<string | null> {
+  const { isAdminCaller, resolveActingVendorId } = await import("@/lib/vendor-acting");
+  if (await isAdminCaller()) return null;
+
+  if (cancelledBy === "customer") {
+    let callerId: string | null = null;
+    try {
+      const { getCustomerSession } = await import("@/lib/server-auth");
+      callerId = (await getCustomerSession())?.userId || null;
+    } catch {}
+    if (!callerId) {
+      try {
+        const { headers } = await import("next/headers");
+        const h = await headers();
+        if (h.get("authorization")) {
+          const { getAuthenticatedMobileUser } = await import("@/lib/mobile-auth");
+          callerId = ((await getAuthenticatedMobileUser({ headers: h } as any)) as any)?.id || null;
+        }
+      } catch {}
+    }
+    if (!callerId || !order.userId || callerId !== order.userId) return "Unauthorized to cancel this order.";
+    return null;
+  }
+
+  if (cancelledBy === "vendor") {
+    const actingVendorId = await resolveActingVendorId(vendorId);
+    if (!actingVendorId) return "Unauthorized to cancel this order.";
+    const share = await prisma.vendorOrderSplit.findFirst({
+      where: { orderId: order.id, vendorId: actingVendorId },
+      select: { id: true },
+    });
+    return share ? null : "Unauthorized to cancel this order.";
+  }
+
+  if (cancelledBy === "system") {
+    const secret = process.env.CRON_SECRET;
+    try {
+      const { headers } = await import("next/headers");
+      const auth = (await headers()).get("authorization");
+      if (secret && auth === `Bearer ${secret}`) return null;
+    } catch {}
+    if (!secret && process.env.NODE_ENV !== "production") return null;
+  }
+
+  return "Unauthorized to cancel this order.";
+}
+
 export async function cancelOrder(input: CancelOrderInput) {
   try {
     const { orderId, reason, cancelledBy, userId, vendorId } = input;
@@ -1777,6 +1872,11 @@ export async function cancelOrder(input: CancelOrderInput) {
 
     if (!order) {
       return { success: false, error: "Order not found." };
+    }
+
+    const authError = await authorizeOrderCancel(order, cancelledBy, vendorId);
+    if (authError) {
+      return { success: false, error: authError };
     }
 
     const currentStatus = order.orderStatus.toLowerCase();
@@ -1819,7 +1919,7 @@ export async function cancelOrder(input: CancelOrderInput) {
       }
     }
 
-    const isPrepaid = order.paymentStatus === "Paid" && order.paymentMethod !== "COD";
+    const isPrepaid = order.paymentStatus === "Paid" && String(order.paymentMethod || "").toUpperCase() !== "COD";
 
     // ACID Transaction for atomic status update & stock restoration
     const updatedOrder = await prisma.$transaction(async (tx) => {
@@ -1874,6 +1974,14 @@ export async function cancelOrder(input: CancelOrderInput) {
       });
     });
 
+    // Cancelled order: stop every vendor's ringing alert for it.
+    await prisma.orderAlert
+      .updateMany({
+        where: { orderId: order.id, acknowledgedAt: null, ...(vendorId ? { vendorId } : {}) },
+        data: { acknowledgedAt: new Date() },
+      })
+      .catch(() => {});
+
     // Razorpay refund (idempotent, outside DB transaction)
     let refundResultId: string | null = null;
     let refundStatus = isPrepaid ? "pending" : "not_applicable";
@@ -1927,10 +2035,23 @@ export async function cancelOrder(input: CancelOrderInput) {
     // Broadcast socket event
     try {
       const { emitSocketEvent } = await import("@/lib/socket-server-emit");
+      const cancelSplits = await prisma.vendorOrderSplit.findMany({
+        where: { orderId: order.id },
+        select: { vendorId: true },
+      });
+      const phoneDigits = String(order.customerPhone || "").replace(/\D/g, "").slice(-10);
       await emitSocketEvent({
         event: "order-status-updated",
-        rooms: ["admin", `user:${order.userId}`, `order_${order.id}`],
+        rooms: [
+          "admin",
+          `order_${order.id}`,
+          ...(order.userId ? [`user:${order.userId}`, `user_${order.userId}`] : []),
+          ...(phoneDigits.length === 10 ? [`phone:${phoneDigits}`] : []),
+          ...cancelSplits.flatMap((sp) => [`vendor:${sp.vendorId}`, `vendor_${sp.vendorId}`]),
+        ],
         data: {
+          id: order.id,
+          status: "Cancelled",
           orderId: order.id,
           orderStatus: "Cancelled",
           cancelledBy,
@@ -1959,19 +2080,27 @@ export async function cancelOrder(input: CancelOrderInput) {
         }
       }
 
-      // 2. Notify customer with U08 ORDER_CANCELLED
-      if (order.userId) {
-        await notify({
-          type: "ORDER_CANCELLED",
-          userId: order.userId,
-          data: { orderId: order.id, reason },
-        }).catch(() => {});
+      // 2. Tell the customer on every channel (push + inbox + email + WhatsApp), guests included.
+      const customerReason =
+        cancelledBy === "customer"
+          ? undefined
+          : cancelledBy === "system"
+          ? "The store could not confirm it in time"
+          : reason.trim();
+      const { sendCustomerOrderStatusPush } = await import("@/lib/push-notifications");
+      await sendCustomerOrderStatusPush(order.userId, order.id, "CANCELLED", {
+        total: order.total,
+        reason: customerReason,
+      }).catch((e) => console.warn("[cancelOrder] Customer cancel alert failed:", e));
 
+      if (order.userId) {
         // 3. Notify customer with U10 REFUND_INITIATED if applicable
         if (refundStatus === "processed" || refundStatus === "pending") {
           await notify({
             type: "REFUND_INITIATED",
             userId: order.userId,
+            body: `Refund of ₹${order.total.toLocaleString("en-IN")} for order #${order.id} has been started to your original payment method.`,
+            dedupeKey: `order_${order.id}_REFUND_INITIATED`,
             data: { orderId: order.id, amount: order.total },
           }).catch(() => {});
         }
@@ -2006,9 +2135,18 @@ export type RejectVendorSplitInput = {
 
 export async function rejectVendorOrderSplit(input: RejectVendorSplitInput) {
   try {
-    const { splitId, vendorId, reason } = input;
+    const { splitId, reason } = input;
+    let { vendorId } = input;
     if (!splitId || !vendorId) {
       return { success: false, error: "Split ID and Vendor ID are required." };
+    }
+    // From a browser, the vendor is whoever is signed in, never the id the caller sends.
+    const { isBrowserActionCall } = await import("@/lib/action-guard");
+    if (await isBrowserActionCall()) {
+      const { resolveActingVendorId } = await import("@/lib/vendor-acting");
+      const acting = await resolveActingVendorId(vendorId);
+      if (!acting) return { success: false, error: "Unauthorized" };
+      vendorId = acting;
     }
     if (!reason || reason.trim().length === 0) {
       return { success: false, error: "Rejection reason is required." };

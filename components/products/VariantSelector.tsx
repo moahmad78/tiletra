@@ -14,17 +14,20 @@ export interface VariantSelectorProps {
   onSelectImage?: (imageUrl: string) => void;
 }
 
-export default function VariantSelector({
+export default function VariantSelector(props: VariantSelectorProps) {
+  // Hooks must run in the same order on every render, so the "nothing to choose" case returns
+  // before the hook-using component mounts (switching products could otherwise crash the page).
+  if ((props.product.variants || []).length <= 1) return null;
+  return <VariantSelectorInner {...props} />;
+}
+
+function VariantSelectorInner({
   product,
   selectedVariant,
   onSelectVariant,
   onSelectImage,
 }: VariantSelectorProps) {
   const variants = product.variants || [];
-
-  if (variants.length <= 1) {
-    return null;
-  }
 
   // 1. Group & analyze variants
   const { distinctColors, distinctSizes, isMultiDimensional, hasColors, hasSizes } = useMemo(() => {

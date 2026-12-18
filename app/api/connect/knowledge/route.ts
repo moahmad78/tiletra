@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { APPROVED_INTRIHUB_KNOWLEDGE } from "@/lib/connect/knowledge-data";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const sources = await prisma.connectKnowledgeSource.findMany({
       include: { chunks: true },
@@ -20,6 +23,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { action, sourceId } = body;

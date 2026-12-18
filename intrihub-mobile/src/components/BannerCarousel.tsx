@@ -42,33 +42,43 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({ banners }) => {
   const activeIndexRef = useRef(0);
   const isInteracting = useRef(false);
 
+  // Shown only when the server has no banners. Same set as the website (lib/data/homepage-banners.ts).
   const defaultBanners: OfferBanner[] = [
     {
-      id: "b1",
-      badge: "MEGA SAVINGS",
-      title: "Premium Vitrified Tiles",
-      subtitle: "Starting at ₹38/sq.ft • Direct from Factory",
-      cta: "Explore Deals",
-      href: "/category/tiles-stone",
+      id: "slide-1",
+      badge: "Every Material. Every Space.",
+      title: "Everything for your home, in one order",
+      subtitle: "Electricals, hardware, plywood, paint, tiles and POP, delivered to your site",
+      cta: "Shop All",
+      href: "/shop",
       image: "/images/banners/banner-slide-1.jpg",
     },
     {
-      id: "b2",
-      badge: "BUILDER SPECIAL",
-      title: "Luxury Sanitaryware & CP",
-      subtitle: "Up to 45% OFF on Bulk Bathroom Packages",
+      id: "slide-2",
+      badge: "Electricals & Paint",
+      title: "Wires, switches, lights and wall paint",
+      subtitle: "Branded electricals and paints with a GST invoice",
       cta: "Shop Now",
-      href: "/category/plumbing-sanitary",
-      image: "/images/banners/banner-slide-2.jpg",
+      href: "/category/electricals-wires",
+      image: "/images/categories/cat-lighting.jpg",
     },
     {
-      id: "b3",
-      badge: "EXPRESS DISPATCH",
-      title: "Tile Adhesives & Grouts",
-      subtitle: "Heavy duty polymer modified cements",
-      cta: "Order Now",
-      href: "/category/construction-chemicals",
-      image: "/images/banners/banner-slide-3.jpg",
+      id: "slide-3",
+      badge: "For Carpenters & Contractors",
+      title: "Plywood, hardware and fittings",
+      subtitle: "Plywood, laminates, hinges, channels and screws",
+      cta: "Shop Now",
+      href: "/category/plywood-laminates-surfaces",
+      image: "/images/categories/cat-paints.jpg",
+    },
+    {
+      id: "slide-4",
+      badge: "Tiles & Bath",
+      title: "Tiles, sanitaryware and bath fittings",
+      subtitle: "Floor and wall tiles and CP fittings for every room",
+      cta: "Shop Now",
+      href: "/category/tiles-flooring",
+      image: "/images/banners/banner-slide-2.jpg",
     },
   ];
 

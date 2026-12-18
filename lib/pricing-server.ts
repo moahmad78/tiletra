@@ -10,6 +10,7 @@ import {
   normalizeMarginPct,
   validateVendorPricing,
 } from './pricing';
+import { resolveTierVendorRate } from './tier-pricing';
 
 type DbClient = any;
 
@@ -162,6 +163,38 @@ export async function recordPriceAuditAndCheckAbuse(params: {
   }
 
   return { logged: true, flagged };
+}
+
+/**
+ * Applies the product's quantity tiers (see lib/tier-pricing.ts) to a cart line.
+ * `baseVendorRate` is the line's undiscounted vendor rate (variant rate, else product rate).
+ * Returns the vendor rate to price and pay out this line at.
+ */
+export async function resolveLineVendorRate(
+  db: DbClient,
+  params: {
+    productId?: string | null;
+    variantId?: string | null;
+    baseVendorRate: number;
+    productRefRate?: number | null;
+    qty: number;
+  }
+): Promise<{ vendorRate: number; tierApplied: boolean }> {
+  const base = Number(params.baseVendorRate);
+  if (!params.productId || !(base > 0)) return { vendorRate: base, tierApplied: false };
+  const tiers = await db.priceTier.findMany({
+    where: { productId: params.productId },
+    select: { minQuantity: true, maxQuantity: true, price: true, customerType: true, variantId: true },
+  });
+  if (!tiers || tiers.length === 0) return { vendorRate: base, tierApplied: false };
+  const { vendorRate, tier } = resolveTierVendorRate({
+    baseVendorRate: base,
+    productRefRate: params.productRefRate,
+    qty: params.qty,
+    tiers,
+    variantId: params.variantId && params.variantId !== 'default' ? params.variantId : null,
+  });
+  return { vendorRate, tierApplied: Boolean(tier) };
 }
 
 export function buildOrderItemPricingSnapshot(params: {

@@ -1,3 +1,4 @@
+import { requireHelpdeskApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -9,6 +10,8 @@ function extractLast10Digits(phone: string): string {
 }
 
 export async function GET(request: Request) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const phone = searchParams.get("phone")?.trim() || "";

@@ -10,6 +10,13 @@ export async function OPTIONS() {
 export async function POST(req: NextRequest) {
   try {
     const user = await getAuthenticatedMobileUser(req);
+    if (!user) {
+      // Guests can browse, cart and wishlist in the app; placing an order needs login.
+      return mobileApiResponse(
+        { success: false, error: "Please log in to place your order.", requiresLogin: true },
+        401
+      );
+    }
     const body = await req.json().catch(() => ({}));
     const {
       razorpay_order_id,
@@ -65,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Payment is valid -> create confirmed order
-    const finalUserId = user?.id || body.userId;
+    const finalUserId = user.id;
     const orderResult = await createOrder({
       userId: finalUserId,
       customerName: customerName || user?.name || "Customer",

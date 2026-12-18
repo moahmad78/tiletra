@@ -2,6 +2,16 @@ import { io, Socket } from "socket.io-client";
 import { AppState, AppStateStatus } from "react-native";
 import { API_BASE_URL } from "../api/client";
 
+// Events forwarded through the listener map (one handler per socket, so callbacks fire once).
+const KNOWN_EVENTS = [
+  "new-order",
+  "order-alert",
+  "order-status-updated",
+  "notification",
+  "update-stats",
+  "low-stock",
+];
+
 class SocketService {
   private socket: Socket | null = null;
   private currentUserId: string | null = null;
@@ -34,13 +44,21 @@ class SocketService {
       return;
     }
 
+    // Socket exists but dropped: reconnect the same instance instead of opening a second one
+    // (two sockets = every order alert delivered twice).
+    if (this.socket) {
+      this.socket.connect();
+      return;
+    }
+
     try {
       this.socket = io(API_BASE_URL, {
         path: "/socket.io",
         transports: ["websocket", "polling"],
         reconnection: true,
-        reconnectionAttempts: 10,
+        reconnectionAttempts: Infinity,
         reconnectionDelay: 1500,
+        reconnectionDelayMax: 20000,
         timeout: 10000,
       });
 
@@ -52,16 +70,13 @@ class SocketService {
       });
 
       // Forward known events to registered listeners
-      const knownEvents = [
-        "new-order",
-        "order-alert",
-        "order-status-updated",
-        "notification",
-        "update-stats",
-        "low-stock",
-      ];
+      // Listeners for other events registered before the socket existed
+      this.listeners.forEach((callbacks, evt) => {
+        if (KNOWN_EVENTS.includes(evt)) return;
+        callbacks.forEach((cb) => this.socket?.on(evt, cb));
+      });
 
-      knownEvents.forEach((evt) => {
+      KNOWN_EVENTS.forEach((evt) => {
         this.socket?.on(evt, (data: any) => {
           this.listeners.get(evt)?.forEach((cb) => {
             try {
@@ -110,14 +125,15 @@ class SocketService {
     }
     this.listeners.get(event)!.add(callback);
 
-    // Also attach directly to socket if already initialized
-    if (this.socket) {
+    // Known events are already forwarded from the map; attach only the others directly.
+    const isKnown = KNOWN_EVENTS.includes(event);
+    if (this.socket && !isKnown) {
       this.socket.on(event, callback);
     }
 
     return () => {
       this.listeners.get(event)?.delete(callback);
-      this.socket?.off(event, callback);
+      if (!isKnown) this.socket?.off(event, callback);
     };
   }
 

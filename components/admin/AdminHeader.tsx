@@ -161,7 +161,7 @@ export default function AdminHeader({
   return (
     <header className="h-16 bg-white border-b border-gray-200 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
       {/* Left Title & Mobile Toggle */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           onClick={onMobileMenuToggle}
           className="p-2 rounded-xl text-gray-600 hover:bg-gray-100 md:hidden"
@@ -170,8 +170,8 @@ export default function AdminHeader({
           <Menu size={20} />
         </button>
 
-        <div>
-          <h1 className="text-base md:text-lg font-black text-[#052a51] leading-tight">
+        <div className="min-w-0">
+          <h1 className="text-base md:text-lg font-black text-[#052a51] leading-tight truncate">
             {getPageTitle()}
           </h1>
           <p className="text-[11px] text-gray-400 hidden sm:block">
@@ -181,9 +181,11 @@ export default function AdminHeader({
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Admin-Only Portal Switch Tabs (Admin | Vendor | CPO) */}
-        <AdminPortalSwitchTabs activePortal="admin" variant="header" />
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 pl-2">
+        {/* Admin-Only Portal Switch Tabs (Admin | Vendor | CPO); on phones they live in the side menu */}
+        <div className="hidden md:block">
+          <AdminPortalSwitchTabs activePortal="admin" variant="header" />
+        </div>
 
         {/* Language Selector */}
         <LanguageSelector variant="navbar" />

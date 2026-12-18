@@ -82,7 +82,10 @@
     "cpFittings": "सीपी बाथरूम फिटिंग खोजें...",
     "graniteStone": "Search granite & natural stone...",
     "paintsFinishes": "पेंट और दीवार फ़िनिश खोजें...",
-    "electricalFittings": "विद्युत फिटिंग खोजें..."
+    "electricalFittings": "विद्युत फिटिंग खोजें...",
+    "plywoodLaminates": "प्लाईवुड और लैमिनेट खोजें...",
+    "hardwareFittings": "कब्ज़े, हैंडल और हार्डवेयर खोजें...",
+    "popCeiling": "POP और फॉल्स सीलिंग खोजें..."
   },
   "shop": {
     "filters": "फिल्टर",
@@ -111,7 +114,7 @@
   "cart": {
     "title": "शॉपिंग कार्ट",
     "empty": "आपकी कार्ट खाली है",
-    "emptySubtitle": "टाइल्स, सैनिटरीवेयर, पेंट और भवन निर्माण सामग्री का अन्वेषण करें",
+    "emptySubtitle": "इलेक्ट्रिकल, हार्डवेयर, प्लाईवुड, पेंट, टाइल्स और बहुत कुछ देखें",
     "startShopping": "Start Shopping",
     "item": "item",
     "items": "items",
@@ -712,6 +715,11 @@
     "📍 Landmark:": "📍 मील का पत्थर:",
     "📞 Support:": "📞 समर्थन:",
     "📧 Customer Support:": "📧 ग्राहक सहायता:",
-    "🚚 Pan-India Delivery — 3 to 7 Days": "🚚 अखिल भारतीय डिलीवरी - 3 से 7 दिन"
+    "🚚 Pan-India Delivery — 3 to 7 Days": "🚚 अखिल भारतीय डिलीवरी - 3 से 7 दिन",
+    "Login to Buy": "खरीदने के लिए लॉगिन करें",
+    "Please log in to place your order. Your item is saved in the cart.": "ऑर्डर करने के लिए कृपया लॉगिन करें। आपका सामान कार्ट में सेव है।",
+    "Not now": "अभी नहीं",
+    "Login": "लॉगिन",
+    "Save your favorite materials to view or buy later.": "अपना पसंदीदा सामान सेव करें, बाद में देखें या खरीदें।"
   }
 }

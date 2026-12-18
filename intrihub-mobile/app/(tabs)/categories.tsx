@@ -227,7 +227,7 @@ export default function CategoriesScreen() {
               styles.searchInput,
               !isSearchFocused && !searchQuery ? styles.hiddenInput : null,
             ]}
-            placeholder={isSearchFocused ? "Search tiles, sanitaries, adhesives..." : ""}
+            placeholder={isSearchFocused ? "Search wires, paint, plywood, tiles..." : ""}
             placeholderTextColor="#94a3b8"
             value={searchQuery}
             onChangeText={(text) => {

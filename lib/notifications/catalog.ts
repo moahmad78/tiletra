@@ -7,6 +7,7 @@
 
 export type VendorNotificationType =
   | "ORDER_NEW"                   // V01
+  | "ORDER_AUTO_ACCEPTED"         // V01b (auto-confirmed from stock; still must be packed)
   | "ORDER_ACCEPT_REMINDER"       // V02
   | "ORDER_SCHEDULED_DUE"         // V03
   | "ORDER_EXPIRED"               // V04
@@ -69,6 +70,17 @@ export interface NotificationTypeMeta {
 // VENDOR CHANNELS & METADATA (V01 – V17)
 // ─────────────────────────────────────────────────────────────────────────────
 export const VENDOR_CATALOG: Record<VendorNotificationType, NotificationTypeMeta> = {
+  ORDER_AUTO_ACCEPTED: {
+    type: "ORDER_AUTO_ACCEPTED",
+    channelId: "new_order_ring_v1",
+    sound: "ring.mp3",
+    priority: "high",
+    ttlSeconds: 600,
+    category: "order",
+    role: "vendor",
+    defaultTitle: "🚨 New Order — Ready to Pack!",
+    defaultDeepLink: (d) => `intrihub-biz://order/${d.orderId || ""}`,
+  },
   ORDER_NEW: {
     type: "ORDER_NEW",
     channelId: "new_order_ring_v1",

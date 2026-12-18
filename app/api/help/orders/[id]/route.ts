@@ -1,3 +1,4 @@
+import { requireHelpdeskApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -7,6 +8,8 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     if (!id) {

@@ -17,11 +17,21 @@ export async function OPTIONS() {
  * GET /api/orders
  * Returns orders with filtering by phone, userId, or status.
  */
+const ADMIN_ROLES = new Set(["admin", "super_admin", "superadmin", "staff", "ops", "cpo"]);
+
 export async function GET(req: NextRequest) {
   try {
+    // Orders hold names, phones and addresses: only the signed-in owner (or staff) may list them.
+    const { getAuthenticatedUser } = await import("@/lib/auth-helpers");
+    const authUser = await getAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Please log in.", requiresLogin: true }, { status: 401 });
+    }
+    const isStaff = ADMIN_ROLES.has(String(authUser.role || "").toLowerCase());
+
     const { searchParams } = new URL(req.url);
-    const phone = searchParams.get("phone");
-    const userId = searchParams.get("userId");
+    const phone = isStaff ? searchParams.get("phone") : null;
+    const userId = isStaff ? searchParams.get("userId") : authUser.id;
     const status = searchParams.get("status");
     const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "20", 10)));
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
@@ -81,9 +91,18 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
+    const { getAuthenticatedUser } = await import("@/lib/auth-helpers");
+    const authUser = await getAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, error: "Please log in to place your order.", requiresLogin: true },
+        { status: 401 }
+      );
+    }
+    const userId = authUser.id;
+
     const body = await req.json().catch(() => ({}));
     const {
-      userId,
       customerName = "Customer",
       customerPhone,
       customerEmail,

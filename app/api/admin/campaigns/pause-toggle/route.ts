@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma as rawPrisma } from "@/lib/prisma";
 
 const prisma = rawPrisma as any;
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { target, paused } = body;

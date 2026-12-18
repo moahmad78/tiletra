@@ -39,7 +39,7 @@ export default function WishlistScreen() {
           </View>
           <Text style={styles.emptyTitle}>{tText("Your Wishlist is Empty")}</Text>
           <Text style={styles.emptySubtitle}>
-            {tText("Save your favorite tiles, adhesives, and interior materials to view or buy later.")} </Text>
+            {tText("Save your favorite materials to view or buy later.")} </Text>
           <TouchableOpacity
             style={styles.exploreButton}
             onPress={() => router.push("/(tabs)/categories")}

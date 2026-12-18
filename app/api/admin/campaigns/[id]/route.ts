@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma as rawPrisma } from "@/lib/prisma";
 
@@ -7,6 +8,8 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const campaign = await prisma.campaign.findUnique({
@@ -47,6 +50,8 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = await req.json();
@@ -93,6 +98,8 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { id } = await params;
     const existing = await prisma.campaign.findUnique({ where: { id } });

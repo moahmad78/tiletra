@@ -26,9 +26,25 @@ import {
 } from "lucide-react";
 import { createProductsBulk } from "@/lib/actions/products";
 import { getCategories } from "@/lib/actions/categories";
+import { getVendorProfile } from "@/lib/actions/vendor";
 import type { Category } from "@/lib/data/categories";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
 import { toast } from "sonner";
+import { calcSellingPrice } from "@/lib/pricing";
+
+// How each category is usually sold, used when a row has no Unit column.
+const DEFAULT_UNIT_BY_CATEGORY: Record<string, string> = {
+  "tiles-flooring": "box",
+  "tiles-granite": "box",
+  "plywood-laminates-surfaces": "sheet",
+  plywood: "sheet",
+  "paint-finishes": "bucket",
+  paints: "bucket",
+  "electricals-wires": "piece",
+  electrical: "piece",
+  "hardware-fasteners": "piece",
+  "ceiling-drywall": "bag",
+};
 
 // ── Category-Specific Template Definitions ──
 type CategoryTemplate = {
@@ -47,12 +63,12 @@ const CATEGORY_TEMPLATES: CategoryTemplate[] = [
     icon: Layers,
     filename: "intrihub_vendor_master_template.csv",
     description: "Universal sheet containing all categories and columns for mixed product batches.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Unit,Material,Dimensions_H_W_D,Thickness_mm,Volume_Litres,Wire_Gauge_sqmm,Grade,Finish,Specifications,Images,Description
-tiles-granite,"Kajaria Statuario Grand Gloss Vitrified Tile",Kajaria,"Italian White Marble Look High-Gloss Tile",3400,2650,200,Box,Vitrified Ceramic,800x800mm,9.5 mm,,,High Gloss,"Anti-Skid: Medium; Water Absorption: <0.05%",/images/products/prod-important-tile-glossy-2679-0.webp,"Premium high-gloss mirror finish vitrified tiles for luxury living rooms and showrooms."
-electrical,"Roma Classic 6 Module Modular Plate",Anchor Panasonic,"Sleek Polycarbonate Modular Grid Plate",320,240,150,Piece,Polycarbonate,200x85x15 mm,,,,Gloss,"Type: Modular Switch Plate; Warranty: 5 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Premium flame retardant polycarbonate modular switch plate with sleek gloss finish."
-electrical-wires,"Havells LifeLine Plus 1.5 sq mm Wire",Havells,"100% Electrolytic Copper High Safety House Wire",2850,2250,80,Coil,Pure Copper,90m Coil,,1.5 sq mm,,FR PVC,"Conductor: Pure Copper; Voltage: 1100V",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"High safety 90-meter house wiring copper cable engineered with oxygen-free copper."
-paints,"Asian Paints Royale Luxury Interior Matt",Asian Paints,"Ultra-sheen Teflon Anti-fungal Wall Paint",4800,3950,60,Bucket,Emulsion Paint,4 Litres,,4 Litres,,Matt,"Dry Time: 30 Mins; Coats Required: 2",/images/categories/cat-paint-finishes.jpg,"Luxury interior emulsion paint with Teflon surface protector for high washability."
-plywood,"CenturyPly Club Prime BWP Marine Plywood",CenturyPly,"Boiling Water Proof Marine Grade Plywood",4200,3450,100,Sheet,Gurjan Hardwood,8x4 ft,19 mm,,BWP Marine Grade (IS 710),Smooth,"Warranty: 25 Years; Termite Proof: Yes",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Heavy-duty boiling water proof plywood sheet with high density Gurjan hardwood core."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Unit,Material,Dimensions_H_W_D,Thickness_mm,Volume_Litres,Wire_Gauge_sqmm,Grade,Finish,Specifications,Images,Description
+tiles-flooring,"Kajaria Statuario Grand Gloss Vitrified Tile",Kajaria,"Italian White Marble Look High-Gloss Tile",3400,2650,200,Box,Vitrified Ceramic,800x800mm,9.5 mm,,,High Gloss,"Anti-Skid: Medium; Water Absorption: <0.05%",/images/products/prod-important-tile-glossy-2679-0.webp,"Premium high-gloss mirror finish vitrified tiles for luxury living rooms and showrooms."
+electricals-wires,"Roma Classic 6 Module Modular Plate",Anchor Panasonic,"Sleek Polycarbonate Modular Grid Plate",320,240,150,Piece,Polycarbonate,200x85x15 mm,,,,Gloss,"Type: Modular Switch Plate; Warranty: 5 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Premium flame retardant polycarbonate modular switch plate with sleek gloss finish."
+electricals-wires,"Havells LifeLine Plus 1.5 sq mm Wire",Havells,"100% Electrolytic Copper High Safety House Wire",2850,2250,80,Coil,Pure Copper,90m Coil,,1.5 sq mm,,FR PVC,"Conductor: Pure Copper; Voltage: 1100V",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"High safety 90-meter house wiring copper cable engineered with oxygen-free copper."
+paint-finishes,"Asian Paints Royale Luxury Interior Matt",Asian Paints,"Ultra-sheen Teflon Anti-fungal Wall Paint",4800,3950,60,Bucket,Emulsion Paint,4 Litres,,4 Litres,,Matt,"Dry Time: 30 Mins; Coats Required: 2",/images/categories/cat-paint-finishes.jpg,"Luxury interior emulsion paint with Teflon surface protector for high washability."
+plywood-laminates-surfaces,"CenturyPly Club Prime BWP Marine Plywood",CenturyPly,"Boiling Water Proof Marine Grade Plywood",4200,3450,100,Sheet,Gurjan Hardwood,8x4 ft,19 mm,,BWP Marine Grade (IS 710),Smooth,"Warranty: 25 Years; Termite Proof: Yes",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Heavy-duty boiling water proof plywood sheet with high density Gurjan hardwood core."`,
   },
   {
     id: "tiles-granite",
@@ -60,9 +76,9 @@ plywood,"CenturyPly Club Prime BWP Marine Plywood",CenturyPly,"Boiling Water Pro
     icon: Boxes,
     filename: "intrihub_tiles_and_granite_template.csv",
     description: "Tailored for Floor Tiles, Wall Tiles, Bathroom/Kitchen Tiles & Natural Granite slabs.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Unit,Size,Thickness_mm,Finish,Material,Look,Sqft_Per_Box,Pieces_Per_Box,Specifications,Images,Description
-tiles-granite,"Kajaria Statuario Grand Gloss Vitrified Tile",Kajaria,"Italian White Marble Look High-Gloss Vitrified Tile",3400,2650,200,Box,800x800mm,9.5 mm,High Gloss,Vitrified Ceramic,Italian Marble,15.5,3,"Water Absorption: <0.05%; Anti-Skid: Medium",/images/products/prod-important-tile-glossy-2679-0.webp,"Premium high-gloss mirror finish vitrified tiles for luxury living rooms and showrooms."
-tiles-granite,"Black Galaxy Premium Polished Granite Slab",South Granites,"Mirror Finish Golden Flakes Natural Granite",180,145,500,Sqft,10x4 ft Slab,18 mm,Polished Mirror,Natural Granite,Granite Galaxy,1,1,"Density: High; Application: Kitchen Countertops",/images/products/prod-black-galaxy-mirror-polished-granite-0.webp,"Durable mirror polished black granite with sparkling golden mica flakes for countertops."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Unit,Size,Thickness_mm,Finish,Material,Look,Sqft_Per_Box,Pieces_Per_Box,Specifications,Images,Description
+tiles-flooring,"Kajaria Statuario Grand Gloss Vitrified Tile",Kajaria,"Italian White Marble Look High-Gloss Vitrified Tile",3400,2650,200,Box,800x800mm,9.5 mm,High Gloss,Vitrified Ceramic,Italian Marble,15.5,3,"Water Absorption: <0.05%; Anti-Skid: Medium",/images/products/prod-important-tile-glossy-2679-0.webp,"Premium high-gloss mirror finish vitrified tiles for luxury living rooms and showrooms."
+tiles-flooring,"Black Galaxy Premium Polished Granite Slab",South Granites,"Mirror Finish Golden Flakes Natural Granite",180,145,500,Sqft,10x4 ft Slab,18 mm,Polished Mirror,Natural Granite,Granite Galaxy,1,1,"Density: High; Application: Kitchen Countertops",/images/products/prod-black-galaxy-mirror-polished-granite-0.webp,"Durable mirror polished black granite with sparkling golden mica flakes for countertops."`,
   },
   {
     id: "electrical",
@@ -70,9 +86,9 @@ tiles-granite,"Black Galaxy Premium Polished Granite Slab",South Granites,"Mirro
     icon: Zap,
     filename: "intrihub_electrical_switchboards_template.csv",
     description: "Tailored for Modular Plates, Switches, Sockets, Distribution Boards & MCBs.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Unit,Material,Dimensions_H_W_D,Specifications,Images,Description
-electrical,"Roma Classic 6 Module Modular Grid Plate",Anchor Panasonic,"Sleek Polycarbonate Modular Grid Plate",320,240,150,Piece,Polycarbonate,200x85x15 mm,"Type: Modular Switch Plate; Warranty: 5 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Premium flame retardant polycarbonate modular switch plate with sleek gloss finish."
-electrical,"Schneider Electric 16A 1-Way Power Switch",Schneider Electric,"Heavy Duty 16A Modular Power Switch with Indicator",190,145,300,Piece,Polycarbonate & Brass,45x45x40 mm,"Current Rating: 16A; Voltage: 240V; Warranty: 10 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Heavy load 16A modular switch suitable for ACs, Geysers, and heavy appliances."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Unit,Material,Dimensions_H_W_D,Specifications,Images,Description
+electricals-wires,"Roma Classic 6 Module Modular Grid Plate",Anchor Panasonic,"Sleek Polycarbonate Modular Grid Plate",320,240,150,Piece,Polycarbonate,200x85x15 mm,"Type: Modular Switch Plate; Warranty: 5 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Premium flame retardant polycarbonate modular switch plate with sleek gloss finish."
+electricals-wires,"Schneider Electric 16A 1-Way Power Switch",Schneider Electric,"Heavy Duty 16A Modular Power Switch with Indicator",190,145,300,Piece,Polycarbonate & Brass,45x45x40 mm,"Current Rating: 16A; Voltage: 240V; Warranty: 10 Years",/images/products/prod-schneider-opale-16a-switch-0.jpg,"Heavy load 16A modular switch suitable for ACs, Geysers, and heavy appliances."`,
   },
   {
     id: "electrical-wires",
@@ -80,9 +96,9 @@ electrical,"Schneider Electric 16A 1-Way Power Switch",Schneider Electric,"Heavy
     icon: Cable,
     filename: "intrihub_electrical_wires_cables_template.csv",
     description: "Tailored for Single Core FR PVC Wires, Submersible Cables & Armoured Wires.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Unit,Wire_Gauge_sqmm,Coil_Length_m,Voltage_Rating,Flame_Retardant,Specifications,Images,Description
-electrical-wires,"Havells LifeLine Plus 1.5 sq mm House Wire",Havells,"100% Electrolytic Copper High Safety House Wire",2850,2250,80,Coil,1.5 sq mm,90 m,1100V,Yes - Grade FR-LSH,"Conductor: Pure Copper; Insulation: Flame Retardant PVC",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"High safety 90-meter house wiring copper cable engineered with oxygen-free copper."
-electrical-wires,"Polycab Optima Plus 2.5 sq mm FR PVC Cable",Polycab,"High Current Capacity FR PVC Insulated Cable",4200,3390,60,Coil,2.5 sq mm,90 m,1100V,Yes - Grade FR,"Conductor: Annealed Bare Copper; Oxygen Index: >29%",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"Heavy-duty 2.5 sq mm cable for high amperage power circuits and power plugs."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Unit,Wire_Gauge_sqmm,Coil_Length_m,Voltage_Rating,Flame_Retardant,Specifications,Images,Description
+electricals-wires,"Havells LifeLine Plus 1.5 sq mm House Wire",Havells,"100% Electrolytic Copper High Safety House Wire",2850,2250,80,Coil,1.5 sq mm,90 m,1100V,Yes - Grade FR-LSH,"Conductor: Pure Copper; Insulation: Flame Retardant PVC",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"High safety 90-meter house wiring copper cable engineered with oxygen-free copper."
+electricals-wires,"Polycab Optima Plus 2.5 sq mm FR PVC Cable",Polycab,"High Current Capacity FR PVC Insulated Cable",4200,3390,60,Coil,2.5 sq mm,90 m,1100V,Yes - Grade FR,"Conductor: Annealed Bare Copper; Oxygen Index: >29%",/images/products/prod-havells-lifeline-plus-2-5-wire-90m-0.jpg,"Heavy-duty 2.5 sq mm cable for high amperage power circuits and power plugs."`,
   },
   {
     id: "paints",
@@ -90,9 +106,9 @@ electrical-wires,"Polycab Optima Plus 2.5 sq mm FR PVC Cable",Polycab,"High Curr
     icon: Paintbrush,
     filename: "intrihub_paints_emulsions_template.csv",
     description: "Tailored for Luxury Interior Emulsions, Exterior Weatherproof Paints & Primers.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Volume_Litres,Sheen_Finish,Usage_Area,Coverage_Sqft,Specifications,Images,Description
-paints,"Asian Paints Royale Luxury Interior Matt Emulsion",Asian Paints,"Ultra-sheen Teflon Anti-fungal Washable Wall Paint",4800,3950,60,4 Litres,Soft Sheen Matt,Interior Walls,280 sq.ft,"Dry Time: 30 Mins; Coats Required: 2",/images/categories/cat-paint-finishes.jpg,"Luxury interior emulsion paint with Teflon surface protector for high washability."
-paints,"Berger WeatherCoat Long Life 10 Exterior Paint",Berger Paints,"Heavy Rain & UV Resistant Exterior Acrylic Emulsion",6200,5150,40,10 Litres,Rich Sheen,Exterior Walls,650 sq.ft,"Warranty: 10 Years; Anti-Algal: Yes",/images/categories/cat-paint-finishes.jpg,"All-weather protective exterior acrylic emulsion with silicone additives for anti-fading."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Volume_Litres,Sheen_Finish,Usage_Area,Coverage_Sqft,Specifications,Images,Description
+paint-finishes,"Asian Paints Royale Luxury Interior Matt Emulsion",Asian Paints,"Ultra-sheen Teflon Anti-fungal Washable Wall Paint",4800,3950,60,4 Litres,Soft Sheen Matt,Interior Walls,280 sq.ft,"Dry Time: 30 Mins; Coats Required: 2",/images/categories/cat-paint-finishes.jpg,"Luxury interior emulsion paint with Teflon surface protector for high washability."
+paint-finishes,"Berger WeatherCoat Long Life 10 Exterior Paint",Berger Paints,"Heavy Rain & UV Resistant Exterior Acrylic Emulsion",6200,5150,40,10 Litres,Rich Sheen,Exterior Walls,650 sq.ft,"Warranty: 10 Years; Anti-Algal: Yes",/images/categories/cat-paint-finishes.jpg,"All-weather protective exterior acrylic emulsion with silicone additives for anti-fading."`,
   },
   {
     id: "plywood",
@@ -100,9 +116,9 @@ paints,"Berger WeatherCoat Long Life 10 Exterior Paint",Berger Paints,"Heavy Rai
     icon: FileSpreadsheet,
     filename: "intrihub_plywood_laminates_template.csv",
     description: "Tailored for BWP Marine Grade, Commercial MR Grade, Blockboards & Flush Doors.",
-    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Selling_Price,Stock_Qty,Dimensions_L_W,Thickness_mm,Grade,Wood_Core,Specifications,Images,Description
-plywood,"CenturyPly Club Prime BWP Marine Grade Plywood",CenturyPly,"Boiling Water Proof Marine Grade Plywood Sheet",4200,3450,100,8x4 ft,19 mm,BWP Marine Grade (IS 710),Gurjan Core Hardwood,"Warranty: 25 Years; Borer & Termite Proof: Yes",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Heavy-duty boiling water proof plywood sheet with high density Gurjan hardwood core."
-plywood,"Greenply Commercial Moisture Resistant (MR) Plywood",Greenply,"High Strength Interior MR Grade Plywood",2600,2150,120,8x4 ft,12 mm,MR Grade (IS 303),Hardwood Eucalyptus,"Formaldehyde Emission: E1 Standard; Warranty: 10 Years",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Precision calibrated interior plywood for wardrobes, cabinets, and modular woodwork."`,
+    csvContent: `Category,Product_Name,Brand_Name,Caption_Tagline,MRP_Price,Your_Rate,Stock_Qty,Dimensions_L_W,Thickness_mm,Grade,Wood_Core,Specifications,Images,Description
+plywood-laminates-surfaces,"CenturyPly Club Prime BWP Marine Grade Plywood",CenturyPly,"Boiling Water Proof Marine Grade Plywood Sheet",4200,3450,100,8x4 ft,19 mm,BWP Marine Grade (IS 710),Gurjan Core Hardwood,"Warranty: 25 Years; Borer & Termite Proof: Yes",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Heavy-duty boiling water proof plywood sheet with high density Gurjan hardwood core."
+plywood-laminates-surfaces,"Greenply Commercial Moisture Resistant (MR) Plywood",Greenply,"High Strength Interior MR Grade Plywood",2600,2150,120,8x4 ft,12 mm,MR Grade (IS 303),Hardwood Eucalyptus,"Formaldehyde Emission: E1 Standard; Warranty: 10 Years",/images/products/prod-centuryply-club-prime-bwp-19mm-0.webp,"Precision calibrated interior plywood for wardrobes, cabinets, and modular woodwork."`,
   },
 ];
 
@@ -191,6 +207,15 @@ export default function VendorBulkProductImportPage() {
   const router = useRouter();
   const fileInputId = useId();
   const { vendor, loading: vendorLoading } = useEffectiveVendor();
+  // The logged-in vendor object is cached in the browser; ask the server whether auto-publish is on now.
+  const [liveAutoPublish, setLiveAutoPublish] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!vendor?.id) return;
+    getVendorProfile(vendor.id)
+      .then((p: any) => setLiveAutoPublish(p ? Boolean(p.autoPublishEnabled) : null))
+      .catch(() => setLiveAutoPublish(null));
+  }, [vendor?.id]);
+  const autoPublishOn = liveAutoPublish ?? Boolean(vendor?.autoPublishEnabled);
 
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState<string>("all");
   const [csvText, setCsvText] = useState<string>(CATEGORY_TEMPLATES[0].csvContent);
@@ -270,15 +295,34 @@ export default function VendorBulkProductImportPage() {
         return;
       }
 
-      const category = row.category || row.categoryname || row.category_name || "tiles-granite";
-      const brand = row.brandname || row.brand_name || row.brand || "Intrihub";
-      const sellingPrice = parseFloat(row.sellingprice || row.selling_price || row.price || "0");
-      const mrpPrice = parseFloat(row.mrpprice || row.mrp_price || row.mrp || "0") || (sellingPrice ? sellingPrice * 1.25 : 0);
-      const stockQty = parseInt(row.stockqty || row.stock_qty || row.stock || "50", 10);
-      const unit = (row.unit || "box").toLowerCase();
+      const category = (row.category || row.categoryname || row.category_name || "").trim();
+      const categorySlug = category.toLowerCase().replace(/[\s_]+/g, "-");
+      const brand = row.brandname || row.brand_name || row.brand || "";
+      // Your_Rate is what the vendor gets paid; the customer price adds IntriHub's margin on the server.
+      // Older sheets used a Selling_Price column for the same number.
+      const vendorRate = parseFloat(row.yourrate || row.vendorrate || row.rate || row.sellingprice || row.selling_price || row.price || "0");
+      const mrpPrice = parseFloat(row.mrpprice || row.mrp_price || row.mrp || "0");
+      const stockQty = parseInt(row.stockqty || row.stock_qty || row.stock || "", 10);
+      const unit = (row.unit || DEFAULT_UNIT_BY_CATEGORY[categorySlug] || "piece").toLowerCase();
+      const sqftPerBox = parseFloat(row.sqftperbox || row.coveragesqft || "") || undefined;
+      const piecesPerBox = parseInt(row.piecesperbox || "", 10) || undefined;
 
-      if (isNaN(sellingPrice) || sellingPrice <= 0) {
-        errors.push(`Row ${rowNum} (${name}): Selling Price must be a positive number.`);
+      if (!category) {
+        errors.push(`Row ${rowNum} (${name}): Category is required.`);
+      }
+      if (!brand.trim()) {
+        errors.push(`Row ${rowNum} (${name}): Brand Name is required.`);
+      }
+      if (isNaN(vendorRate) || vendorRate <= 0) {
+        errors.push(`Row ${rowNum} (${name}): Your Rate must be a positive number.`);
+      }
+      if (isNaN(mrpPrice) || mrpPrice <= 0) {
+        errors.push(`Row ${rowNum} (${name}): MRP is required.`);
+      } else if (vendorRate > 0 && calcSellingPrice(vendorRate) > mrpPrice) {
+        errors.push(`Row ${rowNum} (${name}): Customer price ${formatPrice(calcSellingPrice(vendorRate))} would be above MRP ${formatPrice(mrpPrice)}.`);
+      }
+      if (isNaN(stockQty) || stockQty < 0) {
+        errors.push(`Row ${rowNum} (${name}): Stock Qty is required.`);
       }
 
       const imgField = row.images || row.image || row.imageurls || "";
@@ -305,13 +349,16 @@ export default function VendorBulkProductImportPage() {
       products.push({
         _rowNum: rowNum,
         name: name.trim(),
-        categorySlug: category.toLowerCase().replace(/[\s_]+/g, "-"),
+        categorySlug,
         categoryName: category.replace(/[-_]+/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
         brand: brand.trim(),
         caption: row.captiontagline || row.caption_tagline || "",
-        price: sellingPrice,
-        pricePerBox: sellingPrice,
-        pricePerSqft: parseFloat(row.pricepersqft || "0") || Math.round(sellingPrice / 16),
+        vendorRate,
+        price: calcSellingPrice(vendorRate),
+        pricePerBox: calcSellingPrice(vendorRate),
+        pricePerSqft: calcSellingPrice(vendorRate),
+        sqftPerBox,
+        piecesPerBox,
         mrp: mrpPrice,
         stock: stockQty,
         stockBoxes: stockQty,
@@ -319,7 +366,7 @@ export default function VendorBulkProductImportPage() {
         material: row.material || "Standard",
         finish: row.finish || "Glossy",
         size: row.dimensionshwd || row.dimensions_h_w_d || row.size || "Standard",
-        thickness: row.thicknessmm || row.thickness_mm || "9mm",
+        thickness: row.thicknessmm || row.thickness_mm || undefined,
         description: row.description || `High quality ${name.trim()} supplied by certified vendor.`,
         images,
         specs: specsObj,
@@ -351,8 +398,6 @@ export default function VendorBulkProductImportPage() {
     setImportProgress(10);
 
     try {
-      const isAutoPublish = Boolean(vendor?.autoPublishEnabled);
-      const approvalStatus = isAutoPublish ? "approved" : "approved";
 
       const inputs = parsedProducts.map((p) => ({
         name: p.name,
@@ -372,7 +417,7 @@ export default function VendorBulkProductImportPage() {
         thickness: p.thickness,
         vendorId: vendor.id,
         status: "active" as const,
-        approvalStatus: approvalStatus as any,
+        vendorRate: p.vendorRate,
         specs: p.specs,
         variants: [
           {
@@ -381,7 +426,9 @@ export default function VendorBulkProductImportPage() {
             color: "Standard",
             pricePerBox: p.pricePerBox,
             pricePerSqft: p.pricePerSqft,
-            sqftPerBox: 1,
+            vendorRate: p.vendorRate,
+            sqftPerBox: p.sqftPerBox || 1,
+            piecesPerBox: p.piecesPerBox,
             stockBoxes: p.stockBoxes,
             mrp: p.mrp,
           },
@@ -394,7 +441,9 @@ export default function VendorBulkProductImportPage() {
 
       if (res.success) {
         toast.success(
-          `Successfully imported ${res.count || inputs.length} products to your store catalog!`
+          autoPublishOn
+            ? `Imported ${res.count || inputs.length} products. They are live now.`
+            : `Imported ${res.count || inputs.length} products. They go live once IntriHub approves them.`
         );
         setTimeout(() => {
           router.push("/vendor/products");
@@ -410,7 +459,7 @@ export default function VendorBulkProductImportPage() {
     }
   };
 
-  const isAutoPublish = Boolean(vendor?.autoPublishEnabled);
+  const isAutoPublish = autoPublishOn;
 
   return (
     <div className="w-full space-y-6">
@@ -475,7 +524,7 @@ export default function VendorBulkProductImportPage() {
             ) : (
               <>
                 <Check className="w-4 h-4" />
-                <span>Publish {parsedProducts.length} Items to Catalog</span>
+                <span>{autoPublishOn ? "Publish" : "Submit"} {parsedProducts.length} Items{autoPublishOn ? "" : " for Approval"}</span>
               </>
             )}
           </button>
@@ -621,7 +670,7 @@ export default function VendorBulkProductImportPage() {
                   <th className="py-2.5 px-3">Product Name</th>
                   <th className="py-2.5 px-3">Category</th>
                   <th className="py-2.5 px-3">Brand</th>
-                  <th className="py-2.5 px-3">Selling Price</th>
+                  <th className="py-2.5 px-3">Your Rate → Customer Price</th>
                   <th className="py-2.5 px-3">MRP</th>
                   <th className="py-2.5 px-3">Stock</th>
                   <th className="py-2.5 px-3">Unit</th>
@@ -652,7 +701,9 @@ export default function VendorBulkProductImportPage() {
                       </span>
                     </td>
                     <td className="py-2 px-3 text-gray-600">{p.brand}</td>
-                    <td className="py-2 px-3 font-bold text-emerald-600">{formatPrice(p.price)}</td>
+                    <td className="py-2 px-3 font-bold text-emerald-600">
+                      {formatPrice(p.vendorRate)} <span className="text-gray-400 font-medium">→ {formatPrice(p.price)}</span>
+                    </td>
                     <td className="py-2 px-3 text-gray-400 line-through text-[11px]">{formatPrice(p.mrp)}</td>
                     <td className="py-2 px-3 font-bold text-gray-900">{p.stock}</td>
                     <td className="py-2 px-3 uppercase text-[10px] text-gray-500 font-bold">{p.unitOfSale}</td>

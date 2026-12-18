@@ -11,7 +11,7 @@ const BRAND_FAQS = [
   },
   {
     q: "What product categories are available on Intrihub?",
-    a: "Our catalog features over 20+ certified categories including Vitrified Floor & Wall Tiles, Natural Granite Slabs, Modular Switches & Electrical Wires, CPVC Plumbing & Sanitaryware, Designer Wallpapers, Waterproof Plywood, False Ceiling Materials, and Architectural Hardware.",
+    a: "Our catalog covers 20+ categories, from electrical wires, switches and lighting to hardware and fittings, waterproof plywood and laminates, wall paints, floor and wall tiles, POP and false ceiling materials, plumbing and sanitaryware.",
   },
   {
     q: "How does the Smart Calculator help prevent wastage?",
@@ -57,20 +57,24 @@ export default function IntrihubBrandSEOSection() {
 
         <h3>Explore Our Certified Product Categories</h3>
         <div>
-          <h4>Vitrified Tiles &amp; Flooring Supplies</h4>
-          <p>Glazed vitrified tiles, polished granite slabs, parking tiles, and specialized epoxy grouts.</p>
-        </div>
-        <div>
           <h4>Premium Electrical &amp; Wiring Essentials</h4>
           <p>FR/FRLS copper house wires, modular switch plates, MCB distribution boards, and LED lighting.</p>
         </div>
         <div>
-          <h4>Heavy-Duty Plumbing &amp; Piping Materials</h4>
-          <p>CPVC, UPVC pipes, brass fittings, concealed cisterns, and luxury sanitaryware.</p>
+          <h4>Plywood, Hardware &amp; Paint</h4>
+          <p>Boiling waterproof (BWP) plywood, designer laminates, hinges, channels, fasteners, and interior and exterior wall paints.</p>
         </div>
         <div>
-          <h4>Plywood, Hardware &amp; Interior Finishes</h4>
-          <p>Boiling waterproof (BWP) plywood, designer laminates, architectural hardware, and premium wall paints.</p>
+          <h4>Tiles &amp; Flooring</h4>
+          <p>Vitrified floor and wall tiles, granite slabs, parking tiles, and tile adhesives and grouts.</p>
+        </div>
+        <div>
+          <h4>POP &amp; False Ceiling</h4>
+          <p>Gypsum and POP boards, ceiling channels and sections, and acoustic ceiling panels.</p>
+        </div>
+        <div>
+          <h4>Heavy-Duty Plumbing &amp; Piping Materials</h4>
+          <p>CPVC, UPVC pipes, brass fittings, concealed cisterns, and luxury sanitaryware.</p>
         </div>
 
         <h3>How Our Quick-Commerce Network Works</h3>

@@ -32,6 +32,7 @@ import {
 import { useState, useCallback, useEffect } from "react";
 import { getAdminMarketplaceStats } from "@/lib/actions/admin-vendor";
 import { useLiveSync } from "@/lib/live-sync";
+import AdminPortalSwitchTabs from "@/components/admin/AdminPortalSwitchTabs";
 
 const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -152,6 +153,13 @@ export default function AdminSidebar({
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
+
+      {/* Portal switch (Admin | Vendor | CPO): the header hides it on phones, so it lives here there */}
+      {!collapsed && (
+        <div className="md:hidden px-3 pt-3">
+          <AdminPortalSwitchTabs activePortal="admin" variant="header" />
+        </div>
+      )}
 
       {/* Navigation List */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1.5 scrollbar-none">

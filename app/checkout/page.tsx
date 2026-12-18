@@ -273,6 +273,10 @@ function CheckoutContent() {
       deliverySlot: scheduledDelivery.deliverySlot || undefined,
     });
 
+    if (!res.success && (res as any).requiresLogin) {
+      openLoginModal({ type: "checkout" });
+      throw new Error("Please log in again to place your order.");
+    }
     if (!res.success || !res.order) {
       throw new Error(res.error || "Failed to create order");
     }
@@ -350,6 +354,14 @@ function CheckoutContent() {
       });
 
       const orderData = await res.json();
+      if (orderData?.requiresLogin) {
+        // Session expired on the server: sign in again before any money is taken.
+        toast.error("Please log in again to place your order.");
+        openLoginModal({ type: "checkout" });
+        isPayingRef.current = false;
+        setIsProcessingPayment(false);
+        return;
+      }
       if (!res.ok || !orderData.order_id) {
         console.error("[Checkout] Server Order Creation Error:", orderData);
         toast.error(orderData.error || "Failed to initiate online payment order");

@@ -54,8 +54,10 @@ export async function POST(req: NextRequest) {
     });
 
     // Set secure cookie for /help session (7 days validity)
-    response.cookies.set("intrihub_help_session", "authenticated_info_intrihub", {
-      httpOnly: false, // Accessible to client-side auth state
+    // Signed, expiring session (a fixed value could be forged by setting the cookie by hand).
+    const { createHelpSessionToken } = await import("@/lib/api-guard");
+    response.cookies.set("intrihub_help_session", createHelpSessionToken(cleanEmail, 7 * 24 * 60 * 60), {
+      httpOnly: true, // The UI reads the login state from /api/help/auth/me
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60,

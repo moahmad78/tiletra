@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -12,6 +13,7 @@ export interface TransactionFilters {
 }
 
 export async function getAdminTransactions(filters: TransactionFilters = {}) {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const { status, method, search = "", page = 1, limit = 50 } = filters;
     const skip = (page - 1) * limit;
@@ -114,7 +116,7 @@ export async function getAdminTransactions(filters: TransactionFilters = {}) {
       const amt = o.total || 0;
       totalGross += amt;
 
-      if (o.paymentMethod === "COD") {
+      if (String(o.paymentMethod || "").toUpperCase() === "COD") {
         codGross += amt;
       } else {
         onlineGross += amt;
@@ -172,6 +174,7 @@ export async function processAdminRefund(params: {
   reason?: string;
   adminName?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const { orderId, reason = "Customer requested refund / Cancelled order", adminName = "Admin" } = params;
 
@@ -237,6 +240,7 @@ export async function markCodPaymentCollected(params: {
   orderId: string;
   adminName?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const { orderId, adminName = "Admin" } = params;
 

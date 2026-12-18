@@ -50,6 +50,7 @@ import ColorRadioSelector from "@/components/shared/ColorRadioSelector";
 import ProductWebsitePreviewModal from "@/components/shared/ProductWebsitePreviewModal";
 import { createProduct, checkDuplicateProduct } from "@/lib/actions/products";
 import { calcSellingPrice } from "@/lib/pricing";
+import PriceTierEditor from "@/components/vendor/PriceTierEditor";
 import VendorPricingFields from "@/components/vendor/VendorPricingFields";
 import { getCategories, createCustomCategory } from "@/lib/actions/categories";
 import { getVendorProfile, getActiveVendorsForSelection } from "@/lib/actions/vendor";
@@ -72,6 +73,43 @@ export interface SharedProductUploadWizardProps {
 }
 
 const GST_SLABS = [0, 5, 12, 18, 28];
+
+const HEAVY_CATEGORY_SLUGS = new Set([
+  "tiles-flooring",
+  "plywood-laminates-surfaces",
+  "cement-concrete",
+  "steel-rebar",
+  "bricks-blocks",
+  "sand-aggregates",
+  "roofing-sheets",
+  "ceiling-drywall",
+  "sanitaryware-bath",
+  "glass-mirrors-profiles",
+  "doors-windows-locks",
+  "plumbing-tanks",
+]);
+// How each category is usually sold; the vendor can still change it.
+const DEFAULT_UNIT_BY_CATEGORY: Record<string, string> = {
+  "tiles-flooring": "box",
+  "plywood-laminates-surfaces": "sheet",
+  "paint-finishes": "bucket",
+  "electricals-wires": "piece",
+  "hardware-fasteners": "piece",
+  "kitchen-wardrobe-fittings": "piece",
+  "ceiling-drywall": "bag",
+  "cement-concrete": "bag",
+  "waterproofing-adhesives": "bag",
+  "sanitaryware-bath": "piece",
+  "lights-lighting": "piece",
+};
+
+const FRAGILE_CATEGORY_SLUGS = new Set([
+  "tiles-flooring",
+  "glass-mirrors-profiles",
+  "sanitaryware-bath",
+  "lights-lighting",
+  "ceiling-drywall",
+]);
 const CONDITIONS = ["New", "Refurbished", "Used"] as const;
 
 type CategoryWithChildren = Category & { children?: any[]; attributeSchema?: any };
@@ -111,7 +149,35 @@ const DEFAULT_CATEGORY_SCHEMAS: Record<string, Array<{ name: string; type: "sele
     { name: "Trap Type", type: "select", options: ["S-Trap 220mm", "S-Trap 300mm", "P-Trap 180mm", "Not Applicable"] },
     { name: "Flushing System", type: "select", options: ["Rimless Tornado Flush", "Dual Flush 3/6L", "Single Flush", "Gravity"] },
   ],
+  "plywood-laminates-surfaces": [
+    { name: "Grade", type: "select", options: ["MR (Moisture Resistant)", "BWR (Boiling Water Resistant)", "BWP (Boiling Water Proof)", "Marine (IS 710)", "Commercial"], required: true },
+    { name: "Core Wood", type: "select", options: ["Gurjan", "Hardwood", "Poplar", "Eucalyptus", "Mixed Hardwood"] },
+    { name: "Sheet Size", type: "select", options: ["8 x 4 ft", "7 x 4 ft", "6 x 4 ft", "8 x 3 ft", "7 x 3 ft", "6 x 3 ft"] },
+    { name: "Standard / Certification", type: "select", options: ["IS 303", "IS 710", "IS 1328", "ISI Marked", "CARB / E1 Emission"] },
+    { name: "Termite & Borer Proof", type: "select", options: ["Yes", "No"] },
+    { name: "Fire Retardant", type: "select", options: ["Yes", "No"] },
+  ],
+  "ceiling-drywall": [
+    { name: "Product Type", type: "select", options: ["POP (Plaster of Paris)", "Gypsum Plaster", "Gypsum Board", "Ceiling Channel / Section", "Ceiling Tile", "Jointing Compound"], required: true },
+    { name: "Bag / Pack Weight", type: "select", options: ["20 kg", "25 kg", "40 kg", "Not Applicable"], unit: "kg" },
+    { name: "Setting Time", type: "text", unit: "minutes" },
+    { name: "Coverage per Bag", type: "text", unit: "sq.ft" },
+    { name: "Board Thickness", type: "select", options: ["9.5 mm", "12.5 mm", "15 mm", "Not Applicable"] },
+  ],
 };
+
+// The schemas above were written for the old category slugs. Map the live 22-category
+// taxonomy (lib/data/categories.ts) onto them so category-specific fields actually appear.
+DEFAULT_CATEGORY_SCHEMAS["tiles-flooring"] = [
+  // Thickness has its own dedicated field in the wizard; don't ask for it twice.
+  ...DEFAULT_CATEGORY_SCHEMAS["tiles-stone"].filter((f) => f.name !== "Thickness"),
+  { name: "Tile Size", type: "select", options: ["300 x 300 mm", "300 x 600 mm", "600 x 600 mm", "600 x 1200 mm", "800 x 800 mm", "800 x 1600 mm", "1200 x 1800 mm"] },
+  { name: "Pieces per Box", type: "number" },
+];
+DEFAULT_CATEGORY_SCHEMAS["electricals-wires"] = DEFAULT_CATEGORY_SCHEMAS["electrical"];
+DEFAULT_CATEGORY_SCHEMAS["hardware-fasteners"] = DEFAULT_CATEGORY_SCHEMAS["hardware-fittings"];
+DEFAULT_CATEGORY_SCHEMAS["kitchen-wardrobe-fittings"] = DEFAULT_CATEGORY_SCHEMAS["hardware-fittings"];
+DEFAULT_CATEGORY_SCHEMAS["sanitaryware-bath"] = DEFAULT_CATEGORY_SCHEMAS["sanitaryware"];
 
 export default function SharedProductUploadWizard({
   onSuccessRedirectUrl = "/vendor/products",
@@ -167,6 +233,7 @@ export default function SharedProductUploadWizard({
 
   // ── STEP 1: Category & Custom Category ──
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categorySearch, setCategorySearch] = useState<string>("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [isAddingCustomCategory, setIsAddingCustomCategory] = useState<boolean>(false);
@@ -181,17 +248,15 @@ export default function SharedProductUploadWizard({
 
   // ── STEP 2: Basic Details & Rate Details ──
   const [title, setTitle] = useState<string>("");
-  const [brand, setBrand] = useState<string>("Intrihub");
+  // Vendors type their own brand; a pre-filled "Intrihub" got published by mistake.
+  const [brand, setBrand] = useState<string>(isAdminOrCpo ? "Intrihub" : "");
   const [customBrandInput, setCustomBrandInput] = useState<string>("");
   const [manufacturer, setManufacturer] = useState<string>("");
   const [modelNumber, setModelNumber] = useState<string>("");
   const [description, setDescription] = useState<string>("");
-  const [highlights, setHighlights] = useState<string[]>([
-    "Durable & weather-resistant construction",
-    "Manufactured to strict industry quality benchmarks",
-    "Easy installation for interior and architectural spaces",
-    "Backed by manufacturer quality guarantee",
-  ]);
+  // Start empty: highlights are claims about this product (e.g. a guarantee), so the
+  // seller writes them; generic pre-filled claims were being published unchecked.
+  const [highlights, setHighlights] = useState<string[]>([]);
   const [newHighlightInput, setNewHighlightInput] = useState<string>("");
   const [keywords, setKeywords] = useState<string[]>([]);
   const [newKeywordInput, setNewKeywordInput] = useState<string>("");
@@ -209,7 +274,7 @@ export default function SharedProductUploadWizard({
   const [unitOfSale, setUnitOfSale] = useState<string>("box");
   const [isCustomUnit, setIsCustomUnit] = useState<boolean>(false);
   const [customUnitText, setCustomUnitText] = useState<string>("");
-  const [stockQuantity, setStockQuantity] = useState<string>("100");
+  const [stockQuantity, setStockQuantity] = useState<string>("");
   const [sku, setSku] = useState<string>("");
   const [barcode, setBarcode] = useState<string>("");
   const [lowStockAlert, setLowStockAlert] = useState<string>("10");
@@ -279,7 +344,7 @@ export default function SharedProductUploadWizard({
 
   // ── STEP 4: Promotional Badges & Marketing Labels (PRD) ──
   const [showAutoDiscount, setShowAutoDiscount] = useState<boolean>(true);
-  const [selectedTags, setSelectedTags] = useState<string[]>(["BEST_SELLER"]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [customBadgeText, setCustomBadgeText] = useState<string>("");
   const [badgeColor, setBadgeColor] = useState<string>("RED");
 
@@ -298,6 +363,10 @@ export default function SharedProductUploadWizard({
   const [allowScheduledDelivery, setAllowScheduledDelivery] = useState<boolean>(true);
   const [allowCod, setAllowCod] = useState<boolean>(true);
   const [isFragile, setIsFragile] = useState<boolean>(false);
+  // Shipping defaults follow the category until the vendor (or a pinned default / restored draft) sets them.
+  const shippingTouchedRef = useRef(false);
+  const unitTouchedRef = useRef(false);
+  const fragileTouchedRef = useRef(false);
   const [isPerishable, setIsPerishable] = useState<boolean>(false);
 
   // ── STEP 7: Returns, Warranty & Compliance ──
@@ -315,7 +384,8 @@ export default function SharedProductUploadWizard({
   const [complianceBattery, setComplianceBattery] = useState<boolean>(false);
   const [complianceLiquid, setComplianceLiquid] = useState<boolean>(false);
   const [certificates, setCertificates] = useState<string[]>([]);
-  const [vendorDeclaration, setVendorDeclaration] = useState<boolean>(true);
+  // Vendors must tick the declaration themselves; a pre-ticked consent is not a real declaration.
+  const [vendorDeclaration, setVendorDeclaration] = useState<boolean>(isAdminOrCpo);
 
   // ── PINNED PREFERENCES (PRD Repeat Upload Accelerators & BUG-01 Fix) ──
   const VENDOR_PINNED_PREF_KEY = "intrihub_vendor_pinned_pref";
@@ -351,7 +421,10 @@ export default function SharedProductUploadWizard({
       const savedLog = localStorage.getItem(PINNED_LOGISTICS_KEY);
       if (savedLog) {
         const parsed = JSON.parse(savedLog);
-        if (parsed.shippingMode) setShippingMode(parsed.shippingMode);
+        if (parsed.shippingMode) {
+          setShippingMode(parsed.shippingMode);
+          shippingTouchedRef.current = true;
+        }
         if (parsed.dispatchTimeDays) setDispatchTimeDays(parsed.dispatchTimeDays);
         if (parsed.deliveryCharge) setDeliveryCharge(parsed.deliveryCharge);
         setIsLogisticsPinned(true);
@@ -516,6 +589,92 @@ export default function SharedProductUploadWizard({
     } catch {}
   }, [AUTOSAVE_KEY]);
 
+  // One payload for manual save and autosave, so a restored draft never silently loses fields.
+  const buildDraftPayload = () => ({
+    title,
+    selectedCategoryId,
+    selectedSubcategoryId,
+    productType,
+    isMultiVariety,
+    brand,
+    customBrandInput,
+    manufacturer,
+    modelNumber,
+    description,
+    highlights,
+    keywords,
+    countryOfOrigin,
+    condition,
+    images,
+    videoUrl,
+    mrp,
+    sellingPrice,
+    costPrice,
+    gstRate,
+    hsnCode,
+    unitOfSale,
+    isCustomUnit,
+    customUnitText,
+    stockQuantity,
+    sku,
+    barcode,
+    lowStockAlert,
+    minOrderQuantity,
+    maxOrderQuantity,
+    allowBackorders,
+    priceTiers,
+    dynamicAttributes,
+    colorImages,
+    colorRates,
+    colorDescriptions,
+    customSpecs,
+    lengthCm,
+    widthCm,
+    heightCm,
+    dimensionUnit,
+    rawLength,
+    rawWidth,
+    rawHeight,
+    thickness,
+    thicknessUnit,
+    packedWeightKg,
+    inTheBox,
+    shippingMode,
+    dispatchTimeDays,
+    shippingCoverage,
+    pincodesServed,
+    freeDeliveryAbove,
+    deliveryCharge,
+    allowScheduledDelivery,
+    allowCod,
+    isFragile,
+    isPerishable,
+    hasReturnPolicy,
+    returnType,
+    returnPolicyDays,
+    replacementAllowed,
+    warrantyType,
+    warrantyDuration,
+    returnConditions,
+    complianceAge,
+    complianceHazardous,
+    complianceBattery,
+    complianceLiquid,
+    certificates,
+    vendorDeclaration,
+    metaTitle,
+    metaDescription,
+    variants,
+    showAutoDiscount,
+    selectedTags,
+    customBadgeText,
+    badgeColor,
+    savedAt: new Date().toISOString(),
+  });
+
+  const buildDraftRef = useRef(buildDraftPayload);
+  buildDraftRef.current = buildDraftPayload;
+
   const handleRestoreDraft = () => {
     try {
       const raw = localStorage.getItem(AUTOSAVE_KEY);
@@ -545,7 +704,10 @@ export default function SharedProductUploadWizard({
       if (d.costPrice) setCostPrice(d.costPrice);
       if (d.gstRate !== undefined) setGstRate(d.gstRate);
       if (d.hsnCode) setHsnCode(d.hsnCode);
-      if (d.unitOfSale) setUnitOfSale(d.unitOfSale);
+      if (d.unitOfSale) {
+        setUnitOfSale(d.unitOfSale);
+        unitTouchedRef.current = true;
+      }
       if (d.stockQuantity) setStockQuantity(d.stockQuantity);
       if (d.sku) setSku(d.sku);
       if (d.barcode) setBarcode(d.barcode);
@@ -572,7 +734,10 @@ export default function SharedProductUploadWizard({
         } catch {}
       }
       if (d.customSpecs) setCustomSpecs(d.customSpecs);
-      if (d.shippingMode) setShippingMode(d.shippingMode);
+      if (d.shippingMode) {
+        setShippingMode(d.shippingMode);
+        shippingTouchedRef.current = true;
+      }
       if (d.dispatchTimeDays) setDispatchTimeDays(d.dispatchTimeDays);
       if (d.metaTitle) setMetaTitle(d.metaTitle);
       if (d.metaDescription) setMetaDescription(d.metaDescription);
@@ -581,6 +746,49 @@ export default function SharedProductUploadWizard({
       if (Array.isArray(d.selectedTags)) setSelectedTags(d.selectedTags);
       if (d.customBadgeText !== undefined) setCustomBadgeText(d.customBadgeText);
       if (d.badgeColor) setBadgeColor(d.badgeColor);
+
+      if (d.isCustomUnit !== undefined) setIsCustomUnit(d.isCustomUnit);
+      if (d.customUnitText !== undefined) setCustomUnitText(d.customUnitText);
+      if (d.lowStockAlert !== undefined) setLowStockAlert(d.lowStockAlert);
+      if (d.minOrderQuantity !== undefined) setMinOrderQuantity(d.minOrderQuantity);
+      if (d.maxOrderQuantity !== undefined) setMaxOrderQuantity(d.maxOrderQuantity);
+      if (d.allowBackorders !== undefined) setAllowBackorders(d.allowBackorders);
+      if (d.priceTiers !== undefined) setPriceTiers(d.priceTiers);
+      if (d.lengthCm !== undefined) setLengthCm(d.lengthCm);
+      if (d.widthCm !== undefined) setWidthCm(d.widthCm);
+      if (d.heightCm !== undefined) setHeightCm(d.heightCm);
+      if (d.dimensionUnit !== undefined) setDimensionUnit(d.dimensionUnit);
+      if (d.rawLength !== undefined) setRawLength(d.rawLength);
+      if (d.rawWidth !== undefined) setRawWidth(d.rawWidth);
+      if (d.rawHeight !== undefined) setRawHeight(d.rawHeight);
+      if (d.thickness !== undefined) setThickness(d.thickness);
+      if (d.thicknessUnit !== undefined) setThicknessUnit(d.thicknessUnit);
+      if (d.packedWeightKg !== undefined) setPackedWeightKg(d.packedWeightKg);
+      if (d.inTheBox !== undefined) setInTheBox(d.inTheBox);
+      if (d.shippingCoverage !== undefined) setShippingCoverage(d.shippingCoverage);
+      if (d.pincodesServed !== undefined) setPincodesServed(d.pincodesServed);
+      if (d.freeDeliveryAbove !== undefined) setFreeDeliveryAbove(d.freeDeliveryAbove);
+      if (d.deliveryCharge !== undefined) setDeliveryCharge(d.deliveryCharge);
+      if (d.allowScheduledDelivery !== undefined) setAllowScheduledDelivery(d.allowScheduledDelivery);
+      if (d.allowCod !== undefined) setAllowCod(d.allowCod);
+      if (d.isPerishable !== undefined) setIsPerishable(d.isPerishable);
+      if (d.hasReturnPolicy !== undefined) setHasReturnPolicy(d.hasReturnPolicy);
+      if (d.returnType !== undefined) setReturnType(d.returnType);
+      if (d.returnPolicyDays !== undefined) setReturnPolicyDays(d.returnPolicyDays);
+      if (d.replacementAllowed !== undefined) setReplacementAllowed(d.replacementAllowed);
+      if (d.warrantyType !== undefined) setWarrantyType(d.warrantyType);
+      if (d.warrantyDuration !== undefined) setWarrantyDuration(d.warrantyDuration);
+      if (d.returnConditions !== undefined) setReturnConditions(d.returnConditions);
+      if (d.complianceAge !== undefined) setComplianceAge(d.complianceAge);
+      if (d.complianceHazardous !== undefined) setComplianceHazardous(d.complianceHazardous);
+      if (d.complianceBattery !== undefined) setComplianceBattery(d.complianceBattery);
+      if (d.complianceLiquid !== undefined) setComplianceLiquid(d.complianceLiquid);
+      if (d.certificates !== undefined) setCertificates(d.certificates);
+      if (d.vendorDeclaration !== undefined) setVendorDeclaration(d.vendorDeclaration);
+      if (d.isFragile !== undefined) {
+        setIsFragile(d.isFragile);
+        fragileTouchedRef.current = true;
+      }
 
       setSavedDraftAvailable(false);
       toast.success("Saved draft restored successfully!");
@@ -597,46 +805,7 @@ export default function SharedProductUploadWizard({
 
   const handleSaveDraftManual = () => {
     try {
-      const payload = {
-        title,
-        selectedCategoryId,
-        selectedSubcategoryId,
-        productType,
-        isMultiVariety,
-        brand,
-        customBrandInput,
-        manufacturer,
-        modelNumber,
-        description,
-        highlights,
-        keywords,
-        countryOfOrigin,
-        condition,
-        images,
-        videoUrl,
-        mrp,
-        sellingPrice,
-        costPrice,
-        gstRate,
-        hsnCode,
-        unitOfSale,
-        stockQuantity,
-        sku,
-        barcode,
-        dynamicAttributes,
-        colorImages,
-        customSpecs,
-        shippingMode,
-        dispatchTimeDays,
-        metaTitle,
-        metaDescription,
-        variants,
-        showAutoDiscount,
-        selectedTags,
-        customBadgeText,
-        badgeColor,
-        savedAt: new Date().toISOString(),
-      };
+      const payload = buildDraftPayload();
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
       setLastSavedTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       toast.success("💾 Draft progress saved to local storage!");
@@ -645,81 +814,19 @@ export default function SharedProductUploadWizard({
     }
   };
 
-  // 30s Autosave timer
+  // 30s Autosave timer — always saves the latest form state (read through a ref).
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!title.trim() && !selectedCategoryId) return;
       try {
-        const payload = {
-          title,
-          selectedCategoryId,
-          selectedSubcategoryId,
-          productType,
-          isMultiVariety,
-          brand,
-          customBrandInput,
-          manufacturer,
-          modelNumber,
-          description,
-          highlights,
-          keywords,
-          countryOfOrigin,
-          condition,
-          images,
-          videoUrl,
-          mrp,
-          sellingPrice,
-          costPrice,
-          gstRate,
-          hsnCode,
-          unitOfSale,
-          stockQuantity,
-          sku,
-          barcode,
-          dynamicAttributes,
-          customSpecs,
-          shippingMode,
-          dispatchTimeDays,
-          metaTitle,
-          metaDescription,
-          variants,
-          showAutoDiscount,
-          selectedTags,
-          customBadgeText,
-          badgeColor,
-          savedAt: new Date().toISOString(),
-        };
+        const payload = buildDraftRef.current();
+        if (!String(payload.title || "").trim() && !payload.selectedCategoryId) return;
         localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
         setLastSavedTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       } catch {}
     }, 30000);
 
     return () => clearInterval(timer);
-  }, [
-    AUTOSAVE_KEY,
-    title,
-    selectedCategoryId,
-    selectedSubcategoryId,
-    productType,
-    isMultiVariety,
-    brand,
-    customBrandInput,
-    manufacturer,
-    modelNumber,
-    description,
-    highlights,
-    keywords,
-    images,
-    mrp,
-    sellingPrice,
-    costPrice,
-    stockQuantity,
-    variants,
-    showAutoDiscount,
-    selectedTags,
-    customBadgeText,
-    badgeColor,
-  ]);
+  }, [AUTOSAVE_KEY]);
 
   // Auto-sync metadata (slug is handled automatically by backend)
   useEffect(() => {
@@ -740,6 +847,7 @@ export default function SharedProductUploadWizard({
       .then((cats) => {
         const typedCats = cats as CategoryWithChildren[];
         setCategories(typedCats);
+        setCategoriesLoaded(true);
 
         try {
           const rawPref =
@@ -772,6 +880,7 @@ export default function SharedProductUploadWizard({
       })
       .catch((err) => {
         console.error("Error loading categories:", err);
+        setCategoriesLoaded(true);
       });
   }, [activeVendorId]);
 
@@ -886,7 +995,11 @@ export default function SharedProductUploadWizard({
   };
 
   const activeAttributeSchema = useMemo(() => {
-    if (selectedCategory?.attributeSchema && Array.isArray(selectedCategory.attributeSchema)) {
+    if (
+      selectedCategory?.attributeSchema &&
+      Array.isArray(selectedCategory.attributeSchema) &&
+      selectedCategory.attributeSchema.length > 0
+    ) {
       return selectedCategory.attributeSchema;
     }
     if (selectedCategory?.slug && DEFAULT_CATEGORY_SCHEMAS[selectedCategory.slug]) {
@@ -894,6 +1007,19 @@ export default function SharedProductUploadWizard({
     }
     return [];
   }, [selectedCategory]);
+
+  // Heavy categories default to the bulky dispatch window; breakable ones default to fragile.
+  useEffect(() => {
+    const slug = selectedCategory?.slug;
+    if (!slug) return;
+    if (!shippingTouchedRef.current) {
+      const heavy = HEAVY_CATEGORY_SLUGS.has(slug);
+      setShippingMode(heavy ? "heavy_bulky" : "instant");
+      setDispatchTimeDays(heavy ? "2" : "1");
+    }
+    if (!fragileTouchedRef.current) setIsFragile(FRAGILE_CATEGORY_SLUGS.has(slug));
+    if (!unitTouchedRef.current && DEFAULT_UNIT_BY_CATEGORY[slug]) setUnitOfSale(DEFAULT_UNIT_BY_CATEGORY[slug]);
+  }, [selectedCategory?.slug]);
 
   const filteredCategoryList = useMemo(() => {
     const topLevel = categories.filter((c) => !c.parentId);
@@ -1421,13 +1547,41 @@ export default function SharedProductUploadWizard({
     return true;
   };
 
+  // After a failed check, bring the first empty required field (label marked "*") into view.
+  const focusFirstMissingField = () => {
+    if (typeof document === "undefined") return;
+    const labels = Array.from(document.querySelectorAll<HTMLElement>("form label"));
+    for (const label of labels) {
+      if (!label.textContent?.includes("*")) continue;
+      let box: HTMLElement | null = label.parentElement;
+      let field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null = null;
+      for (let depth = 0; box && depth < 3 && !field; depth++, box = box.parentElement) {
+        field = box.querySelector("input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select");
+      }
+      if (field && !field.value && field.offsetParent !== null) {
+        field.scrollIntoView({ behavior: "smooth", block: "center" });
+        field.focus({ preventScroll: true });
+        return;
+      }
+    }
+  };
+
+  const scrollWizardToTop = () => {
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleNextStep = () => {
-    if (!validateStep(currentStep)) return;
+    if (!validateStep(currentStep)) {
+      setTimeout(focusFirstMissingField, 50);
+      return;
+    }
     setCurrentStep((prev) => Math.min(7, prev + 1));
+    scrollWizardToTop();
   };
 
   const handlePrevStep = () => {
     setCurrentStep((prev) => Math.max(1, prev - 1));
+    scrollWizardToTop();
   };
 
   const handleAddHighlight = () => {
@@ -1477,8 +1631,16 @@ export default function SharedProductUploadWizard({
   };
 
   // ── Final Form Submission ──
-  const handleFinalSubmit = async (e?: React.FormEvent) => {
+  const handleFinalSubmit = async (e?: React.FormEvent, actionOverride?: "draft" | "publish" | "review") => {
     if (e) e.preventDefault();
+    // Enter in a field before the last step means "next step", never "publish now".
+    if (e && !actionOverride && currentStep < 7) {
+      handleNextStep();
+      return;
+    }
+    // Read the action from the caller when given: setSubmitAction() has not re-rendered yet
+    // when "Save Draft" calls this directly, so `submitAction` would still say "publish".
+    const action = actionOverride ?? submitAction;
 
     if (isAdminOrCpo && !activeVendorId) {
       toast.error("Please select a Target Vendor in Step 1 *");
@@ -1544,6 +1706,12 @@ export default function SharedProductUploadWizard({
       formattedAttributes.push({ key: "Thickness", value: thickness });
     }
 
+    // Tile coverage / pieces entered as category specs feed the variant packaging (box calculator).
+    const specCoverage = parseFloat(String(dynamicAttributes["Coverage per Box"] || "").replace(/[^0-9.]/g, ""));
+    const specPieces = parseInt(String(dynamicAttributes["Pieces per Box"] || "").replace(/[^0-9]/g, ""), 10);
+    const packSqftPerBox = Number.isFinite(specCoverage) && specCoverage > 0 ? specCoverage : 1;
+    const packPiecesPerBox = Number.isFinite(specPieces) && specPieces > 0 ? specPieces : undefined;
+
     const formattedVariants = isMultiVariety
       ? variants.map((v) => {
           const vColor = v.color || "Standard";
@@ -1578,10 +1746,13 @@ export default function SharedProductUploadWizard({
             },
             mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : mrpNum || null,
             costPrice: v.costPrice !== undefined && v.costPrice !== null ? Number(v.costPrice) : costNum > 0 ? costNum : null,
+            // Each row's own rate; without it the server prices every variant at the base rate.
+            vendorRate: Number(v.costPrice) > 0 ? Number(v.costPrice) : costNum > 0 ? costNum : undefined,
             price: finalPrice,
             pricePerBox: finalPrice,
             pricePerSqft: finalPrice,
-            sqftPerBox: Number(v.sqftPerBox || 1),
+            sqftPerBox: Number(v.sqftPerBox || packSqftPerBox),
+            piecesPerBox: v.piecesPerBox ?? packPiecesPerBox,
             stockBoxes: Number(v.stockBoxes || 50),
             active: v.active !== undefined ? Boolean(v.active) : true,
             lowStockAlert: v.lowStockAlert !== undefined && v.lowStockAlert !== null ? Number(v.lowStockAlert) : 10,
@@ -1627,11 +1798,14 @@ export default function SharedProductUploadWizard({
                 variantSpecs: colDesc ? { colorDescription: colDesc } : undefined,
                 mrp: mrpNum > 0 ? mrpNum : null,
                 costPrice: costNum > 0 ? costNum : null,
+                // A colour-specific rate is the vendor's rate for that colour.
+                vendorRate: colorRates[colName] && Number(colorRates[colName]) > 0 ? Number(colorRates[colName]) : undefined,
                 price: colRate,
                 pricePerBox: colRate,
                 pricePerSqft: colRate,
-                sqftPerBox: 1,
-                stockBoxes: parseInt(stockQuantity, 10) || 100,
+                sqftPerBox: packSqftPerBox,
+                piecesPerBox: packPiecesPerBox,
+                stockBoxes: Math.max(0, parseInt(stockQuantity, 10) || 0),
                 active: true,
                 isDefault: idx === 0,
                 barcode: barcode || null,
@@ -1672,11 +1846,13 @@ export default function SharedProductUploadWizard({
               variantSpecs: singleDesc ? { colorDescription: singleDesc } : undefined,
               mrp: mrpNum > 0 ? mrpNum : null,
               costPrice: costNum > 0 ? costNum : null,
+              vendorRate: colorRates[singleColor] && Number(colorRates[singleColor]) > 0 ? Number(colorRates[singleColor]) : undefined,
               price: singleRate,
               pricePerBox: singleRate,
               pricePerSqft: singleRate,
-              sqftPerBox: 1,
-              stockBoxes: parseInt(stockQuantity, 10) || 100,
+              sqftPerBox: packSqftPerBox,
+              piecesPerBox: packPiecesPerBox,
+              stockBoxes: Math.max(0, parseInt(stockQuantity, 10) || 0),
               active: true,
               isDefault: true,
               barcode: barcode || null,
@@ -1692,8 +1868,8 @@ export default function SharedProductUploadWizard({
           ];
         })();
 
-    const targetStatus = submitAction === "draft" ? "draft" : "active";
-    const targetApproval = submitAction === "draft" ? "pending" : "approved";
+    const targetStatus = action === "draft" ? "draft" : "active";
+    const targetApproval = action === "draft" ? "pending" : "approved";
 
     try {
       const res = await createProduct({
@@ -1705,7 +1881,8 @@ export default function SharedProductUploadWizard({
         brand: activeBrand,
         modelNumber: modelNumber || null,
         sku: sku || null,
-        material: dynamicAttributes["Material"] || "Standard",
+        // Plywood and boards describe their make-up as core wood / grade rather than "Material".
+        material: dynamicAttributes["Material"] || dynamicAttributes["Core Wood"] || "Standard",
         thickness: thickness || dynamicAttributes["Thickness"] || "Standard",
         description: description.trim(),
         images,
@@ -1776,10 +1953,13 @@ export default function SharedProductUploadWizard({
 
       if (res.success) {
         localStorage.removeItem(AUTOSAVE_KEY);
+        const awaitingApproval = (res as any).product?.approvalStatus === "pending";
         toast.success(
-          submitAction === "draft"
+          action === "draft"
             ? `Draft saved: "${title}"`
-            : `🎉 Product "${title}" is now LIVE on store!`
+            : awaitingApproval
+              ? `"${title}" sent for approval. It goes live once IntriHub approves it.`
+              : `🎉 Product "${title}" is now LIVE on store!`
         );
         router.push(onSuccessRedirectUrl);
       } else {
@@ -1803,13 +1983,13 @@ export default function SharedProductUploadWizard({
   };
 
   const stepsList = [
-    { num: 1, label: "Category", icon: Sliders },
-    { num: 2, label: "Basic Details & Rate", icon: Info },
-    { num: 3, label: "Images & Sub-category", icon: ImageIcon },
-    { num: 4, label: "Variants & Badges", icon: Tag },
-    { num: 5, label: "Shipping & Delivery", icon: Truck },
-    { num: 6, label: "Returns & Compliance", icon: FileCheck2 },
-    { num: 7, label: "SEO & Publish", icon: Eye },
+    { num: 1, label: "Category", short: "Category", icon: Sliders },
+    { num: 2, label: "Basic Details & Rate", short: "Details & Rate", icon: Info },
+    { num: 3, label: "Photos & Specifications", short: "Photos & Specs", icon: ImageIcon },
+    { num: 4, label: "Variants & Badges", short: "Variants", icon: Tag },
+    { num: 5, label: "Shipping & Delivery", short: "Delivery", icon: Truck },
+    { num: 6, label: "Returns & Warranty", short: "Returns", icon: FileCheck2 },
+    { num: 7, label: "Review & Publish", short: "Publish", icon: Eye },
   ];
 
   return (
@@ -1855,141 +2035,124 @@ export default function SharedProductUploadWizard({
         </div>
       )}
 
-      {/* ── Top Header & Wizard Controls ── */}
-      <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      {/* ── Header ── */}
+      <div className="bg-white px-4 py-4 sm:px-6 rounded-2xl border border-gray-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link
             href={onSuccessRedirectUrl}
-            className="p-2.5 rounded-2xl border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer"
+            aria-label="Back to products"
+            className="p-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft size={18} />
           </Link>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-[#052a51]">
-                {headerTitle || (isAdminOrCpo ? "Add New Catalog Product" : "Item Upload Wizard")}
+              <h1 className="text-lg sm:text-xl font-black text-[#052a51] truncate">
+                {headerTitle || (isAdminOrCpo ? "Add New Catalog Product" : "Add New Product")}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
-                {headerBadge || (isAdminOrCpo ? "Ready" : "7-Step Unified Architecture")}
-              </span>
+              {headerBadge && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                  {headerBadge}
+                </span>
+              )}
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5 truncate">
               {headerSubtitle ||
-                (vendorProfile?.businessName
-                  ? `Assigning to vendor: ${vendorProfile.businessName}`
-                  : "One shared listing engine with full catalog specs across Vendor, CPO, & Admin")}
+                (isAdminOrCpo && vendorProfile?.businessName
+                  ? `For vendor: ${vendorProfile.businessName}`
+                  : "7 short steps. Your progress is saved automatically.")}
             </p>
           </div>
         </div>
 
-        {/* Global Save Draft & Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {headerVendorSlot}
-
-          {/* 🌐 Preview on Website Modal Button */}
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
-            className="px-4 py-2.5 bg-white border border-gray-300 hover:border-[#F26522] hover:text-[#F26522] text-gray-700 text-xs font-bold rounded-2xl transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0 active:scale-95"
-            title="Preview how this product will look on the customer website"
+            className="px-3.5 py-2 bg-white border border-gray-300 hover:border-[#F26522] hover:text-[#F26522] text-gray-700 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="See how customers will see this product"
           >
             <Eye size={15} className="text-[#F26522]" />
-            <span>Preview on Website</span>
+            <span>Preview</span>
           </button>
-
           <button
             type="button"
             onClick={() => {
               setSubmitAction("draft");
-              handleFinalSubmit();
+              handleFinalSubmit(undefined, "draft");
             }}
             disabled={loading}
-            className="px-4 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-2xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+            className="px-3.5 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {loading && submitAction === "draft" ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
             <span>Save Draft</span>
           </button>
-
-          <button
-            type="submit"
-            onClick={() => setSubmitAction("publish")}
-            disabled={loading || isImageUploading}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-2xl shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
-            title="Make product live immediately on storefront"
-          >
-            {loading && submitAction === "publish" ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} className="fill-white" />}
-            <span>Make Product Live 🚀</span>
-          </button>
         </div>
       </div>
 
-      {/* ── Progress Meter & Autosave Badge ── */}
-      <div className="bg-white px-5 py-3.5 rounded-2xl border border-gray-200 shadow-2xs flex items-center justify-between text-xs">
-        <div className="flex items-center gap-3">
+      {/* ── Progress + Steps ── */}
+      <div className="bg-white px-4 py-4 sm:px-6 rounded-2xl border border-gray-200 shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-bold text-[#052a51]">
-            Step {currentStep} of 7: <span className="text-[#F26522]">{stepsList[currentStep - 1]?.label}</span>
+            Step {currentStep} of 7 · <span className="text-[#F26522]">{stepsList[currentStep - 1]?.label}</span>
           </span>
-          <div className="w-32 bg-gray-100 h-2 rounded-full overflow-hidden hidden sm:block">
-            <div
-              className="bg-[#F26522] h-full transition-all duration-300 rounded-full"
-              style={{ width: `${Math.round((currentStep / 7) * 100)}%` }}
-            />
+          <div className="flex items-center gap-3 text-[11px]">
+            {lastSavedTime && (
+              <span className="flex items-center gap-1 text-emerald-600 font-medium">
+                <CheckCircle2 size={12} /> Saved {lastSavedTime}
+              </span>
+            )}
+            <span className="text-gray-500">
+              Listing {completeness.score}% complete
+            </span>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-gray-400 text-[11px]">
-          {lastSavedTime && (
-            <span className="flex items-center gap-1 text-emerald-600 font-medium">
-              <CheckCircle2 size={12} /> Autosaved {lastSavedTime}
-            </span>
-          )}
-          <span className="font-bold text-gray-700">Listing Completeness: {completeness.score}%</span>
-        </div>
-      </div>
 
-      {/* ── Stepper Navigation Bar (7 Steps Grid) ── */}
-      <div className="bg-white p-3.5 sm:p-5 rounded-3xl border border-gray-200 shadow-2xs">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5">
-          {stepsList.map((st) => {
+        <ol className="flex items-start" aria-label="Upload steps">
+          {stepsList.map((st, i) => {
             const isCompleted = currentStep > st.num;
             const isCurrent = currentStep === st.num;
-
             return (
-              <button
-                key={st.num}
-                type="button"
-                onClick={() => {
-                  if (st.num < currentStep || validateStep(currentStep)) {
-                    setCurrentStep(st.num);
-                  }
-                }}
-                className={`p-2 sm:p-2.5 rounded-2xl border text-left transition-all flex items-center gap-2 cursor-pointer ${
-                  isCurrent
-                    ? "bg-[#052a51] text-white border-[#052a51] shadow-xs"
-                    : isCompleted
-                    ? "bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/60"
-                    : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                }`}
-              >
-                <div
-                  className={`w-6 h-6 rounded-xl flex items-center justify-center shrink-0 text-[10px] font-black ${
+              <li key={st.num} className="flex-1 flex flex-col items-center relative min-w-0">
+                {i > 0 && (
+                  <span
+                    aria-hidden
+                    className={`absolute top-4 right-1/2 w-full h-0.5 -z-0 ${
+                      currentStep >= st.num ? "bg-emerald-500" : "bg-gray-200"
+                    }`}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (st.num < currentStep || validateStep(currentStep)) {
+                      setCurrentStep(st.num);
+                    }
+                  }}
+                  aria-current={isCurrent ? "step" : undefined}
+                  aria-label={`Step ${st.num}: ${st.label}`}
+                  className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-colors cursor-pointer ${
                     isCurrent
-                      ? "bg-[#F26522] text-white"
+                      ? "bg-[#F26522] text-white ring-4 ring-orange-100"
                       : isCompleted
-                      ? "bg-emerald-600 text-white"
-                      : "bg-white text-gray-700 border border-gray-300"
+                      ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                      : "bg-white text-gray-500 border-2 border-gray-200 hover:border-gray-300"
                   }`}
                 >
-                  {isCompleted ? <Check size={12} /> : st.num}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-bold block truncate leading-tight" title={st.label}>
-                    {st.label}
-                  </span>
-                </div>
-              </button>
+                  {isCompleted ? <Check size={14} /> : st.num}
+                </button>
+                <span
+                  className={`mt-1.5 text-[11px] leading-tight text-center px-0.5 ${
+                    isCurrent ? "font-bold text-[#052a51] block" : "font-medium text-gray-500 hidden md:block"
+                  }`}
+                >
+                  {st.short}
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
 
       {/* ── Main Workspace: Full Width Step Form ── */}
@@ -2045,39 +2208,16 @@ export default function SharedProductUploadWizard({
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#F26522] flex items-center justify-center shrink-0">
-                  <Store size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#052a51]">Vendor Ownership Confirmed</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">
-                      🔒 Private Inventory Isolation
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-0.5">
-                    Tagged to account: <span className="font-semibold text-[#052a51]">{vendorProfile?.businessName || "Your Vendor Store"}</span>{" "}
-                    {activeVendorId && <span className="font-mono text-gray-400">({activeVendorId})</span>}
-                  </p>
-                </div>
-              </div>
-              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 shrink-0">
-                ⚡ Orders route directly to your Business App
-              </span>
-            </div>
-          )}
+          ) : null}
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
                 <Sliders size={20} className="text-[#F26522]" />
                 1. Select Product Category <span className="text-red-500">*</span>
               </h2>
               <p className="text-xs text-gray-500 mt-1">
-                Choose the architectural category for this item or create a custom reusable category.
+                Pick the category your item belongs to. The next steps adjust to it.
               </p>
             </div>
             <button
@@ -2146,7 +2286,11 @@ export default function SharedProductUploadWizard({
 
           {/* Category Grid Selection */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3.5 max-h-[420px] overflow-y-auto p-2 border border-gray-100 rounded-2xl bg-gray-50/40">
-            {filteredCategoryList.length === 0 ? (
+            {!categoriesLoaded && categories.length === 0 ? (
+              <div className="col-span-full py-12 text-center text-gray-500 text-xs font-bold" role="status">
+                Loading categories...
+              </div>
+            ) : filteredCategoryList.length === 0 ? (
               <div className="col-span-full py-12 text-center text-gray-400">
                 <ImageIcon size={32} className="mx-auto mb-2 text-gray-300" />
                 <p className="text-xs font-bold text-gray-600">No categories found matching &quot;{categorySearch}&quot;</p>
@@ -2164,13 +2308,24 @@ export default function SharedProductUploadWizard({
                 const isThisPinned = isCategoryPinned && selectedCategoryId === cat.id;
                 const categoryCoverImage = resolveCategoryBulkImage(cat.image, cat.slug, cat.name);
                 return (
-                  <button
+                  <div
                     key={cat.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedCategoryId(cat.id);
                       setSelectedSubcategoryId("");
                       setDynamicAttributes({});
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedCategoryId(cat.id);
+                        setSelectedSubcategoryId("");
+                        setDynamicAttributes({});
+                      }
                     }}
                     className={`group relative rounded-2xl border p-2.5 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                       isSelected
@@ -2196,15 +2351,15 @@ export default function SharedProductUploadWizard({
                       <button
                         type="button"
                         onClick={(e) => handleTogglePinCategoryFor(cat.id, e)}
-                        title={isThisPinned ? "Click to unpin default category" : "📌 Pin as Default Category"}
-                        className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg text-[10px] font-black flex items-center gap-1 shadow-md transition-all cursor-pointer z-10 ${
+                        title={isThisPinned ? "Unpin default category" : "Pin as my default category"}
+                        aria-label={isThisPinned ? `Unpin ${cat.name} as default` : `Pin ${cat.name} as default`}
+                        className={`absolute top-1.5 left-1.5 w-7 h-7 rounded-full flex items-center justify-center shadow-sm transition-opacity cursor-pointer z-10 ${
                           isThisPinned
-                            ? "bg-amber-500 text-white ring-2 ring-white"
-                            : "bg-white/90 hover:bg-white text-gray-700 hover:text-[#F26522] border border-gray-200"
+                            ? "bg-amber-500 text-white opacity-100"
+                            : "bg-white/90 text-gray-600 hover:text-[#F26522] border border-gray-200 opacity-0 group-hover:opacity-100 focus:opacity-100"
                         }`}
                       >
-                        <Pin size={10} className={isThisPinned ? "fill-white" : ""} />
-                        <span>{isThisPinned ? "✓ Default" : "Pin Default"}</span>
+                        <Pin size={12} className={isThisPinned ? "fill-white" : ""} />
                       </button>
 
                       {/* Selection Checkmark Badge */}
@@ -2222,18 +2377,13 @@ export default function SharedProductUploadWizard({
                       }`}>
                         {cat.name}
                       </span>
-                      <div className="flex items-center justify-between mt-1 text-[10px]">
-                        <span className="text-gray-600 font-medium">
-                          {cat.productCount ?? 0} items
+                      {(cat.productCount ?? 0) > 0 && (
+                        <span className="block mt-0.5 text-[10px] text-gray-500 font-medium">
+                          {cat.productCount} items
                         </span>
-                        {isSelected && (
-                          <span className="font-black text-[#F26522] uppercase tracking-wider text-[9px]">
-                            Active
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  </button>
+                  </div>
                 );
               })
             )}
@@ -2584,7 +2734,7 @@ export default function SharedProductUploadWizard({
               2. Basic Details &amp; Rate Details
             </h2>
             <p className="text-xs text-gray-500 mt-1">
-              Provide product title, brand, description, 3-tier financial pricing (MRP, Selling Price, Cost Rate), and inventory stock.
+              Name, brand, description, your rate and how much stock you have.
             </p>
           </div>
 
@@ -2819,6 +2969,7 @@ export default function SharedProductUploadWizard({
                         setIsCustomUnit(true);
                         setCustomUnitText("");
                       } else {
+                        unitTouchedRef.current = true;
                         setUnitOfSale(e.target.value);
                       }
                     }}
@@ -2859,6 +3010,14 @@ export default function SharedProductUploadWizard({
                 />
               </div>
             </div>
+
+            {/* Quantity (tier) pricing — vendor rate per unit at each quantity break */}
+            <PriceTierEditor
+              tiers={priceTiers}
+              onChange={(next) => setPriceTiers(next.map((t) => ({ minQuantity: t.minQuantity, price: t.price })))}
+              baseVendorRate={costNum > 0 ? costNum : null}
+              unitLabel={unitOfSale || "unit"}
+            />
 
             {/* Admin / CPO Real-Time Profit Calculation (Strictly Hidden for Vendors) */}
             {isAdminOrCpo && sellingNum > 0 && costNum > 0 ? (
@@ -3654,51 +3813,13 @@ export default function SharedProductUploadWizard({
                         </div>
                       </div>
 
-                      {/* Sub-category Thickness Selection */}
-                      <div className="pt-2 border-t border-gray-200/60 space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-bold text-gray-700 flex items-center gap-1">
-                            <Sliders size={12} className="text-[#F26522]" />
-                            <span>Sub-category Thickness</span>
-                          </label>
-                          <span className="text-[10px] text-gray-400 font-mono">Current: {thickness || "Standard"}</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1">
-                          {["4 mm", "6 mm", "8 mm", "9 mm", "10 mm", "12 mm", "15 mm", "18 mm", "20 mm", "25 mm", "0.5 inch", "0.75 inch", "1.0 inch"].map((thk) => {
-                            const isSel = thickness === thk || thickness === thk.replace(" ", "");
-                            return (
-                              <button
-                                key={thk}
-                                type="button"
-                                onClick={() => {
-                                  setThickness(thk);
-                                  setDynamicAttributes((prev) => ({ ...prev, Thickness: thk }));
-                                }}
-                                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer border ${
-                                  isSel
-                                    ? "bg-[#F26522] border-[#F26522] text-white shadow-2xs"
-                                    : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
-                                }`}
-                              >
-                                {thk}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="pt-1">
-                          <input
-                            type="text"
-                            placeholder="Or type custom thickness (e.g. 14 mm, 1.25 inch, 18 gauge)"
-                            value={thickness}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setThickness(val);
-                              setDynamicAttributes((prev) => ({ ...prev, Thickness: val }));
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:border-[#F26522]"
-                          />
-                        </div>
-                      </div>
+                      {/* Thickness is chosen once, in Step 2; show it here for reference only. */}
+                      {thickness && (
+                        <p className="pt-2 border-t border-gray-200/60 text-[11px] text-gray-500">
+                          Thickness: <span className="font-bold text-gray-700">{thickness}</span>{" "}
+                          <span className="text-gray-400">(change it in Step 2)</span>
+                        </p>
+                      )}
                     </div>
 
                     {/* 4. Sub-category Image Gallery (PRD Multi-Image Sub-category) */}
@@ -4589,7 +4710,7 @@ export default function SharedProductUploadWizard({
               </div>
               <p className="text-sm font-black text-gray-800">Single Standalone Item Active</p>
               <p className="text-xs text-gray-500 max-w-md mx-auto">
-                This item will sell as a single standalone product using the rate details (Selling Price: <strong>₹{sellingPrice || "0"}</strong>, MRP: <strong>₹{mrp || "0"}</strong>, Cost: <strong>₹{costPrice || "0"}</strong>, Stock: <strong>{stockQuantity || "100"} {unitOfSale}</strong>) configured in Step 2.
+                This item will sell as a single standalone product using the rate details (Selling Price: <strong>₹{sellingPrice || "0"}</strong>, MRP: <strong>₹{mrp || "0"}</strong>, Cost: <strong>₹{costPrice || "0"}</strong>, Stock: <strong>{stockQuantity || "0"} {unitOfSale}</strong>) configured in Step 2.
               </p>
             </div>
           ) : (
@@ -4681,10 +4802,11 @@ export default function SharedProductUploadWizard({
               </label>
               <div className="flex flex-wrap gap-2">
                 {[
-                  { id: "BEST_SELLER", label: "🔥 Best Seller" },
+                  // "Best Seller" and "Top Rated" describe sales and reviews, so only IntriHub may set them.
+                  ...(isAdminOrCpo ? [{ id: "BEST_SELLER", label: "🔥 Best Seller" }] : []),
                   { id: "FACTORY_PRICE", label: "🏬 Factory Price" },
                   { id: "QUICK_DISPATCH", label: "⚡ Quick Dispatch" },
-                  { id: "TOP_RATED", label: "⭐ Top Rated" },
+                  ...(isAdminOrCpo ? [{ id: "TOP_RATED", label: "⭐ Top Rated" }] : []),
                   { id: "PREMIUM_QUALITY", label: "🏆 Premium Quality" },
                   { id: "ECO_FRIENDLY", label: "🌿 Eco Friendly" },
                 ].map((tag) => {
@@ -4811,6 +4933,7 @@ export default function SharedProductUploadWizard({
                 name="shippingModeRadio"
                 checked={shippingMode === "instant"}
                 onChange={() => {
+                  shippingTouchedRef.current = true;
                   setShippingMode("instant");
                   setDispatchTimeDays("1");
                 }}
@@ -4843,6 +4966,7 @@ export default function SharedProductUploadWizard({
                 name="shippingModeRadio"
                 checked={shippingMode === "heavy_bulky" || shippingMode === "heavy_bulk"}
                 onChange={() => {
+                  shippingTouchedRef.current = true;
                   setShippingMode("heavy_bulky");
                   setDispatchTimeDays("2");
                 }}
@@ -4925,6 +5049,32 @@ export default function SharedProductUploadWizard({
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs"
               />
             </div>
+          </div>
+
+          <div className="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
+            <div>
+              <strong className="text-xs font-bold text-gray-800 block">Fragile / Handle with Care</strong>
+              <p className="text-[11px] text-gray-400">Breakable items (tiles, glass, sanitaryware) get careful packing and handling.</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isFragile}
+              aria-label="Fragile item"
+              onClick={() => {
+                fragileTouchedRef.current = true;
+                setIsFragile(!isFragile);
+              }}
+              className={`w-12 h-6.5 rounded-full transition-colors relative p-0.5 cursor-pointer ${
+                isFragile ? "bg-[#F26522]" : "bg-gray-200"
+              }`}
+            >
+              <div
+                className={`w-5.5 h-5.5 rounded-full bg-white transition-transform ${
+                  isFragile ? "translate-x-5.5" : "translate-x-0"
+                }`}
+              />
+            </button>
           </div>
 
           <div className="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
@@ -5239,14 +5389,14 @@ export default function SharedProductUploadWizard({
       )}
 
       {/* ── Wizard Bottom Navigation Controls ── */}
-      <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+      <div className="hidden lg:flex sticky bottom-0 z-30 items-center justify-between px-5 py-3 bg-white/95 backdrop-blur border border-gray-200 rounded-2xl shadow-lg">
         <button
           type="button"
           onClick={handlePrevStep}
           disabled={currentStep === 1}
-          className="px-5 py-2.5 rounded-2xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          <ArrowLeft size={16} /> Previous Step
+          <ArrowLeft size={16} /> Back
         </button>
 
         <div className="flex items-center gap-3">
@@ -5263,9 +5413,9 @@ export default function SharedProductUploadWizard({
             <button
               type="button"
               onClick={handleNextStep}
-              className="px-6 py-2.5 rounded-2xl bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold flex items-center gap-2 shadow-xs active:scale-95 transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold flex items-center gap-2 shadow-xs active:scale-95 transition-all cursor-pointer"
             >
-              Next Step <ArrowRight size={16} />
+              Next: {stepsList[currentStep]?.short} <ArrowRight size={16} />
             </button>
           ) : (
             <button
@@ -5275,7 +5425,7 @@ export default function SharedProductUploadWizard({
               className="px-7 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} className="fill-white" />}
-              Make Product Live Now 🚀
+              {!isAdminOrCpo && !vendorProfile?.autoPublishEnabled ? "Submit for Approval" : "Make Product Live Now 🚀"}
             </button>
           )}
         </div>

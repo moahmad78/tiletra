@@ -762,7 +762,7 @@ export async function createDelhiveryShipmentForSplit(params: {
     }
 
     // Verify serviceability before committing shipment manifestation
-    const isCod = order.paymentMethod === "COD";
+    const isCod = String(order.paymentMethod || "").toUpperCase() === "COD";
     const svc = await checkDelhiveryPincodeServiceability(deliveryPincode);
     if (!svc.serviceable) {
       return {

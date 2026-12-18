@@ -14,9 +14,12 @@ export function getSocket(): Socket {
     socketInstance = io(SOCKET_URL, {
       path: "/socket.io",
       autoConnect: true,
+      // Never give up: a dashboard left open all day must keep receiving order alerts after
+      // Wi-Fi drops or a server restart. Back off up to 20s between tries.
       reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 3000,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 20000,
       transports: ["websocket", "polling"],
       timeout: 10000,
     });
@@ -59,9 +62,11 @@ export function useSocket(
     const socket = getSocket();
     socketRef.current = socket;
 
-    // Join room if specified
+    // Join room if specified, and re-join after every reconnect (the server forgets rooms
+    // when the connection drops, so a one-time join silently stops all alerts).
+    let join: (() => void) | null = null;
     if (room) {
-      const join = () => {
+      join = () => {
         socket.emit("join-room", room);
         if (room === "admin") {
           socket.emit("join-admin");
@@ -70,11 +75,8 @@ export function useSocket(
         }
       };
 
-      if (socket.connected) {
-        join();
-      } else {
-        socket.once("connect", join);
-      }
+      if (socket.connected) join();
+      socket.on("connect", join);
     }
 
     // Attach listeners
@@ -83,6 +85,7 @@ export function useSocket(
     });
 
     return () => {
+      if (join) socket.off("connect", join);
       // Cleanup listeners
       Object.entries(eventHandlers).forEach(([event, handler]) => {
         socket.off(event, handler);

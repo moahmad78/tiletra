@@ -607,7 +607,7 @@ export default function ImageUploadManager({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleSetPrimaryUrl(e);
                       }}
-                      placeholder="e.g. https://encrypted-tbn0.gstatic.com/... or https://..."
+                      placeholder="Link to your own product photo (https://...)"
                       className="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#F26522] font-mono bg-white"
                       autoFocus
                     />

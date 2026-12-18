@@ -263,7 +263,7 @@ export class PersonalizedNotificationEngine {
       body,
       data: data || {},
       badge: 1,
-      channelId: "promotions",
+      channelId: "user_promo_v1",
     }));
 
     try {

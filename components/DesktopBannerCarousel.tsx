@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Tag, ArrowRight, Truck } from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { HOMEPAGE_BANNERS } from "@/lib/data/homepage-banners";
 
 export interface BannerSlide {
   id: string;
@@ -16,38 +17,16 @@ export interface BannerSlide {
   accentColor?: string;
 }
 
-const DEFAULT_DESKTOP_SLIDES: BannerSlide[] = [
-  {
-    id: "slide-1",
-    badge: "Special Seasonal Offer",
-    headline: "Grand Italian Marble Floor Collection",
-    subtext: "Mirror-polished seamless 800x800mm vitrified tiles starting at ₹72/sq.ft. Safe doorstep crate delivery.",
-    ctaText: "Explore Floor Tiles",
-    ctaHref: "/shop/tiles-flooring",
-    image: "/images/banners/banner-slide-1.jpg",
-    accentColor: "#F26522",
-  },
-  {
-    id: "slide-2",
-    badge: "Kitchen Renovation Picks",
-    headline: "Nordic Subway & Artisan Splashbacks",
-    subtext: "Beveled glossy subway tiles and textured ceramic walls. Wipe-clean and heat resistant.",
-    ctaText: "Shop Kitchen Tiles",
-    ctaHref: "/shop/kitchen-wardrobe-fittings",
-    image: "/images/banners/banner-slide-2.jpg",
-    accentColor: "#052a51",
-  },
-  {
-    id: "slide-3",
-    badge: "Monsoon Proof & Heavy Duty",
-    headline: "Outdoor Balcony & Patio Pavers",
-    subtext: "R11 anti-slip textured porcelain pavers designed for heavy Bangalore rains and garden terraces.",
-    ctaText: "Browse Outdoor Tiles",
-    ctaHref: "/shop/tiles-flooring",
-    image: "/images/banners/banner-slide-3.jpg",
-    accentColor: "#2F7A4F",
-  },
-];
+const DEFAULT_DESKTOP_SLIDES: BannerSlide[] = HOMEPAGE_BANNERS.map((b, i) => ({
+  id: b.id,
+  badge: b.badge,
+  headline: b.title,
+  subtext: b.subtitle,
+  ctaText: b.cta,
+  ctaHref: b.href,
+  image: b.image,
+  accentColor: ["#F26522", "#052a51", "#2F7A4F", "#F26522"][i % 4],
+}));
 
 function BannerSlideItem({
   slide,

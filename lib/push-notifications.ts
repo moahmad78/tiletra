@@ -263,14 +263,40 @@ export async function sendExpoPushNotification(payload: ExpoPushPayload): Promis
       headers["Authorization"] = `Bearer ${process.env.EXPO_ACCESS_TOKEN}`;
     }
 
-    const res = await fetch("https://exp.host/--/api/v2/push/send", {
-      method: "POST",
-      headers,
-      body: JSON.stringify(messages),
-      signal: AbortSignal.timeout(7000),
-    });
-
-    const responseData = await res.json().catch(() => ({}));
+    // Expo accepts at most 100 messages per request: send in chunks, and retry a chunk once
+    // on a network error, 429 or 5xx so a brief outage does not drop an order alert.
+    const allTickets: any[] = [];
+    let anyHttpOk = false;
+    for (let start = 0; start < messages.length; start += 100) {
+      const chunk = messages.slice(start, start + 100);
+      let chunkTickets: any[] | null = null;
+      for (let attempt = 1; attempt <= 2 && chunkTickets === null; attempt++) {
+        try {
+          const res = await fetch("https://exp.host/--/api/v2/push/send", {
+            method: "POST",
+            headers,
+            body: JSON.stringify(chunk),
+            signal: AbortSignal.timeout(8000),
+          });
+          if ((res.status === 429 || res.status >= 500) && attempt === 1) {
+            await new Promise((r) => setTimeout(r, 800));
+            continue;
+          }
+          const json = await res.json().catch(() => ({}));
+          if (res.ok) anyHttpOk = true;
+          const data = json?.data;
+          chunkTickets = Array.isArray(data) ? data : data ? [data] : chunk.map(() => ({ status: "error", message: json?.errors?.[0]?.message || `HTTP ${res.status}` }));
+        } catch (fetchErr: any) {
+          if (attempt === 2) {
+            chunkTickets = chunk.map(() => ({ status: "error", message: fetchErr?.message || "Network error" }));
+          } else {
+            await new Promise((r) => setTimeout(r, 800));
+          }
+        }
+      }
+      allTickets.push(...(chunkTickets || []));
+    }
+    const responseData = { data: allTickets };
 
     // Process tickets and handle error details
     if (responseData && responseData.data) {
@@ -313,7 +339,13 @@ export async function sendExpoPushNotification(payload: ExpoPushPayload): Promis
     // Lazy check previous receipts
     checkPendingExpoReceipts().catch(() => {});
 
-    return { success: res.ok, ticket: responseData };
+    // Success only when at least one device ticket was accepted by Expo.
+    const okCount = allTickets.filter((t) => t?.status === "ok").length;
+    return {
+      success: okCount > 0,
+      ticket: responseData,
+      ...(okCount === 0 ? { error: anyHttpOk ? "Expo rejected every push ticket" : "Expo push request failed" } : {}),
+    };
   } catch (error: any) {
     console.error("[Expo Push Notification Error]", error);
     return { success: false, error: error?.message || "Failed to send push notification" };
@@ -653,9 +685,9 @@ export async function sendPushToUser(
 const ORDER_STATUS_I18N = {
   CONFIRMED: {
     en: {
-      title: "Order Auto-Confirmed ⚡",
+      title: "Order Confirmed ✅",
       getBody: (c: { orderId: string; totalFormatted: string; courierInfo: string; trackingInfo: string }) =>
-        `Order #${c.orderId}${c.totalFormatted} has been automatically confirmed and sent to fulfillment!`,
+        `Order #${c.orderId}${c.totalFormatted} is confirmed and the store has started preparing it.`,
     },
     hi: {
       title: "ऑर्डर कन्फर्म हो गया ⚡",
@@ -730,44 +762,96 @@ const ORDER_STATUS_I18N = {
  *
  * Localized dynamically using User.language (en / hi / kn) with English fallback.
  */
+export type CustomerOrderStage = "CONFIRMED" | "PACKED" | "DISPATCHED" | "DELIVERED" | "CANCELLED";
+
+/** Placeholder addresses saved when the customer gave no email: never send mail to these. */
+function isRealCustomerEmail(email?: string | null): email is string {
+  const e = (email || "").trim().toLowerCase();
+  if (!e || !e.includes("@")) return false;
+  if (e.endsWith(".local") || e.endsWith("@example.com")) return false;
+  if (e === "customer@intrihub.com" || e === "guest@intrihub.com" || e === "noreply@intrihub.com") return false;
+  return true;
+}
+
+const CANCELLED_I18N = {
+  en: { title: "Order Cancelled ❌", body: (id: string, reason: string) => `Your order #${id} has been cancelled.${reason} If you paid online, the refund goes back to your original payment method.` },
+  hi: { title: "ऑर्डर कैंसिल हो गया ❌", body: (id: string, reason: string) => `आपका ऑर्डर #${id} कैंसिल हो गया है।${reason} ऑनलाइन पेमेंट किया था तो रिफंड उसी पेमेंट मेथड में वापस आएगा।` },
+  kn: { title: "ಆರ್ಡರ್ ರದ್ದಾಗಿದೆ ❌", body: (id: string, reason: string) => `ನಿಮ್ಮ ಆರ್ಡರ್ #${id} ರದ್ದುಗೊಂಡಿದೆ.${reason} ಆನ್‌ಲೈನ್ ಪಾವತಿ ಮಾಡಿದ್ದರೆ ಹಣ ಅದೇ ಪಾವತಿ ವಿಧಾನಕ್ಕೆ ವಾಪಸ್ ಬರುತ್ತದೆ.` },
+};
+
+/**
+ * Tells the customer about an order stage on every channel they can be reached on:
+ * app push + in-app inbox (registered users) and email + WhatsApp (everyone, guests included).
+ * Callers decide WHEN (see lib/order-status-notify.ts, which only calls this when the stage
+ * really advances), so this function never repeats a stage on its own.
+ */
 export async function sendCustomerOrderStatusPush(
   userId: string | null | undefined,
   orderId: string,
-  status: "CONFIRMED" | "PACKED" | "DISPATCHED" | "DELIVERED",
+  status: CustomerOrderStage,
   extra?: {
     total?: number;
     courierName?: string;
     trackingNumber?: string;
     itemsCount?: number;
+    reason?: string;
+    /** The caller already wrote an in-app inbox row for this event. */
+    skipInApp?: boolean;
   }
 ) {
-  if (!userId) return;
-
-  // 1. Fetch user language preference with English fallback
-  let userLang: "en" | "hi" | "kn" = "en";
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { language: true },
+  const order = await prisma.order
+    .findUnique({
+      where: { id: orderId },
+      select: {
+        userId: true,
+        customerEmail: true,
+        customerPhone: true,
+        customerName: true,
+        total: true,
+        courierName: true,
+        trackingNumber: true,
+        estimatedDelivery: true,
+        user: { select: { phone: true, email: true, language: true } },
+        items: {
+          select: { productName: true, boxQuantity: true, totalPrice: true },
+          take: 5,
+        },
+      },
+    })
+    .catch((err) => {
+      console.warn("[sendCustomerOrderStatusPush] Order lookup failed:", err);
+      return null;
     });
-    const rawLang = (user?.language || "en").toLowerCase();
-    if (rawLang === "hi" || rawLang === "kn") {
-      userLang = rawLang;
-    }
-  } catch (err) {
-    console.warn("[sendCustomerOrderStatusPush] Could not read user language, defaulting to en:", err);
+
+  const resolvedUserId = userId || order?.userId || null;
+  const isRegisteredUser = Boolean(resolvedUserId && !resolvedUserId.startsWith("usr-"));
+
+  // 1. Language preference with English fallback
+  let userLang: "en" | "hi" | "kn" = "en";
+  const rawLang = (order?.user?.language || "en").toLowerCase();
+  if (rawLang === "hi" || rawLang === "kn") userLang = rawLang;
+
+  const total = extra?.total ?? order?.total ?? undefined;
+  const totalFormatted = total ? ` (₹${total.toLocaleString("en-IN")})` : "";
+  const courierName = extra?.courierName ?? order?.courierName ?? undefined;
+  const trackingNumber = extra?.trackingNumber ?? order?.trackingNumber ?? undefined;
+  const courierInfo = courierName ? ` via ${courierName}` : "";
+  const trackingInfo = trackingNumber ? ` (LR: ${trackingNumber})` : "";
+
+  let title: string;
+  let body: string;
+  if (status === "CANCELLED") {
+    const t = CANCELLED_I18N[userLang] || CANCELLED_I18N.en;
+    title = t.title;
+    body = t.body(orderId, extra?.reason ? ` ${extra.reason}.` : "");
+  } else {
+    const templates = ORDER_STATUS_I18N[status];
+    const template = templates ? templates[userLang] || templates.en : null;
+    title = template?.title || `${status} - Order #${orderId}`;
+    body = template
+      ? template.getBody({ orderId, totalFormatted, courierInfo, trackingInfo })
+      : `Status update on order #${orderId}`;
   }
-
-  const totalFormatted = extra?.total ? ` (₹${extra.total.toLocaleString("en-IN")})` : "";
-  const courierInfo = extra?.courierName ? ` via ${extra.courierName}` : "";
-  const trackingInfo = extra?.trackingNumber ? ` (LR: ${extra.trackingNumber})` : "";
-
-  const templates = ORDER_STATUS_I18N[status];
-  const template = templates ? (templates[userLang] || templates.en) : null;
-  const title = template?.title || `${status} - Order #${orderId}`;
-  const body = template
-    ? template.getBody({ orderId, totalFormatted, courierInfo, trackingInfo })
-    : `Status update on order #${orderId}`;
 
   const catalogType =
     status === "CONFIRMED"
@@ -776,123 +860,126 @@ export async function sendCustomerOrderStatusPush(
       ? "ORDER_PACKED"
       : status === "DISPATCHED"
       ? "ORDER_DISPATCHED"
+      : status === "CANCELLED"
+      ? "ORDER_CANCELLED"
       : "ORDER_DELIVERED";
 
-  const { notify } = await import("@/lib/notifications/service");
-  await notify({
-    type: catalogType as any,
-    userId,
-    orderId,
-    title,
-    body,
-    deepLink: `intrihub://order/${orderId}`,
-    ignoreQuietHours: true,
-    ignoreFrequencyCap: true,
-    targetAppType: "user",
-    data: {
-      orderId,
-      status,
-      type: catalogType,
-      screen: `/order/${orderId}`,
-    },
-  });
+  if (isRegisteredUser && resolvedUserId) {
+    // 2. In-app inbox row: shown on the web bell and in the customer app even if push is off.
+    if (!extra?.skipInApp) {
+      await prisma.notification
+        .create({
+          data: {
+            userId: resolvedUserId,
+            title,
+            message: body,
+            type: status === "CANCELLED" ? "order_cancelled" : "order_update",
+            link: `/account/orders`,
+          },
+        })
+        .catch((err) => console.warn("[sendCustomerOrderStatusPush] In-app notification failed:", err));
+    }
 
-  // Also send transactional email (CONFIRMED, DISPATCHED, DELIVERED) + WhatsApp (all 4 stages)
-  if (
-    status === "CONFIRMED" ||
-    status === "PACKED" ||
-    status === "DISPATCHED" ||
-    status === "DELIVERED"
-  ) {
+    // 3. App push (one per order + stage, even if two code paths fire at once)
     try {
-      const order = await prisma.order.findUnique({
-        where: { id: orderId },
-        select: {
-          customerEmail: true,
-          customerPhone: true,
-          customerName: true,
-          total: true,
-          courierName: true,
-          trackingNumber: true,
-          estimatedDelivery: true,
-          user: {
-            select: { phone: true },
-          },
-          items: {
-            select: { productName: true, boxQuantity: true, totalPrice: true },
-            take: 5,
-          },
+      const { notify } = await import("@/lib/notifications/service");
+      await notify({
+        type: catalogType as any,
+        userId: resolvedUserId,
+        orderId,
+        title,
+        body,
+        deepLink: `intrihub://order/${orderId}`,
+        ignoreQuietHours: true,
+        ignoreFrequencyCap: true,
+        targetAppType: "user",
+        dedupeKey: `order_${orderId}_${status}`.slice(0, 120),
+        data: {
+          orderId,
+          status,
+          type: catalogType,
+          screen: `/order/${orderId}`,
         },
       });
+    } catch (pushErr) {
+      console.warn("[sendCustomerOrderStatusPush] Push failed:", pushErr);
+    }
+  }
 
-      let invoicePdfAttachment:
-        | { filename: string; content: Buffer; contentType: string }
-        | undefined;
-      let invoicePdfUrl: string | null = null;
+  // 4. Email (CONFIRMED, DISPATCHED, DELIVERED, CANCELLED) + WhatsApp (every stage), guests included
+  try {
+    let invoicePdfAttachment:
+      | { filename: string; content: Buffer; contentType: string }
+      | undefined;
+    let invoicePdfUrl: string | null = null;
 
-      if (status === "DELIVERED") {
-        try {
-          const { generateOrderInvoicePdfBuffer, getSignedInvoicePdfUrl } = await import(
-            "@/lib/invoice-pdf"
-          );
-          const pdfRes = await generateOrderInvoicePdfBuffer(orderId);
-          if (pdfRes?.buffer) {
-            invoicePdfAttachment = {
-              filename: pdfRes.filename,
-              content: pdfRes.buffer,
-              contentType: "application/pdf",
-            };
-          }
-          invoicePdfUrl = getSignedInvoicePdfUrl(orderId);
-        } catch (pdfErr) {
-          console.warn("[sendCustomerOrderStatusPush] Invoice PDF generation failed:", pdfErr);
+    if (status === "DELIVERED") {
+      try {
+        const { generateOrderInvoicePdfBuffer, getSignedInvoicePdfUrl } = await import(
+          "@/lib/invoice-pdf"
+        );
+        const pdfRes = await generateOrderInvoicePdfBuffer(orderId);
+        if (pdfRes?.buffer) {
+          invoicePdfAttachment = {
+            filename: pdfRes.filename,
+            content: pdfRes.buffer,
+            contentType: "application/pdf",
+          };
         }
+        invoicePdfUrl = getSignedInvoicePdfUrl(orderId);
+      } catch (pdfErr) {
+        console.warn("[sendCustomerOrderStatusPush] Invoice PDF generation failed:", pdfErr);
       }
+    }
 
-      if (status === "CONFIRMED" || status === "DISPATCHED" || status === "DELIVERED") {
-        const recipient = order?.customerEmail?.trim();
-        if (recipient && recipient.includes("@") && !recipient.endsWith(".local")) {
-          const { renderOrderStatusEmailHtml } = await import("@/lib/email-templates");
-          const { deliverEmail } = await import("@/lib/mail");
-          const { subject, html } = renderOrderStatusEmailHtml({
-            orderId,
-            stage: status,
-            customerName: order?.customerName,
-            total: extra?.total ?? order?.total,
-            courierName: extra?.courierName ?? order?.courierName,
-            trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
-            estimatedDelivery: order?.estimatedDelivery,
-            items: order?.items,
-          });
-          await deliverEmail({
-            to: recipient,
-            subject,
-            html,
-            attachments: invoicePdfAttachment ? [invoicePdfAttachment] : undefined,
-          });
-        }
-      }
-
-      const customerPhone = (order?.customerPhone || order?.user?.phone || "").trim();
-      if (customerPhone) {
-        const { sendOrderStatusWhatsApp } = await import("@/lib/autobot/whatsapp");
-        await sendOrderStatusWhatsApp({
-          phone: customerPhone,
-          customerName: order?.customerName,
+    if (status !== "PACKED") {
+      const recipient = isRealCustomerEmail(order?.customerEmail)
+        ? order!.customerEmail!.trim()
+        : isRealCustomerEmail(order?.user?.email)
+        ? order!.user!.email!.trim()
+        : null;
+      if (recipient) {
+        const { renderOrderStatusEmailHtml } = await import("@/lib/email-templates");
+        const { deliverEmail } = await import("@/lib/mail");
+        const { subject, html } = renderOrderStatusEmailHtml({
           orderId,
           stage: status,
-          total: extra?.total ?? order?.total,
-          courierName: extra?.courierName ?? order?.courierName,
-          trackingNumber: extra?.trackingNumber ?? order?.trackingNumber,
-          invoicePdfUrl,
+          customerName: order?.customerName,
+          total,
+          courierName,
+          trackingNumber,
+          estimatedDelivery: order?.estimatedDelivery,
+          items: order?.items,
         });
+        const mailRes = await deliverEmail({
+          to: recipient,
+          subject,
+          html,
+          attachments: invoicePdfAttachment ? [invoicePdfAttachment] : undefined,
+        });
+        if (!mailRes.success) {
+          console.warn(`[sendCustomerOrderStatusPush] Email for #${orderId} ${status} failed: ${mailRes.error}`);
+        }
       }
-    } catch (emailOrWaErr) {
-      console.warn(
-        "[sendCustomerOrderStatusPush] Order email/WhatsApp send skipped/failed:",
-        emailOrWaErr
-      );
     }
+
+    const customerPhone = (order?.customerPhone || order?.user?.phone || "").trim();
+    if (customerPhone) {
+      const { sendOrderStatusWhatsApp } = await import("@/lib/autobot/whatsapp");
+      await sendOrderStatusWhatsApp({
+        phone: customerPhone,
+        customerName: order?.customerName,
+        orderId,
+        stage: status,
+        total,
+        courierName,
+        trackingNumber,
+        invoicePdfUrl,
+        reason: extra?.reason,
+      });
+    }
+  } catch (emailOrWaErr) {
+    console.warn("[sendCustomerOrderStatusPush] Order email/WhatsApp send failed:", emailOrWaErr);
   }
 }
 

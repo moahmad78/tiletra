@@ -1,12 +1,15 @@
 "use server";
+import { denyUnlessSelf } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { formatProduct } from "@/lib/formatters";
+import { getCategoryMarginPct } from "@/lib/pricing-server";
 
 export async function syncCartToDb(
   userId: string,
   items: { productId: string; variantId: string; quantity: number }[]
 ) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!userId) return { success: false, error: "No userId provided" };
 
@@ -80,6 +83,7 @@ export async function syncCartToDb(
 }
 
 export async function getCartForUser(userId: string) {
+  if (await denyUnlessSelf(userId)) return [] as never;
   try {
     if (!userId) return [];
 
@@ -93,6 +97,7 @@ export async function getCartForUser(userId: string) {
                 product: {
                   include: {
                     variants: true,
+                    priceTiers: true,
                   },
                 },
               },
@@ -104,9 +109,23 @@ export async function getCartForUser(userId: string) {
 
     if (!cart || !cart.items) return [];
 
-    return cart.items.map((item) => ({
-      product: formatProduct(item.variant.product),
-      variant: {
+    const marginCache = new Map<string, number>();
+    const lines = [];
+    for (const item of cart.items) {
+      const p = item.variant.product;
+      const key = `${p.categoryId || ""}|${p.categorySlug || ""}`;
+      if (!marginCache.has(key)) {
+        marginCache.set(key, await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug));
+      }
+      const product = formatProduct(p, { marginPct: marginCache.get(key)! });
+      // Use the formatted variant so price = current selling price (same as checkout) and tiers are attached.
+      const formattedVariant = product.variants.find((v) => v.id === item.variant.id);
+      lines.push({ product, item, formattedVariant });
+    }
+
+    return lines.map(({ product, item, formattedVariant }) => ({
+      product,
+      variant: formattedVariant ?? {
         id: item.variant.id,
         sku: item.variant.sku,
         variantName: (item.variant as any).variantName || item.variant.attributeValue || item.variant.size,

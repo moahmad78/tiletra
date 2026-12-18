@@ -183,12 +183,12 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  aria-label="Search tiles, wires, pipes"
+                  aria-label="Search wires, paint, plywood, tiles"
                   className="flex-1 flex items-center gap-2 min-w-0 text-left"
                 >
                   <Search size={14} className="text-[#F26522] shrink-0" />
                   <span className="text-xs text-gray-600 group-hover:text-gray-800 font-medium truncate">
-                    Search tiles, wires, pipes...
+                    Search wires, paint, plywood...
                   </span>
                 </button>
               </div>
@@ -200,11 +200,11 @@ export default function Header() {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  aria-label="Search tiles, electrical, plumbing"
+                  aria-label="Search electricals, paint, plywood, tiles"
                   className="flex-1 flex items-center gap-2 text-gray-600 group-hover:text-gray-800 text-xs font-semibold mr-2 overflow-hidden"
                 >
                   <Search size={15} className="text-gray-500 group-hover:text-[#F26522] transition-colors shrink-0" />
-                  <span className="truncate">Search tiles, electrical, plumbing...</span>
+                  <span className="truncate">Search electricals, paint, plywood, tiles...</span>
                 </button>
                 <div className="hidden xl:flex items-center gap-2 shrink-0">
                   <span className="text-[10px] font-bold text-gray-600 bg-white border border-gray-300 px-2 py-0.5 rounded-md shadow-2xs">

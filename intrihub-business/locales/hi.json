@@ -1836,6 +1836,24 @@
     "🚛 MANUAL": "🚛 मैनुअल",
     "🚛 SELF-DELIVERY (MANUAL)": "🚛 स्व-वितरण (मैन्युअल)",
     "🚛 Self-Delivery (Manual)": "🚛 स्व-डिलीवरी (मैनुअल)",
-    "🛵 Bike Rate (₹):": "🛵 बाइक दर (₹):"
+    "🛵 Bike Rate (₹):": "🛵 बाइक दर (₹):",
+    "Failed to create product": "प्रोडक्ट नहीं बन पाया",
+    "Missing detail": "जानकारी अधूरी है",
+    "Please enter the product title.": "कृपया प्रोडक्ट का नाम डालें।",
+    "Please check Your Rate and MRP.": "कृपया अपना रेट और MRP जाँचें।",
+    "Please enter how many you have in stock (0 or more).": "कृपया बताएं स्टॉक में कितने हैं (0 या ज़्यादा)।",
+    "5 short steps": "5 आसान स्टेप",
+    "Basic Info": "बुनियादी जानकारी",
+    "More details (optional)": "और जानकारी (वैकल्पिक)",
+    "Rate & Stock": "रेट और स्टॉक",
+    "Delivery & Returns": "डिलीवरी और रिटर्न",
+    "Badges": "बैज",
+    "Photos & Description": "फ़ोटो और विवरण",
+    "Back": "पीछे",
+    "Next": "आगे",
+    "Submit Product": "प्रोडक्ट सबमिट करें",
+    "more order waiting": "और ऑर्डर इंतज़ार में",
+    "more orders waiting": "और ऑर्डर इंतज़ार में",
+    "Customer is waiting. Please accept or reject": "ग्राहक इंतज़ार कर रहा है। कृपया ऑर्डर स्वीकार या अस्वीकार करें"
   }
 }

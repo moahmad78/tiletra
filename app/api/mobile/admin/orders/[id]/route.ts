@@ -147,14 +147,28 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const { orderStatus, paymentStatus, estimatedDelivery } = body;
 
     const data: any = {};
-    if (orderStatus !== undefined) data.orderStatus = orderStatus;
     if (paymentStatus !== undefined) data.paymentStatus = paymentStatus;
     if (estimatedDelivery !== undefined) data.estimatedDelivery = estimatedDelivery;
 
-    const updated = await prisma.order.update({
-      where: { id },
-      data,
-    });
+    if (orderStatus !== undefined && orderStatus !== null && String(orderStatus).trim()) {
+      // Same path as the admin web panel: canonical status + one customer alert per stage
+      // (push, inbox, email, WhatsApp) + live socket to customer, vendors and admin.
+      const { advanceOrderStatus } = await import("@/lib/order-status-notify");
+      await advanceOrderStatus({
+        orderId: id,
+        nextStatus: String(orderStatus),
+        allowRegression: true,
+        updatedBy: "admin_app",
+        data,
+      });
+    } else if (Object.keys(data).length > 0) {
+      await prisma.order.update({ where: { id }, data });
+    }
+
+    const updated = await prisma.order.findUnique({ where: { id } });
+    if (!updated) {
+      return mobileApiResponse({ success: false, error: "Order not found" }, 404);
+    }
 
     // Real-Time Socket Broadcast to customer and admin rooms
     try {

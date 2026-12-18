@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { requireAdminAction } from "@/lib/admin-guard";
 
@@ -12,6 +13,7 @@ export async function getAdminVendors(options?: {
   status?: string; // all | pending | approved | rejected | suspended
   search?: string;
 }) {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const where: any = {};
 
@@ -182,6 +184,7 @@ export async function suspendVendor(vendorId: string, reason?: string) {
 
 // 5. Reactivate Suspended Vendor
 export async function reactivateVendor(vendorId: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!vendorId) return { success: false, error: "Vendor ID required" };
 
@@ -217,6 +220,7 @@ export async function reactivateVendor(vendorId: string) {
 
 // 6. Update Vendor Commission Rate
 export async function updateVendorCommission(vendorId: string, commissionRate: number) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!vendorId) return { success: false, error: "Vendor ID required" };
 
@@ -238,6 +242,7 @@ export async function getAdminPendingProducts(options?: {
   vendorId?: string;
   search?: string;
 }): Promise<Product[]> {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const where: any = {
       approvalStatus: "pending",
@@ -383,6 +388,7 @@ export async function rejectProduct(productId: string, reason: string) {
 
 // 10. Super Admin Marketplace Summary Stats
 export async function getAdminMarketplaceStats() {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const [
       totalVendors,
@@ -446,6 +452,7 @@ export async function createVendorManually(data: {
   commissionRate?: number;
   customPassword?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const cleanPhone = data.contactPhone.replace(/\D/g, "");
     if (cleanPhone.length !== 10) {
@@ -591,6 +598,7 @@ export async function maskAccountNumber(accountNum?: string | null): Promise<str
 
 // 12. Super Admin: Per-Vendor Detail Analytics (/admin/vendors/[id])
 export async function getVendorDetailAnalytics(vendorId: string) {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const vendor = await prisma.vendor.findUnique({
       where: { id: vendorId },
@@ -753,6 +761,7 @@ export async function getVendorDetailAnalytics(vendorId: string) {
 
 // 13. Super Admin: Top Vendors Ranking Report (/admin/reports)
 export async function getTopVendorsReport() {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const vendors = await prisma.vendor.findMany({
       include: {
@@ -851,6 +860,7 @@ export async function verifyVendorKyc(
     kycNotes?: string;
   }
 ) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!vendorId) return { success: false, error: "Vendor ID required" };
 

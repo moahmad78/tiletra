@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 import { sendWhatsAppMediaMessage } from "@/lib/autobot/whatsapp";
@@ -5,6 +6,8 @@ import { sendWhatsAppMediaMessage } from "@/lib/autobot/whatsapp";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;

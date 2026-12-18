@@ -196,20 +196,20 @@ ${fullName}`;
 
                     {/* Row 3 */}
                     <div className="relative">
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">Select Service *</label>
+                      <label className="block text-sm font-semibold text-gray-900 mb-2">What do you need? *</label>
                       <div className="relative">
                         <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                         <select name="service" required defaultValue="" className="w-full h-12 pl-10 pr-4 rounded-xl border border-gray-200 focus:border-[#F26522] focus:ring-1 focus:ring-[#F26522] outline-none transition-colors appearance-none bg-white">
-                          <option value="" disabled>Choose a service...</option>
-                          <option value="floor">Floor Tile Installation</option>
-                          <option value="wall">Wall Tile Installation</option>
-                          <option value="bathroom">Bathroom Tile Installation</option>
-                          <option value="kitchen">Kitchen Tile Installation</option>
-                          <option value="marble">Marble Flooring</option>
-                          <option value="granite">Granite Installation</option>
-                          <option value="commercial">Commercial Tile Work</option>
-                          <option value="repair">Tile Repair</option>
-                          <option value="other">Other</option>
+                          <option value="" disabled>Choose a material...</option>
+                          <option value="Electricals, wires & lighting">Electricals, wires &amp; lighting</option>
+                          <option value="Hardware & fittings">Hardware &amp; fittings</option>
+                          <option value="Plywood & laminates">Plywood &amp; laminates</option>
+                          <option value="Paint & wall finishes">Paint &amp; wall finishes</option>
+                          <option value="Tiles & flooring">Tiles &amp; flooring</option>
+                          <option value="POP & false ceiling">POP &amp; false ceiling</option>
+                          <option value="Plumbing & sanitaryware">Plumbing &amp; sanitaryware</option>
+                          <option value="Full project (many materials)">Full project (many materials)</option>
+                          <option value="Other">Other</option>
                         </select>
                       </div>
                     </div>

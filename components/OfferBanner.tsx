@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { HOMEPAGE_BANNERS } from "@/lib/data/homepage-banners";
 import Link from "next/link";
 import { Tag, ArrowRight } from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -17,26 +18,16 @@ export interface MobileBannerSlide {
 }
 
 const DEFAULT_SLIDES: MobileBannerSlide[] = [
-  {
-    id: "slide-1",
-    badge: "Special Offer",
-    title: "Flat 20% Off Vitrified Tiles",
-    subtitle: "Premium Italian marble & concrete looks",
-    cta: "Shop Now",
-    href: "/shop/tiles-flooring",
-    bgGradient: "from-[#052a51]/95 via-[#052a51]/80 to-transparent",
-    image: "/images/banners/banner-slide-1.jpg",
-  },
-  {
-    id: "slide-3",
-    badge: "Confidence First",
-    title: "Order Material Samples",
-    subtitle: "Check finish & quality in your space before buying",
-    cta: "Get Samples",
-    href: "/shop",
-    bgGradient: "from-[#1a1c29]/95 via-[#052a51]/85 to-transparent",
-    image: "/images/banners/banner-slide-3.jpg",
-  },
+  ...HOMEPAGE_BANNERS.map((b) => ({
+    id: b.id,
+    badge: b.badge,
+    title: b.title,
+    subtitle: b.subtitle,
+    cta: b.cta,
+    href: b.href,
+    bgGradient: b.bgGradient,
+    image: b.image,
+  })),
   {
     id: "slide-vendor",
     badge: "Sell on Intrihub",

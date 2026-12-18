@@ -26,7 +26,7 @@ export default function IncomingOrderAlertModal() {
   const { tText } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { alert, isOpen, isRinging, closeAlert, stopRinging } = useOrderAlertStore();
+  const { alert, isOpen, isRinging, closeAlert, stopRinging, queue, removeOrder } = useOrderAlertStore();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState(600); // 10 minutes SLA timer
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -52,6 +52,8 @@ export default function IncomingOrderAlertModal() {
         setCountdownSeconds((prev) => {
           if (prev <= 1) {
             clearInterval(countdownIntervalRef.current);
+            // Stock-check orders are never auto-cancelled: keep the alert up until the vendor acts.
+            if (alert.requiresManualApproval) return 0;
             stopRinging();
             stopNativeOrderAlarm();
             dismissOrderAlarm();
@@ -82,6 +84,11 @@ export default function IncomingOrderAlertModal() {
 
     const handleDismissFromOtherDevice = (data: any) => {
       const targetOrderId = String(data?.orderId || data?.id || "");
+      // Handled on another device: also drop it from the waiting line.
+      if (targetOrderId && targetOrderId !== String(alert.orderId)) {
+        removeOrder(targetOrderId);
+        return;
+      }
       if (targetOrderId === String(alert.orderId)) {
         console.log(`[OrderAlert] Order #${alert.orderId} action taken on another device. Dismissing.`);
         stopRinging();
@@ -161,7 +168,8 @@ export default function IncomingOrderAlertModal() {
         webAudioRef.current = null;
       }
     };
-  }, [isOpen]);
+    // Re-run for each order, so the next order in line rings again.
+  }, [isOpen, alert?.orderId]);
 
   if (!isOpen || !alert) return null;
 
@@ -241,6 +249,7 @@ export default function IncomingOrderAlertModal() {
       {Platform.OS !== "web" && isOpen && (
         <View style={{ width: 0, height: 0, opacity: 0, position: "absolute" }}>
           <WebView
+            key={`ring-${alert?.orderId}`}
             source={{
               html: `
                 <!DOCTYPE html>
@@ -336,12 +345,22 @@ export default function IncomingOrderAlertModal() {
           <Text style={styles.orderIdSubtitle} numberOfLines={1}>
             {tText("Order #")}{alert.orderId}
           </Text>
+          {queue.length > 0 ? (
+            <View style={styles.queueBadge} accessibilityRole="text">
+              <Text style={styles.queueBadgeText}>
+                +{queue.length} {queue.length === 1 ? tText("more order waiting") : tText("more orders waiting")}
+              </Text>
+            </View>
+          ) : null}
 
           {/* 10-Minute SLA Expiry Countdown Badge */}
           <View style={[styles.timerBadge, isUrgentTimer && styles.timerBadgeUrgent]}>
             <Clock size={15} color={isUrgentTimer ? "#DC2626" : "#EA580C"} />
             <Text style={[styles.timerText, isUrgentTimer && styles.timerTextUrgent]}>
-              {timerDisplay} {tText("remaining to accept")} </Text>
+              {countdownSeconds <= 0 && alert.requiresManualApproval
+                ? tText("Customer is waiting. Please accept or reject")
+                : `${timerDisplay} ${tText("remaining to accept")}`}{" "}
+            </Text>
           </View>
 
           {/* Soft Cream Order Details Box */}
@@ -401,6 +420,19 @@ export default function IncomingOrderAlertModal() {
 }
 
 const styles = StyleSheet.create({
+  queueBadge: {
+    alignSelf: "center",
+    marginTop: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: "#052a51",
+  },
+  queueBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(5, 15, 30, 0.55)",

@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma as rawPrisma } from "@/lib/prisma";
 
 const prisma = rawPrisma as any;
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 

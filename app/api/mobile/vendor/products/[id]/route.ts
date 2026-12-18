@@ -103,8 +103,7 @@ export async function PATCH(
     if (body.condition !== undefined) updateData.condition = body.condition || "New";
     if (body.minOrderQuantity !== undefined) updateData.minOrderQuantity = Number(body.minOrderQuantity) || 1;
     if (body.maxOrderQuantity !== undefined) updateData.maxOrderQuantity = body.maxOrderQuantity ? Number(body.maxOrderQuantity) : null;
-    if (body.isBestseller !== undefined) updateData.isBestseller = Boolean(body.isBestseller);
-    if (body.isTrending !== undefined) updateData.isTrending = Boolean(body.isTrending);
+    // isBestseller / isTrending are set by IntriHub only, never from the vendor app.
     if (body.isNewArrival !== undefined) updateData.isNewArrival = Boolean(body.isNewArrival);
 
     if (body.images !== undefined) {

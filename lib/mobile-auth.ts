@@ -193,11 +193,13 @@ export async function getAuthenticatedVendor(req: NextRequest) {
   });
 
   if (!vendor) {
-    vendor = await prisma.vendor.findFirst({
-      where: {
-        OR: [{ contactPhone: user.phone }, { contactEmail: user.email || "" }],
-      },
-    });
+    // Only match on values the user actually has: an empty condition would match any vendor.
+    const matchers: any[] = [];
+    if (user.phone) matchers.push({ contactPhone: user.phone });
+    if (user.email) matchers.push({ contactEmail: user.email });
+    if (matchers.length > 0) {
+      vendor = await prisma.vendor.findFirst({ where: { OR: matchers } });
+    }
   }
 
   if (!vendor) {

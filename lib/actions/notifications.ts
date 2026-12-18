@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessSelf, denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -8,6 +9,7 @@ import { safeRevalidate } from "@/lib/formatters";
 // =========================================================================
 
 export async function getAdminNotifications(limit = 15) {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const notifications = await prisma.adminNotification.findMany({
       orderBy: { createdAt: "desc" },
@@ -21,6 +23,7 @@ export async function getAdminNotifications(limit = 15) {
 }
 
 export async function getUnreadAdminNotificationCount() {
+  if (await denyUnlessStaff()) return 0 as never;
   try {
     const count = await prisma.adminNotification.count({
       where: { isRead: false },
@@ -33,6 +36,7 @@ export async function getUnreadAdminNotificationCount() {
 }
 
 export async function markAdminNotificationAsRead(id: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     await prisma.adminNotification.update({
       where: { id },
@@ -47,6 +51,7 @@ export async function markAdminNotificationAsRead(id: string) {
 }
 
 export async function markAllAdminNotificationsAsRead() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     await prisma.adminNotification.updateMany({
       where: { isRead: false },
@@ -65,6 +70,7 @@ export async function markAllAdminNotificationsAsRead() {
 // =========================================================================
 
 export async function getCustomerNotifications(userId: string, limit = 20) {
+  if (await denyUnlessSelf(userId)) return [] as never;
   if (!userId || typeof userId !== "string") return [];
   try {
     const notifications = await prisma.notification.findMany({
@@ -89,6 +95,7 @@ export async function getCustomerNotifications(userId: string, limit = 20) {
 }
 
 export async function getUnreadCustomerNotificationCount(userId: string) {
+  if (await denyUnlessSelf(userId)) return 0 as never;
   if (!userId || typeof userId !== "string") return 0;
   try {
     const count = await prisma.notification.count({
@@ -102,6 +109,7 @@ export async function getUnreadCustomerNotificationCount(userId: string) {
 }
 
 export async function markCustomerNotificationAsRead(id: string, userId: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   if (!id || !userId) return { success: false, error: "Missing parameters" };
   try {
     await prisma.notification.updateMany({
@@ -116,6 +124,7 @@ export async function markCustomerNotificationAsRead(id: string, userId: string)
 }
 
 export async function markAllCustomerNotificationsAsRead(userId: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   if (!userId) return { success: false, error: "Missing userId" };
   try {
     await prisma.notification.updateMany({
@@ -130,6 +139,7 @@ export async function markAllCustomerNotificationsAsRead(userId: string) {
 }
 
 export async function deleteCustomerNotification(id: string, userId: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   if (!id || !userId) return { success: false, error: "Missing parameters" };
   try {
     await prisma.notification.deleteMany({
@@ -149,6 +159,7 @@ export async function createCustomerNotification(data: {
   type?: string;
   link?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   if (!data.userId || !data.title || !data.message) {
     return { success: false, error: "Missing required notification fields" };
   }

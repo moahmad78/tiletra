@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowLeft, Save, Trash2, ExternalLink, Loader2 } from "lucide-react";
 import ImageUploadManager from "@/components/admin/ImageUploadManager";
 import UnifiedVariantManager from "@/components/shared/UnifiedVariantManager";
+import PriceTierEditor, { type EditableTier } from "@/components/vendor/PriceTierEditor";
+import { getVendorProductPriceTiers } from "@/lib/actions/vendor";
 import AttributeEditor from "@/components/admin/AttributeEditor";
 import { getProductById, updateProduct, deleteProduct } from "@/lib/actions/products";
 import { getCategories } from "@/lib/actions/categories";
@@ -32,6 +34,18 @@ export default function EditProductPage({
   const [slug, setSlug] = useState("");
   const [categorySlug, setCategorySlug] = useState("floor-tiles");
   const [unitOfSale, setUnitOfSale] = useState<UnitOfSale>("box");
+  // null until loaded, so a failed load never wipes saved tiers on save
+  const [priceTiers, setPriceTiers] = useState<EditableTier[] | null>(null);
+  const [tierBaseRate, setTierBaseRate] = useState<number | null>(null);
+  useEffect(() => {
+    if (!id) return;
+    getVendorProductPriceTiers(id).then((r) => {
+      if (r.success) {
+        setPriceTiers(r.tiers);
+        setTierBaseRate(r.vendorRate);
+      }
+    });
+  }, [id]);
   const [material, setMaterial] = useState<Material>("Vitrified");
   const [description, setDescription] = useState("");
   const [isBestseller, setIsBestseller] = useState(false);
@@ -217,6 +231,7 @@ export default function EditProductPage({
     const selectedCat = categories.find((c) => c.slug === categorySlug);
 
     const res = await updateProduct(product.id, {
+      ...(priceTiers !== null ? { priceTiers } : {}),
       name: name.trim(),
       categorySlug,
       categoryName: selectedCat?.name || product.categoryName,
@@ -499,6 +514,15 @@ export default function EditProductPage({
           unitOfSale={unitOfSale}
           vendorId={product.vendorId}
         />
+
+        {priceTiers !== null && (
+          <PriceTierEditor
+            tiers={priceTiers}
+            onChange={setPriceTiers}
+            baseVendorRate={tierBaseRate}
+            unitLabel={unitOfSale || "unit"}
+          />
+        )}
 
         {/* Coverage & Packaging Specifications */}
         <div className={`grid grid-cols-1 ${unitOfSale === "box" ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-4 pt-4 border-t border-gray-100`}>

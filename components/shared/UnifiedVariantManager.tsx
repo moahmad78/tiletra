@@ -34,6 +34,7 @@ import {
 import ColorPalettePickerModal from "@/components/admin/ColorPalettePickerModal";
 import ColorRadioSelector from "@/components/shared/ColorRadioSelector";
 import { resolveColorHex } from "@/lib/catalog";
+import { calcSellingPrice, DEFAULT_MARGIN_PCT } from "@/lib/pricing";
 
 export interface UnifiedVariantManagerProps {
   hasVariants: boolean;
@@ -459,6 +460,19 @@ export default function UnifiedVariantManager({
     }
     if (updates.pricePerBox !== undefined) {
       current.price = Number(updates.pricePerBox);
+    }
+
+    // Vendors are paid on their rate (BUY column) and the customer price is derived from it
+    // (lib/pricing.ts). Keep the two columns in step so the SALE price shown is what customers pay.
+    if (!isAdminOrCpo) {
+      if (updates.costPrice !== undefined && Number(updates.costPrice) > 0) {
+        const sale = calcSellingPrice(Number(updates.costPrice));
+        current.price = sale;
+        current.pricePerBox = sale;
+        current.pricePerSqft = sale;
+      } else if (updates.price !== undefined && Number(updates.price) > 0) {
+        current.costPrice = Math.round(Number(updates.price) * (1 - DEFAULT_MARGIN_PCT / 100) * 100) / 100;
+      }
     }
 
     updated[index] = current;

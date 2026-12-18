@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { generateIntriHubAiReply } from "@/lib/connect/ai-orchestrator";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const {

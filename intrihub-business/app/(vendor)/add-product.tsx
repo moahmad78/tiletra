@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   Text,
@@ -89,9 +89,9 @@ export default function AddProductScreen() {
   const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
   const [unitOfSale, setUnitOfSale] = useState("box");
   const [pricePerSqft, setPricePerSqft] = useState("45");
-  const [pricePerBox, setPricePerBox] = useState("750");
-  const [mrp, setMrp] = useState("950");
-  const [stockBoxes, setStockBoxes] = useState("100");
+  const [pricePerBox, setPricePerBox] = useState("");
+  const [mrp, setMrp] = useState("");
+  const [stockBoxes, setStockBoxes] = useState("");
   const [weightKg, setWeightKg] = useState("2.5");
   const [isBulky, setIsBulky] = useState(false);
   const [description, setDescription] = useState("");
@@ -119,7 +119,7 @@ export default function AddProductScreen() {
   const [videoUrl, setVideoUrl] = useState("");
 
   // ── Extended CPO Parity Fields ──
-  const [buyRate, setBuyRate] = useState("520");
+  const [buyRate, setBuyRate] = useState("");
   const [manufacturer, setManufacturer] = useState("");
   const [modelNumber, setModelNumber] = useState("");
   const [condition, setCondition] = useState<string>("New");
@@ -132,15 +132,13 @@ export default function AddProductScreen() {
   const [isNewArrival, setIsNewArrival] = useState(false);
   const [minOrderQuantity, setMinOrderQuantity] = useState("1");
   const [maxOrderQuantity, setMaxOrderQuantity] = useState("");
-  const [highlights, setHighlights] = useState<string[]>([
-    "Durable & weather-resistant construction",
-    "Manufactured to strict industry quality benchmarks",
-    "Easy installation for interior and architectural spaces",
-  ]);
+  // Start empty: highlights are claims about this product, so the vendor writes them.
+  const [highlights, setHighlights] = useState<string[]>([]);
   const [newHighlight, setNewHighlight] = useState("");
-  const [keywords, setKeywords] = useState<string[]>(["tiles", "floor", "vitrified", "interior"]);
+  const [keywords, setKeywords] = useState<string[]>([]);
   const [newKeyword, setNewKeyword] = useState("");
   const [activeStep, setActiveStep] = useState<number>(1);
+  const scrollRef = useRef<ScrollView>(null);
 
   // Multi-Variants State
   const [hasVariants, setHasVariants] = useState(false);
@@ -151,9 +149,9 @@ export default function AddProductScreen() {
       size: "600x600 mm (2x2 ft)",
       thickness: "9 mm",
       finish: "Glossy",
-      pricePerBox: "750",
-      pricePerSqft: "45",
-      stockBoxes: "100",
+      pricePerBox: "",
+      pricePerSqft: "",
+      stockBoxes: "",
     },
   ]);
 
@@ -255,7 +253,7 @@ export default function AddProductScreen() {
       );
     },
     onError: (err: any) => {
-      Alert.alert(tText("Error"), err?.message || "Failed to create product");
+      Alert.alert(tText("Error"), err?.response?.data?.error || err?.message || tText("Failed to create product"));
     },
   });
 
@@ -387,9 +385,9 @@ export default function AddProductScreen() {
       image: (defaultColor && colorImages[defaultColor]) || undefined,
         thickness: thickness || "9 mm",
         finish: finish || "Glossy",
-        pricePerBox: pricePerBox || "750",
-        pricePerSqft: pricePerSqft || "45",
-        stockBoxes: stockBoxes || "50",
+        pricePerBox: pricePerBox || "",
+        pricePerSqft: pricePerSqft || "",
+        stockBoxes: stockBoxes || "",
       },
     ]);
   };
@@ -579,6 +577,35 @@ export default function AddProductScreen() {
     );
   };
 
+  // Moving forward checks the step being left, so mistakes show up where they were made.
+  const goToStep = (target: number) => {
+    const next = Math.max(1, Math.min(5, target));
+    if (next > activeStep) {
+      if (activeStep === 1 && !name.trim()) {
+        Alert.alert(tText("Missing detail"), tText("Please enter the product title."));
+        return;
+      }
+      if (activeStep <= 2 && next > 2) {
+        const check = validateVendorPricing({ vendorRate: buyRate, mrp });
+        if (!check.valid) {
+          if (activeStep !== 2) setActiveStep(2);
+          Alert.alert(tText("Pricing Error"), check.rateError || check.mrpError || tText("Please check Your Rate and MRP."));
+          return;
+        }
+        if (!hasVariants && !isValidStock(stockBoxes)) {
+          if (activeStep !== 2) setActiveStep(2);
+          Alert.alert(tText("Missing detail"), tText("Please enter how many you have in stock (0 or more)."));
+          return;
+        }
+      }
+    }
+    setActiveStep(next);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  // Stock must be typed in (0 is allowed); an empty box must not silently save as 0.
+  const isValidStock = (val: string) => val.trim() !== "" && Number.isInteger(Number(val)) && Number(val) >= 0;
+
   const handleSubmit = () => {
     if (!name.trim()) {
       Alert.alert(tText("Validation Error"), tText("Product title is required."));
@@ -588,6 +615,11 @@ export default function AddProductScreen() {
     const pricingCheck = validateVendorPricing({ vendorRate: buyRate, mrp });
     if (!pricingCheck.valid) {
       Alert.alert(tText("Pricing Error"), pricingCheck.rateError || pricingCheck.mrpError || "Please check Your Rate and Company MRP.");
+      return;
+    }
+
+    if (!hasVariants && !isValidStock(stockBoxes)) {
+      Alert.alert(tText("Missing detail"), tText("Please enter how many you have in stock (0 or more)."));
       return;
     }
 
@@ -665,11 +697,11 @@ export default function AddProductScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{tText("Add Product Listing")}</Text>
-          <Text style={styles.headerSubtitle}>{tText("Submit new item to platform catalog")}</Text>
+          <Text style={styles.headerSubtitle}>{tText("5 short steps")}</Text>
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Upload Mode Status Banner */}
         <View style={[styles.modeBanner, isAutoPublish ? styles.modeBannerLive : styles.modeBannerPending]}>
           <Zap size={18} color={isAutoPublish ? "#16A34A" : "#D97706"} />
@@ -689,7 +721,7 @@ export default function AddProductScreen() {
         <View style={styles.completenessHeaderBar}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={styles.completenessLabelText}>
-              {tText("CPO Catalog Engine •")} <Text style={{ color: "#F26522", fontWeight: "900" }}>{tText("Step")} {activeStep} {tText("of 5")}</Text>
+              <Text style={{ color: "#F26522", fontWeight: "900" }}>{tText("Step")} {activeStep} {tText("of 5")}</Text>
             </Text>
             <Text style={styles.completenessScoreText}>{tText("Listing Score:")} {calculateCompleteness()}%</Text>
           </View>
@@ -702,11 +734,11 @@ export default function AddProductScreen() {
         <View style={styles.stepperContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stepperScroll}>
             {[
-              { step: 1, label: "1. Info & Specs" },
-              { step: 2, label: "2. Rates & Stock" },
-              { step: 3, label: "3. Photos & Media" },
-              { step: 4, label: "4. Variants Matrix" },
-              { step: 5, label: "5. Shipping & Review" },
+              { step: 1, label: "Basic Info" },
+              { step: 2, label: "Rate & Stock" },
+              { step: 3, label: "Photos" },
+              { step: 4, label: "Variants" },
+              { step: 5, label: "Delivery & Returns" },
             ].map((st) => {
               const isCurr = activeStep === st.step;
               const isDone = activeStep > st.step;
@@ -718,7 +750,7 @@ export default function AddProductScreen() {
                     isCurr && styles.stepTabActive,
                     isDone && styles.stepTabDone,
                   ]}
-                  onPress={() => setActiveStep(st.step)}
+                  onPress={() => goToStep(st.step)}
                   activeOpacity={0.8}
                 >
                   <View style={[styles.stepNumBubble, isCurr && styles.stepNumBubbleActive, isDone && styles.stepNumBubbleDone]}>
@@ -732,157 +764,12 @@ export default function AddProductScreen() {
             })}
           </ScrollView>
 
-          {/* Manufacturer & Model Number (CPO Parity) */}
-          <View style={[styles.twoCol, { marginTop: 14 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("Manufacturer")}</Text>
-              <TextInput
-                style={styles.inputBox}
-                value={manufacturer}
-                onChangeText={setManufacturer}
-                placeholder={tText("e.g. Kajaria Ceramics Ltd")}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("Model / Part No.")}</Text>
-              <TextInput
-                style={styles.inputBox}
-                value={modelNumber}
-                onChangeText={setModelNumber}
-                placeholder={tText("e.g. KJ-800-GLOSS")}
-              />
-            </View>
-          </View>
-
-          {/* Condition & Country of Origin (CPO Parity) */}
-          <View style={{ marginTop: 12 }}>
-            <Text style={styles.inputLabel}>{tText("Condition")}</Text>
-            <View style={{ flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-              {Array.from(new Set(["New", "Refurbished", "Used", condition])).map((c) => {
-                const isSel = condition === c;
-                return (
-                  <TouchableOpacity
-                    key={c}
-                    style={[styles.quickChip, isSel && styles.quickChipActive]}
-                    onPress={() => setCondition(c)}
-                  >
-                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{c}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-              <TouchableOpacity
-                style={[styles.quickChip, customChipField === "condition" && styles.quickChipActive]}
-                onPress={() => {
-                  setCustomChipField(customChipField === "condition" ? null : "condition");
-                  setCustomChipText("");
-                }}
-              >
-                <Text style={[styles.quickChipText, customChipField === "condition" && styles.quickChipTextActive]}>{tText("+ Custom")}</Text>
-              </TouchableOpacity>
-            </View>
-            {renderCustomChipEditor("condition", "e.g. Open Box, Made to Order...")}
-          </View>
-
-          <View style={{ marginTop: 12 }}>
-            <Text style={styles.inputLabel}>{tText("Country of Origin")}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4, marginBottom: 6 }} contentContainerStyle={{ gap: 6 }}>
-              {["India", "Italy", "Spain", "China", "Germany"].map((cnt) => {
-                const isSel = countryOfOrigin === cnt;
-                return (
-                  <TouchableOpacity
-                    key={cnt}
-                    style={[styles.quickChip, isSel && styles.quickChipActive]}
-                    onPress={() => setCountryOfOrigin(cnt)}
-                  >
-                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{cnt}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-            <TextInput
-              style={styles.inputBox}
-              value={countryOfOrigin}
-              onChangeText={setCountryOfOrigin}
-              placeholder={tText("Type custom country (e.g. India)")}
-            />
-          </View>
-
-          {/* Key Highlights Builder (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Star size={15} color="#F26522" />
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Key Product Highlights")}</Text>
-              </View>
-              <Text style={{ fontSize: 10, color: "#64748B" }}>{highlights.length} {tText("bullet points")}</Text>
-            </View>
-
-            {highlights.map((h, hIdx) => (
-              <View key={hIdx} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, backgroundColor: "#FFFFFF", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E2E8F0" }}>
-                <Text style={{ fontSize: 11, color: "#F26522", fontWeight: "900" }}>•</Text>
-                <Text style={{ flex: 1, fontSize: 11, color: "#334155", fontWeight: "600" }}>{h}</Text>
-                <TouchableOpacity onPress={() => handleRemoveHighlight(hIdx)}>
-                  <Trash2 size={13} color="#DC2626" />
-                </TouchableOpacity>
-              </View>
-            ))}
-
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-              <TextInput
-                style={[styles.inputBox, { flex: 1, height: 38, fontSize: 11 }]}
-                value={newHighlight}
-                onChangeText={setNewHighlight}
-                placeholder={tText("e.g. Stain resistant mirror glaze surface...")}
-              />
-              <TouchableOpacity
-                style={{ backgroundColor: "#052A51", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
-                onPress={handleAddHighlight}
-              >
-                <Plus size={14} color="#FFFFFF" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Search Keywords Tags (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Tag size={15} color="#052A51" />
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Search Keywords & Tags")}</Text>
-              </View>
-              <Text style={{ fontSize: 10, color: "#64748B" }}>{tText("Storefront Search Engine")}</Text>
-            </View>
-
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-              {keywords.map((kw) => (
-                <View key={kw} style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8" }}>#{kw}</Text>
-                  <TouchableOpacity onPress={() => handleRemoveKeyword(kw)}>
-                    <X size={11} color="#1D4ED8" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
-              <TextInput
-                style={[styles.inputBox, { flex: 1, height: 38, fontSize: 11 }]}
-                value={newKeyword}
-                onChangeText={setNewKeyword}
-                placeholder={tText("Add keyword e.g. anti-skid, heavy-traffic...")}
-              />
-              <TouchableOpacity
-                style={{ backgroundColor: "#F26522", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
-                onPress={handleAddKeyword}
-              >
-                <Plus size={14} color="#FFFFFF" />
-              </TouchableOpacity>
-            </View>
-          </View>
         </View>
 
-        {/* Basic Details */}
+        {/* Step 1: Basic Info */}
+        {activeStep === 1 && (
         <View style={styles.card}>
+          <Text style={styles.stepSectionTitle}>{tText("Basic Info")}</Text>
           <Text style={styles.inputLabel}>{tText("Product Title *")}</Text>
           <TextInput
             style={styles.inputBox}
@@ -1216,7 +1103,162 @@ export default function AddProductScreen() {
             </View>
           </View>
 
-          {/* Pricing & Stock */}
+          {/* More details (optional) */}
+          <Text style={[styles.stepSectionTitle, { marginTop: 22 }]}>{tText("More details (optional)")}</Text>
+          {/* Manufacturer & Model Number (CPO Parity) */}
+          <View style={[styles.twoCol, { marginTop: 14 }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inputLabel}>{tText("Manufacturer")}</Text>
+              <TextInput
+                style={styles.inputBox}
+                value={manufacturer}
+                onChangeText={setManufacturer}
+                placeholder={tText("e.g. Kajaria Ceramics Ltd")}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inputLabel}>{tText("Model / Part No.")}</Text>
+              <TextInput
+                style={styles.inputBox}
+                value={modelNumber}
+                onChangeText={setModelNumber}
+                placeholder={tText("e.g. KJ-800-GLOSS")}
+              />
+            </View>
+          </View>
+
+          {/* Condition & Country of Origin (CPO Parity) */}
+          <View style={{ marginTop: 12 }}>
+            <Text style={styles.inputLabel}>{tText("Condition")}</Text>
+            <View style={{ flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
+              {Array.from(new Set(["New", "Refurbished", "Used", condition])).map((c) => {
+                const isSel = condition === c;
+                return (
+                  <TouchableOpacity
+                    key={c}
+                    style={[styles.quickChip, isSel && styles.quickChipActive]}
+                    onPress={() => setCondition(c)}
+                  >
+                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{c}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity
+                style={[styles.quickChip, customChipField === "condition" && styles.quickChipActive]}
+                onPress={() => {
+                  setCustomChipField(customChipField === "condition" ? null : "condition");
+                  setCustomChipText("");
+                }}
+              >
+                <Text style={[styles.quickChipText, customChipField === "condition" && styles.quickChipTextActive]}>{tText("+ Custom")}</Text>
+              </TouchableOpacity>
+            </View>
+            {renderCustomChipEditor("condition", "e.g. Open Box, Made to Order...")}
+          </View>
+
+          <View style={{ marginTop: 12 }}>
+            <Text style={styles.inputLabel}>{tText("Country of Origin")}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4, marginBottom: 6 }} contentContainerStyle={{ gap: 6 }}>
+              {["India", "Italy", "Spain", "China", "Germany"].map((cnt) => {
+                const isSel = countryOfOrigin === cnt;
+                return (
+                  <TouchableOpacity
+                    key={cnt}
+                    style={[styles.quickChip, isSel && styles.quickChipActive]}
+                    onPress={() => setCountryOfOrigin(cnt)}
+                  >
+                    <Text style={[styles.quickChipText, isSel && styles.quickChipTextActive]}>{cnt}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <TextInput
+              style={styles.inputBox}
+              value={countryOfOrigin}
+              onChangeText={setCountryOfOrigin}
+              placeholder={tText("Type custom country (e.g. India)")}
+            />
+          </View>
+
+          {/* Key Highlights Builder (CPO Parity) */}
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Star size={15} color="#F26522" />
+                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Key Product Highlights")}</Text>
+              </View>
+              <Text style={{ fontSize: 10, color: "#64748B" }}>{highlights.length} {tText("bullet points")}</Text>
+            </View>
+
+            {highlights.map((h, hIdx) => (
+              <View key={hIdx} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, backgroundColor: "#FFFFFF", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E2E8F0" }}>
+                <Text style={{ fontSize: 11, color: "#F26522", fontWeight: "900" }}>•</Text>
+                <Text style={{ flex: 1, fontSize: 11, color: "#334155", fontWeight: "600" }}>{h}</Text>
+                <TouchableOpacity onPress={() => handleRemoveHighlight(hIdx)}>
+                  <Trash2 size={13} color="#DC2626" />
+                </TouchableOpacity>
+              </View>
+            ))}
+
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+              <TextInput
+                style={[styles.inputBox, { flex: 1, height: 38, fontSize: 11 }]}
+                value={newHighlight}
+                onChangeText={setNewHighlight}
+                placeholder={tText("e.g. Stain resistant mirror glaze surface...")}
+              />
+              <TouchableOpacity
+                style={{ backgroundColor: "#052A51", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
+                onPress={handleAddHighlight}
+              >
+                <Plus size={14} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Search Keywords Tags (CPO Parity) */}
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Tag size={15} color="#052A51" />
+                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Search Keywords & Tags")}</Text>
+              </View>
+              <Text style={{ fontSize: 10, color: "#64748B" }}>{tText("Storefront Search Engine")}</Text>
+            </View>
+
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {keywords.map((kw) => (
+                <View key={kw} style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8" }}>#{kw}</Text>
+                  <TouchableOpacity onPress={() => handleRemoveKeyword(kw)}>
+                    <X size={11} color="#1D4ED8" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+              <TextInput
+                style={[styles.inputBox, { flex: 1, height: 38, fontSize: 11 }]}
+                value={newKeyword}
+                onChangeText={setNewKeyword}
+                placeholder={tText("Add keyword e.g. anti-skid, heavy-traffic...")}
+              />
+              <TouchableOpacity
+                style={{ backgroundColor: "#F26522", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
+                onPress={handleAddKeyword}
+              >
+                <Plus size={14} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+        )}
+
+        {/* Step 2: Rate & Stock */}
+        {activeStep === 2 && (
+        <View style={styles.card}>
+          <Text style={styles.stepSectionTitle}>{tText("Rate & Stock")}</Text>
           {/* Live Profit Margin Banner (CPO Parity) */}
           <VendorPricingFields
             vendorRate={buyRate}
@@ -1241,7 +1283,7 @@ export default function AddProductScreen() {
                 value={stockBoxes}
                 onChangeText={setStockBoxes}
                 keyboardType="number-pad"
-                placeholder="100"
+                placeholder="e.g. 50"
               />
             </View>
           </View>
@@ -1346,6 +1388,13 @@ export default function AddProductScreen() {
             </View>
           </View>
 
+        </View>
+        )}
+
+        {/* Step 5: Delivery & Returns */}
+        {activeStep === 5 && (
+        <View style={styles.card}>
+          <Text style={styles.stepSectionTitle}>{tText("Delivery & Returns")}</Text>
           {/* F8: Weight & Bulkiness Section */}
           <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 10, borderWidth: 1, borderColor: "#E2E8F0" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
@@ -1465,24 +1514,9 @@ export default function AddProductScreen() {
 
             {/* Promotional Badges (CPO Parity) */}
             <View style={{ marginTop: 12 }}>
-              <Text style={styles.inputLabel}>{tText("Promotional Badges (CPO Marketing)")}</Text>
+              <Text style={styles.inputLabel}>{tText("Badges")}</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
-                <TouchableOpacity
-                  style={[styles.chip, isBestseller && { backgroundColor: "#FEF2F2", borderColor: "#EF4444" }]}
-                  onPress={() => setIsBestseller(!isBestseller)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.chipText, isBestseller && { color: "#DC2626", fontWeight: "800" }]}>
-                    {tText("🔥 Bestseller")} </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.chip, isTrending && { backgroundColor: "#FFFBEB", borderColor: "#F59E0B" }]}
-                  onPress={() => setIsTrending(!isTrending)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.chipText, isTrending && { color: "#D97706", fontWeight: "800" }]}>
-                    {tText("⚡ Trending")} </Text>
-                </TouchableOpacity>
+                {/* "Bestseller" / "Trending" describe sales, so only IntriHub can award them. */}
                 <TouchableOpacity
                   style={[styles.chip, isNewArrival && { backgroundColor: "#EFF6FF", borderColor: "#3B82F6" }]}
                   onPress={() => setIsNewArrival(!isNewArrival)}
@@ -1647,6 +1681,13 @@ export default function AddProductScreen() {
             {renderCustomChipEditor("returnDays", "Enter return days (e.g. 15 or 30)", true)}
           </View>
 
+        </View>
+        )}
+
+        {/* Step 3: Photos */}
+        {activeStep === 3 && (
+        <View style={styles.card}>
+          <Text style={styles.stepSectionTitle}>{tText("Photos & Description")}</Text>
           {/* Primary Images URL & Upload */}
           <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Primary Product Image")}</Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
@@ -1728,8 +1769,10 @@ export default function AddProductScreen() {
             multiline
           />
         </View>
+        )}
 
-        {/* Multi-Variant Section */}
+        {/* Step 4: Variants */}
+        {activeStep === 4 && (
         <View style={styles.card}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View style={{ flex: 1, paddingRight: 8 }}>
@@ -1901,18 +1944,36 @@ export default function AddProductScreen() {
           )}
         </View>
 
-        {/* Submit Action */}
-        <TouchableOpacity
-          style={styles.submitBtn}
-          onPress={handleSubmit}
-          disabled={createMutation.isPending}
-        >
-          {createMutation.isPending ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+        )}
+
+        {/* Step navigation */}
+        <View style={styles.stepNavRow}>
+          <TouchableOpacity
+            style={[styles.stepNavBack, activeStep === 1 && { opacity: 0.4 }]}
+            onPress={() => goToStep(activeStep - 1)}
+            disabled={activeStep === 1}
+          >
+            <ArrowLeft size={16} color="#052A51" />
+            <Text style={styles.stepNavBackText}>{tText("Back")}</Text>
+          </TouchableOpacity>
+          {activeStep < 5 ? (
+            <TouchableOpacity style={styles.stepNavNext} onPress={() => goToStep(activeStep + 1)}>
+              <Text style={styles.submitBtnText}>{tText("Next")}</Text>
+            </TouchableOpacity>
           ) : (
-            <Text style={styles.submitBtnText}>{tText("Submit Product for Approval")}</Text>
+            <TouchableOpacity
+              style={[styles.stepNavNext, { backgroundColor: "#16A34A" }]}
+              onPress={handleSubmit}
+              disabled={createMutation.isPending}
+            >
+              {createMutation.isPending ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text style={styles.submitBtnText}>{tText("Submit Product")}</Text>
+              )}
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
+        </View>
       </ScrollView>
 
       {/* UNIVERSAL REUSABLE DROPDOWN PICKER MODAL (WITH "+ ADD NEW" BUTTON) */}
@@ -2238,6 +2299,43 @@ export default function AddProductScreen() {
 }
 
 const styles = StyleSheet.create({
+  stepSectionTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#052A51",
+    marginBottom: 12,
+  },
+  stepNavRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 8,
+    marginBottom: 24,
+  },
+  stepNavBack: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 18,
+    height: 50,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    backgroundColor: "#FFFFFF",
+  },
+  stepNavBackText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#052A51",
+  },
+  stepNavNext: {
+    flex: 1,
+    height: 50,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#052A51",
+  },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
@@ -2650,9 +2748,9 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   completenessHeaderBar: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    // Label row on top, progress track below it.
+    flexDirection: "column",
+    gap: 6,
     marginBottom: 6,
   },
   completenessLabelText: {

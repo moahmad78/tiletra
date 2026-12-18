@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: "%s | IntriHub",
   },
   description:
-    "Shop tiles, hardware, electrical, lighting and construction materials online with IntriHub. Quality materials, competitive prices and fast delivery across Bengaluru.",
+    "Shop electricals, hardware, plywood, paint, tiles, POP and every building material online with IntriHub. Quality materials, competitive prices and fast delivery across Bengaluru.",
   keywords: [
     "Intrihub",
     "IntriHub",
@@ -231,10 +231,7 @@ export default async function RootLayout({
           href="/images/banners/banner-slide-1-1400.webp"
           type="image/webp"
           media="(min-width: 768px)"
-          // @ts-ignore
           fetchPriority="high"
-          // @ts-ignore
-          fetchpriority="high"
         />
         <link
           rel="preload"
@@ -242,10 +239,7 @@ export default async function RootLayout({
           href="/images/banners/banner-slide-1-750.webp"
           type="image/webp"
           media="(max-width: 767px)"
-          // @ts-ignore
           fetchPriority="high"
-          // @ts-ignore
-          fetchpriority="high"
         />
 
         {/* Deferred Google Tag Manager & Google Analytics (Zero TBT Impact) */}

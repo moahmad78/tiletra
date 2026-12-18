@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -124,6 +125,7 @@ export async function getVendorApplications(options?: {
   status?: string; // all | new_inquiry | contacted | converted | rejected
   search?: string;
 }) {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const where: any = {};
 
@@ -163,6 +165,7 @@ export async function updateVendorApplication(
     rejectionReason?: string;
   }
 ) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const updated = await prisma.vendorApplication.update({
       where: { id: applicationId },
@@ -199,6 +202,7 @@ export async function createVendorFromApplication(
     gstNumber?: string;
   }
 ) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const app = await prisma.vendorApplication.findUnique({
       where: { id: applicationId },

@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { runHourlyAppUpdateReminder } from "@/lib/app-update-notifier";
 
@@ -8,6 +9,8 @@ export const dynamic = "force-dynamic";
  * Dispatches the latest update notification to all registered app devices (Customers & Vendors).
  */
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json().catch(() => ({}));
     const force = body.force !== false; // Default true when admin triggers it

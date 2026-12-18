@@ -1,15 +1,19 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
+import { resolveActingVendorId } from "@/lib/vendor-acting";
 import type { Product } from "@/lib/data/products";
 import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { recordHardDeleteRedirect } from "@/lib/redirects";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { safeSlugify } from "@/lib/validators";
 import { calcSellingPrice } from "@/lib/pricing";
+import { validateTierInput } from "@/lib/tier-pricing";
 import {
   resolveAndValidateProductPricing,
   recordPriceAuditAndCheckAbuse,
+  getCategoryMarginPct,
 } from "@/lib/pricing-server";
 
 export type CreateProductInput = {
@@ -54,7 +58,8 @@ export type CreateProductInput = {
   hasVariants?: boolean;
   gstRate?: number | null;
   attributes?: { key: string; value: string }[];
-  priceTiers?: { minQuantity: number; maxQuantity?: number | null; price: number; customerType?: string }[];
+  /** Quantity tiers. `price` is the VENDOR rate at minQuantity+ (see lib/tier-pricing.ts). */
+  priceTiers?: { minQuantity: number; maxQuantity?: number | null; price: number; customerType?: string; variantId?: string | null }[];
   variants: {
     sku?: string | null;
     variantName?: string | null;
@@ -468,7 +473,8 @@ export async function getProductBySlug(slug: string, options?: { includeAllStatu
           return null;
         }
       }
-      return formatProduct(dbProduct);
+      const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug);
+      return formatProduct(dbProduct, { marginPct });
     }
   } catch (error) {
     console.error(`Error fetching product by slug ${slug} from DB:`, error);
@@ -507,7 +513,8 @@ export async function getProductById(id: string, options?: { includeAllStatuses?
         return null;
       }
     }
-    return formatProduct(dbProduct);
+    const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug);
+    return formatProduct(dbProduct, { marginPct });
   } catch (error) {
     console.error(`Error fetching product by id ${id}:`, error);
     return null;
@@ -613,10 +620,18 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
 // ---------------- Admin Mutations ----------------
 
-export async function createProduct(
-  input: CreateProductInput,
-  options?: { authorizedVendorId?: string }
-) {
+const PLATFORM_ONLY_TAGS = new Set(["BEST_SELLER", "TOP_RATED"]);
+
+function stripPlatformOnlyTags(input: any) {
+  const clean = (tags: unknown) =>
+    Array.isArray(tags) ? tags.filter((t) => !PLATFORM_ONLY_TAGS.has(String(t))) : tags;
+  if (input.tags) input.tags = clean(input.tags);
+  if (Array.isArray(input.variants)) {
+    input.variants = input.variants.map((v: any) => (v && v.tags ? { ...v, tags: clean(v.tags) } : v));
+  }
+}
+
+export async function createProduct(input: CreateProductInput) {
   try {
     const { resolveVendorContext } = await import("@/lib/vendor-workspace-auth");
     const workspaceContext = await resolveVendorContext();
@@ -639,10 +654,15 @@ export async function createProduct(
 
     const isCpo = workspaceContext?.actor.type === "CPO" || !!cpoSession;
     const isAdmin = workspaceContext?.actor.type === "ADMIN" || !!adminSession;
+    // This is a server action, so nothing the caller sends proves who they are. A vendor
+    // call is accepted only when the session (cookie, or the vendor's own mobile token)
+    // belongs to the vendor named in the payload.
     const isAuthorizedVendorCall = Boolean(
-      options?.authorizedVendorId &&
+      !workspaceContext &&
+      !cpoSession &&
+      !adminSession &&
       input.vendorId &&
-      input.vendorId === options.authorizedVendorId
+      (await resolveActingVendorId(input.vendorId)) === input.vendorId
     );
     const isVendor = workspaceContext?.actor.type === "VENDOR" || isAuthorizedVendorCall;
     const isTestMode = process.env.NODE_ENV === "test" || process.env.ALLOW_SYSTEM_MUTATIONS === "true";
@@ -683,9 +703,11 @@ export async function createProduct(
         input.updatedByAdminId = null;
         input.approvalStatus = "approved";
       }
-    } else if (isVendor && workspaceContext) {
-      // Normal vendor: ALWAYS force authenticated vendorId, ignoring any spoofed or passed vendorId
-      input.vendorId = workspaceContext.vendorId;
+    } else if (isVendor && (workspaceContext?.vendorId || isAuthorizedVendorCall)) {
+      // Normal vendor: ALWAYS force the authenticated vendorId (cookie session, or the
+      // vendor's own verified mobile token), ignoring any spoofed or passed vendorId.
+      const actingVendorId = (workspaceContext?.vendorId || input.vendorId)!;
+      input.vendorId = actingVendorId;
       input.createdByAdminId = null;
       input.updatedByAdminId = null;
       (input as any).createdByCpoId = null;
@@ -693,12 +715,15 @@ export async function createProduct(
       (input as any).actorRole = "VENDOR";
 
       const vendorRec = await prisma.vendor.findUnique({
-        where: { id: workspaceContext.vendorId },
+        where: { id: actingVendorId },
         select: { autoPublishEnabled: true },
       });
-      // When publishing live, immediately approve so the item is live on store
-      input.approvalStatus =
-        input.approvalStatus === "approved" || vendorRec?.autoPublishEnabled ? "approved" : "approved";
+      // "Best Seller" / "Top Rated" describe sales and reviews; vendors cannot award them to themselves.
+      stripPlatformOnlyTags(input);
+
+      // Only vendors IntriHub has trusted with auto-publish go live directly; everyone else
+      // waits for admin approval. What the browser asks for is ignored.
+      input.approvalStatus = vendorRec?.autoPublishEnabled ? "approved" : "pending";
     } else if (isTestMode) {
       input.approvalStatus = input.approvalStatus || "approved";
       (input as any).actorRole = (input as any).actorRole || "SYSTEM";
@@ -769,6 +794,14 @@ export async function createProduct(
       return { success: false, error: "Your rate is required" };
     }
 
+    if (input.priceTiers && input.priceTiers.length > 0) {
+      const tierError = validateTierInput(
+        input.priceTiers.filter((t) => !t.variantId),
+        rawVendorRate !== undefined && rawVendorRate !== null ? Number(rawVendorRate) : null
+      );
+      if (tierError) return { success: false, error: tierError };
+    }
+
     const effectiveSellingPrice = resolvedPricing
       ? resolvedPricing.sellingPrice
       : Number(primaryVariant.pricePerSqft || primaryVariant.price || primaryVariant.pricePerBox || 100);
@@ -792,7 +825,7 @@ export async function createProduct(
         categorySlug: input.categorySlug,
         categoryName: cat?.name || "General",
         subcategory: input.subcategory || null,
-        brand: input.brand || "Intrihub",
+        brand: input.brand || ((input as any).actorRole === "VENDOR" ? "Generic / Unbranded" : "Intrihub"), // a vendor product is not an IntriHub-brand product
         modelNumber: input.modelNumber || null,
         sku: input.sku || null,
         material: input.material,
@@ -992,6 +1025,7 @@ export async function createProduct(
             maxQuantity: t.maxQuantity ? Number(t.maxQuantity) : null,
             price: Number(t.price),
             customerType: t.customerType || "all",
+            variantId: t.variantId || null,
           })),
         } : undefined,
       },
@@ -1084,6 +1118,30 @@ export async function createProduct(
   }
 }
 
+// Older CSV templates used short category names; map them to the live category slugs.
+const BULK_CATEGORY_ALIASES: Record<string, string> = {
+  "tiles-granite": "tiles-flooring",
+  tiles: "tiles-flooring",
+  "tiles-stone": "tiles-flooring",
+  electrical: "electricals-wires",
+  "electrical-wires": "electricals-wires",
+  electricals: "electricals-wires",
+  paints: "paint-finishes",
+  paint: "paint-finishes",
+  plywood: "plywood-laminates-surfaces",
+  "plywood-laminates": "plywood-laminates-surfaces",
+  hardware: "hardware-fasteners",
+  "hardware-fittings": "hardware-fasteners",
+  pop: "ceiling-drywall",
+  ceiling: "ceiling-drywall",
+  sanitaryware: "sanitaryware-bath",
+};
+
+function resolveBulkCategorySlug(raw: string | undefined | null): string {
+  const slug = String(raw || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+  return BULK_CATEGORY_ALIASES[slug] || slug;
+}
+
 export async function createProductsBulk(inputs: CreateProductInput[]) {
   try {
     if (!inputs || inputs.length === 0) {
@@ -1104,112 +1162,137 @@ export async function createProductsBulk(inputs: CreateProductInput[]) {
     for (let idx = 0; idx < inputs.length; idx++) {
       const input = inputs[idx];
       try {
-        const baseSlug = (input.slug || input.name)
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-
-        // Generate unique slug
-        let finalSlug = baseSlug;
-        const exists = await prisma.product.findUnique({ where: { slug: finalSlug } });
-        if (exists) {
-          finalSlug = `${baseSlug}-${Date.now().toString().slice(-4)}-${idx + 1}`;
-        }
-
-        const primaryVariant = input.variants && input.variants.length > 0 ? input.variants[0] : {
-          size: "Standard",
-          finish: "Standard",
-          color: "Standard",
-          pricePerBox: 100,
-          pricePerSqft: 100,
-          sqftPerBox: 1,
-          stockBoxes: 50,
-        };
-
-        const newProd = await prisma.product.create({
-          data: {
-            name: input.name,
-            slug: finalSlug,
-            category: input.categoryId ? { connect: { id: input.categoryId } } : undefined,
-            categorySlug: input.categorySlug,
-            categoryName: input.categoryName || input.categorySlug,
-            subcategory: input.subcategory || null,
-            brand: input.brand || "Intrihub",
-            modelNumber: input.modelNumber || null,
-            sku: input.sku || null,
-            material: input.material || "Standard",
-            unitOfSale: input.sellingUnit || input.unitOfSale || "piece",
-            baseUnit: input.baseUnit || null,
-            conversionRatio: input.conversionRatio ? Number(input.conversionRatio) : null,
-            finish: primaryVariant.finish || "Standard",
-            size: primaryVariant.size || "Standard",
-            pricePerSqft: Number(primaryVariant.pricePerSqft || primaryVariant.pricePerBox || 100),
-            thickness: "Standard",
-            usage: "Interior / Project",
-            look: input.name,
-            inStock: true,
-            isBestseller: Boolean(input.isBestseller),
-            isNewArrival: Boolean(input.isNew),
-            isTrending: Boolean(input.isTrending),
-            images: input.images && input.images.length > 0 ? input.images : ["/placeholders/product.svg"],
-            videos: input.videos || [],
-            description: input.description || input.name,
-            shortDescription: input.shortDescription || null,
-            rating: 0,
-            reviewCount: 0,
-            specs: input.specs || null,
-            vendor: workspaceContext?.vendorId ? { connect: { id: workspaceContext.vendorId } } : (input.vendorId ? { connect: { id: input.vendorId } } : undefined),
-            createdByAdminId: workspaceContext?.actor?.type === "ADMIN" ? (workspaceContext.actor.adminId || null) : (input.createdByAdminId || null),
-            updatedByAdminId: workspaceContext?.actor?.type === "ADMIN" ? (workspaceContext.actor.adminId || null) : (input.updatedByAdminId || null),
-            createdByCpoId: workspaceContext?.actor?.type === "CPO" ? (workspaceContext.actor.cpoId || null) : null,
-            updatedByCpoId: workspaceContext?.actor?.type === "CPO" ? (workspaceContext.actor.cpoId || null) : null,
-            actorRole: workspaceContext?.actor?.type || "SYSTEM",
-            status: input.status || "active",
-            approvalStatus: input.approvalStatus || ((workspaceContext?.actor?.type === "ADMIN" || workspaceContext?.actor?.type === "CPO") ? "approved" : "pending"),
-            variants: {
-              create: input.variants && input.variants.length > 0 ? input.variants.map((v) => ({
-                sku: v.sku || null,
-                size: v.size || "Standard",
-                finish: v.finish || "Standard",
-                color: v.color || "Standard",
-                colorHex: v.colorHex || null,
-                swatchImage: v.swatchImage || null,
-                image: v.image || null,
-                unit: v.unit || null,
-                attributeLabel: v.attributeLabel || null,
-                attributeValue: v.attributeValue || null,
-                variantSpecs: v.variantSpecs || null,
-                pricePerBox: Number(v.pricePerBox || 100),
-                pricePerSqft: Number(v.pricePerSqft || 100),
-                sqftPerBox: Number(v.sqftPerBox || 1),
-                piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : 4,
-                stockBoxes: Number(v.stockBoxes || 50),
-                inStock: true,
-              })) : [
-                {
-                  size: "Standard",
-                  finish: "Standard",
-                  color: "Standard",
-                  image: null,
-                  unit: null,
-                  attributeLabel: null,
-                  attributeValue: null,
-                  pricePerBox: 100,
-                  pricePerSqft: 100,
-                  sqftPerBox: 1,
-                  stockBoxes: 50,
-                  inStock: true,
-                }
-              ],
-            },
-            attributes: input.attributes && input.attributes.length > 0 ? {
-              create: input.attributes.map((a) => ({
-                key: a.key,
-                value: a.value,
-              })),
-            } : undefined,
-          },
+        const resolvedSlug = resolveBulkCategorySlug(input.categorySlug);
+        const cat = await prisma.category.findUnique({
+          where: { slug: resolvedSlug },
+          select: { id: true, name: true, slug: true },
         });
+        if (!cat) {
+          errors.push(`Row ${idx + 1} (${input.name}): Unknown category "${input.categorySlug}".`);
+          continue;
+        }
+        input.categorySlug = cat.slug;
+        input.categoryId = cat.id;
+        input.categoryName = cat.name;
+
+        let newProd: any;
+        if (workspaceContext?.actor.type === "VENDOR") {
+          // Vendors go through the same path as the upload wizard: vendor rate + category
+          // margin, tier checks, category link, slug and approval rules all live in createProduct.
+          const res = await createProduct(input);
+          if (!res.success || !res.product) {
+            errors.push(`Row ${idx + 1} (${input.name}): ${(res as any).error || "Could not create product"}`);
+            continue;
+          }
+          newProd = res.product;
+        } else {
+          const baseSlug = (input.slug || input.name)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+          // Generate unique slug
+          let finalSlug = baseSlug;
+          const exists = await prisma.product.findUnique({ where: { slug: finalSlug } });
+          if (exists) {
+            finalSlug = `${baseSlug}-${Date.now().toString().slice(-4)}-${idx + 1}`;
+          }
+
+          const primaryVariant = input.variants && input.variants.length > 0 ? input.variants[0] : {
+            size: "Standard",
+            finish: "Standard",
+            color: "Standard",
+            pricePerBox: 100,
+            pricePerSqft: 100,
+            sqftPerBox: 1,
+            stockBoxes: 50,
+          };
+
+          newProd = await prisma.product.create({
+            data: {
+              name: input.name,
+              slug: finalSlug,
+              category: input.categoryId ? { connect: { id: input.categoryId } } : undefined,
+              categorySlug: input.categorySlug,
+              categoryName: input.categoryName || input.categorySlug,
+              subcategory: input.subcategory || null,
+              brand: input.brand || "Intrihub",
+              modelNumber: input.modelNumber || null,
+              sku: input.sku || null,
+              material: input.material || "Standard",
+              unitOfSale: input.sellingUnit || input.unitOfSale || "piece",
+              baseUnit: input.baseUnit || null,
+              conversionRatio: input.conversionRatio ? Number(input.conversionRatio) : null,
+              finish: primaryVariant.finish || "Standard",
+              size: primaryVariant.size || "Standard",
+              pricePerSqft: Number(primaryVariant.pricePerSqft || primaryVariant.pricePerBox || 100),
+              thickness: "Standard",
+              usage: "Interior / Project",
+              look: input.name,
+              inStock: true,
+              isBestseller: Boolean(input.isBestseller),
+              isNewArrival: Boolean(input.isNew),
+              isTrending: Boolean(input.isTrending),
+              images: input.images && input.images.length > 0 ? input.images : ["/placeholders/product.svg"],
+              videos: input.videos || [],
+              description: input.description || input.name,
+              shortDescription: input.shortDescription || null,
+              rating: 0,
+              reviewCount: 0,
+              specs: input.specs || null,
+              vendor: workspaceContext?.vendorId ? { connect: { id: workspaceContext.vendorId } } : (input.vendorId ? { connect: { id: input.vendorId } } : undefined),
+              createdByAdminId: workspaceContext?.actor?.type === "ADMIN" ? (workspaceContext.actor.adminId || null) : (input.createdByAdminId || null),
+              updatedByAdminId: workspaceContext?.actor?.type === "ADMIN" ? (workspaceContext.actor.adminId || null) : (input.updatedByAdminId || null),
+              createdByCpoId: workspaceContext?.actor?.type === "CPO" ? (workspaceContext.actor.cpoId || null) : null,
+              updatedByCpoId: workspaceContext?.actor?.type === "CPO" ? (workspaceContext.actor.cpoId || null) : null,
+              actorRole: workspaceContext?.actor?.type || "SYSTEM",
+              status: input.status || "active",
+              approvalStatus: input.approvalStatus || ((workspaceContext?.actor?.type === "ADMIN" || workspaceContext?.actor?.type === "CPO") ? "approved" : "pending"),
+              variants: {
+                create: input.variants && input.variants.length > 0 ? input.variants.map((v) => ({
+                  sku: v.sku || null,
+                  size: v.size || "Standard",
+                  finish: v.finish || "Standard",
+                  color: v.color || "Standard",
+                  colorHex: v.colorHex || null,
+                  swatchImage: v.swatchImage || null,
+                  image: v.image || null,
+                  unit: v.unit || null,
+                  attributeLabel: v.attributeLabel || null,
+                  attributeValue: v.attributeValue || null,
+                  variantSpecs: v.variantSpecs || null,
+                  pricePerBox: Number(v.pricePerBox || 100),
+                  pricePerSqft: Number(v.pricePerSqft || 100),
+                  sqftPerBox: Number(v.sqftPerBox || 1),
+                  piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : 4,
+                  stockBoxes: Number(v.stockBoxes || 50),
+                  inStock: true,
+                })) : [
+                  {
+                    size: "Standard",
+                    finish: "Standard",
+                    color: "Standard",
+                    image: null,
+                    unit: null,
+                    attributeLabel: null,
+                    attributeValue: null,
+                    pricePerBox: 100,
+                    pricePerSqft: 100,
+                    sqftPerBox: 1,
+                    stockBoxes: 50,
+                    inStock: true,
+                  }
+                ],
+              },
+              attributes: input.attributes && input.attributes.length > 0 ? {
+                create: input.attributes.map((a) => ({
+                  key: a.key,
+                  value: a.value,
+                })),
+              } : undefined,
+            },
+          });
+        }
 
         createdList.push(newProd);
       } catch (err: any) {
@@ -1259,6 +1342,7 @@ export async function createProductsBulk(inputs: CreateProductInput[]) {
 }
 
 export async function bulkCreateProducts(inputs: CreateProductInput[]) {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   return createProductsBulk(inputs);
 }
 
@@ -1354,8 +1438,17 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
     if (input.gstPercent !== undefined) updateData.gstPercent = input.gstPercent !== null ? Number(input.gstPercent) : 18;
     // Note: Normal product updates must NEVER alter vendorId. Use moveProductToVendor for vendor reassignments.
     if (input.status !== undefined) updateData.status = input.status;
-    if (input.approvalStatus !== undefined) updateData.approvalStatus = input.approvalStatus;
-    if (input.rejectionReason !== undefined) updateData.rejectionReason = input.rejectionReason;
+    if (isSuperRole) {
+      if (input.approvalStatus !== undefined) updateData.approvalStatus = input.approvalStatus;
+      if (input.rejectionReason !== undefined) updateData.rejectionReason = input.rejectionReason;
+    } else if (existing.vendorId) {
+      // A vendor cannot approve its own product: edits go back to review unless auto-publish is on.
+      const ownerVendor = await prisma.vendor.findUnique({
+        where: { id: existing.vendorId },
+        select: { autoPublishEnabled: true },
+      });
+      if (!ownerVendor?.autoPublishEnabled) updateData.approvalStatus = "pending";
+    }
     if (input.categorySlug) {
       updateData.categorySlug = input.categorySlug;
       const cat = await prisma.category.findUnique({ where: { slug: input.categorySlug } });
@@ -1515,6 +1608,19 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
     }
 
     if (input.priceTiers) {
+      const tierBaseRate =
+        (input as any).vendorRate !== undefined && (input as any).vendorRate !== null
+          ? Number((input as any).vendorRate)
+          : input.costPrice !== undefined && input.costPrice !== null
+            ? Number(input.costPrice)
+            : existing.vendorRate !== null
+              ? Number(existing.vendorRate)
+              : null;
+      const tierError = validateTierInput(
+        input.priceTiers.filter((t) => !t.variantId),
+        tierBaseRate
+      );
+      if (tierError) return { success: false, error: tierError };
       await prisma.priceTier.deleteMany({ where: { productId: id } });
       if (input.priceTiers.length > 0) {
         updateData.priceTiers = {
@@ -1523,6 +1629,7 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
             maxQuantity: t.maxQuantity ? Number(t.maxQuantity) : null,
             price: Number(t.price),
             customerType: t.customerType || "all",
+            variantId: t.variantId || null,
           })),
         };
       }
@@ -2029,6 +2136,7 @@ export async function hardDeleteProduct(id: string) {
  * Clones an existing product listing as a Draft.
  */
 export async function cloneProduct(productId: string, customTitle?: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const existing = await prisma.product.findUnique({
       where: { id: productId },
@@ -2153,6 +2261,7 @@ export async function cloneProduct(productId: string, customTitle?: string) {
  * Converts an existing single-item listing into a multi-variety product.
  */
 export async function convertSingleToMultiVariant(productId: string, variants: any[]) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!variants || variants.length === 0) {
       return { success: false, error: "At least 1 variant is required to convert to multi-variety" };
@@ -2183,6 +2292,7 @@ export async function bulkUpdateProducts(
     freeDeliveryAbove?: number;
   }
 ) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!productIds || productIds.length === 0) {
       return { success: false, error: "No products provided for bulk update" };
@@ -2256,6 +2366,7 @@ export async function generateProductCsvTemplate(): Promise<string> {
  * Parses CSV text and performs bulk creation of products.
  */
 export async function parseCsvAndBulkCreate(csvText: string, defaultVendorId?: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const lines = csvText
       .split(/\r?\n/)

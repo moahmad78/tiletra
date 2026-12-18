@@ -14,6 +14,7 @@ import { Trash2, Plus, Minus, ShieldCheck, ArrowRight, ShoppingBag, Truck } from
 import { useCartStore } from "../../src/store/cartStore";
 import { useAuthStore } from "../../src/store/authStore";
 import { useTranslation } from "../../src/store/i18nStore";
+import { usePostLoginStore } from "../../src/store/postLoginStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { getImageUrl } from "../../src/constants/config";
 
@@ -44,6 +45,8 @@ export default function CartScreen() {
 
   const handleCheckout = () => {
     if (!isAuthenticated) {
+      // Come straight back to checkout after logging in.
+      usePostLoginStore.getState().setRedirect("/checkout");
       router.push("/(auth)/login");
     } else {
       router.push("/checkout");
@@ -58,7 +61,7 @@ export default function CartScreen() {
         </View>
         <Text style={styles.emptyTitle}>{t("cart.empty") || "Your Cart is Empty"}</Text>
         <Text style={styles.emptySubtitle}>
-          {t("cart.emptySubtitle") || "Explore tiles, sanitaryware, paints, and building supplies"}
+          {t("cart.emptySubtitle") || "Explore electricals, hardware, plywood, paint, tiles and more"}
         </Text>
         <TouchableOpacity
           style={styles.shopNowBtn}

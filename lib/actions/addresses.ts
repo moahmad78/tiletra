@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessSelf } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -30,6 +31,7 @@ export interface AddressInput {
 }
 
 export async function getUserAddresses(userId: string) {
+  if (await denyUnlessSelf(userId)) return [] as never;
   try {
     if (!userId) return [];
     let addresses = await prisma.address.findMany({
@@ -137,6 +139,7 @@ export async function getUserAddresses(userId: string) {
 }
 
 export async function saveAddress(userId: string, input: AddressInput) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!userId) return { success: false, error: "User ID is required" };
     if (!input.street) return { success: false, error: "Street address is required" };
@@ -235,6 +238,7 @@ export async function saveAddress(userId: string, input: AddressInput) {
 }
 
 export async function deleteAddress(userId: string, addressId: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     await prisma.address.deleteMany({
       where: { id: addressId, userId },
@@ -249,6 +253,7 @@ export async function deleteAddress(userId: string, addressId: string) {
 }
 
 export async function setDefaultAddress(userId: string, addressId: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     const existing = await prisma.address.findFirst({
       where: { id: addressId, userId },

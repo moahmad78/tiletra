@@ -1,7 +1,10 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { translateText } from "@/lib/connect/translation-service";
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { text, toLanguage = "Hindi", fromLanguage = "Auto" } = body;

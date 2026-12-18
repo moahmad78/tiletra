@@ -1836,6 +1836,24 @@
     "🚛 MANUAL": "🚛 ಕೈಪಿಡಿ",
     "🚛 SELF-DELIVERY (MANUAL)": "🚛 ಸ್ವಯಂ-ವಿತರಣೆ (ಕೈಪಿಡಿ)",
     "🚛 Self-Delivery (Manual)": "🚛 ಸ್ವಯಂ-ವಿತರಣೆ (ಕೈಪಿಡಿ)",
-    "🛵 Bike Rate (₹):": "🛵 ಬೈಕ್ ದರ (₹):"
+    "🛵 Bike Rate (₹):": "🛵 ಬೈಕ್ ದರ (₹):",
+    "Failed to create product": "ಉತ್ಪನ್ನ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ",
+    "Missing detail": "ವಿವರ ಕಾಣೆಯಾಗಿದೆ",
+    "Please enter the product title.": "ದಯವಿಟ್ಟು ಉತ್ಪನ್ನದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+    "Please check Your Rate and MRP.": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ದರ ಮತ್ತು MRP ಪರಿಶೀಲಿಸಿ.",
+    "Please enter how many you have in stock (0 or more).": "ದಯವಿಟ್ಟು ಸ್ಟಾಕ್‌ನಲ್ಲಿ ಎಷ್ಟು ಇವೆ ಎಂದು ನಮೂದಿಸಿ (0 ಅಥವಾ ಹೆಚ್ಚು).",
+    "5 short steps": "5 ಸುಲಭ ಹಂತಗಳು",
+    "Basic Info": "ಮೂಲ ಮಾಹಿತಿ",
+    "More details (optional)": "ಹೆಚ್ಚಿನ ವಿವರಗಳು (ಐಚ್ಛಿಕ)",
+    "Rate & Stock": "ದರ ಮತ್ತು ಸ್ಟಾಕ್",
+    "Delivery & Returns": "ವಿತರಣೆ ಮತ್ತು ಹಿಂತಿರುಗಿಸುವಿಕೆ",
+    "Badges": "ಬ್ಯಾಡ್ಜ್‌ಗಳು",
+    "Photos & Description": "ಫೋಟೋಗಳು ಮತ್ತು ವಿವರಣೆ",
+    "Back": "ಹಿಂದೆ",
+    "Next": "ಮುಂದೆ",
+    "Submit Product": "ಉತ್ಪನ್ನ ಸಲ್ಲಿಸಿ",
+    "more order waiting": "ಇನ್ನೊಂದು ಆರ್ಡರ್ ಕಾಯುತ್ತಿದೆ",
+    "more orders waiting": "ಇನ್ನಷ್ಟು ಆರ್ಡರ್‌ಗಳು ಕಾಯುತ್ತಿವೆ",
+    "Customer is waiting. Please accept or reject": "ಗ್ರಾಹಕರು ಕಾಯುತ್ತಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಸ್ವೀಕರಿಸಿ ಅಥವಾ ತಿರಸ್ಕರಿಸಿ"
   }
 }

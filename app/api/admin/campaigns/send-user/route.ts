@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma as rawPrisma } from "@/lib/prisma";
 import { sendNotification } from "@/lib/notification-service";
@@ -8,6 +9,8 @@ const prisma = rawPrisma as any;
  * Search users by query for "Send to one user"
  */
 export async function GET(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const query = (searchParams.get("q") || "").trim();
@@ -52,6 +55,8 @@ export async function GET(req: NextRequest) {
  * Send direct support message to one user (Rule R-14)
  */
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { userId, title, body: messageBody, adminId, adminName } = body;

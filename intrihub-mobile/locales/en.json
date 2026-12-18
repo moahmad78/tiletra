@@ -82,7 +82,10 @@
     "cpFittings": "Search CP bathroom fittings...",
     "graniteStone": "Search granite & natural stone...",
     "paintsFinishes": "Search paints & wall finishes...",
-    "electricalFittings": "Search electrical fittings..."
+    "electricalFittings": "Search electrical fittings...",
+    "plywoodLaminates": "Search plywood & laminates...",
+    "hardwareFittings": "Search hinges, handles & hardware...",
+    "popCeiling": "Search POP & false ceiling..."
   },
   "shop": {
     "filters": "Filters",
@@ -111,7 +114,7 @@
   "cart": {
     "title": "Shopping Cart",
     "empty": "Your Cart is Empty",
-    "emptySubtitle": "Explore tiles, sanitaryware, paints, and building supplies",
+    "emptySubtitle": "Explore electricals, hardware, plywood, paint, tiles and more",
     "startShopping": "Start Shopping",
     "item": "item",
     "items": "items",

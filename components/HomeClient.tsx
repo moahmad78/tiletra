@@ -61,7 +61,7 @@ export default function HomeClient({
     id: b.id,
     badge: b.badge || "Special Offer",
     headline: b.title,
-    subtext: b.subtitle || "Premium Vitrified & Ceramic Collection",
+    subtext: b.subtitle || "Electricals, hardware, plywood, paint, tiles and more",
     ctaText: b.cta || "Shop Now",
     ctaHref: b.href || "/shop",
     image: b.image && b.image.trim() ? b.image : "/placeholders/banner.svg",

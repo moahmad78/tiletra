@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -296,6 +297,7 @@ export async function createAttributeOption(data: {
  * Promote a vendor-scoped attribute option to global (CPO or Admin action)
  */
 export async function promoteAttributeOptionToGlobal(id: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const updated = await prisma.attributeOption.update({
       where: { id },
@@ -316,6 +318,7 @@ export async function promoteAttributeOptionToGlobal(id: string) {
  * Delete or disable an attribute option
  */
 export async function deleteAttributeOption(id: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     await prisma.attributeOption.delete({
       where: { id },

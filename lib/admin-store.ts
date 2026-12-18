@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { HOMEPAGE_BANNERS } from "@/lib/data/homepage-banners";
 import { persist } from "zustand/middleware";
 import { products as initialProducts, type Product, type ProductVariant } from "@/lib/data/products";
 import { categories as initialCategories, type Category } from "@/lib/data/categories";
@@ -228,30 +229,17 @@ const SEED_COUPONS: AdminCoupon[] = [
 ];
 
 // Initial Offer Banners
-const SEED_OFFER_BANNERS: AdminOfferBanner[] = [
-  {
-    id: "slide-1",
-    badge: "Special Offer",
-    title: "Flat 20% Off Vitrified Tiles",
-    subtitle: "Premium Italian marble & concrete looks",
-    cta: "Shop Now",
-    href: "/shop/tiles-flooring",
-    image: "/placeholders/product.svg",
-    bgGradient: "from-[#052a51]/95 via-[#052a51]/80 to-transparent",
-    isActive: true,
-  },
-  {
-    id: "slide-3",
-    badge: "Confidence First",
-    title: "Order a Tile Sample Box",
-    subtitle: "Check finish & light in your home before buying",
-    cta: "Get Samples",
-    href: "/shop",
-    image: "/placeholders/product.svg",
-    bgGradient: "from-[#1a1c29]/95 via-[#052a51]/85 to-transparent",
-    isActive: true,
-  },
-];
+const SEED_OFFER_BANNERS: AdminOfferBanner[] = HOMEPAGE_BANNERS.map((b) => ({
+  id: b.id,
+  badge: b.badge,
+  title: b.title,
+  subtitle: b.subtitle,
+  cta: b.cta,
+  href: b.href,
+  image: b.image,
+  bgGradient: b.bgGradient,
+  isActive: true,
+}));
 
 type AdminStore = {
   // State

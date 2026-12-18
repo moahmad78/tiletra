@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { data: chats, error } = await supabaseAdmin
       .from("chats")
@@ -90,6 +93,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { chatId, chat_mode, customer_name } = body;

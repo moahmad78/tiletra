@@ -215,7 +215,7 @@ export function renderOtpEmailHtml({
   `.trim();
 }
 
-export type OrderEmailStage = "CONFIRMED" | "DISPATCHED" | "DELIVERED";
+export type OrderEmailStage = "CONFIRMED" | "DISPATCHED" | "DELIVERED" | "CANCELLED";
 
 export interface OrderStatusEmailOptions {
   orderId: string;
@@ -274,6 +274,17 @@ const ORDER_STAGE_CONFIG: Record<
     ctaColor: "#16A34A",
     stepIndex: 4,
   },
+  CANCELLED: {
+    badge: "ORDER CANCELLED",
+    badgeBg: "#FEE2E2",
+    badgeColor: "#B91C1C",
+    title: "Your Order Has Been Cancelled",
+    subtitle:
+      "Your IntriHub order has been cancelled. If you paid online, the refund goes back to your original payment method. Contact support if you have any questions.",
+    ctaLabel: "View Order Details",
+    ctaColor: "#052A51",
+    stepIndex: 1,
+  },
 };
 
 export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
@@ -292,6 +303,7 @@ export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
     CONFIRMED: `Order #${opts.orderId} Confirmed — IntriHub Pvt Ltd`,
     DISPATCHED: `Out for Delivery: Track Order #${opts.orderId} — IntriHub Pvt Ltd`,
     DELIVERED: `Order #${opts.orderId} Delivered — IntriHub Pvt Ltd`,
+    CANCELLED: `Order #${opts.orderId} Cancelled — IntriHub Pvt Ltd`,
   };
 
   const steps = ["Placed", "Confirmed", "Dispatched", "Delivered"];
@@ -355,6 +367,7 @@ export function renderOrderStatusEmailHtml(opts: OrderStatusEmailOptions): {
     CONFIRMED: "https://www.intrihub.com/images/whatsapp/banner-order-confirmed.png",
     DISPATCHED: "https://www.intrihub.com/images/whatsapp/banner-out-for-delivery.png",
     DELIVERED: "https://www.intrihub.com/images/whatsapp/banner-order-delivered.png",
+    CANCELLED: "https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png",
   };
 
   const html = `

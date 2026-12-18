@@ -48,6 +48,8 @@ import VariantSelector from "@/components/products/VariantSelector";
 import ProductImageGallery from "@/components/products/ProductImageGallery";
 import { formatUnitLabel, formatUnitName, getProductPriceInfo } from "@/lib/formatters";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { TierPriceTable } from "@/components/products/TierPricing";
+import { unitPriceForQty } from "@/lib/tier-pricing";
 
 function formatPrice(n: number) {
   return "₹" + n.toLocaleString("en-IN");
@@ -165,13 +167,16 @@ export default function ProductDetailsClient({
   const isOutOfStock = selectedVariant.stockBoxes <= 0;
   const wishlisted = isWishlisted(definedProduct.id);
 
-  const totalPrice = selectedVariant.pricePerBox * quantity;
+  const tierUnitPrice = unitPriceForQty(selectedVariant.pricePerBox, selectedVariant.tierPrices, quantity);
+  const totalPrice = tierUnitPrice * quantity;
   const totalSqft = selectedVariant.sqftPerBox * quantity;
 
   const boxesNeeded = roomSqft
     ? Math.ceil((parseFloat(roomSqft) * 1.1) / selectedVariant.sqftPerBox)
     : null;
-  const totalCostForRoom = boxesNeeded ? boxesNeeded * selectedVariant.pricePerBox : null;
+  const totalCostForRoom = boxesNeeded
+    ? boxesNeeded * unitPriceForQty(selectedVariant.pricePerBox, selectedVariant.tierPrices, boxesNeeded)
+    : null;
 
   useEffect(() => {
     trackProductView(definedProduct.id);
@@ -334,7 +339,9 @@ export default function ProductDetailsClient({
                         </span>
                       </div>
                     ) : null}
-                    <span className="text-xs font-semibold text-gray-600">Material: {definedProduct.material}</span>
+                    {definedProduct.material && definedProduct.material !== "Standard" && (
+                      <span className="text-xs font-semibold text-gray-600">Material: {definedProduct.material}</span>
+                    )}
                   </div>
                 );
               })()}
@@ -438,6 +445,16 @@ export default function ProductDetailsClient({
                   </span>
                 )}
               </div>
+
+              <TierPriceTable
+                basePrice={selectedVariant.pricePerBox}
+                tierPrices={selectedVariant.tierPrices}
+                quantity={quantity}
+                unitLabel={unitLabel}
+                onPickQuantity={(q) =>
+                  setQuantity(Math.max(1, Math.min(Math.ceil(q), selectedVariant.stockBoxes || Math.ceil(q))))
+                }
+              />
             </div>
 
 

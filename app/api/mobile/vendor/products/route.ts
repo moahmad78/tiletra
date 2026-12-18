@@ -198,8 +198,9 @@ export async function POST(req: NextRequest) {
       maxOrderQuantity: maxOrderQuantity ? Number(maxOrderQuantity) : undefined,
       highlights: Array.isArray(highlights) ? highlights.filter(Boolean) : undefined,
       keywords: Array.isArray(keywords) ? keywords.filter(Boolean) : undefined,
-      isBestseller: Boolean(isBestseller),
-      isTrending: Boolean(isTrending),
+      // "Bestseller" and "Trending" describe sales, so only IntriHub sets them (admin panel).
+      isBestseller: false,
+      isTrending: false,
       isNewArrival: Boolean(isNewArrival),
       specs: {
         thickness: thickness || "9mm",

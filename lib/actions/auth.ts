@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessSelf } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -13,6 +14,23 @@ export async function upsertCustomerUser(data: {
     const cleanPhone = data.phone.replace(/\D/g, "");
     if (cleanPhone.length !== 10) {
       return { success: false, error: "Invalid phone number" };
+    }
+
+    // This is a public server action: without a check, anyone could read another customer's
+    // profile and addresses, or attach their own email/phone to someone else's account.
+    // Only the signed-in customer who owns this phone (or an admin) may use it.
+    {
+      const { getCustomerSession } = await import("@/lib/server-auth");
+      const { isAdminCaller } = await import("@/lib/vendor-acting");
+      const session = await getCustomerSession();
+      let allowed = await isAdminCaller().catch(() => false);
+      if (!allowed && session?.userId) {
+        const me = await prisma.user.findUnique({ where: { id: session.userId }, select: { phone: true } });
+        allowed = (me?.phone || "").replace(/\D/g, "").slice(-10) === cleanPhone;
+      }
+      if (!allowed) {
+        return { success: false, error: "Please verify your phone number to continue." };
+      }
     }
 
     // Check if user already exists by phone
@@ -133,6 +151,7 @@ export async function updateUserProfile(
   userId: string,
   data: { name?: string | null; email?: string | null; avatar?: string | null; birthday?: string | Date | null }
 ) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     const cleanEmail = data.email?.trim().toLowerCase() || undefined;
     let userToUpdate = null;
@@ -223,13 +242,16 @@ export async function updateUserProfile(
 }
 
 export async function getDbUser(id: string) {
+  if (await denyUnlessSelf(id)) return null as never;
   try {
     if (!id || id.startsWith("usr-")) return null;
     const user = await prisma.user.findUnique({
       where: { id },
       include: { addresses: true },
     });
-    return user;
+    if (!user) return null;
+    const { passwordHash: _ph, pushToken: _pt, ...safeUser } = user as any;
+    return safeUser as typeof user;
   } catch (error) {
     console.error("Error fetching db user:", error);
     return null;
@@ -237,13 +259,26 @@ export async function getDbUser(id: string) {
 }
 
 export async function getDbUserByEmail(email: string) {
+  {
+    const { isBrowserActionCall, sessionUserId } = await import("@/lib/action-guard");
+    if (await isBrowserActionCall()) {
+      const { isAdminCaller } = await import("@/lib/vendor-acting");
+      if (!(await isAdminCaller())) {
+        const me = await sessionUserId();
+        const self = me ? await prisma.user.findUnique({ where: { id: me }, select: { email: true } }) : null;
+        if (!self?.email || self.email.toLowerCase() !== String(email || "").toLowerCase()) return null;
+      }
+    }
+  }
   try {
     if (!email) return null;
     const user = await prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },
       include: { addresses: true },
     });
-    return user;
+    if (!user) return null;
+    const { passwordHash: _ph, pushToken: _pt, ...safeUser } = user as any;
+    return safeUser as typeof user;
   } catch (error) {
     console.error("Error fetching db user by email:", error);
     return null;
@@ -251,6 +286,7 @@ export async function getDbUserByEmail(email: string) {
 }
 
 export async function saveUserAddress(userId: string, address: any) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!userId || userId.startsWith("usr-")) return { success: false, error: "Valid user ID required" };
 
@@ -290,6 +326,7 @@ export async function saveUserAddress(userId: string, address: any) {
 }
 
 export async function updateUserPhoneInDb(userId: string, phone: string, email?: string) {
+  if (await denyUnlessSelf(userId)) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!userId && !email) return { success: false, error: "User ID or email required" };
     const cleanPhone = phone.replace(/\D/g, "").slice(-10);
@@ -334,6 +371,7 @@ export async function updateUserPhoneInDb(userId: string, phone: string, email?:
 }
 
 export async function updateUserLanguageInDb(language: string, userId?: string) {
+  if (await (userId ? denyUnlessSelf(userId) : Promise.resolve(false))) return { success: false, error: "Unauthorized" } as never;
   try {
     const validLangs = ["en", "hi", "kn"];
     const targetLang = validLangs.includes(language) ? language : "en";

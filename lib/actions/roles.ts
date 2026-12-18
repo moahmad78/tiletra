@@ -1,9 +1,11 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
 
 export async function getTeamMembers() {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const [team, roleStats] = await Promise.all([
       prisma.user.findMany({
@@ -61,6 +63,7 @@ export async function updateUserRole(params: {
   newRole: "admin" | "staff" | "cpo" | "customer";
   adminName?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const { userId, newRole, adminName = "Super Admin" } = params;
 
@@ -102,6 +105,7 @@ export async function updateUserRole(params: {
 }
 
 export async function getActiveSessionsAndDevices() {
+  if (await denyUnlessStaff()) return { success: false, sessions: [], totalSessions: 0, error: "Unauthorized" } as never;
   try {
     const [deviceTokens, mobileTokens] = await Promise.all([
       prisma.deviceToken.findMany({
@@ -161,6 +165,7 @@ export async function getActiveSessionsAndDevices() {
 }
 
 export async function revokeSessionToken(tokenId: string, type: "device" | "mobile") {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (type === "device") {
       await prisma.deviceToken.delete({ where: { id: tokenId } });

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { notifyVendorPush } from "@/lib/push-notifications";
 import { notify } from "@/lib/notifications/service";
 import { cancelOrder } from "@/lib/actions/orders";
+import { releaseVendorShare } from "@/lib/vendor-order-release";
 
 /**
  * PRD v1 Notification System — Order Alert Escalation & Timeout Job
@@ -16,7 +17,7 @@ import { cancelOrder } from "@/lib/actions/orders";
  *    - Step 6: 5m   - V02 ORDER_ACCEPT_REMINDER (5 min remaining before timeout)
  *    - Step 7: 8m   - V02 ORDER_ACCEPT_REMINDER (2 min remaining urgent warning)
  *    - Step 8: 10m  - V04 ORDER_EXPIRED:
- *                     - Reassign order to next nearest active approved vendor with stock.
+ *                     - Close that vendor's share (never handed to another vendor) and alert ops.
  *                     - If no alternate vendor: auto-cancel order, issue Razorpay refund,
  *                       and notify customer with U08 ORDER_CANCELLED + U10 REFUND_INITIATED.
  * 2. V03 ORDER_SCHEDULED_DUE:
@@ -63,8 +64,27 @@ export async function GET(req: NextRequest) {
       let shouldNotifyVendor = false;
       let isCpoAlert = false;
 
+      // Safety net: if the vendor already moved this share forward (packed, shipped, delivered)
+      // or it is closed, it was clearly seen: acknowledge and never expire it.
+      const alertSplit = await prisma.vendorOrderSplit.findFirst({
+        where: { orderId: alert.orderId, vendorId: alert.vendorId },
+        select: { fulfillmentStatus: true },
+      });
+      const splitStatus = String(alertSplit?.fulfillmentStatus || "").toLowerCase();
+      if (
+        !alertSplit ||
+        ["ready_for_pickup", "picked_up", "dispatched", "out_for_delivery", "delivered", "cancelled", "rejected", "expired", "returned"].includes(splitStatus)
+      ) {
+        await prisma.orderAlert.update({ where: { id: alert.id }, data: { acknowledgedAt: now } }).catch(() => {});
+        continue;
+      }
+
+      // Stock-check orders wait for the vendor's manual approval: they get the repeat ring and the
+      // CPO alert, but never the expiry reminders or the 10-minute auto-cancel.
+      const isManualApproval = ["pending_vendor_approval", "pending_approval", "awaiting_vendor", "pending"].includes(splitStatus);
+
       // 10-Minute SLA Timeout Reassignment / Auto-Cancel (Step 8)
-      if (elapsedSec >= 600) {
+      if (elapsedSec >= 600 && !isManualApproval) {
         // Mark current alert as expired
         await prisma.orderAlert.update({
           where: { id: alert.id },
@@ -85,92 +105,29 @@ export async function GET(req: NextRequest) {
           },
         }).catch(() => {});
 
-        // 2. Find next nearest active approved vendor (excluding the timed-out vendor)
-        const backupVendor = await prisma.vendor.findFirst({
-          where: {
-            id: { not: alert.vendorId },
-            status: "approved",
-          },
-          orderBy: { createdAt: "desc" },
+        // 2. Close only this vendor's share. It is never handed to another vendor:
+        //    the items are from this vendor's catalogue and the customer's details stay private.
+        const { otherVendorsActive } = await releaseVendorShare({
+          orderId: alert.orderId,
+          vendorId: alert.vendorId,
+          status: "expired",
+          reason: "Vendor acceptance timeout (10m)",
         });
 
-        if (backupVendor) {
-          // Reassign vendor split to backup vendor
-          await prisma.vendorOrderSplit.updateMany({
-            where: {
-              orderId: alert.orderId,
-              vendorId: alert.vendorId,
-              fulfillmentStatus: { in: ["pending", "Awaiting Vendor"] },
-            },
-            data: {
-              vendorId: backupVendor.id,
-              fulfillmentStatus: "pending",
-            },
-          });
-
-          // Create new OrderAlert for the reassigned vendor
-          await prisma.orderAlert.create({
-            data: {
-              orderId: alert.orderId,
-              vendorId: backupVendor.id,
-              step: 1,
-              channel: "push",
-              sentAt: now,
-            },
-          });
-
-          // Dispatch V01 ORDER_NEW to the new vendor with loud ringing siren
-          await notify({
-            type: "ORDER_NEW",
-            vendorId: backupVendor.id,
-            data: {
-              orderId: alert.orderId,
-              isNewOrder: true,
-              requiresManualApproval: true,
-              reassignedFromVendorId: alert.vendorId,
-            },
-          }).catch(() => {});
-
+        if (otherVendorsActive) {
+          // Other vendors are still fulfilling their items; ops were alerted to handle this part.
           reassignedCount++;
         } else {
-          // No backup vendor available -> Auto-cancel order + Razorpay refund
+          // Nobody else is fulfilling this order -> Auto-cancel order + Razorpay refund
           try {
-            await cancelOrder({
+            const cancelRes = await cancelOrder({
               orderId: alert.orderId,
-              reason: "Auto-cancelled: Vendor acceptance timeout (10m) and no alternative vendor available",
+              reason: "Auto-cancelled: Vendor did not accept within 10 minutes",
               cancelledBy: "system",
             });
+            if (!cancelRes.success) throw new Error(cancelRes.error || "Auto-cancel failed");
 
-            // Fetch order details for customer notification
-            const cancelledOrder = await prisma.order.findUnique({
-              where: { id: alert.orderId },
-              select: { userId: true, total: true, refundStatus: true },
-            });
-
-            if (cancelledOrder?.userId) {
-              // Send U08 ORDER_CANCELLED to customer
-              await notify({
-                type: "ORDER_CANCELLED",
-                userId: cancelledOrder.userId,
-                data: {
-                  orderId: alert.orderId,
-                  reason: "No vendor available to fulfill within SLA",
-                },
-              }).catch(() => {});
-
-              // Send U10 REFUND_INITIATED if prepaid
-              if (cancelledOrder.refundStatus === "processed" || cancelledOrder.refundStatus === "pending") {
-                await notify({
-                  type: "REFUND_INITIATED",
-                  userId: cancelledOrder.userId,
-                  data: {
-                    orderId: alert.orderId,
-                    amount: cancelledOrder.total,
-                  },
-                }).catch(() => {});
-              }
-            }
-
+            // cancelOrder() already alerted the customer (cancel + refund) on every channel.
             autoCancelledCount++;
           } catch (cancelErr) {
             console.error(`[Order Alert Cron] Auto-cancel failed for order #${alert.orderId}:`, cancelErr);
@@ -181,7 +138,7 @@ export async function GET(req: NextRequest) {
       }
 
       // Step 7: 8 min elapsed (2 min remaining urgent reminder)
-      if (elapsedSec >= 480 && alert.step < 7) {
+      if (!isManualApproval && elapsedSec >= 480 && alert.step < 7) {
         nextStep = 7;
         nextChannel = "push_reminder_2m";
         await notify({
@@ -190,12 +147,12 @@ export async function GET(req: NextRequest) {
           data: {
             orderId: alert.orderId,
             minutesLeft: 2,
-            warning: "Urgent: Order will expire and reassign in 2 minutes!",
+            warning: "Urgent: Order will expire in 2 minutes!",
           },
         }).catch(() => {});
       }
       // Step 6: 5 min elapsed (5 min remaining reminder)
-      else if (elapsedSec >= 300 && alert.step < 6) {
+      else if (!isManualApproval && elapsedSec >= 300 && alert.step < 6) {
         nextStep = 6;
         nextChannel = "push_reminder_5m";
         await notify({
@@ -240,11 +197,16 @@ export async function GET(req: NextRequest) {
           try {
             await notifyVendorPush({
               vendorId: alert.vendorId,
-              title: "Order Unacknowledged",
-              body: `Order #${alert.orderId.slice(-6)} is not acknowledged. Please take action immediately.`,
+              title: isManualApproval ? "🔔 Order waiting for your approval" : "🚨 New order not seen yet",
+              body: isManualApproval
+                ? `Order #${alert.orderId} needs a stock check. Open the app and accept or reject it.`
+                : `Order #${alert.orderId} is waiting. Open the app and start packing.`,
+              orderId: alert.orderId,
+              isNewOrder: true,
+              requiresManualApproval: isManualApproval,
               data: {
                 orderId: alert.orderId,
-                type: "high_alert_new_order",
+                type: isManualApproval ? "PENDING_VENDOR_APPROVAL" : "high_alert_new_order",
                 step: String(nextStep),
               },
             });

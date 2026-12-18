@@ -1,3 +1,4 @@
+import { requireHelpdeskApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -5,6 +6,8 @@ export const dynamic = "force-dynamic";
 
 // GET /api/help/complaints - List complaints
 export async function GET(req: NextRequest) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
@@ -52,6 +55,8 @@ export async function GET(req: NextRequest) {
 
 // POST /api/help/complaints - Create Complaint or Staff Note
 export async function POST(req: NextRequest) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const {
@@ -126,6 +131,8 @@ export async function POST(req: NextRequest) {
 
 // PATCH /api/help/complaints - Update Complaint Status / Note
 export async function PATCH(req: NextRequest) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { id, status, note, priority, category } = body;

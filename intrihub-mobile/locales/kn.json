@@ -82,7 +82,10 @@
     "cpFittings": "CP ಬಾತ್ರೂಮ್ ಫಿಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಹುಡುಕಿ...",
     "graniteStone": "Search granite & natural stone...",
     "paintsFinishes": "ಬಣ್ಣಗಳು ಮತ್ತು ಗೋಡೆಯ ಪೂರ್ಣಗೊಳಿಸುವಿಕೆಗಳನ್ನು ಹುಡುಕಿ...",
-    "electricalFittings": "ಎಲೆಕ್ಟ್ರಿಕಲ್ ಫಿಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಹುಡುಕಿ..."
+    "electricalFittings": "ಎಲೆಕ್ಟ್ರಿಕಲ್ ಫಿಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಹುಡುಕಿ...",
+    "plywoodLaminates": "ಪ್ಲೈವುಡ್ ಮತ್ತು ಲ್ಯಾಮಿನೇಟ್ ಹುಡುಕಿ...",
+    "hardwareFittings": "ಹಿಂಜ್, ಹ್ಯಾಂಡಲ್ ಮತ್ತು ಹಾರ್ಡ್‌ವೇರ್ ಹುಡುಕಿ...",
+    "popCeiling": "POP ಮತ್ತು ಫಾಲ್ಸ್ ಸೀಲಿಂಗ್ ಹುಡುಕಿ..."
   },
   "shop": {
     "filters": "ಶೋಧಕಗಳು",
@@ -111,7 +114,7 @@
   "cart": {
     "title": "ಶಾಪಿಂಗ್ ಕಾರ್ಟ್",
     "empty": "ನಿಮ್ಮ ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ",
-    "emptySubtitle": "ಟೈಲ್ಸ್, ಸ್ಯಾನಿಟರಿವೇರ್, ಪೇಂಟ್‌ಗಳು ಮತ್ತು ಕಟ್ಟಡ ಸಾಮಗ್ರಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+    "emptySubtitle": "ಎಲೆಕ್ಟ್ರಿಕಲ್, ಹಾರ್ಡ್‌ವೇರ್, ಪ್ಲೈವುಡ್, ಪೇಂಟ್, ಟೈಲ್ಸ್ ಮತ್ತು ಇನ್ನಷ್ಟು ನೋಡಿ",
     "startShopping": "ಶಾಪಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ",
     "item": "ಐಟಂ",
     "items": "items",
@@ -712,6 +715,11 @@
     "📍 Landmark:": "📍 ಹೆಗ್ಗುರುತು:",
     "📞 Support:": "📞 ಬೆಂಬಲ:",
     "📧 Customer Support:": "📧 ಗ್ರಾಹಕ ಬೆಂಬಲ:",
-    "🚚 Pan-India Delivery — 3 to 7 Days": "🚚 ಪ್ಯಾನ್-ಇಂಡಿಯಾ ಡೆಲಿವರಿ - 3 ರಿಂದ 7 ದಿನಗಳು"
+    "🚚 Pan-India Delivery — 3 to 7 Days": "🚚 ಪ್ಯಾನ್-ಇಂಡಿಯಾ ಡೆಲಿವರಿ - 3 ರಿಂದ 7 ದಿನಗಳು",
+    "Login to Buy": "ಖರೀದಿಸಲು ಲಾಗಿನ್ ಮಾಡಿ",
+    "Please log in to place your order. Your item is saved in the cart.": "ಆರ್ಡರ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ. ನಿಮ್ಮ ವಸ್ತು ಕಾರ್ಟ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",
+    "Not now": "ಈಗ ಬೇಡ",
+    "Login": "ಲಾಗಿನ್",
+    "Save your favorite materials to view or buy later.": "ನಿಮ್ಮ ಇಷ್ಟದ ವಸ್ತುಗಳನ್ನು ಉಳಿಸಿ, ನಂತರ ನೋಡಿ ಅಥವಾ ಖರೀದಿಸಿ."
   }
 }

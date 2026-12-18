@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -36,8 +37,46 @@ function formatRelativeTime(dateStr: string) {
   return `${days}d ago`;
 }
 
+// The server also sends order_update, order_cancelled, offer and similar: map them to a known kind.
+function kindOf(type: string): NotificationType {
+  const t = String(type || "").toLowerCase();
+  if (t.startsWith("order") || t.includes("delivery") || t.includes("shipment")) return t === "order_placed" ? "order_placed" : "order_status";
+  if (t.includes("promo") || t.includes("offer") || t.includes("coupon") || t.includes("campaign")) return "promo";
+  if (t.includes("price")) return "price_drop";
+  if (t.includes("stock")) return "back_in_stock";
+  if (t.includes("review")) return "review_reminder";
+  return (t as NotificationType) || "general";
+}
+
+// Tinted icon tile per kind, so orders, offers and reminders are told apart at a glance.
+function iconTileClass(type: NotificationType) {
+  switch (kindOf(type)) {
+    case "order_status":
+    case "order_placed":
+      return "bg-orange-50 border-orange-100";
+    case "promo":
+      return "bg-purple-50 border-purple-100";
+    case "review_reminder":
+      return "bg-amber-50 border-amber-100";
+    case "price_drop":
+    case "back_in_stock":
+      return "bg-emerald-50 border-emerald-100";
+    default:
+      return "bg-slate-50 border-slate-100";
+  }
+}
+
+const ORDER_TYPES: NotificationType[] = ["order_placed", "order_status"];
+const OFFER_TYPES: NotificationType[] = ["promo", "price_drop", "back_in_stock"];
+
+function isToday(dateStr: string) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
 function getNotificationIcon(type: NotificationType) {
-  switch (type) {
+  switch (kindOf(type)) {
     case "order_status":
     case "order_placed":
       return <Truck size={15} className="text-[#F26522]" />;
@@ -55,8 +94,11 @@ function getNotificationIcon(type: NotificationType) {
 export default function NotificationCenter() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "orders" | "offers">("all");
   const [mounted, setMounted] = useState(false);
+  const bellRef = useRef<HTMLButtonElement>(null);
+  // Desktop dropdown position, taken from the bell when the panel opens.
+  const [anchor, setAnchor] = useState<{ top: number; right: number }>({ top: 72, right: 16 });
 
   const { user, isAuthenticated, openLoginModal } = useAuthStore();
 
@@ -72,6 +114,16 @@ export default function NotificationCenter() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Esc closes the panel.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
 
   // Fetch or reset notifications strictly based on current authenticated user ID
   useEffect(() => {
@@ -91,9 +143,15 @@ export default function NotificationCenter() {
   // When logged out, unread count is strictly 0
   const effectiveUnreadCount = mounted && isAuthenticated && user ? unreadCount : 0;
 
-  const displayedNotifications = (isAuthenticated && user ? notifications : []).filter(
-    (n) => (filter === "unread" ? !n.read : true)
-  );
+  const displayedNotifications = (isAuthenticated && user ? notifications : []).filter((n) => {
+    if (filter === "unread") return !n.read;
+    if (filter === "orders") return ORDER_TYPES.includes(kindOf(n.type));
+    if (filter === "offers") return OFFER_TYPES.includes(kindOf(n.type));
+    return true;
+  });
+  const todayIds = new Set(displayedNotifications.filter((n) => isToday(n.createdAt)).map((n) => n.id));
+  const firstEarlierId = displayedNotifications.find((n) => !todayIds.has(n.id))?.id;
+  const firstTodayId = displayedNotifications.find((n) => todayIds.has(n.id))?.id;
 
   const handleNotificationClick = (notif: InAppNotification) => {
     markAsRead(notif.id);
@@ -108,8 +166,14 @@ export default function NotificationCenter() {
       {/* Bell Trigger Button */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        ref={bellRef}
+        onClick={() => {
+          const r = bellRef.current?.getBoundingClientRect();
+          if (r) setAnchor({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right) });
+          setIsOpen(!isOpen);
+        }}
         aria-label="Open notifications"
+        aria-expanded={isOpen}
         className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-100 active:scale-95 transition-all"
       >
         <Bell size={20} />
@@ -121,15 +185,21 @@ export default function NotificationCenter() {
       </button>
 
       {/* Slide-out / Dropdown Notification Panel */}
-      {isOpen && (
-        <>
+      {isOpen && mounted && createPortal(
+        // Rendered on <body> so the phone bottom bar and sticky header never cover it.
+        <div className="relative z-[120]" style={{ ["--nc-top" as string]: `${anchor.top}px`, ["--nc-right" as string]: `${anchor.right}px` }}>
           {/* Backdrop on mobile */}
           <div
-            className="fixed inset-0 z-40 bg-black/20 md:bg-transparent"
+            className="fixed inset-0 bg-black/30 md:bg-transparent"
             onClick={() => setIsOpen(false)}
           />
 
-          <div className="absolute right-0 top-full mt-2 w-[340px] sm:w-[400px] bg-white rounded-3xl shadow-2xl border border-gray-100 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div
+            role="dialog"
+            aria-label="Notifications"
+            className="fixed inset-x-0 bottom-0 max-h-[85vh] flex flex-col rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-auto md:top-[var(--nc-top)] md:right-[var(--nc-right)] md:w-[400px] md:max-h-[calc(100vh-var(--nc-top)-16px)] md:rounded-3xl md:pb-4 bg-white shadow-2xl border border-gray-100 p-4 animate-in slide-in-from-bottom-6 md:slide-in-from-bottom-0 md:fade-in md:zoom-in-95 duration-200"
+          >
+            <div className="md:hidden mx-auto -mt-1 mb-3 h-1.5 w-10 rounded-full bg-gray-200" aria-hidden="true" />
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
@@ -197,31 +267,33 @@ export default function NotificationCenter() {
               /* Content: Logged In State */
               <>
                 {/* Filter Tabs */}
-                <div className="flex items-center gap-1 py-2 border-b border-gray-100 text-[11px] font-bold">
-                  <button
-                    onClick={() => setFilter("all")}
-                    className={`px-3 py-1 rounded-lg transition-colors ${
-                      filter === "all"
-                        ? "bg-[#052a51] text-white"
-                        : "text-gray-500 hover:bg-gray-100"
-                    }`}
-                  >
-                    All ({notifications.length})
-                  </button>
-                  <button
-                    onClick={() => setFilter("unread")}
-                    className={`px-3 py-1 rounded-lg transition-colors ${
-                      filter === "unread"
-                        ? "bg-[#052a51] text-white"
-                        : "text-gray-500 hover:bg-gray-100"
-                    }`}
-                  >
-                    Unread ({effectiveUnreadCount})
-                  </button>
+                <div className="flex items-center gap-1.5 py-2.5 border-b border-gray-100 text-[11px] font-bold overflow-x-auto scrollbar-none">
+                  {(
+                    [
+                      ["all", `All (${notifications.length})`],
+                      ["unread", `Unread (${effectiveUnreadCount})`],
+                      ["orders", "Orders"],
+                      ["offers", "Offers"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setFilter(key)}
+                      aria-pressed={filter === key}
+                      className={`px-3 py-1.5 rounded-full whitespace-nowrap border transition-colors ${
+                        filter === key
+                          ? "bg-[#052a51] border-[#052a51] text-white"
+                          : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
 
                 {/* Notifications List */}
-                <div className="max-h-[360px] overflow-y-auto divide-y divide-gray-50 py-1 space-y-1 scrollbar-thin">
+                <div className="flex-1 min-h-0 md:max-h-[380px] overflow-y-auto py-1 space-y-1 scrollbar-thin">
                   {isLoading ? (
                     <div className="py-10 text-center text-xs text-gray-400 flex flex-col items-center justify-center">
                       <Loader2 size={24} className="animate-spin text-[#F26522] mb-2" />
@@ -237,8 +309,13 @@ export default function NotificationCenter() {
                     </div>
                   ) : (
                     displayedNotifications.map((n) => (
+                      <div key={n.id}>
+                      {(n.id === firstTodayId || n.id === firstEarlierId) && (
+                        <p className="px-1 pt-2 pb-1 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                          {n.id === firstTodayId ? "Today" : "Earlier"}
+                        </p>
+                      )}
                       <div
-                        key={n.id}
                         className={`p-3 rounded-2xl transition-colors cursor-pointer group flex items-start gap-3 relative ${
                           !n.read
                             ? "bg-[#F26522]/5 hover:bg-[#F26522]/10"
@@ -246,8 +323,11 @@ export default function NotificationCenter() {
                         }`}
                         onClick={() => handleNotificationClick(n)}
                       >
-                        <div className="w-8 h-8 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0 shadow-2xs">
+                        <div className={`relative w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${iconTileClass(n.type)}`}>
                           {getNotificationIcon(n.type)}
+                          {!n.read && (
+                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#F26522] ring-2 ring-white" aria-label="Unread" />
+                          )}
                         </div>
 
                         <div className="flex-1 min-w-0 pr-4">
@@ -271,22 +351,21 @@ export default function NotificationCenter() {
                         </div>
 
                         {/* Unread indicator dot & delete button */}
-                        <div className="absolute right-2 top-3 flex items-center gap-1">
-                          {!n.read && (
-                            <span className="w-2 h-2 rounded-full bg-[#F26522]" />
-                          )}
+                        <div className="absolute right-2 bottom-2 flex items-center">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               deleteNotification(n.id);
                             }}
-                            className="p-1 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="p-1 text-gray-300 hover:text-red-500 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             title="Delete notification"
+                            aria-label="Delete notification"
                           >
                             <Trash2 size={12} />
                           </button>
                         </div>
+                      </div>
                       </div>
                     ))
                   )}
@@ -312,7 +391,8 @@ export default function NotificationCenter() {
               </>
             )}
           </div>
-        </>
+        </div>,
+        document.body
       )}
     </div>
   );

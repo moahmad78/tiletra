@@ -39,7 +39,7 @@ export default function PaymentSection({
   isProcessing,
   onPaySubmit,
   onBack,
-  orderId = "IH-" + Math.floor(100000 + Math.random() * 900000),
+  orderId = "",
 }: PaymentSectionProps) {
   const isOnline = paymentState.method !== "cod";
   const formattedTotal = "₹" + totalAmount.toLocaleString("en-IN");

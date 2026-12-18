@@ -176,12 +176,14 @@ export async function POST(req: NextRequest) {
     };
 
     if (isDelivered) {
-      const commissionAmount = Number(
-        ((split.subtotal * split.commissionRate) / 100).toFixed(2)
-      );
-      const vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
-      updateData.commissionAmount = commissionAmount;
-      updateData.vendorPayoutAmount = vendorPayoutAmount;
+      // v2 shares keep the exact payout fixed at checkout; only legacy shares are recomputed.
+      if ((split as any).pricingVersion !== 2) {
+        const commissionAmount = Number(
+          ((split.subtotal * split.commissionRate) / 100).toFixed(2)
+        );
+        updateData.commissionAmount = commissionAmount;
+        updateData.vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
+      }
       updateData.deliveredAt = new Date();
       updateData.paymentCollected = true;
     }
@@ -281,17 +283,21 @@ export async function POST(req: NextRequest) {
     schedulePostResponseWork(async () => {
       const tasks: Array<{ name: string; run: () => Promise<unknown> }> = [];
 
-      if (
-        parentOrder?.userId &&
-        (mapped.fulfillmentStatus === "out_for_delivery" || isDelivered)
-      ) {
+      // Alert the customer from the ORDER's change (slowest vendor share), not this one share:
+      // a multi-vendor order is only "Delivered" when every share is delivered. Guests included.
+      const { stageForTransition } = await import("@/lib/order-status-notify");
+      const customerStage =
+        parentOrder && nextParentOrderStatus
+          ? stageForTransition(parentOrder.orderStatus, nextParentOrderStatus)
+          : null;
+      if (parentOrder && customerStage) {
         tasks.push({
           name: "customer_push",
           run: async () => {
             await sendCustomerOrderStatusPush(
               parentOrder.userId,
               split.orderId,
-              isDelivered ? "DELIVERED" : "DISPATCHED",
+              customerStage,
               {
                 courierName: resolvedCourier,
                 trackingNumber: resolvedTracking || undefined,

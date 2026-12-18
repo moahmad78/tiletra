@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureConnectSeedData } from "@/lib/connect/seed-service";
 
 export async function GET(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     await ensureConnectSeedData();
 
@@ -78,6 +81,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const { customerName, phone, email, channel = "WHATSAPP", initialMessage } = body;

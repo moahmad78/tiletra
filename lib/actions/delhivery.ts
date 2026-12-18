@@ -118,7 +118,7 @@ export async function getDelhiveryRatesForSplitAction(
         originPincode,
         destinationPincode: deliveryPincode,
         weightKg: split.totalWeightKg || 2.0,
-        cod: order.paymentMethod === "COD",
+        cod: String(order.paymentMethod || "").toUpperCase() === "COD",
         shippingMode: shippingMode || "Surface",
       }),
       shippingMode
@@ -127,7 +127,7 @@ export async function getDelhiveryRatesForSplitAction(
             originPincode,
             destinationPincode: deliveryPincode,
             weightKg: split.totalWeightKg || 2.0,
-            cod: order.paymentMethod === "COD",
+            cod: String(order.paymentMethod || "").toUpperCase() === "COD",
             shippingMode: "Express",
           }),
     ]);
@@ -282,10 +282,12 @@ export async function syncDelhiveryStatusAction(splitId: string) {
       } = { fulfillmentStatus: mapped.fulfillmentStatus };
 
       if (mapped.fulfillmentStatus === "delivered") {
-        const commissionAmount = Number(((split.subtotal * split.commissionRate) / 100).toFixed(2));
-        const vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
-        updateData.commissionAmount = commissionAmount;
-        updateData.vendorPayoutAmount = vendorPayoutAmount;
+        // v2 shares keep the exact payout fixed at checkout; only legacy shares are recomputed.
+        if ((split as any).pricingVersion !== 2) {
+          const commissionAmount = Number(((split.subtotal * split.commissionRate) / 100).toFixed(2));
+          updateData.commissionAmount = commissionAmount;
+          updateData.vendorPayoutAmount = Number((split.subtotal - commissionAmount).toFixed(2));
+        }
         updateData.deliveredAt = new Date();
         updateData.paymentCollected = true;
       }
@@ -294,6 +296,14 @@ export async function syncDelhiveryStatusAction(splitId: string) {
         where: { id: split.id },
         data: updateData,
       });
+
+      // Move the order forward from all its vendor shares and alert the customer once per stage.
+      try {
+        const { syncParentOrderFromSplits } = await import("@/lib/order-status-notify");
+        await syncParentOrderFromSplits(split.orderId, { updatedBy: "delhivery_sync" });
+      } catch (syncErr) {
+        console.warn("[delhivery] Parent order sync warning:", syncErr);
+      }
 
       safeRevalidate("/admin/deliveries");
     }

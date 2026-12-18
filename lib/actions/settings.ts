@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -84,6 +85,7 @@ export async function updateStoreSettings(data: {
   alertStepTimings?: any;
   appVersionConfig?: Partial<AppVersionSettings> | any;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     let settings = await prisma.storeSettings.findFirst();
     if (settings) {
@@ -118,6 +120,7 @@ export async function updateStoreSettings(data: {
 }
 
 export async function toggleAdminAutoAcceptOrders(enabled: boolean) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   const res = await updateStoreSettings({ autoAcceptOrders: enabled });
   safeRevalidate("/admin/orders");
   safeRevalidate("/admin/settings");
@@ -137,13 +140,13 @@ function sanitizeBanner<T extends { title?: string | null; badge?: string | null
   let subtitle = b.subtitle || "";
 
   if (title.includes("15,000") || /free delivery/i.test(title)) {
-    title = "Morbi & Bangalore Direct Supply";
+    title = "Every Material. Every Space.";
   }
   if (badge.includes("15,000") || /zero shipping/i.test(badge) || /free delivery/i.test(badge)) {
     badge = "Factory Direct";
   }
   if (subtitle.includes("15,000") || /free delivery/i.test(subtitle)) {
-    subtitle = "Direct factory rates for premium vitrified tiles, granite & bathware";
+    subtitle = "Electricals, hardware, plywood, paint, tiles and POP from verified Bengaluru sellers";
   }
 
   return { ...b, title, badge, subtitle };
@@ -170,6 +173,7 @@ export async function getOfferBanners() {
 }
 
 export async function getAllOfferBanners() {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const banners = await prisma.offerBanner.findMany({
       orderBy: { order: "asc" },
@@ -190,6 +194,7 @@ export async function createOfferBanner(data: {
   image: string;
   bgGradient?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const count = await prisma.offerBanner.count();
     const banner = await prisma.offerBanner.create({
@@ -218,6 +223,7 @@ export async function createOfferBanner(data: {
 }
 
 export async function updateOfferBanner(id: string, data: any) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const banner = await prisma.offerBanner.update({
       where: { id },
@@ -283,6 +289,7 @@ export async function updateHomepageHeroSettings(data: {
   ctaHref?: string;
   bgImage?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const existing = await getHomepageHeroSettings();
     const merged = { ...existing, ...data };
@@ -331,6 +338,7 @@ export async function updateHomepageAnnouncements(data: {
   linkText?: string;
   linkHref?: string;
 }) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const existing = await getHomepageAnnouncements();
     const merged = { ...existing, ...data };
@@ -392,6 +400,7 @@ export async function updateStoreDeliverySlotsConfig(slots: DeliverySlotDefiniti
 
     let settings = await prisma.storeSettings.findFirst({ select: { id: true } });
     if (settings) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
       await prisma.storeSettings.update({
         where: { id: settings.id },
         data: { deliverySlots: sanitized as any },

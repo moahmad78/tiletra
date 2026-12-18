@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const groups = await prisma.broadcastGroup.findMany({
       include: {
@@ -46,6 +49,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { name, description, createdBy, members } = body;

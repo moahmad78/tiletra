@@ -157,7 +157,7 @@ export default function AboutPage() {
             {/* Subtitle */}
             <p className="text-slate-200 text-base sm:text-lg md:text-xl mt-6 max-w-2xl mx-auto leading-relaxed font-normal">
               IntriHub is transforming interior and construction procurement for homeowners, architects, and
-              contractors. High-grade tiles, electricals, plumbing, and sanitaryware delivered straight from the
+              contractors. Electricals, hardware, plywood, paint, tiles, POP, plumbing and more, delivered straight from the
               factory floor with zero middlemen.
             </p>
 

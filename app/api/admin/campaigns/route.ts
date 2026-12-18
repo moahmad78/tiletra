@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma as rawPrisma } from "@/lib/prisma";
 import { dispatchCampaign } from "@/lib/campaign-runner";
@@ -10,6 +11,8 @@ import { getAudiencePreview } from "@/lib/campaign-audience";
 const prisma = rawPrisma as any;
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const campaigns = await prisma.campaign.findMany({
       orderBy: { createdAt: "desc" },
@@ -62,6 +65,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const {

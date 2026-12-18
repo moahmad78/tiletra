@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { notify } from "@/lib/notifications/service";
 import { NotificationCatalogType } from "@/lib/notifications/catalog";
@@ -16,6 +17,8 @@ export const dynamic = "force-dynamic";
  *  - "all_users": Broadcast to all registered mobile app users
  */
 export async function POST(req: NextRequest) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await req.json().catch(() => ({}));
     const {

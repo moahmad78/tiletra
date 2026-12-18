@@ -803,7 +803,7 @@ export default function ColorRadioSelector({
             {/* 2. RATE (PRICE) SECTION */}
             <div className="space-y-1.5 pt-1">
               <label className="text-xs font-bold text-gray-800 flex items-center justify-between">
-                <span>2. Colour Rate / Selling Price (₹) (Optional)</span>
+                <span>2. Your Rate for this Colour (₹) (Optional)</span>
                 <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   Optional
                 </span>

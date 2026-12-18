@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 import { getOrCreateDefaultProfile } from "@/lib/autobot/profile";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const profile = await getOrCreateDefaultProfile();
     

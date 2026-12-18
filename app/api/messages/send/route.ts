@@ -1,8 +1,11 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 import { sendWhatsAppMessage } from "@/lib/autobot/whatsapp";
 
 export async function POST(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { chatId, customerPhone, messageText } = await request.json();
 

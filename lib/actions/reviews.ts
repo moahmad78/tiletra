@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { syncProductRatingAggregate, revalidateReviewPaths } from "@/lib/reviews-server";
@@ -176,6 +177,7 @@ export async function getAdminReviews(options?: {
   page?: number;
   limit?: number;
 }) {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const page = Math.max(1, options?.page || 1);
     const limit = Math.min(100, Math.max(1, options?.limit || 20));
@@ -267,6 +269,7 @@ export async function getAdminReviews(options?: {
  * Admin action: Hide review with reason
  */
 export async function hideReviewByAdmin(id: string, reason: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!reason || !reason.trim()) {
       return { success: false, error: "A reason is required to hide a review." };
@@ -297,6 +300,7 @@ export async function hideReviewByAdmin(id: string, reason: string) {
  * Admin action: Restore review (publish)
  */
 export async function restoreReviewByAdmin(id: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const review = await prisma.review.update({
       where: { id },
@@ -323,6 +327,7 @@ export async function restoreReviewByAdmin(id: string) {
  * Delete review (owner or admin)
  */
 export async function deleteReviewAction(id: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const review = await prisma.review.findUnique({
       where: { id },

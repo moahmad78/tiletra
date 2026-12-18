@@ -32,6 +32,19 @@ import { useTranslation } from "../../src/store/i18nStore";
 
 const SWIPE_DELETE_THRESHOLD = -88;
 
+// Worked out on each render from createdAt, so "Just now" does not stay stuck on old items.
+function relativeTime(createdAt?: number, fallback?: string) {
+  if (!createdAt) return fallback || "";
+  const mins = Math.max(0, Math.floor((Date.now() - createdAt) / 60000));
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
+  const days = Math.floor(mins / 1440);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  return new Date(createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
 interface SwipeableCardProps {
   item: NotificationItem;
   resolvedImage?: string;
@@ -122,7 +135,7 @@ function SwipeableBusinessNotifCard({
             </View>
 
             <View style={styles.topRightMeta}>
-              <Text style={styles.timestampText}>{item.timestamp}</Text>
+              <Text style={styles.timestampText}>{relativeTime(item.createdAt, item.timestamp)}</Text>
               {!item.isRead && (
                 <View
                   style={[

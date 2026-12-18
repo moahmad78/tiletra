@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -19,6 +20,7 @@ export async function getNextSequentialInvoiceNumber(options?: {
   increment?: boolean;
   orderId?: string;
 }): Promise<SerialInvoiceResult> {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   const year = new Date().getFullYear();
   const counterKey = `invoice_seq_counter_${year}`;
   const mapKey = `invoice_order_map_${year}`;
@@ -138,6 +140,7 @@ export async function commitInvoiceSerial(data: {
     // Extract serial number if format is IH-INV-YYYY-XXXX
     const match = data.invoiceNumber.match(/IH-INV-\d{4}-(\d+)/i);
     if (match && match[1]) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
       const serialNum = parseInt(match[1], 10);
       if (!isNaN(serialNum)) {
         const currentSetting = await prisma.setting.findUnique({
@@ -184,6 +187,7 @@ export async function commitInvoiceSerial(data: {
  * to generate a GST Tax invoice.
  */
 export async function getRecentOrdersForInvoicing(limit: number = 30) {
+  if (await denyUnlessStaff()) return [] as never;
   try {
     const year = new Date().getFullYear();
     const mapKey = `invoice_order_map_${year}`;
@@ -264,6 +268,7 @@ export async function getRecentOrdersForInvoicing(limit: number = 30) {
  * Loads full order details converted into invoice format with auto-sequential bill number.
  */
 export async function getOrderInvoiceData(orderId: string) {
+  if (await denyUnlessStaff()) return null as never;
   try {
     const order = await prisma.order.findUnique({
       where: { id: orderId },

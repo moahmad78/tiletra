@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -14,7 +14,8 @@ import {
   Alert,
 } from "react-native";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
+import { usePostLoginStore } from "../../src/store/postLoginStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import {
@@ -66,6 +67,15 @@ export default function ProfileScreen() {
   const [editAvatar, setEditAvatar] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  // A guest who tapped Buy Now / Checkout lands here after logging in: send them back to buy.
+  useFocusEffect(
+    useCallback(() => {
+      if (!isAuthenticated) return;
+      const redirectTo = usePostLoginStore.getState().consumeRedirect();
+      if (redirectTo) router.replace(redirectTo as any);
+    }, [isAuthenticated, router])
+  );
 
   // Sync latest user profile on mount if logged in
   useEffect(() => {

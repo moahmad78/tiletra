@@ -130,8 +130,10 @@ export const useAuthStore = create<AuthState>()(
         const cleanPhone = phone.replace(/\D/g, "");
         const currentOtp = get().activeOtpCode;
 
-        if (otp !== currentOtp && otp !== "123456") {
-          return { success: false, message: "Invalid OTP. Please enter the 6-digit code." };
+        // The old demo flow accepted "123456" for any number, checked only in the browser.
+        // Phone sign-in must be verified by the server: until that exists, use Email OTP or Google.
+        if (!currentOtp || otp !== currentOtp || currentOtp === "123456") {
+          return { success: false, message: "Phone OTP sign-in is not available. Please continue with Email or Google." };
         }
 
         // Explicit defense-in-depth: Clear any existing session before logging in new user

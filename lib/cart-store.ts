@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import type { Product, ProductVariant } from "@/lib/data/products";
 import { useAuthStore } from "@/lib/auth-store";
 import { syncCartToDb } from "@/lib/actions/cart";
+import { unitPriceForQty } from "@/lib/tier-pricing";
 
 export type CartItem = {
   product: Product;
@@ -37,6 +38,20 @@ type CartState = {
   getTotalSqft: () => number;
   getTotalWeightKg: () => number;
 };
+
+/** Base unit price of a cart line (what checkout validates against). */
+export function lineBaseUnitPrice(item: Pick<CartItem, "variant">): number {
+  return Number(item.variant.pricePerBox ?? item.variant.price ?? 0) || 0;
+}
+
+/** Unit price after quantity tiers — the price the server will charge for this line. */
+export function lineUnitPrice(item: Pick<CartItem, "variant" | "quantity">): number {
+  return unitPriceForQty(lineBaseUnitPrice(item), item.variant.tierPrices, item.quantity);
+}
+
+export function lineTotal(item: Pick<CartItem, "variant" | "quantity">): number {
+  return lineUnitPrice(item) * item.quantity;
+}
 
 const triggerDbSync = async (items: CartItem[]) => {
   try {
@@ -144,11 +159,7 @@ export const useCartStore = create<CartState>()(
 
       getTotalItems: () => get().items.length,
       getTotalBoxes: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
-      getSubtotal: () =>
-        get().items.reduce(
-          (sum, i) => sum + (i.variant.price ?? i.variant.pricePerBox) * i.quantity,
-          0
-        ),
+      getSubtotal: () => get().items.reduce((sum, i) => sum + lineTotal(i), 0),
       getTotalSqft: () =>
         get().items.reduce(
           (sum, i) => sum + i.variant.sqftPerBox * i.quantity,

@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { fetchWhatsAppTemplates } from "@/lib/autobot/whatsapp";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const templates = await fetchWhatsAppTemplates();
     return NextResponse.json({ success: true, templates });

@@ -400,7 +400,7 @@ export default function ShopCatalogClient({
                   </button>
                 )}
               </div>
-              <FilterSidebar />
+              {FilterSidebar()}
             </div>
           </aside>
 
@@ -608,7 +608,7 @@ export default function ShopCatalogClient({
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-4">
-              <FilterSidebar />
+              {FilterSidebar()}
             </div>
 
             <div className="p-4 border-t border-gray-100 flex gap-3 bg-white">

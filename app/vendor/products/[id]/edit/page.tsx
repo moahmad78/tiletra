@@ -5,7 +5,8 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
 import { getProductById } from "@/lib/actions/products";
-import { updateVendorProduct, getVendorProfile } from "@/lib/actions/vendor";
+import { updateVendorProduct, getVendorProfile, getVendorProductPriceTiers } from "@/lib/actions/vendor";
+import PriceTierEditor, { type EditableTier } from "@/components/vendor/PriceTierEditor";
 import { getCategories } from "@/lib/actions/categories";
 import type { Category } from "@/lib/data/categories";
 import type { Product } from "@/lib/data/products";
@@ -63,6 +64,9 @@ export default function VendorEditProductPage() {
 
   // Variants
   const [hasVariants, setHasVariants] = useState(false);
+  // Quantity tiers: null until loaded, so a failed load never wipes saved tiers on save.
+  const [priceTiers, setPriceTiers] = useState<EditableTier[] | null>(null);
+  const [tierBaseRate, setTierBaseRate] = useState<number | null>(null);
   const [variants, setVariants] = useState<any[]>([
     {
       variantName: "Standard",
@@ -92,6 +96,12 @@ export default function VendorEditProductPage() {
         if (vendor?.id) {
           getVendorProfile(vendor.id).then((v) => setVendorProfile(v));
         }
+        getVendorProductPriceTiers(productId).then((r) => {
+          if (r.success) {
+            setPriceTiers(r.tiers);
+            setTierBaseRate(r.vendorRate);
+          }
+        });
 
         if (prod) {
           setName(prod.name);
@@ -285,11 +295,16 @@ export default function VendorEditProductPage() {
       warranty: warranty.trim() || null,
       hsnCode: hsnCode.trim() || null,
       gstPercent: gstPercent ? Number(gstPercent) : 18,
+      ...(priceTiers !== null ? { priceTiers } : {}),
     });
     setSaving(false);
 
     if (res.success) {
-      toast.success("Product updated & resubmitted for Super Admin approval!");
+      toast.success(
+        (res as any).product?.approvalStatus === "pending"
+          ? "Changes saved. They go live after IntriHub approves them."
+          : "Changes saved and live on the store."
+      );
       router.push("/vendor/products");
     } else {
       toast.error(res.error || "Failed to update product");
@@ -321,7 +336,9 @@ export default function VendorEditProductPage() {
               Edit Product Listing
             </h1>
             <p className="text-xs text-gray-500">
-              Update product details and photos. Updates are submitted for Super Admin review.
+              {vendorProfile?.autoPublishEnabled
+                ? "Changes go live as soon as you save."
+                : "Changes go live after IntriHub approves them."}
             </p>
           </div>
         </div>
@@ -350,9 +367,34 @@ export default function VendorEditProductPage() {
         </div>
       )}
 
+      {/* Jump to a section */}
+      <nav aria-label="Sections" className="sticky top-[60px] z-20 -mx-1 px-1 py-2 bg-gray-50/95 backdrop-blur">
+        <div className="flex gap-2 overflow-x-auto">
+          {[
+            { id: "sec-basic", label: "1. Basic Info" },
+            { id: "sec-photos", label: "2. Photos" },
+            { id: "sec-specs", label: "3. Specifications" },
+            { id: "sec-price", label: "4. Variants & Price" },
+            { id: "sec-tax", label: "5. Tax & Warranty" },
+          ].map((sec) => (
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(sec.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-gray-700 hover:border-[#F26522] hover:text-[#F26522] transition-colors"
+            >
+              {sec.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+        <div id="sec-basic" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
             1. Basic Information
           </h2>
@@ -492,7 +534,7 @@ export default function VendorEditProductPage() {
         </div>
 
         {/* Product Images (Upload + URL Link) */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+        <div id="sec-photos" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
@@ -510,7 +552,7 @@ export default function VendorEditProductPage() {
         </div>
 
         {/* Flexible Custom Attributes */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+        <div id="sec-specs" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
@@ -559,7 +601,10 @@ export default function VendorEditProductPage() {
         </div>
 
         {/* Variants & Pricing */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+        <div id="sec-price" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+          <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
+            4. Variants &amp; Price
+          </h2>
           <UnifiedVariantManager
             hasVariants={hasVariants}
             onHasVariantsChange={setHasVariants}
@@ -568,6 +613,15 @@ export default function VendorEditProductPage() {
             unitOfSale={unitOfSale}
             vendorId={vendor?.id}
           />
+
+          {priceTiers !== null && (
+            <PriceTierEditor
+              tiers={priceTiers}
+              onChange={setPriceTiers}
+              baseVendorRate={tierBaseRate}
+              unitLabel={unitOfSale || "unit"}
+            />
+          )}
 
           {/* Packaging Specifications Settings */}
           <div className={`grid grid-cols-1 ${unitOfSale === "box" ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-4 pt-4 border-t border-gray-100`}>
@@ -675,7 +729,7 @@ export default function VendorEditProductPage() {
         </div>
 
         {/* ── Tax, Compliance & Warranty ── */}
-        <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
+        <div id="sec-tax" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
             5. Tax, Compliance &amp; Warranty
           </h2>
@@ -726,7 +780,7 @@ export default function VendorEditProductPage() {
         </div>
 
         {/* Submit Buttons */}
-        <div className="flex items-center justify-end gap-4 pt-2">
+        <div className="sticky bottom-0 z-20 flex items-center justify-end gap-3 px-4 py-3 bg-white/95 backdrop-blur border border-gray-200 rounded-2xl shadow-lg">
           <Link
             href="/vendor/products"
             className="px-6 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-all"
@@ -746,7 +800,7 @@ export default function VendorEditProductPage() {
             ) : (
               <>
                 <CheckCircle2 size={16} />
-                <span>Save & Resubmit for Approval</span>
+                <span>{vendorProfile?.autoPublishEnabled ? "Save Changes" : "Save & Send for Approval"}</span>
               </>
             )}
           </button>

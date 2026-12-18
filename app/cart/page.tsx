@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useCartStore } from "@/lib/cart-store";
+import { useCartStore, lineTotal, lineUnitPrice, lineBaseUnitPrice } from "@/lib/cart-store";
+import { TierCartNudge } from "@/components/products/TierPricing";
 import { useAuthStore } from "@/lib/auth-store";
 import { getStoreSettings } from "@/lib/actions/settings";
 import Header from "@/components/Header";
@@ -189,11 +190,17 @@ export default function CartPage() {
                       {/* Price */}
                       <div className="text-right">
                         <p className="font-black text-[#052a51] text-base sm:text-lg leading-none">
-                          {formatPrice(item.variant.pricePerBox * item.quantity)}
+                          {formatPrice(lineTotal(item))}
                         </p>
                         <p className="text-[10px] text-gray-400 mt-0.5 font-medium">
-                          {formatPrice(item.variant.pricePerBox)}/{item.variant.unit || item.product.unitOfSale || "unit"}
+                          {formatPrice(lineUnitPrice(item))}/{item.variant.unit || item.product.unitOfSale || "unit"}
                         </p>
+                        <TierCartNudge
+                          basePrice={lineBaseUnitPrice(item)}
+                          tierPrices={item.variant.tierPrices}
+                          quantity={item.quantity}
+                          unitLabel={item.variant.unit || item.product.unitOfSale || "unit"}
+                        />
                       </div>
                     </div>
                   </div>

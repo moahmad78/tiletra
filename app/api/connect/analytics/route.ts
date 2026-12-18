@@ -1,7 +1,10 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const totalConversations = await prisma.connectConversation.count();
     const whatsappCount = await prisma.connectConversation.count({

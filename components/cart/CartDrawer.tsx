@@ -5,7 +5,8 @@ import { X, Minus, Plus, ShoppingBag, ArrowRight, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCartStore } from "@/lib/cart-store";
+import { useCartStore, lineTotal, lineBaseUnitPrice } from "@/lib/cart-store";
+import { TierCartNudge } from "@/components/products/TierPricing";
 import { useAuthStore } from "@/lib/auth-store";
 
 function formatPrice(n: number) {
@@ -22,7 +23,7 @@ export default function CartDrawer() {
   const updateQuantity = useCartStore((s) => s.updateQuantity);
 
   const subtotal = useMemo(
-    () => items.reduce((sum, i) => sum + i.variant.pricePerBox * i.quantity, 0),
+    () => items.reduce((sum, i) => sum + lineTotal(i), 0),
     [items]
   );
   const totalSqft = useMemo(
@@ -188,9 +189,15 @@ export default function CartDrawer() {
 
                       {/* Price */}
                       <p className="text-sm font-bold text-[#052a51]">
-                        {formatPrice(item.variant.pricePerBox * item.quantity)}
+                        {formatPrice(lineTotal(item))}
                       </p>
                     </div>
+                    <TierCartNudge
+                      basePrice={lineBaseUnitPrice(item)}
+                      tierPrices={item.variant.tierPrices}
+                      quantity={item.quantity}
+                      unitLabel={item.variant.unit || item.product.unitOfSale || "unit"}
+                    />
                   </div>
 
                     {/* Remove */}

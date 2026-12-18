@@ -22,8 +22,8 @@ const STEPS = ["Address", "Payment", "Order Done"] as const;
 
 function SuccessContent() {
   const searchParams = useSearchParams();
-  const orderId =
-    searchParams.get("orderId") || "IH-" + Math.floor(100000 + Math.random() * 900000);
+  // Never invent an order number: a fake id would send the customer to support with the wrong order.
+  const orderId = searchParams.get("orderId") || "";
   const method = searchParams.get("method") || "online";
   const total = searchParams.get("total");
   const isScheduled = searchParams.get("isScheduled") === "true";
@@ -99,10 +99,16 @@ function SuccessContent() {
 
           {/* Order Details Box */}
           <div className="p-4 sm:p-5 bg-gray-50 rounded-2xl text-left space-y-2.5 border border-gray-100">
-            <div className="flex justify-between items-center text-xs sm:text-sm">
-              <span className="text-gray-500 font-medium">Order ID</span>
-              <span className="font-black text-[#052a51] bg-white px-2.5 py-1 rounded-lg border border-gray-200">{orderId}</span>
-            </div>
+            {orderId ? (
+              <div className="flex justify-between items-center text-xs sm:text-sm">
+                <span className="text-gray-500 font-medium">Order ID</span>
+                <span className="font-black text-[#052a51] bg-white px-2.5 py-1 rounded-lg border border-gray-200">{orderId}</span>
+              </div>
+            ) : (
+              <div className="text-xs sm:text-sm text-gray-500">
+                Your order number is in <a href="/account/orders" className="font-bold text-[#052a51] underline">My Orders</a>.
+              </div>
+            )}
             <div className="flex justify-between items-center text-xs sm:text-sm">
               <span className="text-gray-500 font-medium">Payment Mode</span>
               <span className="font-bold text-[#052a51]">{isCod ? "Cash on Delivery" : "Online Prepaid"}</span>

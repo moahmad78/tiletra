@@ -3,10 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   const session = req.cookies.get("intrihub_help_session");
 
-  if (session?.value === "authenticated_info_intrihub") {
+  const { verifyHelpSessionToken } = await import("@/lib/api-guard");
+  const verified = verifyHelpSessionToken(session?.value);
+  if (verified.valid) {
     return NextResponse.json({
       authenticated: true,
-      email: "info@intrihub.com",
+      email: verified.email,
     });
   }
 

@@ -1,4 +1,5 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -7,6 +8,12 @@ import { safeRevalidate } from "@/lib/formatters";
 export async function getVendorPayoutSummary(vendorId: string) {
   try {
     if (!vendorId) return null;
+    // From a browser, a vendor only sees their own earnings (staff may view any vendor).
+    const { isBrowserActionCall } = await import("@/lib/action-guard");
+    if (await isBrowserActionCall()) {
+      const { resolveActingVendorId } = await import("@/lib/vendor-acting");
+      if ((await resolveActingVendorId(vendorId)) !== vendorId) return null;
+    }
 
     // A. Unsettled Delivered Splits (Ready for next weekly payout)
     const unsettledDeliveredSplits = await prisma.vendorOrderSplit.findMany({
@@ -88,6 +95,7 @@ export async function getVendorPayoutSummary(vendorId: string) {
 
 // 2. Automated Weekly Payout Generator (Aggregates delivered splits into Payout records)
 export async function generateWeeklyPayoutBatches() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     // Find all delivered & payment collected splits not yet attached to a payout
     const eligibleSplits = await prisma.vendorOrderSplit.findMany({
@@ -128,21 +136,34 @@ export async function generateWeeklyPayoutBatches() {
 
       if (totalAmount <= 0) continue;
 
-      const payout = await prisma.payout.create({
-        data: {
-          vendorId,
-          amount: Number(totalAmount.toFixed(2)),
-          status: "pending",
-          periodStart,
-          periodEnd: now,
-          notes: `Weekly settlement for ${splits.length} delivered order splits.`,
-          splits: {
-            connect: splits.map((s) => ({ id: s.id })),
-          },
-        },
-      });
+      // Claim the splits and create the payout in one transaction. If another run (a second admin,
+      // a double-click) already claimed any of them, this batch is rolled back, so no split is paid twice.
+      const splitIds = splits.map((s) => s.id);
+      const payout = await prisma
+        .$transaction(async (tx) => {
+          const created = await tx.payout.create({
+            data: {
+              vendorId,
+              amount: Number(totalAmount.toFixed(2)),
+              status: "pending",
+              periodStart,
+              periodEnd: now,
+              notes: `Weekly settlement for ${splits.length} delivered order splits.`,
+            },
+          });
+          const claimed = await tx.vendorOrderSplit.updateMany({
+            where: { id: { in: splitIds }, payoutId: null, fulfillmentStatus: "delivered" },
+            data: { payoutId: created.id },
+          });
+          if (claimed.count !== splitIds.length) throw new Error("PAYOUT_SPLITS_ALREADY_CLAIMED");
+          return created;
+        })
+        .catch((err: any) => {
+          if (err?.message === "PAYOUT_SPLITS_ALREADY_CLAIMED") return null;
+          throw err;
+        });
 
-      createdPayouts.push(payout);
+      if (payout) createdPayouts.push(payout);
     }
 
     safeRevalidate("/admin/vendors");
@@ -166,6 +187,7 @@ export async function updatePayoutStatus(
   status: "pending" | "processing" | "completed" | "held",
   notes?: string
 ) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!payoutId) return { success: false, error: "Payout ID is required" };
 

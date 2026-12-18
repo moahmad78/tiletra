@@ -1,9 +1,12 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const chatId = searchParams.get("chatId");

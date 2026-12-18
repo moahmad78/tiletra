@@ -1,8 +1,10 @@
 "use server";
+import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 
 export async function getReportStats() {
+  if (await denyUnlessStaff()) return (() => { throw new Error("Unauthorized"); })() as never;
   try {
     const [ordersCount, customersCount, vendorsCount, productsCount] = await Promise.all([
       prisma.order.count(),
@@ -28,6 +30,7 @@ export async function getReportStats() {
 }
 
 export async function exportSalesReportCsv() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const orders = await prisma.order.findMany({
       orderBy: { createdAt: "desc" },
@@ -95,6 +98,7 @@ export async function exportSalesReportCsv() {
 }
 
 export async function exportTaxGstReportCsv() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const orders = await prisma.order.findMany({
       where: { paymentStatus: "Paid" },
@@ -154,6 +158,7 @@ export async function exportTaxGstReportCsv() {
 }
 
 export async function exportVendorSettlementReportCsv() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const splits = await prisma.vendorOrderSplit.findMany({
       orderBy: { createdAt: "desc" },
@@ -233,6 +238,7 @@ export async function exportVendorSettlementReportCsv() {
 }
 
 export async function exportCustomerCrmReportCsv() {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     const customers = await prisma.user.findMany({
       where: { role: "customer" },

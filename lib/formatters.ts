@@ -1,5 +1,6 @@
 import type { Product, ProductVariant, Material, Finish } from "@/lib/data/products";
 import { getDiscountPercent } from "@/lib/pricing";
+import { buildCustomerTierPrices, type TierRow } from "@/lib/tier-pricing";
 
 export async function safeRevalidate(path: string) {
   try {
@@ -191,7 +192,10 @@ export function formatUnitName(unitOfSale?: string | null): string {
   }
 }
 
-export function formatProduct(dbProduct: any, options?: { includeVendorFields?: boolean } | number): Product & {
+export function formatProduct(
+  dbProduct: any,
+  options?: { includeVendorFields?: boolean; marginPct?: number } | number
+): Product & {
   sellingPrice?: number;
   discountPercent?: number;
   vendorRate?: number | null;
@@ -205,6 +209,16 @@ export function formatProduct(dbProduct: any, options?: { includeVendorFields?: 
     ? dbProduct.images.filter((img: string) => typeof img === "string" && img.trim() !== "" && !img.includes("placeholder"))
     : [];
   const rawImagesSet = new Set(rawProductImages);
+
+  // Quantity tiers: raw rows carry vendor rates, so they only leave the server with vendor fields.
+  // Customers get `tierPrices` (their own unit prices), and only when the caller knows the margin.
+  const rawTierRows: TierRow[] = Array.isArray(dbProduct.priceTiers) ? dbProduct.priceTiers : [];
+  const tierMarginPct =
+    typeof options === "object" && options !== null && typeof options.marginPct === "number"
+      ? options.marginPct
+      : null;
+  const productRefRate =
+    dbProduct.vendorRate !== null && dbProduct.vendorRate !== undefined ? Number(dbProduct.vendorRate) : null;
 
   const variants: ProductVariant[] = (dbProduct.variants || []).map((v: any) => {
     const rawVImg = v.image || (Array.isArray(v.images) && v.images.length > 0 ? v.images[0] : null);
@@ -275,7 +289,22 @@ export function formatProduct(dbProduct: any, options?: { includeVendorFields?: 
       maxOrderQuantity: v.maxOrderQuantity !== undefined && v.maxOrderQuantity !== null ? Number(v.maxOrderQuantity) : null,
       isDefault: Boolean(v.isDefault),
       barcode: v.barcode || null,
-      priceTiers: v.priceTiers || [],
+      ...(includeVendorFields
+        ? { priceTiers: rawTierRows.filter((t: any) => !t.variantId || t.variantId === v.id) }
+        : {}),
+      tierPrices:
+        tierMarginPct !== null
+          ? buildCustomerTierPrices({
+              baseVendorRate:
+                v.vendorRate !== null && v.vendorRate !== undefined
+                  ? Number(v.vendorRate)
+                  : Number(productRefRate || 0),
+              productRefRate,
+              tiers: rawTierRows,
+              variantId: v.id,
+              marginPct: tierMarginPct,
+            })
+          : [],
     };
   });
 
@@ -348,6 +377,14 @@ export function formatProduct(dbProduct: any, options?: { includeVendorFields?: 
     ...(includeVendorFields
       ? {
           vendorRate: dbProduct.vendorRate !== null && dbProduct.vendorRate !== undefined ? Number(dbProduct.vendorRate) : null,
+          priceTiers: rawTierRows.map((t: any) => ({
+            id: t.id,
+            minQuantity: Number(t.minQuantity),
+            maxQuantity: t.maxQuantity ?? null,
+            price: Number(t.price),
+            customerType: t.customerType || "all",
+            variantId: t.variantId ?? null,
+          })),
           pendingReview: Boolean(dbProduct.pendingReview),
           reviewReason: dbProduct.reviewReason || null,
           costPrice:

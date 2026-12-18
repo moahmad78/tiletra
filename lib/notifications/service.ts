@@ -2,6 +2,7 @@ import { prisma as rawPrisma } from "@/lib/prisma";
 import {
   NotificationCatalogType,
   getNotificationMeta,
+  NOTIFICATION_CATALOG,
 } from "./catalog";
 import { isKolkataQuietHours, getKolkataStartOfDay } from "@/lib/notification-service";
 import {
@@ -34,7 +35,7 @@ export interface NotifyParams {
 
 export interface NotifyResult {
   success: boolean;
-  status: "sent" | "skipped" | "failed" | "no_tokens";
+  status: "sent" | "skipped" | "failed" | "no_tokens" | "duplicate";
   skipReason?: string;
   logId?: string;
   tokensCount: number;
@@ -174,9 +175,14 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     if (!params.ignoreFrequencyCap) {
       try {
         const startOfDay = getKolkataStartOfDay();
+        // Count only promotional sends: order and account updates must never use up the offer quota.
+        const promoTypes = Object.values(NOTIFICATION_CATALOG)
+          .filter((m) => m.category === "promo")
+          .map((m) => m.type as string);
         const promoCount = await prisma.notificationLog.count({
           where: {
             userId: targetUserId,
+            type: { in: promoTypes },
             status: { in: ["sent", "delivered"] },
             createdAt: { gte: startOfDay },
           },
@@ -231,7 +237,20 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     return { success: false, status: "no_tokens", tokensCount: 0, error: "No active push tokens found" };
   }
 
-  // 4. Create NotificationLog entry
+  // 4. Dedupe: a caller-supplied dedupeKey that was already sent must not ring the phone twice.
+  if (params.dedupeKey) {
+    const already = await prisma.notificationLog
+      .findUnique({ where: { id: params.dedupeKey }, select: { id: true, status: true } })
+      .catch(() => null);
+    if (already && already.status !== "failed") {
+      return { success: true, status: "duplicate", logId: already.id, tokensCount: validTokens.length };
+    }
+    if (already) {
+      await prisma.notificationLog.delete({ where: { id: already.id } }).catch(() => {});
+    }
+  }
+
+  // 5. Create NotificationLog entry
   let logRecord: any = null;
   if (targetUserId) {
     try {
@@ -325,6 +344,12 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
 
     // Lazy process receipts
     processExpoReceipts().catch(() => {});
+
+    if (!expoResult.success && logRecord?.id) {
+      await prisma.notificationLog
+        .update({ where: { id: logRecord.id }, data: { status: "failed", error: expoResult.error || "Push not accepted" } })
+        .catch(() => {});
+    }
 
     return {
       success: expoResult.success,

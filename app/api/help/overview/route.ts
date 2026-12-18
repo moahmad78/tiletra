@@ -1,9 +1,12 @@
+import { requireHelpdeskApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const denied = await requireHelpdeskApi();
+  if (denied) return denied;
   try {
     const today = new Date();
     today.setHours(0, 0, 0, 0);

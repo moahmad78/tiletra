@@ -1033,7 +1033,7 @@ model Vendor {
   locationAccuracy      Float?
 
   // Quick Commerce Automation (F3 / F5)
-  autoAcceptOrders      Boolean            @default(false) // per-vendor: skip manual accept step
+  autoAcceptOrders      Boolean            @default(true) // per-vendor: skip manual accept step (new vendors start ON)
   serviceAreaRadiusKm   Float              @default(10)    // max km from vendor to accept geo-routed orders
   isOnline              Boolean            @default(true)
   operatingHours        Json?

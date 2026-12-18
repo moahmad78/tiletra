@@ -326,6 +326,7 @@ const WHATSAPP_STAGE_BANNERS = {
   PACKED: "https://www.intrihub.com/images/whatsapp/banner-order-packed.png",
   DISPATCHED: "https://www.intrihub.com/images/whatsapp/banner-out-for-delivery.png",
   DELIVERED: "https://www.intrihub.com/images/whatsapp/banner-order-delivered.png",
+  CANCELLED: "https://www.intrihub.com/images/whatsapp/intrihub-wa-banner.png",
 } as const;
 
 /**
@@ -372,7 +373,7 @@ export async function sendVendorWelcomeWhatsApp(params: {
   }
 }
 
-export type OrderWhatsAppStage = "CONFIRMED" | "PACKED" | "DISPATCHED" | "DELIVERED";
+export type OrderWhatsAppStage = "CONFIRMED" | "PACKED" | "DISPATCHED" | "DELIVERED" | "CANCELLED";
 
 /**
  * Automatically send branded order status update via WhatsApp Cloud API.
@@ -388,6 +389,7 @@ export async function sendOrderStatusWhatsApp(params: {
   courierName?: string | null;
   trackingNumber?: string | null;
   invoicePdfUrl?: string | null;
+  reason?: string | null;
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const phone = (params.phone || "").trim();
@@ -423,6 +425,11 @@ export async function sendOrderStatusWhatsApp(params: {
       bodyText = `Hi ${name}, your IntriHub order #${params.orderId} is out for delivery and on the way to your site.${
         courierBits ? `\n🚛 *Tracking:* ${courierBits}` : ""
       }`;
+    } else if (params.stage === "CANCELLED") {
+      headline = `❌ *Order Cancelled — #${params.orderId}*`;
+      bodyText = `Hi ${name}, your IntriHub order #${params.orderId} has been cancelled.${
+        params.reason ? `\n📝 *Reason:* ${params.reason}` : ""
+      }\nIf you paid online, the refund goes back to your original payment method.`;
     } else {
       headline = `🎉 *Order Delivered — #${params.orderId}*`;
       bodyText = `Hi ${name}, your IntriHub order #${params.orderId} has been delivered safely! Thank you for building with *IntriHub Pvt Ltd*.`;
@@ -450,6 +457,34 @@ export async function sendOrderStatusWhatsApp(params: {
     );
     if (!res.success) {
       res = await sendWhatsAppMessage(phone, message);
+    }
+    // Meta only delivers free-form messages inside the 24h customer-service window. Outside it,
+    // fall back to an approved utility template (body params: {{1}} name, {{2}} order id, {{3}} status)
+    // when one is configured, so order updates still reach the customer.
+    const orderTemplate = (process.env.WHATSAPP_ORDER_UPDATE_TEMPLATE || "").trim();
+    if (!res.success && orderTemplate) {
+      const stageLabel: Record<OrderWhatsAppStage, string> = {
+        CONFIRMED: "Confirmed",
+        PACKED: "Packed",
+        DISPATCHED: "Out for Delivery",
+        DELIVERED: "Delivered",
+        CANCELLED: "Cancelled",
+      };
+      res = await sendWhatsAppTemplateMessage(
+        phone,
+        orderTemplate,
+        (process.env.WHATSAPP_ORDER_UPDATE_TEMPLATE_LANG || "en").trim(),
+        [
+          {
+            type: "body",
+            parameters: [
+              { type: "text", text: name },
+              { type: "text", text: params.orderId },
+              { type: "text", text: stageLabel[params.stage] },
+            ],
+          },
+        ]
+      );
     }
     if (params.stage === "DELIVERED" && params.invoicePdfUrl) {
       await sendWhatsAppMediaMessage(

@@ -37,7 +37,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { language, userId } = body;
+    const { language } = body;
+    // Only the signed-in user's own language is saved to their account.
+    let userId: string | undefined;
+    if (body.userId) {
+      const { getAuthenticatedUser } = await import("@/lib/auth-helpers");
+      const me = await getAuthenticatedUser(req);
+      if (me?.id && me.id === body.userId) userId = me.id;
+    }
 
     const isValid = SUPPORTED_LANGUAGES.some((l) => l.code === language);
     if (!isValid) {

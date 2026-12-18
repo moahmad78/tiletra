@@ -3,12 +3,21 @@ export type Material = "Ceramic" | "Vitrified" | "Porcelain" | "Natural Stone" |
 
 export type UnitOfSale = "box" | "sqft" | "piece" | "meter" | "coil" | "kg" | "pack" | "roll" | "litre" | "liter" | "can" | "bottle" | "set" | "sheet" | "slab" | "bucket" | "drum" | "tube" | "packet" | "carton" | "dozen" | "ton" | string;
 
+/** Raw tier row. `price` is a VENDOR rate — only sent to vendor/admin views. See lib/tier-pricing.ts. */
 export type PriceTier = {
   id?: string;
   minQuantity: number;
   maxQuantity?: number | null;
   price: number;
   customerType?: string;
+  variantId?: string | null;
+};
+
+/** Customer-facing quantity price: unit price once the cart line reaches minQuantity. */
+export type TierPrice = {
+  minQuantity: number;
+  maxQuantity: number | null;
+  unitPrice: number;
 };
 
 export type ProductAttribute = {
@@ -50,6 +59,7 @@ export type ProductVariant = {
   isDefault?: boolean;
   barcode?: string | null;
   priceTiers?: PriceTier[];
+  tierPrices?: TierPrice[];
   salePrice?: number | null;
   saleStartDate?: Date | string | null;
   saleEndDate?: Date | string | null;

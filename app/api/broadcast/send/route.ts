@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -11,6 +12,8 @@ import { supabaseAdmin } from "@/lib/autobot/supabase";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const {

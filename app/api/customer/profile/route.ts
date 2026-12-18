@@ -1,3 +1,4 @@
+import { requireStaffApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { supabaseAdmin } from "@/lib/autobot/supabase";
@@ -11,6 +12,8 @@ function extractCleanPhone(phone: string): string {
 }
 
 export async function GET(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(request.url);
     const phone = searchParams.get("phone")?.trim() || "";
@@ -134,6 +137,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { phone, name, notes, role } = body;
@@ -243,6 +248,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireStaffApi();
+  if (denied) return denied;
   try {
     const body = await request.json();
     const { phone, groupId, customerName } = body;
