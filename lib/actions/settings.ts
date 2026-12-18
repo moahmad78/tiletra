@@ -272,10 +272,10 @@ export async function getHomepageHeroSettings() {
   }
 
   return {
-    headline: "India's Most Trusted Architectural Tile Store",
-    subheadline: "Direct factory prices on Vitrified, Ceramic & Natural Stones. Accurate square foot calculators and doorstep pallet freight delivery.",
+    headline: "Bengaluru's one-stop shop for every building material",
+    subheadline: "Electricals, hardware, plywood, paint, tiles and POP with direct pricing and fast site delivery",
     badge: "Direct Factory Pricing",
-    ctaText: "Explore Tile Catalog",
+    ctaText: "Shop All Materials",
     ctaHref: "/shop",
     bgImage: "/placeholders/product.svg",
   };

@@ -128,30 +128,16 @@ export async function POST(req: NextRequest) {
         },
       });
     } else if (phone) {
-      const cleanPhone = phone.replace(/\D/g, "");
-      if (cleanPhone.length !== 10) {
-        return mobileApiResponse({ success: false, error: "Invalid phone number" }, 400);
-      }
-
-      user = await prisma.user.upsert({
-        where: { phone: cleanPhone },
-        update: {
-          phoneVerified: true,
-          name: name || undefined,
+      // SECURITY: this branch used to sign anyone in with just a phone number and ANY "otp" (the code
+      // was never checked), so any customer or vendor account could be taken over. Phone login now
+      // goes through WhatsApp verification: /api/auth/phone-login/start and /status.
+      return mobileApiResponse(
+        {
+          success: false,
+          error: "Mobile number login now uses WhatsApp verification. Please update the app or log in with email.",
         },
-        create: {
-          phone: cleanPhone,
-          name: name || `User ${cleanPhone.slice(-4)}`,
-          phoneVerified: true,
-          role: "customer",
-        },
-        include: {
-          vendor: true,
-          addresses: {
-            orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-          },
-        },
-      });
+        400
+      );
     } else {
       return mobileApiResponse({ success: false, error: "Please provide email or phone" }, 400);
     }

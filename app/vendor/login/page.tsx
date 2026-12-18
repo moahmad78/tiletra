@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useVendorAuth } from "@/lib/vendor-auth";
+import WhatsAppPhoneLogin from "@/components/auth/WhatsAppPhoneLogin";
 import {
   sendVendorWebOtp,
   verifyVendorWebOtp,
@@ -53,6 +54,7 @@ export default function VendorLoginPage() {
 
   // Email form state
   const [email, setEmail] = useState("");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [vendorName, setVendorName] = useState<string | null>(null);
@@ -406,8 +408,49 @@ export default function VendorLoginPage() {
         </div>
       )}
 
+      {/* Login method: email or mobile number (vendors only; CPO stays on email) */}
+      {step === "email" && portalMode === "vendor" && (
+        <div className="mb-4 grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl" role="tablist" aria-label="Login method">
+          {(
+            [
+              ["email", "Email"],
+              ["phone", "Mobile number"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={loginMethod === key}
+              onClick={() => {
+                setLoginMethod(key);
+                setErrorMessage("");
+              }}
+              className={`py-2 rounded-lg text-xs font-extrabold transition-all ${
+                loginMethod === key ? "bg-white text-[#052a51] shadow-xs" : "text-slate-500 hover:text-[#052a51]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {step === "email" && portalMode === "vendor" && loginMethod === "phone" && (
+        <WhatsAppPhoneLogin
+          purpose="vendor"
+          onVerified={(data) => {
+            if (data?.user) {
+              setVendor({ ...data.user, lastLogin: new Date().toISOString() });
+              toast.success("Welcome to your Vendor Panel!");
+            }
+            router.push("/vendor");
+          }}
+        />
+      )}
+
       {/* ── STATE 1: EMAIL REQUEST FORM ──────────────────────────────── */}
-      {step === "email" && (
+      {step === "email" && (portalMode === "cpo" || loginMethod === "email") && (
         <form onSubmit={handleEmailSubmit} className="space-y-4">
           <div>
             <label className="block text-[11px] font-extrabold text-[#052a51] uppercase tracking-wider mb-1.5">

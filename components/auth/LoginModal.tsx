@@ -4,22 +4,23 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  X, Mail, ShieldCheck, ArrowRight,
+  X, Mail, ShieldCheck, ArrowRight, Smartphone,
   CheckCircle2, RotateCw, ChevronLeft,
 } from "lucide-react";
 import { useAuthStore, useAuthHydrated, useAuthStatus } from "@/lib/auth-store";
 import { useCartStore } from "@/lib/cart-store";
 import { toast } from "sonner";
 import AuthSupportWidget from "@/components/auth/AuthSupportWidget";
+import WhatsAppPhoneLogin from "@/components/auth/WhatsAppPhoneLogin";
 
-type LoginTab = "choose" | "email";
+type LoginTab = "choose" | "email" | "phone";
 type OtpStep = "input" | "otp";
 
 export default function LoginModal() {
   const router = useRouter();
   const {
     isLoginModalOpen, closeLoginModal,
-    sendEmailOtp, verifyEmailOtp,
+    sendEmailOtp, verifyEmailOtp, completePhoneLogin,
     pendingIntent,
   } = useAuthStore();
   const { addItem, setBuyNowItem } = useCartStore();
@@ -218,12 +219,15 @@ export default function LoginModal() {
 
   const headerTitle =
     tab === "choose" ? "Login to Continue"
+    : tab === "phone" ? "Login with Mobile Number"
     : step === "input" ? "Enter Email Address"
     : "Enter Verification Code";
 
   const headerSubtitle =
     tab === "choose"
       ? "Choose how you'd like to continue. Your orders and saved addresses will be linked to your account."
+      : tab === "phone"
+        ? "Verify your number with one WhatsApp message. No OTP to type."
       : step === "input"
         ? "We will email you a 6-digit one-time password to verify your account."
         : `Code sent to ${email}`;
@@ -328,6 +332,20 @@ export default function LoginModal() {
                   <div className="flex-grow border-t border-gray-200" />
                 </div>
 
+                {/* Mobile number (WhatsApp verify) */}
+                <button
+                  id="login-phone-btn"
+                  type="button"
+                  onClick={() => setTab("phone")}
+                  className="w-full h-[52px] bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-2xl text-sm font-bold text-[#052a51] flex items-center gap-3 px-4 transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-xl bg-[#25D366]/15 flex items-center justify-center shrink-0">
+                    <Smartphone size={16} className="text-[#128C4A]" />
+                  </div>
+                  <span className="text-[14px]">Continue with Mobile Number</span>
+                  <ArrowRight size={16} className="ml-auto text-gray-400" />
+                </button>
+
                 {/* Email OTP */}
                 <button
                   id="login-email-btn"
@@ -348,6 +366,17 @@ export default function LoginModal() {
                   <a href="/privacy-policy" className="text-[#052a51] underline font-semibold">Privacy Policy</a>.
                 </p>
               </div>
+            )}
+
+            {/* ── MOBILE NUMBER (WhatsApp) ── */}
+            {tab === "phone" && (
+              <WhatsAppPhoneLogin
+                purpose="customer"
+                onVerified={async (data) => {
+                  completePhoneLogin(data.user);
+                  await handlePostLogin();
+                }}
+              />
             )}
 
             {/* ── EMAIL INPUT ── */}

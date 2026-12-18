@@ -1854,6 +1854,24 @@
     "Submit Product": "प्रोडक्ट सबमिट करें",
     "more order waiting": "और ऑर्डर इंतज़ार में",
     "more orders waiting": "और ऑर्डर इंतज़ार में",
-    "Customer is waiting. Please accept or reject": "ग्राहक इंतज़ार कर रहा है। कृपया ऑर्डर स्वीकार या अस्वीकार करें"
+    "Customer is waiting. Please accept or reject": "ग्राहक इंतज़ार कर रहा है। कृपया ऑर्डर स्वीकार या अस्वीकार करें",
+    "Email": "ईमेल",
+    "Mobile number": "मोबाइल नंबर",
+    "Verify with WhatsApp": "WhatsApp से वेरिफ़ाई करें",
+    "Enter a valid 10-digit mobile number": "सही 10 अंकों का मोबाइल नंबर डालें",
+    "Could not start mobile login": "मोबाइल लॉगिन शुरू नहीं हो सका",
+    "Network error. Please try again.": "नेटवर्क त्रुटि। कृपया फिर से कोशिश करें।",
+    "Login failed. Please try again.": "लॉगिन नहीं हुआ। कृपया फिर से कोशिश करें।",
+    "The login code expired. Please try again.": "लॉगिन कोड की समय सीमा खत्म हो गई। कृपया फिर से कोशिश करें।",
+    "No OTP to wait for: send one WhatsApp message and you are logged in instantly. Free.": "OTP का इंतज़ार नहीं: एक WhatsApp मैसेज भेजें और तुरंत लॉगिन हो जाएं। मुफ़्त।",
+    "Tap Open WhatsApp": "Open WhatsApp पर टैप करें",
+    "Press Send on the message that is already typed": "पहले से लिखे मैसेज पर Send दबाएं",
+    "Come back here. You will be logged in automatically.": "यहाँ वापस आएं। आप अपने आप लॉगिन हो जाएंगे।",
+    "Open WhatsApp": "WhatsApp खोलें",
+    "Message to send from": "इस नंबर से भेजें",
+    "Waiting for your WhatsApp message": "आपके WhatsApp मैसेज का इंतज़ार",
+    "Change number": "नंबर बदलें",
+    "New code": "नया कोड",
+    "OR": "या"
   }
 }

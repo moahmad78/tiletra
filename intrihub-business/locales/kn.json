@@ -1854,6 +1854,24 @@
     "Submit Product": "ಉತ್ಪನ್ನ ಸಲ್ಲಿಸಿ",
     "more order waiting": "ಇನ್ನೊಂದು ಆರ್ಡರ್ ಕಾಯುತ್ತಿದೆ",
     "more orders waiting": "ಇನ್ನಷ್ಟು ಆರ್ಡರ್‌ಗಳು ಕಾಯುತ್ತಿವೆ",
-    "Customer is waiting. Please accept or reject": "ಗ್ರಾಹಕರು ಕಾಯುತ್ತಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಸ್ವೀಕರಿಸಿ ಅಥವಾ ತಿರಸ್ಕರಿಸಿ"
+    "Customer is waiting. Please accept or reject": "ಗ್ರಾಹಕರು ಕಾಯುತ್ತಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಸ್ವೀಕರಿಸಿ ಅಥವಾ ತಿರಸ್ಕರಿಸಿ",
+    "Email": "ಇಮೇಲ್",
+    "Mobile number": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+    "Verify with WhatsApp": "WhatsApp ಮೂಲಕ ಪರಿಶೀಲಿಸಿ",
+    "Enter a valid 10-digit mobile number": "ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ",
+    "Could not start mobile login": "ಮೊಬೈಲ್ ಲಾಗಿನ್ ಪ್ರಾರಂಭಿಸಲು ಆಗಲಿಲ್ಲ",
+    "Network error. Please try again.": "ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "Login failed. Please try again.": "ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "The login code expired. Please try again.": "ಲಾಗಿನ್ ಕೋಡ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "No OTP to wait for: send one WhatsApp message and you are logged in instantly. Free.": "OTP ಗಾಗಿ ಕಾಯಬೇಕಿಲ್ಲ: ಒಂದು WhatsApp ಸಂದೇಶ ಕಳುಹಿಸಿ, ತಕ್ಷಣ ಲಾಗಿನ್ ಆಗುತ್ತೀರಿ. ಉಚಿತ.",
+    "Tap Open WhatsApp": "Open WhatsApp ಒತ್ತಿ",
+    "Press Send on the message that is already typed": "ಈಗಾಗಲೇ ಬರೆದಿರುವ ಸಂದೇಶದಲ್ಲಿ Send ಒತ್ತಿ",
+    "Come back here. You will be logged in automatically.": "ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ. ನೀವು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಲಾಗಿನ್ ಆಗುತ್ತೀರಿ.",
+    "Open WhatsApp": "WhatsApp ತೆರೆಯಿರಿ",
+    "Message to send from": "ಈ ಸಂಖ್ಯೆಯಿಂದ ಕಳುಹಿಸಿ",
+    "Waiting for your WhatsApp message": "ನಿಮ್ಮ WhatsApp ಸಂದೇಶಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+    "Change number": "ಸಂಖ್ಯೆ ಬದಲಿಸಿ",
+    "New code": "ಹೊಸ ಕೋಡ್",
+    "OR": "ಅಥವಾ"
   }
 }

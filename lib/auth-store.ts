@@ -65,6 +65,8 @@ interface AuthState {
   verifyOtp: (phone: string, otp: string) => Promise<{ success: boolean; message: string }>;
   sendEmailOtp: (email: string) => Promise<{ success: boolean; message: string }>;
   verifyEmailOtp: (email: string, otp: string) => Promise<{ success: boolean; message: string }>;
+  /** Signs in with the user the server returned after WhatsApp mobile-number verification. */
+  completePhoneLogin: (rawUser: any) => void;
   googleSignIn: (userData: {
     userId?: string;
     name: string;
@@ -305,6 +307,36 @@ export const useAuthStore = create<AuthState>()(
           console.error("sendEmailOtp error:", e);
           return { success: false, message: "Failed to send email OTP. Please try again." };
         }
+      },
+
+      completePhoneLogin: (rawUser: any) => {
+        if (!rawUser?.id) return;
+        const realPhone = String(rawUser.phone || "").replace(/\D/g, "").slice(-10);
+        const addresses: CustomerAddress[] = (rawUser.addresses || []).map((a: any) => ({
+          id: a.id,
+          name: rawUser.name || "Customer",
+          phone: realPhone,
+          pincode: a.pincode || "",
+          line1: a.street || "",
+          line2: "",
+          city: a.city || "Bangalore",
+          state: a.state || "Karnataka",
+          landmark: a.landmark || "",
+          label: (a.label as any) || "Home",
+          isDefault: Boolean(a.isDefault),
+        }));
+        const loggedUser: CustomerUser = {
+          id: rawUser.id,
+          phone: realPhone,
+          name: rawUser.name || `Customer ${realPhone.slice(-4)}`,
+          email: rawUser.email || "",
+          avatar: rawUser.avatar || undefined,
+          addresses,
+          defaultAddressId: addresses.find((a) => a.isDefault)?.id || addresses[0]?.id,
+          phoneVerified: true,
+          createdAt: rawUser.createdAt ? new Date(rawUser.createdAt).toISOString() : new Date().toISOString(),
+        } as CustomerUser;
+        set({ user: loggedUser, isAuthenticated: true, isLoginModalOpen: false });
       },
 
       verifyEmailOtp: async (email: string, otp: string) => {

@@ -146,3 +146,43 @@ export async function uploadAvatarImage(
     return { success: false, error: err.message || "Failed to upload avatar" };
   }
 }
+
+// ── Mobile-number login with WhatsApp (free, no SMS) ──
+// 1. startPhoneLogin returns a wa.me link with "IntriHub login code: 123456" already typed.
+// 2. The user sends it from their own WhatsApp; checkPhoneLogin then returns the session.
+export interface PhoneLoginStart {
+  success: boolean;
+  error?: string;
+  requestId?: string;
+  secret?: string;
+  code?: string;
+  whatsappLink?: string;
+  whatsappNumber?: string;
+  expiresIn?: number;
+}
+
+export async function startPhoneLogin(phone: string): Promise<PhoneLoginStart> {
+  const res = await apiClient.post<PhoneLoginStart>(
+    "/api/auth/phone-login/start",
+    { phone, purpose: "customer" },
+    { validateStatus: () => true }
+  );
+  return res.data || { success: false, error: "Could not start mobile login" };
+}
+
+export async function checkPhoneLogin(
+  requestId: string,
+  secret: string,
+  pushToken?: string
+): Promise<AuthResponse & { status?: string; vendorStatus?: string }> {
+  const res = await apiClient.post(
+    "/api/auth/phone-login/status",
+    { requestId, secret, client: "mobile", pushToken },
+    { validateStatus: () => true }
+  );
+  const data = res.data || { success: false, status: "error" };
+  if (data.success && data.status === "verified" && data.tokens) {
+    await setStoredTokens(data.tokens.accessToken, data.tokens.refreshToken);
+  }
+  return data;
+}

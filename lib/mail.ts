@@ -158,6 +158,30 @@ function isSmtpAuthError(err: unknown): boolean {
   return /\b535\b|invalid login|authentication failed/i.test(text);
 }
 
+// ── Speed: reuse SMTP connections and start with the server that last worked ──
+// Opening a fresh TLS connection for every OTP email adds seconds, and trying dead fallback hosts
+// first adds 10-15s each. Pooled transporters stay connected between sends.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pooledTransporters = new Map<string, any>();
+let lastWorkingSmtp: string | null = null;
+
+function getPooledTransporter(host: string, port: number) {
+  const key = `${host.toLowerCase()}:${port}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let t: any = pooledTransporters.get(key);
+  if (!t) {
+    const base = getMailTransporter(host, port);
+    t = nodemailer.createTransport({
+      ...(base.transporter.options as object),
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 100,
+    } as any);
+    pooledTransporters.set(key, t);
+  }
+  return t;
+}
+
 /**
  * Creates and returns configured Nodemailer SMTP transporter.
  */
@@ -295,13 +319,20 @@ export async function sendEmail({
     const authFailedGroups = new Set<string>();
     let lastErrorReason = "";
 
+    // Try the last server that worked first.
+    if (lastWorkingSmtp) {
+      const i = candidateHosts.findIndex((c) => `${c.host.toLowerCase()}:${c.port}` === lastWorkingSmtp);
+      if (i > 0) candidateHosts.unshift(...candidateHosts.splice(i, 1));
+    }
+
     for (const candidate of candidateHosts) {
       const authGroup = getSmtpAuthGroup(candidate.host);
       if (authFailedGroups.has(authGroup)) continue;
+      const candidateKey = `${candidate.host.toLowerCase()}:${candidate.port}`;
 
       try {
         console.log(`[email] provider=smtp status=attempt host=${candidate.host}:${candidate.port} to=${maskEmail(cleanTo)}`);
-        const { transporter } = getMailTransporter(candidate.host, candidate.port);
+        const transporter = getPooledTransporter(candidate.host, candidate.port);
 
         const info = await transporter.sendMail({
           from: fromAddress,
@@ -313,12 +344,19 @@ export async function sendEmail({
           ...(attachments && attachments.length > 0 ? { attachments } : {}),
         });
 
+        lastWorkingSmtp = candidateKey;
         console.log(`[email] provider=smtp status=ok host=${candidate.host}:${candidate.port} messageId=${info?.messageId || "ok"}`);
         return { success: true, provider: "smtp", messageId: info?.messageId };
       } catch (smtpErr: unknown) {
         const err = smtpErr as { name?: string; message?: string } | null;
         lastErrorReason = `${err?.name || "SMTPError"}: ${err?.message || "Connection failed"}`;
         if (isSmtpAuthError(smtpErr)) authFailedGroups.add(authGroup);
+        // Drop a broken pooled connection so the next send reconnects cleanly.
+        try {
+          pooledTransporters.get(candidateKey)?.close();
+        } catch {}
+        pooledTransporters.delete(candidateKey);
+        if (lastWorkingSmtp === candidateKey) lastWorkingSmtp = null;
         console.warn(`[email] provider=smtp host=${candidate.host}:${candidate.port} status=fail reason=${lastErrorReason}`);
       }
     }

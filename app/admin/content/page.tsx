@@ -17,6 +17,8 @@ import {
   createOfferBanner,
   updateOfferBanner,
   deleteOfferBanner,
+  getHomepageHeroSettings,
+  updateHomepageHeroSettings,
 } from "@/lib/actions/settings";
 import { toast } from "sonner";
 
@@ -25,10 +27,10 @@ export default function AdminContentPage() {
   const [loading, setLoading] = useState(true);
 
   // Desktop Hero state
-  const [heroHeadline, setHeroHeadline] = useState("India's Most Trusted Architectural Tile Store");
-  const [heroSubheadline, setHeroSubheadline] = useState("Direct factory prices on Vitrified, Ceramic & Natural Stones. Accurate square foot calculators and doorstep pallet freight delivery.");
+  const [heroHeadline, setHeroHeadline] = useState("Bengaluru's one-stop shop for every building material");
+  const [heroSubheadline, setHeroSubheadline] = useState("Electricals, hardware, plywood, paint, tiles and POP with direct pricing and fast site delivery");
   const [heroBadge, setHeroBadge] = useState("Direct Factory Pricing");
-  const [heroCtaText, setHeroCtaText] = useState("Explore Tile Catalog");
+  const [heroCtaText, setHeroCtaText] = useState("Shop All Materials");
   const [heroCtaHref, setHeroCtaHref] = useState("/shop");
   const [heroBgImage, setHeroBgImage] = useState("/placeholders/product.svg");
 
@@ -58,20 +60,42 @@ export default function AdminContentPage() {
 
   useEffect(() => {
     loadBanners();
+    // Show what is actually stored, not the defaults.
+    getHomepageHeroSettings()
+      .then((h: any) => {
+        if (!h) return;
+        if (h.headline) setHeroHeadline(h.headline);
+        if (h.subheadline) setHeroSubheadline(h.subheadline);
+        if (h.badge) setHeroBadge(h.badge);
+        if (h.ctaText) setHeroCtaText(h.ctaText);
+        if (h.ctaHref) setHeroCtaHref(h.ctaHref);
+        if (h.bgImage) setHeroBgImage(h.bgImage);
+      })
+      .catch(() => {});
   }, []);
 
-  const handleSaveHero = (e: React.FormEvent) => {
+  // Saves to the database (before, this only showed a "saved" toast and stored nothing).
+  const handleSaveHero = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success("Desktop Hero section content saved!");
+    const res: any = await updateHomepageHeroSettings({
+      headline: heroHeadline.trim(),
+      subheadline: heroSubheadline.trim(),
+      badge: heroBadge.trim(),
+      ctaText: heroCtaText.trim(),
+      ctaHref: heroCtaHref.trim() || "/shop",
+      bgImage: heroBgImage.trim(),
+    });
+    if (res?.success) toast.success("Desktop Hero section content saved!");
+    else toast.error(res?.error || "Failed to save hero section");
   };
 
   const handleOpenAddBanner = () => {
     setEditingBanner(null);
     setBBadge("Limited Deal");
-    setBTitle("Flat 15% Off Bathroom Tiles");
-    setBSubtitle("Waterproof & anti-slip glazed ceramic looks");
+    setBTitle("");
+    setBSubtitle("");
     setBCta("Shop Now");
-    setBHref("/shop/bathroom-tiles");
+    setBHref("/shop");
     setBImage("/placeholders/product.svg");
     setBannerModalOpen(true);
   };
@@ -334,7 +358,7 @@ export default function AdminContentPage() {
               Hero Background Image URL
             </label>
             <input
-              type="url"
+              type="text" inputMode="url"
               value={heroBgImage}
               onChange={(e) => setHeroBgImage(e.target.value)}
               className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono text-gray-600 focus:outline-none focus:border-[#F26522]"
@@ -428,7 +452,7 @@ export default function AdminContentPage() {
                   Background Image URL
                 </label>
                 <input
-                  type="url"
+                  type="text" inputMode="url"
                   value={bImage}
                   onChange={(e) => setBImage(e.target.value)}
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono text-gray-600 focus:outline-none focus:border-[#F26522]"
