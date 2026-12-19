@@ -2096,10 +2096,13 @@ export async function cancelOrder(input: CancelOrderInput) {
       if (order.userId) {
         // 3. Notify customer with U10 REFUND_INITIATED if applicable
         if (refundStatus === "processed" || refundStatus === "pending") {
+          const { getUserNotifyLang, refundInitiatedCopy } = await import("@/lib/notifications/customer-i18n");
+          const copy = refundInitiatedCopy(await getUserNotifyLang(order.userId), order.total, order.id);
           await notify({
             type: "REFUND_INITIATED",
             userId: order.userId,
-            body: `Refund of ₹${order.total.toLocaleString("en-IN")} for order #${order.id} has been started to your original payment method.`,
+            title: copy.title,
+            body: copy.body,
             dedupeKey: `order_${order.id}_REFUND_INITIATED`,
             data: { orderId: order.id, amount: order.total },
           }).catch(() => {});

@@ -250,19 +250,29 @@ export async function PATCH(req: NextRequest) {
     try {
       const { notify } = await import("@/lib/notifications/service");
       if (updated.order?.userId) {
+        const { getUserNotifyLang, refundCompletedCopy, returnStatusCopy } = await import(
+          "@/lib/notifications/customer-i18n"
+        );
+        const lang = await getUserNotifyLang(updated.order.userId);
         if (updateData.refundAmount) {
+          const copy = refundCompletedCopy(lang, Number(updateData.refundAmount), updated.orderId);
           await notify({
             type: "REFUND_COMPLETED",
             userId: updated.order.userId,
+            title: copy.title,
+            body: copy.body,
             data: {
               orderId: updated.orderId,
               amount: updateData.refundAmount,
             },
           }).catch(() => {});
         } else {
+          const copy = returnStatusCopy(lang, updated.orderId, updated.status);
           await notify({
             type: "RETURN_STATUS",
             userId: updated.order.userId,
+            title: copy.title,
+            body: copy.body,
             data: {
               orderId: updated.orderId,
               status: updated.status,

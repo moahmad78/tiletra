@@ -39,12 +39,14 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { language } = body;
     // Only the signed-in user's own language is saved to their account.
+    // Signed-in callers (web cookie or app Bearer token) save to their own account,
+    // so notifications go out in the language they picked.
     let userId: string | undefined;
-    if (body.userId) {
+    try {
       const { getAuthenticatedUser } = await import("@/lib/auth-helpers");
       const me = await getAuthenticatedUser(req);
-      if (me?.id && me.id === body.userId) userId = me.id;
-    }
+      if (me?.id && (!body.userId || me.id === body.userId)) userId = me.id;
+    } catch {}
 
     const isValid = SUPPORTED_LANGUAGES.some((l) => l.code === language);
     if (!isValid) {

@@ -284,25 +284,18 @@ export async function runCartRemindersJob(options?: {
         items[0]?.variant?.product?.title || items[0]?.variant?.product?.name || "Items";
       const restCount = Math.max(0, items.length - 1);
 
-      let title = "";
-      let body = "";
-
-      // reminder step 0 -> sends reminder 1
-      // reminder step 1 -> sends reminder 2
-      // reminder step 2 -> sends reminder 3
-      if (reminder.step === 0) {
-        title = "Aapka cart intezaar kar raha hai";
-        body = `Aapke cart me ${totalItemCount} items hain. Order poora karein.`;
-      } else if (reminder.step === 1) {
-        title = "Kuch bhool rahe hain?";
-        body =
-          restCount > 0
-            ? `${firstItemName} aur ${restCount} aur items cart me hain.`
-            : `${firstItemName} cart me hai. Order poora karein.`;
-      } else {
-        title = "Cart me items abhi bhi hain";
-        body = "Order poora karne ke liye tap karein.";
-      }
+      // Reminder step 0 -> reminder 1, step 1 -> reminder 2, step 2 -> reminder 3.
+      // Copy follows the customer's chosen language (English keeps the Hinglish wording).
+      const { getUserNotifyLang, cartReminderCopy } = await import("@/lib/notifications/customer-i18n");
+      const copy = cartReminderCopy(
+        await getUserNotifyLang(reminder.userId),
+        reminder.step,
+        totalItemCount,
+        firstItemName,
+        restCount
+      );
+      let title = copy.title;
+      let body = copy.body;
 
       // Enforce PRD title/body limits (Title max 40, Body max 90)
       if (title.length > 40) title = title.substring(0, 37) + "...";

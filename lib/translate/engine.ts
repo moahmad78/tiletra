@@ -116,7 +116,20 @@ export function clearGoogtransCookie(): void {
 export function saveLanguagePreference(langCode: string): void {
   try {
     if (typeof window !== "undefined") {
+      const previous = window.localStorage.getItem(STORAGE_KEY);
       window.localStorage.setItem(STORAGE_KEY, langCode);
+      // Save a changed choice to the signed-in account (ignored for guests), so order
+      // and refund notifications go out in it. keepalive survives the reload that follows.
+      if (previous !== langCode) {
+        const serverLang = langCode === "hi" || langCode === "kn" ? langCode : "en";
+        fetch("/api/user/language", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: serverLang }),
+          credentials: "same-origin",
+          keepalive: true,
+        }).catch(() => {});
+      }
     }
   } catch {}
 }
