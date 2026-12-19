@@ -40,7 +40,7 @@
 - [x] Claude: faisla implement + sitemap update
 
 ### Day 4 · 20 Dec (Sat): "Dukan" keyword pages 1/3
-- [ ] Claude: IndexNow submit dobara chalao (`npx tsx scripts/indexnow-submit.ts`). 19 Dec ko 403 SiteVerificationNotCompleted aaya tha kyunki key file usi din live hui thi
+- [x] Claude: IndexNow submit dobara chalao (`npx tsx scripts/indexnow-submit.ts`). 19 Dec ko 403 SiteVerificationNotCompleted aaya tha kyunki key file usi din live hui thi
 - [ ] Claude: 20 keyword landing pages (homepage clone + sirf H1 alag) mein se 7 par dikhne wala unique intro (Hinglish + English), local FAQs, internal links
 
 ### Day 5 · 21 Dec (Sun): "Dukan" pages 2/3
@@ -145,3 +145,4 @@
 - **19 Dec (Day 2 + 3):** Day 2 pichle din nahi chala tha, aaj kiya: `app/robots.txt/route.ts` (Content-Signal + OAI-SearchBot, ChatGPT-User, Bingbot, Applebot-Extended, Claude/Perplexity user bots), IndexNow key + `scripts/indexnow-submit.ts` (deploy ke baad chalana hai). Day 3: `docs/seo/area-pages-review.md` (110 pages, same area ke 5 category pages 74% same; recommendation A). "Udupi, Udupi" jaisa repeat H1 50 pages par fix. Implementation owner ke A/B faisle ka intezaar.
 - **19 Dec (shaam):** Day 2-3 live check: robots.txt Content-Signal live, IndexNow key file live (200). IndexNow submit 403 (verification pending), Day 4 mein retry. Area pages: owner ke A/B faisle aur delivery-area sawaalon ka intezaar.
 - **19 Dec (raat):** Owner ne Option A chuna. 22 `/areas/<area>` hub pages bane; sirf Bengaluru ke 12 index (sitemap mein), bahar ke 10 shehar `noindex` jab tak owner delivery confirm na kare (`lib/area-hubs.ts` → `INDEXABLE_AREA_CITIES`). Sab `/shop/<category>/<area>` pages `noindex, follow` aur sitemap se bahar. seo-check mein 2 naye checks.
+- **19 Dec (deploy):** Option A live (`465a92e`). Sitemap 214 URLs (12 area hubs, 0 category × area). IndexNow submit HTTP 200 (verification ho gayi).
