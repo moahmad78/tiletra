@@ -264,6 +264,7 @@ export class PersonalizedNotificationEngine {
       data: data || {},
       badge: 1,
       channelId: "user_promo_v1",
+      ...(data?.imageUrl ? { richContent: { image: String(data.imageUrl) } } : {}),
     }));
 
     try {

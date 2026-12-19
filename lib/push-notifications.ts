@@ -245,7 +245,8 @@ export async function sendExpoPushNotification(payload: ExpoPushPayload): Promis
         orderId: payload.data?.orderId,
         ...(resolvedImage ? { imageUrl: resolvedImage } : {}),
       },
-      ...(resolvedImage ? { image: resolvedImage } : {}),
+      // Expo reads the picture from richContent.image (Android shows it as the big image).
+      ...(resolvedImage ? { image: resolvedImage, richContent: { image: resolvedImage } } : {}),
       ...(payload.mutableContent !== undefined
         ? { mutableContent: payload.mutableContent }
         : resolvedImage

@@ -280,12 +280,31 @@ export async function notify(params: NotifyParams): Promise<NotifyResult> {
     }
   }
 
-  // 5. Construct standardized payload using buildStandardPushPayload
+  // 5. Order notifications show the product photo: use the order's first item image
+  // (for a vendor, their own item in that order) when the caller gave none.
+  let imageUrl = params.imageUrl || (data.imageUrl as string | undefined) || null;
+  const imageOrderId = params.orderId || data.orderId;
+  if (!imageUrl && imageOrderId) {
+    try {
+      const item = await rawPrisma.orderItem.findFirst({
+        where: {
+          orderId: String(imageOrderId),
+          image: { not: "" },
+          ...(params.vendorId ? { vendorId: params.vendorId } : {}),
+        },
+        select: { image: true },
+        orderBy: { id: "asc" },
+      });
+      imageUrl = item?.image || null;
+    } catch {}
+  }
+
+  // 6. Construct standardized payload using buildStandardPushPayload
   const standardPush = buildStandardPushPayload({
     to: validTokens,
     title,
     body,
-    imageUrl: params.imageUrl,
+    imageUrl,
     deepLink,
     channelId: meta.channelId || "default_v1",
     sound: meta.sound || "default",
