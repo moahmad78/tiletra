@@ -58,7 +58,7 @@ export async function generateMetadata({
   }
   const subAreasText = location.serviceableSubAreas?.slice(0, 2).join(", ") || location.area;
   const description = truncateAtWord(
-    `Buy ${category.name} in ${location.name}, ${location.city} at factory rates with GST invoice. ${location.dispatchWindow} to ${subAreasText}.`,
+    `Buy ${category.name} in ${location.name === location.city ? location.name : `${location.name}, ${location.city}`} at factory rates with GST invoice. ${location.dispatchWindow} to ${subAreasText}.`,
     158
   );
 
@@ -104,7 +104,8 @@ export default async function CategoryLocationPage({
   }
 
   const seo = getCategorySeo(categorySlug);
-  const naturalH1 = `${category.name} Provider in ${location.name}, ${location.city}`;
+  const placeName = location.name === location.city ? location.name : `${location.name}, ${location.city}`;
+  const naturalH1 = `${category.name} Provider in ${placeName}`;
 
   // 1. Breadcrumbs Schema & UI Data
   const breadcrumbItems = [

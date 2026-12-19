@@ -36,7 +36,7 @@ export default function LocationSeoIntro({ categoryName, location }: LocationSeo
       {/* ── Main Narrative & Local Context ── */}
       <div className="space-y-3">
         <h2 className="text-lg sm:text-xl font-black text-[#052a51] leading-tight">
-          Direct {categoryName} Supply Across {location.name}, {location.city}
+          Direct {categoryName} Supply Across {location.name === location.city ? location.name : `${location.name}, ${location.city}`}
         </h2>
         <p className="text-sm text-gray-700 leading-relaxed">
           {location.uniqueIntro}

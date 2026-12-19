@@ -3,7 +3,7 @@ import path from "path";
 import { SEO_PAGES_SEED_DATA } from "../prisma/seed-seo-pages";
 import { BUYING_GUIDES } from "../lib/guides-data";
 import { CATEGORY_SEO } from "../lib/data/category-seo";
-import robots from "../app/robots";
+import { ROBOTS_DISALLOW, buildRobotsTxt } from "../lib/robots-config";
 
 interface CheckResult {
   name: string;
@@ -195,12 +195,8 @@ check(
   "Inspiration missing or excluded in sitemap"
 );
 
-const robotsConfig = robots();
-const disallowRules = Array.isArray(robotsConfig.rules)
-  ? robotsConfig.rules.flatMap((r) => (Array.isArray(r.disallow) ? r.disallow : [r.disallow]))
-  : Array.isArray(robotsConfig.rules.disallow)
-  ? robotsConfig.rules.disallow
-  : [robotsConfig.rules.disallow];
+const disallowRules = ROBOTS_DISALLOW;
+const robotsTxt = buildRobotsTxt("https://www.intrihub.com");
 
 const blocksCriticalAssets = disallowRules.some(
   (rule) =>
@@ -213,6 +209,16 @@ check(
   "Robots.txt does not block /images/, /_next/static/, or /guides/",
   !blocksCriticalAssets,
   `Disallowed rules contain blocked assets: ${disallowRules.join(", ")}`
+);
+
+check(
+  "Robots.txt has Content-Signal and explicit AI/search crawler groups",
+  robotsTxt.includes("Content-Signal: search=yes, ai-input=yes, ai-train=yes") &&
+    ["OAI-SearchBot", "ChatGPT-User", "Bingbot", "Applebot-Extended"].every((a) =>
+      robotsTxt.includes(`User-agent: ${a}\n`)
+    ) &&
+    robotsTxt.includes("Sitemap: https://www.intrihub.com/sitemap.xml"),
+  "robots.txt is missing Content-Signal, a crawler group or the Sitemap line"
 );
 
 // -----------------------------------------------------------------------------

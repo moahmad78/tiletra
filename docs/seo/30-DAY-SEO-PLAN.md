@@ -29,13 +29,13 @@
 - [ ] Aap: Bing Webmaster Tools par site add karo (Search Console se import, 2 minute)
 
 ### Day 2 · 18 Dec (Thu): Crawlers + IndexNow
-- [ ] Claude: `app/robots.ts` ko `app/robots.txt/route.ts` mein badlo taaki `Content-Signal: search=yes, ai-input=yes, ai-train=yes` likh sakein; `scripts/seo-check.ts` update karo
-- [ ] Claude: OAI-SearchBot, ChatGPT-User, Bingbot, Applebot-Extended ke explicit rules
-- [ ] Claude: IndexNow key file (`public/<key>.txt`) + `scripts/indexnow-submit.ts` (sitemap ke URLs Bing/Yandex ko bhejta hai)
+- [x] Claude: `app/robots.ts` ko `app/robots.txt/route.ts` mein badlo taaki `Content-Signal: search=yes, ai-input=yes, ai-train=yes` likh sakein; `scripts/seo-check.ts` update karo
+- [x] Claude: OAI-SearchBot, ChatGPT-User, Bingbot, Applebot-Extended ke explicit rules
+- [x] Claude: IndexNow key file (`public/<key>.txt`) + `scripts/indexnow-submit.ts` (sitemap ke URLs Bing/Yandex ko bhejta hai)
 - [ ] Aap: Bing Webmaster verify ho gaya ho toh batao
 
 ### Day 3 · 19 Dec (Fri): Duplicate area pages ka faisla
-- [ ] Claude: har category × area page ka similarity data + recommendation (`docs/seo/area-pages-review.md`)
+- [x] Claude: har category × area page ka similarity data + recommendation (`docs/seo/area-pages-review.md`)
 - [ ] Aap: faisla: (A) har area ka sirf 1 page index, baaki noindex; ya (B) top 20 pages par unique content
 - [ ] Claude: faisla implement + sitemap update
 
@@ -141,3 +141,4 @@
 
 ## Log
 - **17 Dec (Day 1):** AEOTester live scan 116/127 (91%). Guide dates, vendor/apply SSR, homepage description fix. Plan bana, daily scheduled task set.
+- **19 Dec (Day 2 + 3):** Day 2 pichle din nahi chala tha, aaj kiya: `app/robots.txt/route.ts` (Content-Signal + OAI-SearchBot, ChatGPT-User, Bingbot, Applebot-Extended, Claude/Perplexity user bots), IndexNow key + `scripts/indexnow-submit.ts` (deploy ke baad chalana hai). Day 3: `docs/seo/area-pages-review.md` (110 pages, same area ke 5 category pages 74% same; recommendation A). "Udupi, Udupi" jaisa repeat H1 50 pages par fix. Implementation owner ke A/B faisle ka intezaar.
