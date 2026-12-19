@@ -43,6 +43,9 @@ export function loginWhatsAppNumber() {
 
 /** WhatsApp login is only switched on when webhook signatures can be checked. */
 export function phoneLoginEnabled() {
+  // Switch off with PHONE_LOGIN_ENABLED=false (e.g. while the WhatsApp number is not registered);
+  // users then see "use email" instead of waiting on a message that never arrives.
+  if ((process.env.PHONE_LOGIN_ENABLED || "").trim().toLowerCase() === "false") return false;
   return Boolean(process.env.WHATSAPP_APP_SECRET);
 }
 
