@@ -355,6 +355,25 @@ check(
 );
 
 // -----------------------------------------------------------------------------
+// CHECK: AREA PAGES (Option A): hubs indexed, category x area pages noindex
+// -----------------------------------------------------------------------------
+console.log("\n[Area pages] Checking category x area pages stay out of the index...");
+{
+  const sitemapSrc = fs.readFileSync(path.join(process.cwd(), "app/sitemap.ts"), "utf-8");
+  const catAreaSrc = fs.readFileSync(path.join(process.cwd(), "app/shop/[category]/[location]/page.tsx"), "utf-8");
+  check(
+    "Sitemap lists area hubs, not /shop/<category>/<area> pages",
+    sitemapSrc.includes("getIndexableAreaHubs") && !sitemapSrc.includes("getApprovedSitemapLocationRoutes"),
+    "app/sitemap.ts must use getIndexableAreaHubs() and not getApprovedSitemapLocationRoutes()"
+  );
+  check(
+    "Category x area pages are noindex, follow",
+    /robots:\s*\{\s*index:\s*false,\s*follow:\s*true\s*\}/.test(catAreaSrc),
+    "app/shop/[category]/[location]/page.tsx must set robots { index: false, follow: true }"
+  );
+}
+
+// -----------------------------------------------------------------------------
 // SUMMARY AND EXIT CODE
 // -----------------------------------------------------------------------------
 console.log("\n==========================================================================");

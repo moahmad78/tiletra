@@ -6,7 +6,7 @@ import { products as defaultProducts } from "@/lib/data/products";
 import { categories as defaultCategories } from "@/lib/data/categories";
 import { SEO_PAGES_SEED_DATA } from "@/prisma/seed-seo-pages";
 import { SEO_PAGES_BATCH2_DATA } from "@/prisma/seed-seo-pages-batch2";
-import { getApprovedSitemapLocationRoutes } from "@/lib/seo-quality-gate";
+import { getIndexableAreaHubs } from "@/lib/area-hubs";
 import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
 import { isFinalCategorySlug } from "@/lib/redirects/category-map";
 import { USP_ITEMS } from "@/lib/data/usps";
@@ -16,6 +16,17 @@ import { SEO_KEYWORDS } from "@/lib/seo-keywords";
 // Bump this when that content is edited. Never use new Date() here: a lastmod
 // that changes on every request tells Google the dates are meaningless.
 const CONTENT_LAST_UPDATED = new Date("2026-12-16T00:00:00.000Z");
+
+function areaHubRoutes(): MetadataRoute.Sitemap {
+  return getIndexableAreaHubs().map((loc) => ({
+    url: `${BASE_SITE_URL}/areas/${loc.slug}`,
+    lastModified: AREA_HUBS_LAST_UPDATED,
+    changeFrequency: "monthly" as const,
+    priority: loc.zoneType === "commercial" || loc.zoneType === "tech_hub" ? 0.75 : 0.7,
+  }));
+}
+
+const AREA_HUBS_LAST_UPDATED = new Date("2026-12-19T00:00:00.000Z");
 
 export const revalidate = 3600; // Revalidate every 1 hour
 
@@ -341,24 +352,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       }));
 
-    // Quality-Gated Programmatic Location Routes (Strict spam & doorway prevention)
-    // Evaluates word count, uniqueness (>70% unique), active products, and local data completeness
-    const approvedLocationEntries = getApprovedSitemapLocationRoutes(
-      resolvedCategories
-        .filter((c: { slug: string }) => isFinalCategorySlug(c.slug))
-        .map((c: { slug: string; name: string; productCount: number }) => ({
-          slug: c.slug,
-          name: c.name,
-          productCount: c.productCount,
-        }))
-    );
-
-    const locationRoutes: MetadataRoute.Sitemap = approvedLocationEntries.map((entry) => ({
-      url: `${BASE_SITE_URL}${entry.urlPath}`,
-      lastModified: CONTENT_LAST_UPDATED,
-      changeFrequency: "weekly" as const,
-      priority: entry.priority,
-    }));
+    // Area hubs (Option A). Category x area pages are noindex and stay out.
+    const locationRoutes: MetadataRoute.Sitemap = areaHubRoutes();
 
     // Dynamic SEO Keyword Landing Page routes (Strictly primary slugs, zero aliases)
     const seoLandingRoutes: MetadataRoute.Sitemap = seoPages
@@ -423,18 +418,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       }));
 
-    const fallbackLocationRoutes: MetadataRoute.Sitemap = getApprovedSitemapLocationRoutes(
-      defaultCategories.map((c) => ({
-        slug: c.slug,
-        name: c.name,
-        productCount: c.productCount,
-      }))
-    ).map((entry) => ({
-      url: `${BASE_SITE_URL}${entry.urlPath}`,
-      lastModified: CONTENT_LAST_UPDATED,
-      changeFrequency: "weekly" as const,
-      priority: entry.priority,
-    }));
+    const fallbackLocationRoutes: MetadataRoute.Sitemap = areaHubRoutes();
 
     const fallbackSeoRoutes: MetadataRoute.Sitemap = SEO_PAGES_SEED_DATA.map((page) => ({
       url: `${BASE_SITE_URL}/${page.slug}`,

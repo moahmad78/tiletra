@@ -68,6 +68,9 @@ export async function generateMetadata({
     alternates: {
       canonical: canonicalUrl,
     },
+    // SEO plan Option A (19 Dec 2026): pages for the same area were ~74% identical,
+    // so only the /areas/<area> hub is indexed. This page stays live for shoppers.
+    robots: { index: false, follow: true },
     openGraph: {
       title: `${cleanTitle} | IntriHub`,
       description,
@@ -176,7 +179,9 @@ export default async function CategoryLocationPage({
                 {category.name}
               </Link>
               <ChevronRight size={13} className="text-gray-400 shrink-0" />
-              <span className="text-[#052a51] font-bold">{location.name}</span>
+              <Link href={`/areas/${location.slug}`} className="text-[#052a51] font-bold hover:text-[#F26522] transition-colors">
+                {location.name}
+              </Link>
             </nav>
 
             {/* Natural, Semantic H1 */}

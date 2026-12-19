@@ -104,7 +104,9 @@ export default function AreasWeServePage() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-lg font-black text-[#052A51]">{loc.name}</h3>
+                      <h3 className="text-lg font-black text-[#052A51]">
+                        <Link href={`/areas/${loc.slug}`} className="hover:text-[#F26522]">{loc.name}</Link>
+                      </h3>
                       <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                         {loc.dispatchWindow}
                       </span>
@@ -140,10 +142,10 @@ export default function AreasWeServePage() {
                         </Link>
                       ))}
                       <Link
-                        href={`/shop/tiles-flooring/${loc.slug}`}
+                        href={`/areas/${loc.slug}`}
                         className="text-xs font-bold text-[#F26522] hover:underline px-1 py-1 flex items-center gap-0.5"
                       >
-                        <span>More</span> <ArrowRight size={12} />
+                        <span>All in {loc.name}</span> <ArrowRight size={12} />
                       </Link>
                     </div>
                   </div>
@@ -169,14 +171,16 @@ export default function AreasWeServePage() {
                     className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs hover:border-[#052A51]/40 transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <h3 className="text-base font-black text-[#052A51] mb-1">{city.name}</h3>
+                      <h3 className="text-base font-black text-[#052A51] mb-1">
+                        <Link href={`/areas/${city.slug}`} className="hover:text-[#F26522]">{city.name}</Link>
+                      </h3>
                       <p className="text-xs text-gray-400 mb-2">{city.area} • {city.pincodes[0]}</p>
                       <p className="text-xs text-gray-600 line-clamp-2 mb-3">{city.localContext}</p>
                     </div>
                     <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                       <span className="text-[11px] text-gray-500 font-medium">Scheduled Freight</span>
                       <Link
-                        href={`/shop/tiles-flooring/${city.slug}`}
+                        href={`/areas/${city.slug}`}
                         className="text-xs font-bold text-[#F26522] hover:underline flex items-center gap-1"
                       >
                         <span>View Catalog</span> <ArrowRight size={12} />
