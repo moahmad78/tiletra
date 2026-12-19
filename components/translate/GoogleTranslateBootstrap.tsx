@@ -25,10 +25,8 @@ export default function GoogleTranslateBootstrap() {
       focusables.forEach((el) => {
         el.tabIndex = -1;
         el.setAttribute("tabindex", "-1");
-        if ("disabled" in el) {
-          (el as any).disabled = true;
-          el.setAttribute("disabled", "true");
-        }
+        // Do not disable Google's <select>: a disabled combo can ignore the language change.
+        // The container is display:none, so it is never focusable anyway.
       });
     };
 

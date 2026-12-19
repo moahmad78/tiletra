@@ -220,7 +220,21 @@ export function driveGoogleCombo(langCode: string, retries = 0): Promise<boolean
  */
 export function restoreOriginalEnglish(isUserAction = true): Promise<boolean> {
   saveLanguagePreference("en");
-  setGoogtransCookie("en");
+  // Remove every googtrans cookie (host, www and root domain). Writing "/en/en" here left
+  // older "/en/<lang>" cookies on other domains, so the page could come back translated.
+  clearGoogtransCookie();
+
+  if (isUserAction && typeof window !== "undefined") {
+    // Do not drive Google's combo for English: its change handler re-saves the previous
+    // language cookie. A clean reload with no cookie always shows the original English.
+    if (document.documentElement) document.documentElement.lang = "en";
+    window.dispatchEvent(new CustomEvent("intrihub-language-changed", { detail: { code: "en" } }));
+    setTimeout(() => {
+      clearGoogtransCookie();
+      window.location.reload();
+    }, 50);
+    return Promise.resolve(true);
+  }
 
   return new Promise((resolve) => {
     driveGoogleCombo("en").then((success) => {

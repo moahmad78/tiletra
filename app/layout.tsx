@@ -307,16 +307,41 @@ export default async function RootLayout({
               (function() {
                 var hasNonEnglish = false;
                 try {
-                  var cookies = document.cookie.split(';');
-                  for (var i = 0; i < cookies.length; i++) {
-                    var c = cookies[i].trim();
-                    if (c.indexOf('googtrans=') === 0 && c !== 'googtrans=/en/en') {
-                      hasNonEnglish = true;
-                      break;
-                    }
+                  // The saved choice (localStorage "site_lang") is the source of truth. Make the
+                  // googtrans cookies match it BEFORE Google's script reads them, so stale cookies
+                  // on www / root domain can never switch the page to another language.
+                  var host = location.hostname;
+                  var parts = host.split('.');
+                  var domains = ['', host, '.' + host];
+                  for (var k = 0; k < parts.length - 1; k++) {
+                    var dd = parts.slice(k).join('.');
+                    if (dd.indexOf('.') > 0) { domains.push(dd); domains.push('.' + dd); }
                   }
-                  if (!hasNonEnglish && localStorage.getItem('intrihub_user_lang') && localStorage.getItem('intrihub_user_lang') !== 'en') {
+                  var clearAll = function() {
+                    for (var j = 0; j < domains.length; j++) {
+                      document.cookie = 'googtrans=; path=/; max-age=0' + (domains[j] ? '; domain=' + domains[j] : '');
+                    }
+                  };
+                  var saved = localStorage.getItem('site_lang');
+                  if (saved === 'en') {
+                    clearAll();
+                  } else if (saved && /^[a-zA-Z-]{2,10}$/.test(saved)) {
+                    clearAll();
+                    var v = 'googtrans=/en/' + saved + '; path=/; max-age=31536000; SameSite=Lax';
+                    document.cookie = v;
+                    if (parts.length >= 2 && !/^\d+\.\d+\.\d+\.\d+$/.test(host) && host !== 'localhost') {
+                      document.cookie = v + '; domain=.' + parts.slice(-2).join('.');
+                    }
                     hasNonEnglish = true;
+                  } else {
+                    var cookies = document.cookie.split(';');
+                    for (var i = 0; i < cookies.length; i++) {
+                      var c = cookies[i].trim();
+                      if (c.indexOf('googtrans=') === 0 && c !== 'googtrans=/en/en') {
+                        hasNonEnglish = true;
+                        break;
+                      }
+                    }
                   }
                 } catch (e) {}
 
