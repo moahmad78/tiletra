@@ -11,11 +11,17 @@ import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
 import { isFinalCategorySlug } from "@/lib/redirects/category-map";
 import { USP_ITEMS } from "@/lib/data/usps";
 import { SEO_KEYWORDS } from "@/lib/seo-keywords";
+import { getKeywordLandingContent } from "@/lib/seo-keyword-content";
 
 // Real date the static/programmatic landing-page content last changed.
 // Bump this when that content is edited. Never use new Date() here: a lastmod
 // that changes on every request tells Google the dates are meaningless.
 const CONTENT_LAST_UPDATED = new Date("2026-12-16T00:00:00.000Z");
+
+function keywordLastModified(slug: string): Date {
+  const landing = getKeywordLandingContent(slug);
+  return landing ? new Date(`${landing.updated}T00:00:00.000Z`) : CONTENT_LAST_UPDATED;
+}
 
 function areaHubRoutes(): MetadataRoute.Sitemap {
   return getIndexableAreaHubs().map((loc) => ({
@@ -368,7 +374,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // QuickCommerce & Local Dukan SEO Keywords
     const seoKeywordRoutes: MetadataRoute.Sitemap = SEO_KEYWORDS.map((item) => ({
       url: `${BASE_SITE_URL}/${item.slug}`,
-      lastModified: CONTENT_LAST_UPDATED,
+      lastModified: keywordLastModified(item.slug),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     }));
@@ -436,7 +442,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const fallbackSeoKeywordRoutes: MetadataRoute.Sitemap = SEO_KEYWORDS.map((item) => ({
       url: `${BASE_SITE_URL}/${item.slug}`,
-      lastModified: CONTENT_LAST_UPDATED,
+      lastModified: keywordLastModified(item.slug),
       changeFrequency: "weekly" as const,
       priority: 0.85,
     }));

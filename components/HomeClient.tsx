@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Category } from "@/lib/data/categories";
 import type { Product } from "@/lib/data/products";
 import Header from "@/components/Header";
@@ -33,6 +34,10 @@ interface HomeClientProps {
   banners: HomeBannerInput[];
   /** Page H1. Keyword landing pages pass their own so the page keeps exactly one H1. */
   h1Text?: string | null;
+  /** Visible intro for keyword landing pages. Must contain the page's H1; the hidden H1 is then dropped. */
+  intro?: ReactNode;
+  /** Extra visible content (FAQ, links) rendered after the catalog. */
+  details?: ReactNode;
 }
 
 export default function HomeClient({
@@ -42,6 +47,8 @@ export default function HomeClient({
   newArrivals = [],
   banners = [],
   h1Text,
+  intro,
+  details,
 }: HomeClientProps) {
 
   // Filter distinct product lists to prevent duplicate carousels
@@ -81,15 +88,21 @@ export default function HomeClient({
 
   return (
     <main className="min-h-screen bg-white">
-      <h1 className="sr-only">
-        {h1Text || "Buy Tiles, Hardware, Electrical & Building Materials Online in Bengaluru"}
-      </h1>
+      {!intro && (
+        <h1 className="sr-only">
+          {h1Text || "Buy Tiles, Hardware, Electrical & Building Materials Online in Bengaluru"}
+        </h1>
+      )}
       <Header />
+
+      {intro && (
+        <div className="pt-[56px] md:pt-[var(--header-desktop-offset,168px)]">{intro}</div>
+      )}
 
       {/* ========================================================================= */}
       {/* MOBILE VIEWPORT LAYOUT (Flipkart / Amazon App Pattern) - < md breakpoint   */}
       {/* ========================================================================= */}
-      <div className="md:hidden flex flex-col bg-neutral-50 pt-[56px] pb-10">
+      <div className={`md:hidden flex flex-col bg-neutral-50 ${intro ? "" : "pt-[56px] "}pb-10`}>
         {/* 1. Category Icons Row (Horizontal Scroll) */}
         <CategoryIconRow categories={categories} />
 
@@ -144,7 +157,7 @@ export default function HomeClient({
       {/* ========================================================================= */}
       {/* DESKTOP VIEWPORT LAYOUT (Flipkart / Amazon Desktop Pattern) - >= md        */}
       {/* ========================================================================= */}
-      <div className="hidden md:block bg-neutral-50 pt-[var(--header-desktop-offset,168px)]">
+      <div className={`hidden md:block bg-neutral-50${intro ? "" : " pt-[var(--header-desktop-offset,168px)]"}`}>
         {/* 1. Desktop Banner Carousel */}
         <DesktopBannerCarousel slides={desktopBannerSlides} />
 
@@ -197,6 +210,7 @@ export default function HomeClient({
           categories={categories}
           initialProducts={[...trending, ...displayBestsellers, ...displayNewArrivals].slice(0, 12)}
         />
+        {details}
         <IntrihubBrandSEOSection />
         <Footer />
       </div>

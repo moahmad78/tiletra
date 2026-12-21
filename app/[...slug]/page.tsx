@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { BASE_SITE_URL, generateSeoKeywordPageSchemas, generateHomepageFaqSchema, truncateAtWord } from "@/lib/seo";
+import { BASE_SITE_URL, generateSeoKeywordPageSchemas, generateHomepageFaqSchema, generateFAQSchema, truncateAtWord } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import SeoLandingPageClient, {
   type SeoLandingPageData,
@@ -14,6 +14,8 @@ import type { Product } from "@/lib/data/products";
 import { SEO_PAGES_SEED_DATA } from "@/prisma/seed-seo-pages";
 import { SEO_PAGES_BATCH2_DATA } from "@/prisma/seed-seo-pages-batch2";
 import { SEO_KEYWORDS, getKeywordBySlug } from "@/lib/seo-keywords";
+import { getKeywordLandingContent } from "@/lib/seo-keyword-content";
+import { KeywordLandingIntro, KeywordLandingDetails } from "@/components/seo/KeywordLandingContent";
 
 const ALL_SEO_PAGES = [...SEO_PAGES_SEED_DATA, ...SEO_PAGES_BATCH2_DATA];
 
@@ -216,7 +218,11 @@ export default async function SeoLandingPage({ params }: PageProps) {
     ]);
 
     const { trending, bestsellers, newArrivals } = sections;
-    const faqSchema = generateHomepageFaqSchema();
+    const landing = getKeywordLandingContent(keywordItem.slug);
+    // Pages with their own visible FAQs mark up those; the rest keep the homepage FAQ.
+    const faqSchema = landing
+      ? generateFAQSchema(landing.faqs.map((f) => ({ question: f.q, answer: f.a })))
+      : generateHomepageFaqSchema();
 
     return (
       <>
@@ -228,6 +234,8 @@ export default async function SeoLandingPage({ params }: PageProps) {
           newArrivals={newArrivals}
           banners={banners}
           h1Text={keywordItem.h1Text || keywordItem.title}
+          intro={landing ? <KeywordLandingIntro content={landing} /> : undefined}
+          details={landing ? <KeywordLandingDetails content={landing} /> : undefined}
         />
       </>
     );

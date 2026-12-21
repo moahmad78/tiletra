@@ -4,6 +4,11 @@ import { SEO_PAGES_SEED_DATA } from "../prisma/seed-seo-pages";
 import { BUYING_GUIDES } from "../lib/guides-data";
 import { CATEGORY_SEO } from "../lib/data/category-seo";
 import { ROBOTS_DISALLOW, buildRobotsTxt } from "../lib/robots-config";
+import { SEO_KEYWORDS } from "../lib/seo-keywords";
+import { KEYWORD_LANDING_CONTENT } from "../lib/seo-keyword-content";
+import { SEO_PAGES_BATCH2_DATA } from "../prisma/seed-seo-pages-batch2";
+import { categories as CATALOG_CATEGORIES } from "../lib/data/categories";
+import { SEO_LOCATIONS } from "../lib/data/seo-locations";
 
 interface CheckResult {
   name: string;
@@ -371,6 +376,58 @@ console.log("\n[Area pages] Checking category x area pages stay out of the index
     /robots:\s*\{\s*index:\s*false,\s*follow:\s*true\s*\}/.test(catAreaSrc),
     "app/shop/[category]/[location]/page.tsx must set robots { index: false, follow: true }"
   );
+}
+
+// -----------------------------------------------------------------------------
+// KEYWORD LANDING PAGES (Day 4-6): visible, unique content
+// -----------------------------------------------------------------------------
+{
+  const keywordSlugs = new Set(SEO_KEYWORDS.map((k) => k.slug));
+  const entries = Object.entries(KEYWORD_LANDING_CONTENT);
+  const unknown = entries.filter(([slug]) => !keywordSlugs.has(slug)).map(([slug]) => slug);
+  check("Keyword landing content only for known keyword slugs", unknown.length === 0, unknown.join(", "));
+  const badAnswers = entries
+    .filter(([, c]) => {
+      const words = c.answer.trim().split(/\s+/).length;
+      return words < 40 || words > 60;
+    })
+    .map(([slug, c]) => `${slug} (${c.answer.trim().split(/\s+/).length} words)`);
+  check("Keyword landing answers are 40-60 words", badAnswers.length === 0, badAnswers.join(", "));
+  const h1s = entries.map(([, c]) => c.h1.toLowerCase());
+  check("Keyword landing H1s are unique", new Set(h1s).size === h1s.length);
+  const answers = entries.map(([, c]) => c.answer);
+  check("Keyword landing answers are unique", new Set(answers).size === answers.length);
+  const thin = entries.filter(([, c]) => c.faqs.length < 3 || c.shopLinks.length < 3).map(([s]) => s);
+  check("Keyword landing pages have >= 3 FAQs and >= 3 links", thin.length === 0, thin.join(", "));
+  const badDates = entries.filter(([, c]) => !/^\d{4}-\d{2}-\d{2}$/.test(c.updated) || isNaN(Date.parse(c.updated))).map(([s]) => s);
+  check("Keyword landing pages have a real updated date", badDates.length === 0, badDates.join(", "));
+
+  // Every internal link on a keyword landing page must point at a real route.
+  const appDir = path.join(process.cwd(), "app");
+  const topRoutes = new Set(
+    fs.readdirSync(appDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+  );
+  const knownSlugs = new Set<string>([
+    ...SEO_KEYWORDS.map((k) => k.slug),
+    ...SEO_PAGES_SEED_DATA.map((p) => p.slug),
+    ...SEO_PAGES_BATCH2_DATA.map((p) => p.slug),
+  ]);
+  const guideSlugs = new Set(BUYING_GUIDES.map((g) => g.slug));
+  const categorySlugs = new Set(CATALOG_CATEGORIES.map((c) => c.slug));
+  const areaSlugs = new Set(SEO_LOCATIONS.map((l) => l.slug));
+  const isKnownHref = (href: string): boolean => {
+    const parts = href.replace(/^\/+|\/+$/g, "").split("/");
+    const [first, second] = parts;
+    if (parts.length === 1) return topRoutes.has(first) || knownSlugs.has(first);
+    if (parts.length === 2 && first === "shop") return categorySlugs.has(second);
+    if (parts.length === 2 && first === "areas") return areaSlugs.has(second);
+    if (parts.length === 2 && first === "guides") return guideSlugs.has(second);
+    return knownSlugs.has(parts.join("/"));
+  };
+  const badLinks = entries.flatMap(([slug, c]) =>
+    [...c.shopLinks, ...c.related].filter((l) => !isKnownHref(l.href)).map((l) => `${slug} -> ${l.href}`)
+  );
+  check("Keyword landing links point at real routes", badLinks.length === 0, badLinks.join(", "));
 }
 
 // -----------------------------------------------------------------------------

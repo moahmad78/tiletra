@@ -41,13 +41,13 @@
 
 ### Day 4 · 20 Dec (Sat): "Dukan" keyword pages 1/3
 - [x] Claude: IndexNow submit dobara chalao (`npx tsx scripts/indexnow-submit.ts`). 19 Dec ko 403 SiteVerificationNotCompleted aaya tha kyunki key file usi din live hui thi
-- [ ] Claude: 20 keyword landing pages (homepage clone + sirf H1 alag) mein se 7 par dikhne wala unique intro (Hinglish + English), local FAQs, internal links
+- [x] Claude: 20 keyword landing pages (homepage clone + sirf H1 alag) mein se 7 par dikhne wala unique intro (Hinglish + English), local FAQs, internal links
 
 ### Day 5 · 21 Dec (Sun): "Dukan" pages 2/3
-- [ ] Claude: agle 7 pages
+- [x] Claude: agle 7 pages
 
 ### Day 6 · 22 Dec (Mon): "Dukan" pages 3/3
-- [ ] Claude: aakhri 6 pages; jo page unique nahi ban sakta use homepage par 301
+- [ ] Claude: aakhri 8 pages (asal mein 22 keyword pages hain, 20 nahi); jo page unique nahi ban sakta use homepage par 301
 
 ### Day 7 · 23 Dec (Tue): Week 1 review
 - [ ] Claude: AEOTester + crawl dobara, score compare, `docs/seo/week-1-report.md`
@@ -146,3 +146,5 @@
 - **19 Dec (shaam):** Day 2-3 live check: robots.txt Content-Signal live, IndexNow key file live (200). IndexNow submit 403 (verification pending), Day 4 mein retry. Area pages: owner ke A/B faisle aur delivery-area sawaalon ka intezaar.
 - **19 Dec (raat):** Owner ne Option A chuna. 22 `/areas/<area>` hub pages bane; sirf Bengaluru ke 12 index (sitemap mein), bahar ke 10 shehar `noindex` jab tak owner delivery confirm na kare (`lib/area-hubs.ts` → `INDEXABLE_AREA_CITIES`). Sab `/shop/<category>/<area>` pages `noindex, follow` aur sitemap se bahar. seo-check mein 2 naye checks.
 - **19 Dec (deploy):** Option A live (`465a92e`). Sitemap 214 URLs (12 area hubs, 0 category × area). IndexNow submit HTTP 200 (verification ho gayi).
+- **20 Dec (Day 4):** IndexNow retry ho gaya. 7 keyword pages ka content likha gaya par us din commit/push nahi hua; Day 5 run mein check karke saath push kiya.
+- **21 Dec (Day 4 + 5):** 14/22 keyword landing pages par visible H1, 40-60 word answer, Hinglish intro, FAQ (FAQ schema usi se), table, internal links (`lib/seo-keyword-content.ts`, `components/seo/KeywordLandingContent.tsx`). Sitemap lastmod per page. seo-check mein 7 naye checks, jisme har internal link asli route hai ya nahi. Baaki 8 pages Day 6 mein.
