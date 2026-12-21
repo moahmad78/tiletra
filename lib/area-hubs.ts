@@ -9,11 +9,23 @@ import { isFinalCategorySlug } from "@/lib/redirects/category-map";
  * pages (/shop/<category>/<area>) stay live for shoppers but are noindex and
  * out of the sitemap, because pages for the same area were ~74% identical.
  *
- * Only cities in INDEXABLE_AREA_CITIES are indexed. Delivery to the cities
- * outside Bengaluru is not yet confirmed by the owner (see
- * docs/seo/area-pages-review.md); add a city here once it is.
+ * Only cities in INDEXABLE_AREA_CITIES are indexed. The owner confirmed on
+ * 21 Dec 2026 that IntriHub delivers to all of these cities. Remove a city
+ * here if delivery there stops.
  */
-export const INDEXABLE_AREA_CITIES: readonly string[] = ["Bengaluru"];
+export const INDEXABLE_AREA_CITIES: readonly string[] = [
+  "Bengaluru",
+  "Mysuru",
+  "Mangaluru",
+  "Hubballi-Dharwad",
+  "Belagavi",
+  "Kalaburagi",
+  "Davangere",
+  "Ballari",
+  "Shivamogga",
+  "Tumakuru",
+  "Udupi",
+];
 
 export function isAreaHubIndexable(location: SeoLocation): boolean {
   return INDEXABLE_AREA_CITIES.includes(location.city);

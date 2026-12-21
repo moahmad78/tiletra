@@ -32,7 +32,7 @@ function areaHubRoutes(): MetadataRoute.Sitemap {
   }));
 }
 
-const AREA_HUBS_LAST_UPDATED = new Date("2026-12-19T00:00:00.000Z");
+const AREA_HUBS_LAST_UPDATED = new Date("2026-12-21T00:00:00.000Z");
 
 export const revalidate = 3600; // Revalidate every 1 hour
 
