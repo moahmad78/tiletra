@@ -38,6 +38,7 @@ import {
   EyeOff,
   KeyRound,
 } from "lucide-react-native";
+import WhatsAppPhoneLogin from "../../src/components/WhatsAppPhoneLogin";
 import { loginWithGoogle, sendOtp, verifyOtp, checkAuthMethod, loginWithPassword, resetAuthLockout } from "../../src/api/auth";
 import { apiClient, setStoredTokens, clearStoredTokens } from "../../src/api/client";
 import { useAuthStore } from "../../src/store/authStore";
@@ -91,6 +92,7 @@ export default function BusinessLoginScreen() {
   const { setUser } = useAuthStore();
 
   const [step, setStep] = useState<"input" | "otp" | "password" | "unapproved">("input");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -502,10 +504,33 @@ export default function BusinessLoginScreen() {
 
               <View style={styles.dividerRow}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>{tText("OR BUSINESS EMAIL")}</Text>
+                <Text style={styles.dividerText}>{tText("OR")}</Text>
                 <View style={styles.dividerLine} />
               </View>
 
+              {/* Login method: business email or registered mobile number */}
+              <View style={styles.methodTabs}>
+                {(["email", "phone"] as const).map((m) => (
+                  <TouchableOpacity
+                    key={m}
+                    style={[styles.methodTab, loginMethod === m && styles.methodTabActive]}
+                    onPress={() => {
+                      setLoginMethod(m);
+                      setError("");
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={[styles.methodTabText, loginMethod === m && styles.methodTabTextActive]}>
+                      {m === "email" ? tText("Business Email") : tText("Mobile number")}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              {loginMethod === "phone" ? (
+                <WhatsAppPhoneLogin onVerified={(res) => res.user && handleRoleRouting(res.user)} />
+              ) : (
+              <>
               {/* Clean Single-Line Email Input */}
               <Text style={styles.inputLabel}>{tText("Business Email")}</Text>
               <View style={[styles.inputWrapper, isLocked && styles.inputWrapperDisabled]}>
@@ -541,6 +566,8 @@ export default function BusinessLoginScreen() {
                   </>
                 )}
               </TouchableOpacity>
+              </>
+              )}
             </View>
           ) : step === "password" ? (
             <View>
@@ -850,6 +877,11 @@ export default function BusinessLoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  methodTabs: { flexDirection: "row", backgroundColor: "#f1f5f9", borderRadius: 12, padding: 4, marginBottom: 14, gap: 4 },
+  methodTab: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: "center" },
+  methodTabActive: { backgroundColor: "#ffffff", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  methodTabText: { fontSize: 13, fontWeight: "700", color: "#64748b" },
+  methodTabTextActive: { color: COLORS.primary, fontWeight: "800" },
   container: {
     flex: 1,
     backgroundColor: "#F8FAFC",

@@ -19,6 +19,7 @@ import * as AuthSession from "expo-auth-session";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import Svg, { Path } from "react-native-svg";
 import { ArrowLeft, ShieldCheck, Mail, ArrowRight, RotateCw, Lock, ChevronLeft, Eye, EyeOff, KeyRound } from "lucide-react-native";
+import WhatsAppPhoneLogin from "../../src/components/WhatsAppPhoneLogin";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { sendOtp, verifyOtp, checkAuthMethod, loginWithPassword } from "../../src/api/auth";
 import { setStoredTokens } from "../../src/api/client";
@@ -81,6 +82,7 @@ export default function LoginScreen() {
   );
 
   const [step, setStep] = useState<"input" | "otp" | "password">("input");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -458,6 +460,34 @@ export default function LoginScreen() {
               <View style={styles.dividerLine} />
             </View>
 
+            {/* Login method: email or mobile number */}
+            <View style={styles.methodTabs}>
+              {(["email", "phone"] as const).map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  style={[styles.methodTab, loginMethod === m && styles.methodTabActive]}
+                  onPress={() => {
+                    setLoginMethod(m);
+                    setError("");
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={[styles.methodTabText, loginMethod === m && styles.methodTabTextActive]}>
+                    {m === "email" ? tText("Email") : tText("Mobile number")}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {loginMethod === "phone" ? (
+              <WhatsAppPhoneLogin
+                onVerified={(res) => {
+                  if (res.user) setUser(res.user);
+                  navigateAfterLogin();
+                }}
+              />
+            ) : (
+            <>
             {/* 3. Email Input */}
             <Text style={styles.label}>{tText("Work or Personal Email *")}</Text>
             <View style={styles.inputWithIcon}>
@@ -500,6 +530,8 @@ export default function LoginScreen() {
                 </View>
               )}
             </TouchableOpacity>
+            </>
+            )}
           </View>
         ) : step === "password" ? (
           /* Password Verification Step (Dedicated Reviewer / Password-enabled customer) */
@@ -649,6 +681,11 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  methodTabs: { flexDirection: "row", backgroundColor: "#f1f5f9", borderRadius: 12, padding: 4, marginBottom: 14, gap: 4 },
+  methodTab: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: "center" },
+  methodTabActive: { backgroundColor: "#ffffff", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  methodTabText: { fontSize: 13, fontWeight: "700", color: "#64748b" },
+  methodTabTextActive: { color: COLORS.primary, fontWeight: "800" },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
