@@ -5049,16 +5049,26 @@ export default function SharedProductUploadWizard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Dispatch Time (Days)</label>
-              <input
-                type="number"
-                min="1"
-                value={dispatchTimeDays}
-                onChange={(e) => setDispatchTimeDays(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs"
-              />
-            </div>
+            {shippingMode === "instant" ? (
+              // Instant delivery has a fixed 60–90 minute window, so there are no days to choose.
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-gray-700 block">Delivery Time</span>
+                <div className="w-full px-4 py-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-800">
+                  ⚡ 60–90 mins (same day)
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-gray-700">Dispatch Time (Days)</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={dispatchTimeDays}
+                  onChange={(e) => setDispatchTimeDays(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs"
+                />
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-gray-700">Standard Delivery Charge ₹</label>
