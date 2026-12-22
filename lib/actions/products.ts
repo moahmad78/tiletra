@@ -8,7 +8,7 @@ import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { recordHardDeleteRedirect } from "@/lib/redirects";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { safeSlugify } from "@/lib/validators";
-import { calcSellingPrice } from "@/lib/pricing";
+import { calcSellingPrice, rateFromTargetPrice } from "@/lib/pricing";
 import { validateTierInput } from "@/lib/tier-pricing";
 import {
   resolveAndValidateProductPricing,
@@ -2513,6 +2513,79 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
       .filter((p) => p > 0);
     const prevMinPrice = prevPrices.length > 0 ? Math.min(...prevPrices) : (product.pricePerSqft || 0);
 
+    // The vendor may change either box: their own rate (buyRate) or the customer
+    // price (saleRate). Work out which one actually changed and derive the other
+    // from the commission, like the upload form does.
+    const quickMargin = await getCategoryMarginPct(
+      prisma,
+      product.categoryId,
+      product.categorySlug,
+      product.vendorId,
+      (product as any).commissionPct
+    );
+    const num = (v: unknown) => (v === undefined || v === null || (v as any) === "" ? undefined : Number(v));
+    const sameMoney = (a?: number | null, b?: number | null) =>
+      a !== undefined && a !== null && b !== undefined && b !== null && Math.abs(Number(a) - Number(b)) < 0.005;
+    {
+      const curRate = product.vendorRate !== null && product.vendorRate !== undefined ? Number(product.vendorRate) : null;
+      const curSale = Number(product.sellingPrice ?? product.pricePerSqft ?? 0) || null;
+      const inBuy = num(input.buyRate);
+      const inSale = num(input.saleRate);
+      const specsNow = (product.specs as Record<string, any>) || {};
+      // The edit screens pre-fill "buy rate" from the rate or from specs; only a value
+      // that matches none of them is a real change by the vendor.
+      const buyChanged =
+        inBuy !== undefined &&
+        inBuy > 0 &&
+        ![curRate, num(specsNow.buyRate), num(specsNow.costPrice)].some((v) => sameMoney(inBuy, v ?? null));
+      const saleChanged = inSale !== undefined && inSale > 0 && !sameMoney(inSale, curSale);
+      if (saleChanged && !buyChanged) {
+        input.buyRate = rateFromTargetPrice(inSale!, quickMargin);
+      } else if (!buyChanged && curRate !== null) {
+        input.buyRate = curRate;
+      }
+    }
+
+    // App and website send variant fields under different names; accept both.
+    if (input.variants) {
+      input.variants = input.variants.map((raw: any) => {
+        const existingV = product.variants.find((x) => x.id === raw.id);
+        const vSpecs = ((existingV?.variantSpecs as Record<string, any>) || {});
+        const curSale = existingV ? Number(existingV.pricePerBox || existingV.price || 0) || null : null;
+        const curBuy = num(vSpecs.buyRate ?? vSpecs.costPrice) ?? null;
+        const sale = num(raw.saleRate ?? raw.pricePerBox ?? raw.price);
+        const buy = num(raw.buyRate ?? raw.costPrice);
+        const stock = num(raw.stock ?? raw.stockBoxes);
+        const item: QuickRateVariantItem = { id: raw.id, mrp: num(raw.mrp) ?? undefined, stock };
+        const saleChanged = sale !== undefined && sale > 0 && !sameMoney(sale, curSale);
+        const pSpecs = (product.specs as Record<string, any>) || {};
+        const knownBuys = [curBuy, num((existingV as any)?.costPrice) ?? null, product.vendorRate !== null ? Number(product.vendorRate) : null, num(pSpecs.buyRate) ?? null, num(pSpecs.costPrice) ?? null];
+        const buyChanged = buy !== undefined && buy > 0 && !knownBuys.some((v) => sameMoney(buy, v));
+        if (saleChanged && !buyChanged) {
+          item.saleRate = sale;
+          item.buyRate = rateFromTargetPrice(sale!, quickMargin);
+        } else if (buyChanged && !saleChanged) {
+          item.buyRate = buy;
+          item.saleRate = calcSellingPrice(buy!, quickMargin);
+        } else {
+          item.saleRate = sale;
+          item.buyRate = buy;
+        }
+        return item;
+      });
+      // Single-variant product: the master boxes are the only rate the vendor sees,
+      // so a master change must reach that variant even if its row was left as is.
+      if (product.variants.length === 1 && input.variants.length === 1) {
+        const only = input.variants[0];
+        const curSale = Number(product.variants[0].pricePerBox || product.variants[0].price || 0) || null;
+        if (sameMoney(only.saleRate, curSale) || only.saleRate === undefined) {
+          delete (only as any).saleRate;
+          delete (only as any).buyRate;
+          (only as any).pendingMaster = true;
+        }
+      }
+    }
+
     const existingSpecs = (product.specs as Record<string, any>) || {};
     const newSpecs = {
       ...existingSpecs,
@@ -2586,6 +2659,15 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
           reason: quickResolved.reviewReason || "Quick rate & stock update",
         });
       });
+    }
+
+    if (input.variants?.length === 1 && (input.variants[0] as any).pendingMaster) {
+      const only: any = input.variants[0];
+      delete only.pendingMaster;
+      if (input.saleRate !== undefined) only.saleRate = Number(input.saleRate);
+      if (input.buyRate !== undefined && input.buyRate !== null) only.buyRate = Number(input.buyRate);
+      if (only.mrp === undefined && input.mrp !== undefined && input.mrp !== null) only.mrp = Number(input.mrp);
+      if (only.stock === undefined && input.stock !== undefined) only.stock = Number(input.stock);
     }
 
     // Update variants
