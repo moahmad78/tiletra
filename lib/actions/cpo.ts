@@ -146,6 +146,12 @@ export async function updateCpoVendorSettings(params: {
       return { success: false, error: "Vendor not found." };
     }
 
+    if (params.commissionRate !== undefined) {
+      const { vendorCommissionError } = await import("@/lib/pricing-server");
+      const invalid = vendorCommissionError(params.commissionRate);
+      if (invalid) return { success: false, error: invalid };
+    }
+
     const data: any = {};
     if (params.category !== undefined) data.category = params.category;
     if (params.commissionRate !== undefined) data.commissionRate = Number(params.commissionRate);
@@ -181,6 +187,12 @@ export async function updateCpoVendorSettings(params: {
         },
       },
     });
+
+    if (params.commissionRate !== undefined && Number(existing.commissionRate) !== Number(updated.commissionRate)) {
+      const { recalcVendorLivePrices } = await import("@/lib/pricing-server");
+      await recalcVendorLivePrices(prisma, existing.id, cpo.userId);
+      safeRevalidate("/shop");
+    }
 
     safeRevalidate("/cpo/vendors");
     safeRevalidate("/vendor");

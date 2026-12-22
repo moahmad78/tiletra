@@ -67,7 +67,7 @@ export default function AdminVendorsPage() {
 
   // Selected vendor inspection modal
   const [selectedVendor, setSelectedVendor] = useState<any | null>(null);
-  const [commissionInput, setCommissionInput] = useState<number>(15.0);
+  const [commissionInput, setCommissionInput] = useState<number>(10);
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -86,7 +86,7 @@ export default function AdminVendorsPage() {
     businessAddress: "",
     gstNumber: "",
     description: "",
-    commissionRate: 15.0,
+    commissionRate: 10,
     customPassword: "",
   });
 
@@ -202,6 +202,9 @@ export default function AdminVendorsPage() {
   };
 
   const handleUpdateCommission = async (vendorId: string, rate: number) => {
+    if (!window.confirm(`Set this vendor's commission to ${rate || "the category default"}${rate ? "%" : ""}? Customer prices of all their live products will be recalculated now.`)) {
+      return;
+    }
     const res = await updateVendorCommission(vendorId, rate);
     if (res.success) {
       toast.success(res.message);
@@ -267,7 +270,7 @@ export default function AdminVendorsPage() {
         businessAddress: "",
         gstNumber: "",
         description: "",
-        commissionRate: 15.0,
+        commissionRate: 10,
         customPassword: "",
       });
       loadVendors();
@@ -594,7 +597,7 @@ export default function AdminVendorsPage() {
                           <button
                             onClick={() => {
                               setSelectedVendor(v);
-                              setCommissionInput(v.commissionRate || 15.0);
+                              setCommissionInput(v.commissionRate ?? 10);
                             }}
                             className="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors cursor-pointer"
                           >
@@ -973,7 +976,9 @@ export default function AdminVendorsPage() {
                     className="w-32 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#052a51] focus:outline-hidden"
                   />
                   <span className="text-xs text-gray-500">
-                    Platform takes {commissionInput}% on each order item sold by this vendor
+                    {commissionInput
+                      ? `Customer price = vendor rate ÷ (1 − ${commissionInput}%), e.g. rate ₹1,000 → ₹${Math.ceil(1000 / (1 - Math.max(commissionInput, 10) / 100)).toLocaleString("en-IN")}. Min 10%.`
+                      : "0 = category default margin (10%)."}
                   </span>
                 </div>
               </div>

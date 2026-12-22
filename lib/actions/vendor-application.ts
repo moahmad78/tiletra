@@ -220,7 +220,7 @@ export async function createVendorFromApplication(
     const email = app.email.toLowerCase().trim();
     const plainPassword = options?.customPassword?.trim() || generateSecurePassword();
     const passwordHash = hashPassword(plainPassword);
-    const commissionRate = options?.commissionRate !== undefined ? Number(options.commissionRate) : 15.0;
+    const commissionRate = options?.commissionRate !== undefined ? Number(options.commissionRate) : 10;
 
     // Base slug
     const baseSlug = app.businessName

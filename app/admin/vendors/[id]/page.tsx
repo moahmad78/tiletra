@@ -105,7 +105,7 @@ export default function VendorDetailDashboardPage() {
       setLoading(true);
       const result = await getVendorDetailAnalytics(vendorId);
       setData(result);
-      if (result?.vendor?.commissionRate) {
+      if (result?.vendor && typeof result.vendor.commissionRate === "number") {
         setCommissionInput(result.vendor.commissionRate);
       }
       if ((result?.vendor as any)?.loginMethod) {
@@ -257,8 +257,11 @@ export default function VendorDetailDashboardPage() {
   };
 
   const handleUpdateCommission = async () => {
-    if (commissionInput < 0 || commissionInput > 100) {
-      toast.error("Commission rate must be between 0% and 100%");
+    if (commissionInput !== 0 && (commissionInput < 10 || commissionInput >= 100)) {
+      toast.error("Commission must be at least 10% (or 0 to use the category default)");
+      return;
+    }
+    if (!window.confirm(`Set this vendor's commission to ${commissionInput || "the category default"}${commissionInput ? "%" : ""}? Customer prices of all their live products will be recalculated now.`)) {
       return;
     }
     setActionLoading(true);
@@ -587,7 +590,7 @@ export default function VendorDetailDashboardPage() {
                 Platform Commission Fee (%)
               </span>
               <p className="text-xs text-gray-600 mt-1">
-                Platform transaction fee automatically deducted from this vendor's order payout splits.
+                Customer price = vendor rate ÷ (1 − commission %). Min 10%; 0 = category default. Saving re-prices this vendor's live products.
               </p>
             </div>
 
@@ -596,7 +599,7 @@ export default function VendorDetailDashboardPage() {
                 <input
                   type="number"
                   min={0}
-                  max={100}
+                  max={99}
                   step={0.5}
                   value={commissionInput}
                   onChange={(e) => setCommissionInput(parseFloat(e.target.value) || 0)}
@@ -1280,7 +1283,7 @@ export default function VendorDetailDashboardPage() {
               Platform Commission Rate
             </h4>
             <p className="text-[11px] text-gray-500">
-              Current commission rate deducted on sales from this specific vendor
+              Customer price = vendor rate ÷ (1 − commission %). Min 10%; 0 = category default.
             </p>
           </div>
         </div>

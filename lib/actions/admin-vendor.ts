@@ -66,6 +66,11 @@ export async function approveVendor(vendorId: string, commissionRate?: number) {
     const auth = await requireAdminAction();
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
     if (!vendorId) return { success: false, error: "Vendor ID required" };
+    if (commissionRate !== undefined) {
+      const { vendorCommissionError } = await import("@/lib/pricing-server");
+      const invalid = vendorCommissionError(commissionRate);
+      if (invalid) return { success: false, error: invalid };
+    }
 
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
@@ -224,13 +229,28 @@ export async function updateVendorCommission(vendorId: string, commissionRate: n
   try {
     if (!vendorId) return { success: false, error: "Vendor ID required" };
 
+    const { vendorCommissionError, recalcVendorLivePrices } = await import("@/lib/pricing-server");
+    const invalid = vendorCommissionError(commissionRate);
+    if (invalid) return { success: false, error: invalid };
+
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
       data: { commissionRate: Number(commissionRate) },
     });
 
+    // Customer prices are vendor rate + this commission, so re-price the vendor's live products now.
+    const { updatedCount, flaggedForReview } = await recalcVendorLivePrices(prisma, vendorId, "admin");
+
     safeRevalidate("/admin/vendors");
-    return { success: true, vendor: updated, message: `Commission rate updated to ${commissionRate}%` };
+    safeRevalidate("/shop");
+    safeRevalidate("/vendor/products");
+    return {
+      success: true,
+      vendor: updated,
+      updatedCount,
+      flaggedForReview,
+      message: `Commission set to ${Number(commissionRate) ? `${Number(commissionRate)}%` : "category default"}. ${updatedCount} live product prices recalculated${flaggedForReview ? ` (${flaggedForReview} above MRP, sent for review)` : ""}.`,
+    };
   } catch (error: any) {
     console.error("Error updating commission rate:", error);
     return { success: false, error: error?.message || "Failed to update commission rate" };
@@ -480,7 +500,7 @@ export async function createVendorManually(data: {
     const plainPassword = data.customPassword?.trim() || `${randomWord}#${randomNum}`;
     const { hashPassword } = await import("@/lib/password-security");
     const passwordHash = hashPassword(plainPassword);
-    const commissionRate = data.commissionRate !== undefined ? Number(data.commissionRate) : 15.0;
+    const commissionRate = data.commissionRate !== undefined ? Number(data.commissionRate) : 10;
 
     let user = await prisma.user.findFirst({
       where: {

@@ -88,7 +88,7 @@ export async function ensurePlayReviewerAccounts() {
         status: "approved",
         loginMethod: "password",
         passwordHash: vendorHash,
-        commissionRate: 15.0,
+        commissionRate: 10,
       },
       create: {
         businessName: PLAY_REVIEW_ACCOUNTS.vendor.businessName,
@@ -98,7 +98,7 @@ export async function ensurePlayReviewerAccounts() {
         category: "General",
         businessAddress: "Intrihub HQ, Begur, Bengaluru, Karnataka 560114",
         status: "approved",
-        commissionRate: 15.0,
+        commissionRate: 10,
         ownerId: vendorUser.id,
         onboardingPath: "admin_created",
         loginMethod: "password",

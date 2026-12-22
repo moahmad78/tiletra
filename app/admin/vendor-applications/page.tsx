@@ -48,7 +48,7 @@ export default function AdminVendorApplicationsPage() {
 
   // Conversion / Create Account Modal State
   const [selectedApp, setSelectedApp] = useState<any | null>(null);
-  const [commissionRate, setCommissionRate] = useState<number>(15.0);
+  const [commissionRate, setCommissionRate] = useState<number>(10);
   const [customPassword, setCustomPassword] = useState("");
   const [gstNumber, setGstNumber] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
@@ -385,7 +385,7 @@ export default function AdminVendorApplicationsPage() {
                   <button
                     onClick={() => {
                       setSelectedApp(app);
-                      setCommissionRate(15.0);
+                      setCommissionRate(10);
                       setCustomPassword("");
                       setGstNumber("");
                     }}

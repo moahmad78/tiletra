@@ -473,7 +473,7 @@ export async function getProductBySlug(slug: string, options?: { includeAllStatu
           return null;
         }
       }
-      const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug);
+      const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId);
       return formatProduct(dbProduct, { marginPct });
     }
   } catch (error) {
@@ -513,7 +513,7 @@ export async function getProductById(id: string, options?: { includeAllStatuses?
         return null;
       }
     }
-    const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug);
+    const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId);
     return formatProduct(dbProduct, { marginPct });
   } catch (error) {
     console.error(`Error fetching product by id ${id}:`, error);
@@ -789,6 +789,7 @@ export async function createProduct(input: CreateProductInput) {
         mrp: Number(rawMrp ?? 0),
         categoryId: cat?.id || input.categoryId,
         categorySlug: input.categorySlug,
+        vendorId: input.vendorId,
       });
     } else if (isVendor) {
       return { success: false, error: "Your rate is required" };
@@ -1671,6 +1672,7 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
         mrp: Number(incomingMrp ?? 0),
         categoryId: updateData.categoryId ?? existing.categoryId,
         categorySlug: updateData.categorySlug ?? existing.categorySlug,
+        vendorId: existing.vendorId,
         existingVendorRate: existing.vendorRate ? Number(existing.vendorRate) : null,
       });
       updateData.vendorRate = updatePricingResolved.vendorRate;
@@ -2548,6 +2550,7 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
         mrp: Number(effectiveQuickMrp ?? 0),
         categoryId: product.categoryId,
         categorySlug: product.categorySlug,
+        vendorId: product.vendorId,
         existingVendorRate: product.vendorRate ? Number(product.vendorRate) : null,
       });
       productUpdateData.vendorRate = quickResolved.vendorRate;

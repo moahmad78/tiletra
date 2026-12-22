@@ -28,21 +28,8 @@ export default function VendorPricingFields({
 }: VendorPricingFieldsProps) {
   const [rateTouched, setRateTouched] = useState(false);
   const [mrpTouched, setMrpTouched] = useState(false);
-  const [showReverseCalc, setShowReverseCalc] = useState(false);
-  const [targetPrice, setTargetPrice] = useState("");
-
-  // Debounce red-error display by 300ms while typing; immediate on blur
-  useEffect(() => {
-    if (!vendorRate) return;
-    const t = setTimeout(() => setRateTouched(true), 300);
-    return () => clearTimeout(t);
-  }, [vendorRate]);
-
-  useEffect(() => {
-    if (!mrp) return;
-    const t = setTimeout(() => setMrpTouched(true), 300);
-    return () => clearTimeout(t);
-  }, [mrp]);
+  // What the vendor is typing in Customer Price; null while they are not editing it.
+  const [customerInput, setCustomerInput] = useState<string | null>(null);
 
   const result = validateVendorPricing({
     vendorRate,
@@ -57,15 +44,21 @@ export default function VendorPricingFields({
   const showRateRed = Boolean(rateTouched && result.rateError);
   const showMrpRed = Boolean(mrpTouched && result.mrpError);
 
-  const handleApplyTargetPrice = () => {
-    const targetNum = Number(targetPrice);
-    if (!Number.isFinite(targetNum) || targetNum <= 0) return;
-    const computedRate = rateFromTargetPrice(targetNum, marginPct);
-    if (computedRate > 0) {
-      onChangeVendorRate(String(computedRate));
-      setRateTouched(true);
+  // Customer price typed: work the vendor rate back with the same commission %.
+  const handleCustomerPriceChange = (val: string) => {
+    setCustomerInput(val);
+    const targetNum = Number(val);
+    if (!val || !Number.isFinite(targetNum) || targetNum <= 0) {
+      onChangeVendorRate("");
+      return;
     }
+    const computedRate = rateFromTargetPrice(targetNum, marginPct);
+    onChangeVendorRate(computedRate > 0 ? String(computedRate) : "");
+    setRateTouched(true);
   };
+
+  const customerValue =
+    customerInput !== null ? customerInput : result.sellingPrice > 0 ? String(result.sellingPrice) : "";
 
   return (
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
@@ -73,44 +66,15 @@ export default function VendorPricingFields({
         <div>
           <h4 className="text-sm font-semibold text-slate-900">Pricing Setup</h4>
           <p className="text-xs text-slate-500">
-            Enter Your Rate and Company MRP — Customer price is calculated automatically.
+            Enter Your Rate or the Customer Price (the other fills in automatically), plus Company MRP.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowReverseCalc((v) => !v)}
-          className="text-xs font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
-        >
-          {showReverseCalc ? "Hide Calculator" : "Set target customer price"}
-        </button>
+        <span className="rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+          IntriHub commission: {marginPct}%
+        </span>
       </div>
 
-      {showReverseCalc && (
-        <div className="flex flex-wrap items-end gap-2 rounded-lg border border-blue-200 bg-blue-50/70 p-3">
-          <div className="flex-1 min-w-[180px]">
-            <label className="block text-xs font-medium text-blue-900 mb-1">
-              Target Customer Price (₹)
-            </label>
-            <input
-              type="number"
-              min="1"
-              placeholder="e.g. 950"
-              value={targetPrice}
-              onChange={(e) => setTargetPrice(e.target.value)}
-              className="w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleApplyTargetPrice}
-            className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-          >
-            Calculate Rate
-          </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Input 1: Your Rate */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
@@ -156,7 +120,30 @@ export default function VendorPricingFields({
           ) : null}
         </div>
 
-        {/* Input 2: Company MRP */}
+        {/* Input 2: Customer Price (two-way with Your Rate) */}
+        <div>
+          <label className="block text-xs font-semibold text-slate-800 mb-1">
+            Customer Price (₹)
+          </label>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            placeholder="e.g. 1000"
+            value={customerValue}
+            onChange={(e) => handleCustomerPriceChange(e.target.value)}
+            onFocus={() => setCustomerInput(customerValue)}
+            onBlur={() => setCustomerInput(null)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-500 focus:outline-none"
+          />
+          <p className="mt-1.5 text-[11px] text-slate-500">
+            {customerInput !== null && result.sellingPrice > 0 && Number(customerInput) !== result.sellingPrice
+              ? `Rounded to ₹${result.sellingPrice.toLocaleString("en-IN")} so the ${marginPct}% commission is kept.`
+              : "Price the customer pays."}
+          </p>
+        </div>
+
+        {/* Input 3: Company MRP */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
             Company MRP (₹) <span className="text-red-600">*</span>

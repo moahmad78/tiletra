@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminAction } from "@/lib/admin-guard";
 import { safeRevalidate } from "@/lib/formatters";
 import { MIN_MARGIN_PCT, calcSellingPrice, normalizeMarginPct } from "@/lib/pricing";
+import { getCategoryMarginPct } from "@/lib/pricing-server";
 
 export async function getAdminPricingOverview(authenticatedAdmin?: { adminId?: string }) {
   if (!authenticatedAdmin) {
@@ -142,7 +143,9 @@ export async function updateCategoryMarginAndRecalc(
   for (const p of liveProducts) {
     const rate = Number(p.vendorRate);
     if (!rate || rate <= 0) continue;
-    const newSelling = calcSellingPrice(rate, normalized);
+    // A vendor with their own commission % keeps it; others take the new category margin.
+    const productMargin = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId);
+    const newSelling = calcSellingPrice(rate, productMargin);
     const oldSelling = p.sellingPrice ? Number(p.sellingPrice) : null;
     const exceedsMrp = Boolean(p.mrp && newSelling > p.mrp);
 
@@ -161,7 +164,7 @@ export async function updateCategoryMarginAndRecalc(
 
       for (const v of p.variants) {
         const vRate = v.vendorRate ? Number(v.vendorRate) : rate;
-        const vSell = calcSellingPrice(vRate, normalized);
+        const vSell = calcSellingPrice(vRate, productMargin);
         await tx.productVariant.update({
           where: { id: v.id },
           data: {

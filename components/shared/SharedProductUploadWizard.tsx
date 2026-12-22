@@ -49,11 +49,11 @@ import UnifiedVariantManager from "@/components/shared/UnifiedVariantManager";
 import ColorRadioSelector from "@/components/shared/ColorRadioSelector";
 import ProductWebsitePreviewModal from "@/components/shared/ProductWebsitePreviewModal";
 import { createProduct, checkDuplicateProduct } from "@/lib/actions/products";
-import { calcSellingPrice } from "@/lib/pricing";
+import { calcSellingPrice, DEFAULT_MARGIN_PCT } from "@/lib/pricing";
 import PriceTierEditor from "@/components/vendor/PriceTierEditor";
 import VendorPricingFields from "@/components/vendor/VendorPricingFields";
 import { getCategories, createCustomCategory } from "@/lib/actions/categories";
-import { getVendorProfile, getActiveVendorsForSelection } from "@/lib/actions/vendor";
+import { getVendorProfile, getActiveVendorsForSelection, getVendorPricingMargin } from "@/lib/actions/vendor";
 import type { Category } from "@/lib/data/categories";
 import type { ProductVariant } from "@/lib/data/products";
 import { UNIT_OF_SALE_OPTIONS, getDefaultUnitOfSale } from "@/lib/units";
@@ -198,6 +198,8 @@ export default function SharedProductUploadWizard({
 
   // ── Vendor Context ──
   const [activeVendorId, setActiveVendorId] = useState<string | null>(initialVendorId);
+  // This vendor's commission % (set by admin), used for rate <-> customer price.
+  const [vendorMarginPct, setVendorMarginPct] = useState<number>(DEFAULT_MARGIN_PCT);
   const [vendorProfile, setVendorProfile] = useState<any | null>(null);
   const [vendorList, setVendorList] = useState<
     Array<{ id: string; businessName: string; contactPhone?: string | null; category?: string | null; status?: string }>
@@ -236,6 +238,17 @@ export default function SharedProductUploadWizard({
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categorySearch, setCategorySearch] = useState<string>("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
+  useEffect(() => {
+    let cancelled = false;
+    getVendorPricingMargin(activeVendorId, selectedCategoryId || null)
+      .then((pct) => {
+        if (!cancelled && Number.isFinite(pct) && pct > 0) setVendorMarginPct(pct);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [activeVendorId, selectedCategoryId]);
   const [isAddingCustomCategory, setIsAddingCustomCategory] = useState<boolean>(false);
   const [customCategoryName, setCustomCategoryName] = useState<string>("");
   const [customCategoryDesc, setCustomCategoryDesc] = useState<string>("");
@@ -269,6 +282,13 @@ export default function SharedProductUploadWizard({
   const [mrp, setMrp] = useState<string>("");
   const [sellingPrice, setSellingPrice] = useState<string>("");
   const [costPrice, setCostPrice] = useState<string>("");
+  // Commission % arrives after load: keep the customer price in step with the vendor's rate.
+  useEffect(() => {
+    if (isAdminOrCpo) return;
+    const calc = calcSellingPrice(Number(costPrice), vendorMarginPct);
+    if (calc > 0) setSellingPrice(String(calc));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vendorMarginPct]);
   const [gstRate, setGstRate] = useState<number>(18);
   const [hsnCode, setHsnCode] = useState<string>("");
   const [unitOfSale, setUnitOfSale] = useState<string>("box");
@@ -565,6 +585,9 @@ export default function SharedProductUploadWizard({
   const currentSlug = useMemo(() => safeSlugify(title), [title]);
   const [metaTitle, setMetaTitle] = useState<string>("");
   const [metaDescription, setMetaDescription] = useState<string>("");
+  // Set once the vendor types in a meta field, so auto-sync stops overwriting it.
+  const metaTitleEdited = useRef(false);
+  const metaDescriptionEdited = useRef(false);
   const [listingStatus, setListingStatus] = useState<"active" | "draft" | "paused">("active");
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
@@ -739,8 +762,15 @@ export default function SharedProductUploadWizard({
         shippingTouchedRef.current = true;
       }
       if (d.dispatchTimeDays) setDispatchTimeDays(d.dispatchTimeDays);
-      if (d.metaTitle) setMetaTitle(d.metaTitle);
-      if (d.metaDescription) setMetaDescription(d.metaDescription);
+      if (d.metaTitle) {
+        setMetaTitle(d.metaTitle);
+        if (d.metaTitle.trim() !== String(d.title || "").trim()) metaTitleEdited.current = true;
+      }
+      if (d.metaDescription) {
+        setMetaDescription(d.metaDescription);
+        const autoDesc = String(d.description || "").slice(0, 155).replace(/\n/g, " ");
+        if (d.metaDescription !== autoDesc) metaDescriptionEdited.current = true;
+      }
       if (d.variants) setVariants(d.variants);
       if (d.showAutoDiscount !== undefined) setShowAutoDiscount(d.showAutoDiscount);
       if (Array.isArray(d.selectedTags)) setSelectedTags(d.selectedTags);
@@ -828,18 +858,20 @@ export default function SharedProductUploadWizard({
     return () => clearInterval(timer);
   }, [AUTOSAVE_KEY]);
 
-  // Auto-sync metadata (slug is handled automatically by backend)
+  // Auto-sync metadata (slug is handled automatically by backend).
+  // Keep following the title/description until the vendor edits the meta field;
+  // the old "only when empty" check froze it at the first typed character.
   useEffect(() => {
-    if (title.trim() && !metaTitle) {
+    if (!metaTitleEdited.current && title.trim()) {
       setMetaTitle(title.trim());
     }
-  }, [title, metaTitle]);
+  }, [title]);
 
   useEffect(() => {
-    if (description.trim() && !metaDescription) {
+    if (!metaDescriptionEdited.current && description.trim()) {
       setMetaDescription(description.slice(0, 155).replace(/\n/g, " "));
     }
-  }, [description, metaDescription]);
+  }, [description]);
 
   // Load Categories on Mount & Auto-read Pinned Category (BUG-01 Fix)
   useEffect(() => {
@@ -2870,10 +2902,11 @@ export default function SharedProductUploadWizard({
                 <VendorPricingFields
                   vendorRate={costPrice}
                   mrp={mrp}
+                  marginPct={vendorMarginPct}
                   unitLabel={unitOfSale || "unit"}
                   onChangeVendorRate={(v) => {
                     setCostPrice(v);
-                    const calc = calcSellingPrice(Number(v));
+                    const calc = calcSellingPrice(Number(v), vendorMarginPct);
                     if (calc > 0) setSellingPrice(String(calc));
                   }}
                   onChangeMrp={setMrp}
@@ -4720,6 +4753,7 @@ export default function SharedProductUploadWizard({
               variants={variants}
               onChange={setVariants}
               vendorId={activeVendorId}
+              marginPct={vendorMarginPct}
               baseImages={images}
               defaultSellingPrice={sellingNum > 0 ? sellingNum : 499}
               defaultMrp={mrpNum > 0 ? mrpNum : 699}
@@ -5293,7 +5327,7 @@ export default function SharedProductUploadWizard({
                 type="text"
                 placeholder={title || "e.g. Premium Vitrified Floor Tiles (600x600mm)"}
                 value={metaTitle}
-                onChange={(e) => setMetaTitle(e.target.value)}
+                onChange={(e) => { metaTitleEdited.current = true; setMetaTitle(e.target.value); }}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-[#F26522]"
               />
               <p className="text-[11px] text-gray-400">
@@ -5319,7 +5353,7 @@ export default function SharedProductUploadWizard({
                   "e.g. Shop high-quality vitrified floor tiles with anti-skid coating. Direct manufacturer warranty and fast doorstep delivery."
                 }
                 value={metaDescription}
-                onChange={(e) => setMetaDescription(e.target.value)}
+                onChange={(e) => { metaDescriptionEdited.current = true; setMetaDescription(e.target.value); }}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-[#F26522]"
               />
               <p className="text-[11px] text-gray-400">
@@ -5409,8 +5443,11 @@ export default function SharedProductUploadWizard({
             <span>Preview on Website</span>
           </button>
 
+          {/* Distinct keys stop React reusing the Next button as the submit button,
+              which submitted the form on the step-6 click and skipped the review step. */}
           {currentStep < 7 ? (
             <button
+              key="wizard-next"
               type="button"
               onClick={handleNextStep}
               className="px-6 py-2.5 rounded-xl bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold flex items-center gap-2 shadow-xs active:scale-95 transition-all cursor-pointer"
@@ -5419,6 +5456,7 @@ export default function SharedProductUploadWizard({
             </button>
           ) : (
             <button
+              key="wizard-submit"
               type="submit"
               onClick={() => setSubmitAction("publish")}
               disabled={loading || isImageUploading}
@@ -5466,6 +5504,7 @@ export default function SharedProductUploadWizard({
 
         {currentStep < 7 ? (
           <button
+            key="mobile-next"
             type="button"
             onClick={handleNextStep}
             className="h-12 min-h-[48px] flex-1 px-4 rounded-xl bg-[#052a51] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-transform cursor-pointer"
@@ -5475,6 +5514,7 @@ export default function SharedProductUploadWizard({
           </button>
         ) : (
           <button
+            key="mobile-submit"
             type="submit"
             onClick={() => setSubmitAction("publish")}
             disabled={loading || isImageUploading}

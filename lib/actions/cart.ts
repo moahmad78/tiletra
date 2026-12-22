@@ -113,9 +113,9 @@ export async function getCartForUser(userId: string) {
     const lines = [];
     for (const item of cart.items) {
       const p = item.variant.product;
-      const key = `${p.categoryId || ""}|${p.categorySlug || ""}`;
+      const key = `${p.vendorId || ""}|${p.categoryId || ""}|${p.categorySlug || ""}`;
       if (!marginCache.has(key)) {
-        marginCache.set(key, await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug));
+        marginCache.set(key, await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId));
       }
       const product = formatProduct(p, { marginPct: marginCache.get(key)! });
       // Use the formatted variant so price = current selling price (same as checkout) and tiers are attached.

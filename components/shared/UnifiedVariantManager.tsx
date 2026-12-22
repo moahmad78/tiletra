@@ -34,7 +34,7 @@ import {
 import ColorPalettePickerModal from "@/components/admin/ColorPalettePickerModal";
 import ColorRadioSelector from "@/components/shared/ColorRadioSelector";
 import { resolveColorHex } from "@/lib/catalog";
-import { calcSellingPrice, DEFAULT_MARGIN_PCT } from "@/lib/pricing";
+import { calcSellingPrice, rateFromTargetPrice, DEFAULT_MARGIN_PCT } from "@/lib/pricing";
 
 export interface UnifiedVariantManagerProps {
   hasVariants: boolean;
@@ -42,6 +42,8 @@ export interface UnifiedVariantManagerProps {
   variants: ProductVariant[];
   onChange: (variants: ProductVariant[]) => void;
   vendorId?: string | null;
+  /** Vendor's commission % used to convert rate <-> customer price. */
+  marginPct?: number;
   baseImages?: string[];
   defaultSellingPrice?: number;
   defaultMrp?: number;
@@ -103,6 +105,7 @@ export default function UnifiedVariantManager({
   variants,
   onChange,
   vendorId,
+  marginPct = DEFAULT_MARGIN_PCT,
   baseImages = [],
   defaultSellingPrice = 499,
   defaultMrp = 699,
@@ -466,12 +469,13 @@ export default function UnifiedVariantManager({
     // (lib/pricing.ts). Keep the two columns in step so the SALE price shown is what customers pay.
     if (!isAdminOrCpo) {
       if (updates.costPrice !== undefined && Number(updates.costPrice) > 0) {
-        const sale = calcSellingPrice(Number(updates.costPrice));
+        const sale = calcSellingPrice(Number(updates.costPrice), marginPct);
         current.price = sale;
         current.pricePerBox = sale;
         current.pricePerSqft = sale;
       } else if (updates.price !== undefined && Number(updates.price) > 0) {
-        current.costPrice = Math.round(Number(updates.price) * (1 - DEFAULT_MARGIN_PCT / 100) * 100) / 100;
+        // Customer price typed: work the vendor rate back with the same commission %.
+        current.costPrice = rateFromTargetPrice(Number(updates.price), marginPct);
       }
     }
 
@@ -1057,21 +1061,22 @@ export default function UnifiedVariantManager({
 
             {/* Variant Table (Desktop View) */}
             <div className="hidden md:block overflow-x-auto border border-gray-200/80 rounded-2xl pb-1">
-              <table className="w-full min-w-[980px] text-left border-collapse text-xs">
+              {/* Minimum column widths keep typed prices and stock readable; the wrapper scrolls sideways on narrow screens. */}
+              <table className="w-full min-w-[1240px] text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider text-[10px] font-bold">
                     <th className="py-3 px-3 w-10 text-center">Live</th>
                     <th className="py-3 px-3 w-10 text-center">Primary</th>
-                    <th className="py-3 px-3">Variant Combination / Name</th>
-                    <th className="py-3 px-3 w-32">SKU / Code</th>
-                    <th className="py-3 px-3 w-24" title="Maximum Retail Price">1. MRP (₹)</th>
-                    <th className="py-3 px-3 w-28" title="Customer Selling Price (Sale Rate)">2. SALE Rate (₹) *</th>
-                    <th className="py-3 px-3 w-24" title="Hame kitne me mil rha hai (Purchase / Landing Cost)">3. BUY Rate (₹)</th>
+                    <th className="py-3 px-3 min-w-[220px]">Variant Combination / Name</th>
+                    <th className="py-3 px-3 w-32 min-w-[110px]">SKU / Code</th>
+                    <th className="py-3 px-3 w-24 min-w-[96px]" title="Maximum Retail Price">1. MRP (₹)</th>
+                    <th className="py-3 px-3 w-28 min-w-[104px]" title="Customer Selling Price (Sale Rate)">2. SALE Rate (₹) *</th>
+                    <th className="py-3 px-3 w-24 min-w-[104px]" title="Hame kitne me mil rha hai (Purchase / Landing Cost)">3. BUY Rate (₹)</th>
                     {isAdminOrCpo && (
                       <th className="py-3 px-3 w-28 text-right" title="Real-Time Profit & Margin % (Sale Rate - Buy Rate)">⚡ Profit / Margin</th>
                     )}
-                    <th className="py-3 px-3 w-24">Coverage (sqft)</th>
-                    <th className="py-3 px-3 w-32">Stock &amp; Status</th>
+                    <th className="py-3 px-3 w-24 min-w-[90px]">Coverage (sqft)</th>
+                    <th className="py-3 px-3 w-32 min-w-[100px]">Stock &amp; Status</th>
                     <th className="py-3 px-3 w-24" title="Triggers Low Stock Alert when inventory falls below this limit (Default: 5)">🚨 Alert Limit</th>
                     <th className="py-3 px-3 w-14 text-center">Media</th>
                     <th className="py-3 px-3 w-10 text-center" title="1-Click Duplicate Variant">Copy</th>

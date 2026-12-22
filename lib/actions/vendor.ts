@@ -106,7 +106,7 @@ export async function registerVendor(input: VendorApplicationInput) {
         description: input.description || "",
         logo: input.logo || null,
         status: "pending",
-        commissionRate: 15.0,
+        commissionRate: 10,
       },
     });
 
@@ -307,6 +307,21 @@ export async function updateVendorDeliverySettings(
 }
 
 // 4. Get Vendor Products (Strictly Scoped by vendorId)
+/**
+ * Commission % used to turn this vendor's rate into the customer price
+ * (vendor's own % if admin set one, else the category margin; never below 10%).
+ */
+export async function getVendorPricingMargin(vendorId?: string | null, categoryId?: string | null): Promise<number> {
+  const { getCategoryMarginPct } = await import("@/lib/pricing-server");
+  try {
+    const context = await resolveVendorContext();
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId || undefined);
+    return await getCategoryMarginPct(prisma, categoryId || null, null, effectiveVendorId || null);
+  } catch {
+    return await getCategoryMarginPct(prisma, categoryId || null, null, null);
+  }
+}
+
 export async function getVendorProducts(
   vendorId?: string,
   options?: {
@@ -324,6 +339,9 @@ export async function getVendorProducts(
 
     if (options?.status && options.status !== "all") {
       where.status = options.status;
+    } else {
+      // Deleted products are soft-deleted as "discontinued"; keep them out of the vendor's list.
+      where.status = { not: "discontinued" };
     }
     if (options?.approvalStatus && options.approvalStatus !== "all") {
       where.approvalStatus = options.approvalStatus;
@@ -698,6 +716,10 @@ export async function toggleVendorProductStatus(
 
     if (!existing || existing.vendorId !== effectiveVendorId) {
       return { success: false, error: "Unauthorized: You do not own this product" };
+    }
+    // A deleted (discontinued) product must never be switched back on by a pause/resume click.
+    if (existing.status === "discontinued") {
+      return { success: false, error: "This product was deleted and cannot be paused or resumed" };
     }
 
     const updated = await prisma.product.update({

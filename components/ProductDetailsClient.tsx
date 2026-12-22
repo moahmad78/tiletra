@@ -63,6 +63,26 @@ interface ProductDetailsClientProps {
   allProducts?: Product[];
 }
 
+// "box" -> "boxes", "pack" -> "packs"; units like sq.ft or kg stay as they are.
+function pluralUnit(unit: string, count = 2): string {
+  if (count === 1 || !/^[a-z]+$/i.test(unit)) return unit;
+  return /(s|x|ch|sh)$/i.test(unit) ? `${unit}es` : `${unit}s`;
+}
+
+// Hide the colour bookkeeping fields the upload form stores alongside real specs,
+// plus empty values, so customers only see meaningful specifications.
+const HIDDEN_SPEC_KEYS = new Set(["colorhex", "selectedcolours", "colorimages", "colorrates", "colordescriptions"]);
+function visibleSpecs<T extends { key: string; value: any }>(attrs: T[]): T[] {
+  const norm = (k: string) => String(k || "").toLowerCase().replace(/[^a-z]/g, "");
+  const hasColour = attrs.some((a) => norm(a.key) === "colour");
+  return attrs.filter((a) => {
+    const k = norm(a.key);
+    const v = String(a.value ?? "").trim();
+    if (k === "color" && hasColour) return false; // same list as "Colour"
+    return !HIDDEN_SPEC_KEYS.has(k) && v !== "" && v !== "{}" && v !== "[]";
+  });
+}
+
 export default function ProductDetailsClient({
   product: definedProduct,
   relatedProducts,
@@ -391,7 +411,7 @@ export default function ProductDetailsClient({
                     ) : (
                       <span className="text-[#2F7A4F] font-bold flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#2F7A4F]" />
-                        In stock ({selectedVariant.stockBoxes} {unitLabel}s available)
+                        In stock ({selectedVariant.stockBoxes} {pluralUnit(unitLabel, selectedVariant.stockBoxes)} available)
                       </span>
                     )}
                   </div>
@@ -411,7 +431,7 @@ export default function ProductDetailsClient({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold text-[#052a51] uppercase tracking-wider">
-                  Quantity ({unitLabel.charAt(0).toUpperCase() + unitLabel.slice(1)}s)
+                  Quantity ({pluralUnit(unitLabel).charAt(0).toUpperCase() + pluralUnit(unitLabel).slice(1)})
                 </p>
                 <span className="text-xs text-gray-500 font-medium">
                   Subtotal: <strong className="text-sm font-black text-[#052a51]">{formatPrice(totalPrice)}</strong>
@@ -441,7 +461,7 @@ export default function ProductDetailsClient({
 
                 {isTileProduct && (
                   <span className="text-xs text-gray-400 font-medium">
-                    ({totalSqft.toFixed(0)} sq.ft coverage)
+                    ({Number(totalSqft.toFixed(1))} sq.ft coverage)
                   </span>
                 )}
               </div>
@@ -574,7 +594,7 @@ export default function ProductDetailsClient({
               {/* Dynamic Category Attributes */}
               {definedProduct.attributes && definedProduct.attributes.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {definedProduct.attributes.map((attr, idx) => (
+                  {visibleSpecs(definedProduct.attributes).map((attr, idx) => (
                     <div key={idx} className="bg-[#F8F9FA] p-3.5 rounded-2xl border border-gray-100">
                       <span className="text-[10px] font-black text-gray-400 uppercase tracking-wider block mb-1">
                         {attr.key}
@@ -796,7 +816,7 @@ export default function ProductDetailsClient({
             {formatPrice(totalPrice)}
           </p>
           <p className="text-[10px] text-gray-500 mt-0.5 font-medium truncate">
-            {quantity} {unitLabel}{quantity > 1 ? "s" : ""} · {selectedVariant.size}
+            {quantity} {pluralUnit(unitLabel, quantity)} · {selectedVariant.size}
           </p>
         </div>
 

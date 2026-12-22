@@ -136,7 +136,19 @@ export async function POST(req: NextRequest) {
       ? body.variants.map((v: any) => {
           const vSqft = Number(v.pricePerSqft) || numPrice;
           const vBox = Number(v.pricePerBox) || (explicitBox > 0 ? explicitBox : vSqft * numSqftPerBox);
+          // The app sends each variant's own customer price per box. Selling prices are
+          // computed from the vendor rate, so give each variant a rate in the same
+          // proportion as the main product; otherwise every variant got the main price.
+          const ownBox = Number(v.pricePerBox) || 0;
+          const rateRatio = resolvedVendorRate > 0 && explicitBox > 0 ? resolvedVendorRate / explicitBox : 0;
+          const variantRate =
+            v.vendorRate !== undefined && v.vendorRate !== null && v.vendorRate !== ""
+              ? Number(v.vendorRate)
+              : ownBox > 0 && rateRatio > 0 && ownBox !== explicitBox
+                ? Math.round(ownBox * rateRatio * 100) / 100
+                : undefined;
           return {
+            ...(variantRate ? { vendorRate: variantRate } : {}),
             size: v.size || size || "600x600mm",
             finish: v.finish || finish || "Glossy",
             color: v.color || look || "Standard",
@@ -144,7 +156,8 @@ export async function POST(req: NextRequest) {
             pricePerBox: vBox,
             sqftPerBox: numSqftPerBox,
             stockBoxes: v.stockBoxes !== undefined && v.stockBoxes !== "" ? Number(v.stockBoxes) : numStock,
-            mrp: Number(v.mrp) || numMrp,
+            // No MRP field per variant in the app: never let a dearer variant sit above its MRP.
+            mrp: Number(v.mrp) || Math.max(numMrp, ownBox),
             thickness: v.thickness || thickness || "9mm",
             image: v.image || (v.color && colorImages && colorImages[v.color]) || undefined,
             lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,

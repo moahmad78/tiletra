@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
 import { getProductById } from "@/lib/actions/products";
-import { updateVendorProduct, getVendorProfile, getVendorProductPriceTiers } from "@/lib/actions/vendor";
+import { updateVendorProduct, getVendorProfile, getVendorProductPriceTiers, getVendorPricingMargin } from "@/lib/actions/vendor";
 import PriceTierEditor, { type EditableTier } from "@/components/vendor/PriceTierEditor";
 import { getCategories } from "@/lib/actions/categories";
 import type { Category } from "@/lib/data/categories";
@@ -32,6 +32,16 @@ export default function VendorEditProductPage() {
   const params = useParams();
   const productId = params.id as string;
   const { vendor } = useEffectiveVendor();
+  // This vendor's commission %, used by the variant table for rate <-> customer price.
+  const [vendorMarginPct, setVendorMarginPct] = useState<number>(10);
+  useEffect(() => {
+    if (!vendor?.id) return;
+    getVendorPricingMargin(vendor.id)
+      .then((pct) => {
+        if (Number.isFinite(pct) && pct > 0) setVendorMarginPct(pct);
+      })
+      .catch(() => {});
+  }, [vendor?.id]);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -612,6 +622,7 @@ export default function VendorEditProductPage() {
             onChange={setVariants}
             unitOfSale={unitOfSale}
             vendorId={vendor?.id}
+            marginPct={vendorMarginPct}
           />
 
           {priceTiers !== null && (

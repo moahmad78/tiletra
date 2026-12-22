@@ -47,11 +47,29 @@ export function assertSnapshotUpdateAllowed(
   }
 }
 
+/**
+ * The vendor's own commission % (set by admin), or 0 when none is set.
+ */
+export async function getVendorMarginPct(db: DbClient, vendorId?: string | null): Promise<number> {
+  if (!vendorId) return 0;
+  const vendor = await db.vendor.findUnique({ where: { id: vendorId }, select: { commissionRate: true } });
+  const rate = Number(vendor?.commissionRate);
+  return Number.isFinite(rate) && rate > 0 ? rate : 0;
+}
+
+/**
+ * Margin used to turn a vendor rate into the customer price.
+ * The vendor's commission % wins when admin has set one; otherwise the category margin.
+ * Either way it never goes below MIN_MARGIN_PCT.
+ */
 export async function getCategoryMarginPct(
   db: DbClient,
   categoryId?: string | null,
-  categorySlug?: string | null
+  categorySlug?: string | null,
+  vendorId?: string | null
 ): Promise<number> {
+  const vendorPct = await getVendorMarginPct(db, vendorId);
+  if (vendorPct > 0) return normalizeMarginPct(vendorPct);
   if (!categoryId && !categorySlug) return MIN_MARGIN_PCT;
   const cat = await db.category.findFirst({
     where: categoryId ? { id: categoryId } : { slug: categorySlug ?? '' },
@@ -66,9 +84,10 @@ export async function resolveAndValidateProductPricing(params: {
   mrp: number;
   categoryId?: string | null;
   categorySlug?: string | null;
+  vendorId?: string | null;
   existingVendorRate?: number | null;
 }) {
-  const marginPct = await getCategoryMarginPct(params.db, params.categoryId, params.categorySlug);
+  const marginPct = await getCategoryMarginPct(params.db, params.categoryId, params.categorySlug, params.vendorId);
   const validation = validateVendorPricing({
     vendorRate: params.vendorRate,
     mrp: params.mrp,
@@ -217,3 +236,80 @@ export function buildOrderItemPricingSnapshot(params: {
 }
 
 export { checkCouponMarginFloor };
+
+/**
+ * Admin-entered vendor commission: 0 means "use the category margin"; otherwise
+ * it must be at least MIN_MARGIN_PCT and below 100. Returns an error message or null.
+ */
+export function vendorCommissionError(value: unknown): string | null {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 'Commission must be a number';
+  if (n === 0) return null;
+  if (n < MIN_MARGIN_PCT) return `Commission cannot be less than ${MIN_MARGIN_PCT}% (use 0 for the category default)`;
+  if (n >= 100) return 'Commission must be below 100%';
+  return null;
+}
+
+/**
+ * Re-prices one vendor's live products after their commission % changes.
+ * Past orders keep their own price snapshots and are not touched.
+ */
+export async function recalcVendorLivePrices(
+  db: DbClient,
+  vendorId: string,
+  changedById: string
+): Promise<{ updatedCount: number; flaggedForReview: number }> {
+  const liveProducts = await db.product.findMany({
+    where: { vendorId, status: 'active', vendorRate: { not: null } },
+    include: { variants: true },
+  });
+  let updatedCount = 0;
+  let flaggedForReview = 0;
+  for (const p of liveProducts) {
+    const rate = Number(p.vendorRate);
+    if (!rate || rate <= 0) continue;
+    const marginPct = await getCategoryMarginPct(db, p.categoryId, p.categorySlug, vendorId);
+    const newSelling = calcSellingPrice(rate, marginPct);
+    const oldSelling = p.sellingPrice ? Number(p.sellingPrice) : null;
+    const exceedsMrp = Boolean(p.mrp && newSelling > p.mrp);
+    await db.$transaction(async (tx: any) => {
+      await tx.product.update({
+        where: { id: p.id },
+        data: {
+          sellingPrice: newSelling,
+          pricePerSqft: newSelling,
+          pendingReview: exceedsMrp ? true : p.pendingReview,
+          reviewReason: exceedsMrp
+            ? `Vendor commission ${marginPct}% pushed selling price (₹${newSelling}) above MRP (₹${p.mrp})`
+            : p.reviewReason,
+        },
+      });
+      for (const v of p.variants) {
+        const vSell = calcSellingPrice(v.vendorRate ? Number(v.vendorRate) : rate, marginPct);
+        await tx.productVariant.update({
+          where: { id: v.id },
+          data: { sellingPrice: vSell, price: vSell, pricePerBox: vSell, pricePerSqft: vSell },
+        });
+      }
+      if (oldSelling !== newSelling) {
+        await tx.priceAuditLog.create({
+          data: {
+            productId: p.id,
+            changedById,
+            changedByRole: 'admin',
+            oldVendorRate: rate,
+            newVendorRate: rate,
+            oldMrp: p.mrp ?? null,
+            newMrp: p.mrp ?? null,
+            oldSellingPrice: oldSelling,
+            newSellingPrice: newSelling,
+            reason: `Vendor commission updated to ${marginPct}%`,
+          },
+        });
+      }
+    });
+    updatedCount++;
+    if (exceedsMrp) flaggedForReview++;
+  }
+  return { updatedCount, flaggedForReview };
+}
