@@ -671,6 +671,376 @@ export const KEYWORD_LANDING_CONTENT: Record<string, KeywordLandingContent> = {
     ],
     updated: "2026-12-21",
   },
+  "same-day-building-material-delivery-bangalore": {
+    h1: "Same Day Building Material Delivery in Bangalore",
+    answer:
+      "Yes, you can get building material the same day in Bengaluru. IntriHub offers 60-minute delivery in Bengaluru on in-stock items, so tiles, plywood, hardware, electrical and plumbing items can reach your site the same day. For large loads such as cement bags, bricks or sand, confirm the timing on WhatsApp before you order.",
+    hinglish:
+      "Kal tak ka wait nahi kar sakte? Bengaluru mein in-stock saaman 60 minute delivery ke saath aata hai. Cement, eent ya ret ki badi quantity ho toh pehle WhatsApp par time confirm kar lo, phir order karo.",
+    shopLinks: [
+      { href: "/shop/cement-concrete", label: "Cement & concrete" },
+      { href: "/shop/bricks-blocks", label: "Bricks & blocks" },
+      { href: "/shop/sand-aggregates", label: "Sand & aggregates" },
+      { href: "/shop/tiles-flooring", label: "Tiles" },
+      { href: "/shop/plywood-laminates-surfaces", label: "Plywood" },
+    ],
+    table: {
+      caption: "Order ke hisaab se same-day delivery kaise milegi",
+      headers: ["Order", "Kya karein"],
+      rows: [
+        ["Chhote items (hardware, wire, fittings)", "Seedha website par order karo, product page par stock dekh lo"],
+        ["Tiles, plywood (kuch box / sheet)", "Stock dekh kar order karo, site address mein landmark daalo"],
+        ["Badi quantity (cement, eent, ret, steel)", "Order se pehle WhatsApp +91 70901 20211 par time confirm karo, ya bulk orders page dekho"],
+        ["Bengaluru ke bahar", "Delivery 3 se 7 din mein hoti hai, same day nahi"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Same day delivery kahan milti hai?",
+        a: "Bengaluru mein. Wahan in-stock items par 60-minute delivery hai. Bengaluru ke bahar India mein 3 se 7 din lagte hain.",
+      },
+      {
+        q: "Kya cement aur eent bhi usi din aa sakte hain?",
+        a: "Bhaari aur badi quantity ka time stock aur gaadi par depend karta hai. Order se pehle WhatsApp par confirm kar lo taaki site par mazdoor wait na karein.",
+      },
+      {
+        q: "Delivery jaldi kaise milegi?",
+        a: "Exact item aur quantity chuno, stock check karo, site address ke saath landmark aur site par kisi ka phone number daalo, aur phone chalu rakho.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/60-minute-express-delivery", label: "60-minute express delivery" },
+      { href: "/direct-to-site-delivery", label: "Direct site delivery" },
+      { href: "/building-material-delivery-bangalore", label: "Building material delivery, Bangalore" },
+      { href: "/guides/building-material-list-for-house-construction-bengaluru", label: "Ghar banane ki material list (guide)" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "online-construction-material-shop-bangalore": {
+    h1: "Online Construction Material Shop in Bangalore: Structure to Finish",
+    answer:
+      "IntriHub's online construction material shop covers every stage of a Bengaluru build: cement, TMT steel, bricks, blocks and sand for the structure; plumbing, electrical and waterproofing for services; and tiles, plywood, paint and fittings for finishing. Each product page shows the listed price, and orders come with a GST invoice and site delivery.",
+    hinglish:
+      "Neev se lekar painting tak, har stage ka saaman alag dukan se lene ki jagah ek jagah se lo. Neeche ki table mein dekho kis stage par kaunsi category kholni hai.",
+    shopLinks: [
+      { href: "/shop/cement-concrete", label: "Cement & concrete" },
+      { href: "/shop/steel-rebar", label: "Steel & rebar" },
+      { href: "/shop/bricks-blocks", label: "Bricks & blocks" },
+      { href: "/shop/sand-aggregates", label: "Sand & aggregates" },
+      { href: "/shop/roofing-sheets", label: "Roofing & sheets" },
+    ],
+    table: {
+      caption: "Construction stage ke hisaab se material",
+      headers: ["Stage", "Material", "IntriHub category"],
+      rows: [
+        ["Neev aur structure", "Cement, TMT steel, sand, aggregates", "Cement & Concrete, Steel & Rebar, Sand & Aggregates"],
+        ["Deewar", "Bricks, blocks", "Bricks & Blocks"],
+        ["Chhat", "Roofing sheets, waterproofing", "Roofing & Sheets, Waterproofing & Adhesives"],
+        ["Services", "Wires, conduits, pipes, tanks", "Electricals & Wires, Plumbing & Tanks"],
+        ["Finishing", "Tiles, plywood, paint, sanitaryware, doors", "Tiles & Flooring, Plywood, Paints, Sanitaryware, Doors"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Ghar banane ke liye kaun kaun sa material chahiye?",
+        a: "Upar ki table stage-wise list deti hai. Poori list ke liye Bengaluru house construction material list guide padho.",
+      },
+      {
+        q: "Cement aur steel ka rate kahan dekhein?",
+        a: "Cement price in Bangalore aur TMT bar price in Bangalore pages par, aur har product page par listed price hai.",
+      },
+      {
+        q: "Poore project ka saaman ek saath le sakte hain?",
+        a: "Haan. Bulk orders page par apni list (BOQ) bhejo; stage ke hisaab se phased delivery ho sakti hai.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/guides/building-material-list-for-house-construction-bengaluru", label: "House construction material list, Bengaluru" },
+      { href: "/cement-price-in-bangalore", label: "Cement price in Bangalore" },
+      { href: "/tmt-bar-price-in-bangalore", label: "TMT bar price in Bangalore" },
+      { href: "/bulk-orders", label: "Bulk orders" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "buy-hardware-tools-online-bangalore": {
+    h1: "Buy Hardware Tools Online in Bangalore",
+    answer:
+      "To buy hardware tools online in Bengaluru, open IntriHub's site tools and safety category for tools and protective gear, and the hardware and fasteners category for screws, anchors and fixings. Check the listed price and specifications on each product page, add them to the same cart as your other materials, and get 60-minute delivery in Bengaluru.",
+    hinglish:
+      "Drill bit toot gaya ya site par helmet-gloves kam pad gaye? Tools aur safety gear ek category mein, screw aur fixing doosri mein. Dono ek hi order mein mangwao.",
+    shopLinks: [
+      { href: "/shop/site-tools-safety", label: "Site tools & safety" },
+      { href: "/shop/hardware-fasteners", label: "Hardware & fasteners" },
+      { href: "/shop/doors-windows-locks", label: "Locks & door hardware" },
+      { href: "/shop/kitchen-wardrobe-fittings", label: "Kitchen & wardrobe fittings" },
+    ],
+    table: {
+      caption: "Kaam ke hisaab se kahan dekhein",
+      headers: ["Kaam", "Kya chahiye", "Category"],
+      rows: [
+        ["Drilling aur fixing", "Tools, drill bits, screws, anchors", "Site Tools & Safety, Hardware & Fasteners"],
+        ["Site safety", "Helmet, gloves, goggles jaisa safety gear", "Site Tools & Safety"],
+        ["Door aur furniture fitting", "Hinges, handles, locks, channels", "Doors, Windows & Locks, Kitchen & Wardrobe Fittings"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Kaunse tools milte hain?",
+        a: "Jo tools abhi listed hain woh Site Tools & Safety category mein hain, price aur specs ke saath. Koi khaas tool na mile toh WhatsApp par poochh lo.",
+      },
+      {
+        q: "Tools ke saath screws aur fixings bhi ek order mein aa sakte hain?",
+        a: "Haan. Tools, fasteners aur baaki material sab ek cart mein add karke ek saath order kar sakte ho.",
+      },
+      {
+        q: "Contractor team ke liye zyada quantity chahiye?",
+        a: "Bulk orders page se ya +91 70901 20211 par quote lo. Orders par GST invoice milta hai.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/guides/hardware-material-online-buying-guide-india", label: "Hardware material online buying guide" },
+      { href: "/hardwareshop", label: "Hardware shop online" },
+      { href: "/screw-to-complete-project", label: "Screw se poore project tak" },
+      { href: "/bulk-orders", label: "Bulk orders" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "online-tiles-and-plywood-shop-bangalore": {
+    h1: "Online Tiles and Plywood Shop in Bangalore",
+    answer:
+      "IntriHub sells tiles and plywood online for Bengaluru homes and interiors in one cart: vitrified, wall, floor and bathroom tiles in the tiles category, and marine and waterproof plywood, laminates and surfaces in the plywood category. Use the quantity calculator on tile product pages for box counts, and compare per-sheet plywood prices before ordering.",
+    hinglish:
+      "Flooring ke tiles aur wardrobe-kitchen ka plywood, dono interior ke sabse bade kharche hain. Dono ek jagah se lo: tiles ke box calculator se gino, plywood ka grade kaam ke hisaab se chuno.",
+    shopLinks: [
+      { href: "/shop/tiles-flooring", label: "Tiles & flooring" },
+      { href: "/shop/plywood-laminates-surfaces", label: "Plywood, laminates & surfaces" },
+      { href: "/shop/kitchen-wardrobe-fittings", label: "Kitchen & wardrobe fittings" },
+      { href: "/shop/waterproofing-adhesives", label: "Tile adhesives" },
+    ],
+    table: {
+      caption: "Khareedne se pehle kya check karein",
+      headers: ["", "Tiles", "Plywood"],
+      rows: [
+        ["Pehla sawaal", "Kahan lagegi: floor, wall ya bathroom", "Kahan lagega: dry wardrobe ya geeli jagah (kitchen sink, bathroom)"],
+        ["Spec", "Size, finish (matte / glossy), ek box kitne sq.ft cover karta hai", "Grade (MR, BWR, BWP / marine), thickness"],
+        ["Quantity", "Area (sq.ft) + thoda wastage, calculator se box count", "Carpenter ki cutting list se sheet count"],
+        ["Dhyan rakhein", "Saare box ek hi batch / shade ke hon", "Geeli jagah par waterproof ya marine grade"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Kitne box tiles lagenge?",
+        a: "Tile product page ka calculator sq.ft se box count batata hai. Tareeka samajhna ho toh tile quantity calculation guide padho.",
+      },
+      {
+        q: "Kitchen ke liye kaunsa plywood lein?",
+        a: "Sink aur paani wali jagah ke liye waterproof (BWP) ya marine grade, sookhi wardrobe ke liye MR bhi chal jaata hai. Final grade apne carpenter se confirm karo.",
+      },
+      {
+        q: "Tiles aur plywood ek hi order mein aa sakte hain?",
+        a: "Haan. Dono ek cart mein add karke ek saath order kar sakte ho, GST invoice ke saath.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/guides/vitrified-tiles-online-buying-guide", label: "Vitrified tiles buying guide" },
+      { href: "/guides/tile-quantity-calculation-guide", label: "Tile quantity calculation" },
+      { href: "/plywood-price-per-sheet-bangalore", label: "Plywood price per sheet, Bangalore" },
+      { href: "/plywood/marine-plywood", label: "Marine plywood" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "wholesale-hardware-shop-online-bangalore": {
+    h1: "Wholesale Hardware Orders Online in Bangalore",
+    answer:
+      "For wholesale-size hardware and building material orders in Bengaluru, send IntriHub's bulk orders desk your bill of quantities or a WhatsApp list. You get one consolidated quote with quantity-based rates and GST included, phased deliveries to your site by construction stage, and a B2B GST invoice for input tax credit.",
+    hinglish:
+      "Project ka saaman item-by-item cart mein daalne ki zaroorat nahi. Apni BOQ ya list WhatsApp par bhejo, quantity ke hisaab se ek quote milega, aur saaman stage-wise site par aayega.",
+    shopLinks: [
+      { href: "/shop/hardware-fasteners", label: "Hardware & fasteners" },
+      { href: "/shop/electricals-wires", label: "Electricals & wires" },
+      { href: "/shop/plumbing-tanks", label: "Plumbing & tanks" },
+      { href: "/shop/cement-concrete", label: "Cement & concrete" },
+    ],
+    table: {
+      caption: "Bulk order kaise hota hai",
+      headers: ["Step", "Kya hota hai"],
+      rows: [
+        ["1. List bhejo", "BOQ, floor plan ya WhatsApp par simple list"],
+        ["2. Quote", "Saare items ka ek quote, quantity ke hisaab se rate, GST ke saath"],
+        ["3. Delivery", "Quote approve karne par construction stage ke hisaab se phased delivery"],
+        ["4. Invoice", "HSN/SAC codes ke saath B2B GST invoice (ITC ke liye)"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Bulk pricing kitne ke order par milti hai?",
+        a: "Bulk orders page ke hisaab se contractor pricing ₹25,000 se upar ke orders par hai. Exact rate aapki list ke quote mein milega.",
+      },
+      {
+        q: "Kya GST invoice par input tax credit le sakte hain?",
+        a: "Haan, bulk orders par HSN/SAC codes ke saath B2B GST invoice milta hai.",
+      },
+      {
+        q: "Kya saara saaman ek saath aana zaroori hai?",
+        a: "Nahi. Floor ya stage ke hisaab se phased delivery schedule kar sakte ho.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/bulk-orders", label: "Bulk orders" },
+      { href: "/gst-invoicing-procurement", label: "GST invoicing" },
+      { href: "/for-contractors", label: "IntriHub for contractors" },
+      { href: "/builder-friendly-procurement", label: "Builder procurement" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "online-sanitary-and-plumbing-store": {
+    h1: "Sanitary and Plumbing Store Online: What to Order First",
+    answer:
+      "A bathroom needs two sets of material at different times: plumbing that goes in first (pipes, fittings, valves and the water tank) and sanitaryware fitted at the end (WC, wash basin, taps and shower). IntriHub's online sanitary and plumbing store lists both, so you can order the hidden plumbing before tiling and the fittings after.",
+    hinglish:
+      "Pehle pipe, baad mein commode-basin. Tiling se pehle concealed plumbing ka saaman chahiye, aur tiling ke baad sanitaryware. Dono ek hi account se, kaam ke stage ke hisaab se mangwao.",
+    shopLinks: [
+      { href: "/shop/plumbing-tanks", label: "Plumbing & tanks" },
+      { href: "/shop/sanitaryware-bath", label: "Sanitaryware & bath" },
+      { href: "/shop/waterproofing-adhesives", label: "Waterproofing" },
+      { href: "/shop/tiles-flooring", label: "Bathroom tiles" },
+    ],
+    table: {
+      caption: "Bathroom ka saaman kis order mein lein",
+      headers: ["Stage", "Kya chahiye", "Category"],
+      rows: [
+        ["1. Plaster / tiling se pehle", "CPVC / PVC pipes, elbows, tees, valves", "Plumbing & Tanks"],
+        ["2. Floor aur deewar", "Waterproofing, tile adhesive", "Waterproofing & Adhesives"],
+        ["3. Tiling", "Bathroom floor aur wall tiles", "Tiles & Flooring"],
+        ["4. Aakhri fitting", "WC, wash basin, taps, shower", "Sanitaryware & Bath"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Sanitaryware pehle le lein ya baad mein?",
+        a: "Pipes aur fittings pehle chahiye kyunki woh deewar mein jaate hain. Sanitaryware tiling ke baad fit hota hai, toh use baad mein mangwa sakte ho.",
+      },
+      {
+        q: "CPVC aur PVC mein kya farak hai?",
+        a: "Aam taur par CPVC garam aur thande paani ki supply line ke liye, aur PVC thande paani aur drainage ke liye use hota hai. Size aur type plumber se confirm karo.",
+      },
+      {
+        q: "Plumbing aur sanitary ka saaman ek hi jagah milega?",
+        a: "Haan, dono categories IntriHub par hain aur ek cart mein order ho sakti hain.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/plumbing/cpvc-pipes", label: "CPVC pipes" },
+      { href: "/sanitaryware/wash-basin", label: "Wash basins" },
+      { href: "/bathroom-tiles-price-in-bangalore", label: "Bathroom tiles price, Bangalore" },
+      { href: "/online-sanitaryware-dukan", label: "Online sanitaryware dukan" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "buy-electrical-goods-online-bangalore": {
+    h1: "Buy Electrical Goods Online in Bangalore: New Home List",
+    answer:
+      "For a new home or rewiring job in Bengaluru, buy electrical goods in three groups: wiring items such as wires, conduits and distribution boards; visible fittings such as modular switches and sockets; and fixtures such as lights and fans. IntriHub's electricals, lighting and fans categories cover these groups, so your electrician's list goes in one order.",
+    hinglish:
+      "Electrician jo list deta hai usme teen tarah ka saaman hota hai: deewar ke andar ki wiring, bahar dikhne wale switch-socket, aur light-pankhe. Teeno IntriHub par ek order mein.",
+    shopLinks: [
+      { href: "/shop/electricals-wires", label: "Electricals & wires" },
+      { href: "/shop/lights-lighting", label: "Lights & lighting" },
+      { href: "/shop/fans-ventilation", label: "Fans & ventilation" },
+      { href: "/shop/solar-energy", label: "Solar & energy" },
+    ],
+    table: {
+      caption: "Electrical saaman ke 3 group",
+      headers: ["Group", "Examples", "Kab chahiye", "Category"],
+      rows: [
+        ["Wiring", "Wires, conduits, distribution board", "Plaster se pehle", "Electricals & Wires"],
+        ["Fittings", "Modular switches, sockets, plates", "Paint ke baad", "Electricals & Wires"],
+        ["Fixtures", "Lights, fans, exhaust", "Aakhri stage", "Lights & Lighting, Fans & Ventilation"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Kaunsa brand lein?",
+        a: "Product page par brand aur specs likhe hain. Electrician ki list mein jo brand aur rating hai, usi se match karke chuno.",
+      },
+      {
+        q: "Electrician ki list bhej kar order ho sakta hai?",
+        a: "Haan. List WhatsApp par +91 70901 20211 par bhejo, ya badi list ho toh bulk orders page se quote lo.",
+      },
+      {
+        q: "Switch aur wire ek hi order mein aa sakte hain?",
+        a: "Haan, wiring, switches, lights aur fans sab ek cart mein order kar sakte ho, GST invoice ke saath.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/electrical/switches-and-sockets", label: "Switches & sockets" },
+      { href: "/electrical/wires-and-cables", label: "Wires & cables" },
+      { href: "/electrical-wire-price-per-meter", label: "Electrical wire price per meter" },
+      { href: "/electrical-hardware-shop-online-bangalore", label: "Electrical hardware shop online" },
+    ],
+    updated: "2026-12-22",
+  },
+
+  "online-building-material-store": {
+    h1: "Online Building Material Store for Homes Across India",
+    answer:
+      "IntriHub is an online building material store based in Bengaluru that delivers across India. It brings tiles, cement, steel, plywood, electrical, plumbing, sanitaryware, paint and other categories from multiple vendors into one cart, shows the listed price on each product, and issues GST invoices. Delivery takes 60 minutes in Bengaluru and 3 to 7 days elsewhere.",
+    hinglish:
+      "Bengaluru mein ho toh ghante bhar mein, baaki India mein 3 se 7 din mein. 20+ categories ka saaman ek cart mein, price pehle se dikhta hai, aur bill GST ke saath.",
+    shopLinks: [
+      { href: "/shop", label: "Saari categories" },
+      { href: "/shop/tiles-flooring", label: "Tiles" },
+      { href: "/shop/cement-concrete", label: "Cement" },
+      { href: "/shop/plywood-laminates-surfaces", label: "Plywood" },
+      { href: "/shop/sanitaryware-bath", label: "Sanitaryware" },
+    ],
+    table: {
+      caption: "Bengaluru vs baaki India",
+      headers: ["", "Bengaluru", "Baaki India"],
+      rows: [
+        ["Delivery", "60 minute", "3 se 7 din"],
+        ["Price", "Product page par listed", "Product page par listed"],
+        ["Bill", "GST invoice", "GST invoice"],
+        ["Help", "Call / WhatsApp +91 70901 20211", "Call / WhatsApp +91 70901 20211"],
+      ],
+    },
+    faqs: [
+      {
+        q: "Kya IntriHub poore India mein deliver karta hai?",
+        a: "Haan. Bengaluru mein 60 minute delivery hai, aur baaki India mein delivery 3 se 7 din mein hoti hai. Details shipping policy mein hain.",
+      },
+      {
+        q: "Galat ya toota saaman aaye toh?",
+        a: "Returns policy page par return aur replacement ki shartein likhi hain. Saaman milte hi check karo aur support ko batao.",
+      },
+      {
+        q: "Alag-alag category ka saaman ek order mein le sakte hain?",
+        a: "Haan. Tiles, cement, electrical, plumbing sab ek cart mein add karke ek order mein mangwa sakte ho.",
+      },
+      CONTACT_FAQ,
+    ],
+    related: [
+      { href: "/pan-india-delivery", label: "Pan-India delivery" },
+      { href: "/one-order-multiple-materials", label: "Ek order, kai materials" },
+      { href: "/shipping-policy", label: "Shipping policy" },
+      { href: "/returns-policy", label: "Returns policy" },
+    ],
+    updated: "2026-12-22",
+  },
+
 };
 
 export function getKeywordLandingContent(slug: string): KeywordLandingContent | undefined {

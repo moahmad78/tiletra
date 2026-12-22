@@ -47,7 +47,7 @@
 - [x] Claude: agle 7 pages
 
 ### Day 6 · 22 Dec (Mon): "Dukan" pages 3/3
-- [ ] Claude: aakhri 8 pages (asal mein 22 keyword pages hain, 20 nahi); jo page unique nahi ban sakta use homepage par 301
+- [x] Claude: aakhri 8 pages (asal mein 22 keyword pages hain, 20 nahi); jo page unique nahi ban sakta use homepage par 301
 
 ### Day 7 · 23 Dec (Tue): Week 1 review
 - [ ] Claude: AEOTester + crawl dobara, score compare, `docs/seo/week-1-report.md`
@@ -151,3 +151,5 @@
 - **21 Dec (owner):** Owner ne confirm kiya ki Bengaluru ke bahar ke 10 shehron mein delivery hoti hai. Unke area hubs ab index + sitemap mein (`INDEXABLE_AREA_CITIES`). Same-Day Dispatch (sand/bricks) wala sawaal abhi khula hai.
 - **21 Dec (deploy):** `37a1b82` live (14 keyword pages + 22 area hubs). Sitemap 224 URLs, IndexNow HTTP 200. Daily task mein ab Search Console step bhi hai (sitemap, Request indexing, indexing report); owner ka browser pane mein Google sign-in baaki.
 - **22 Dec (Search Console, pehli baar):** Owner ne browser pane mein sign in kiya. 1,014 indexed / 195 not indexed (data 18 Dec tak). Manual actions + security: saaf. Fix (`dbf48ea`): khaali-target 307 redirect bug (`lib/redirects.ts`), 301 records ab 308, missing guide 404 (pehle homepage redirect), 10 purane 404/redirect-error URLs ko 301, `/help` robots se unblock. Sitemap resubmit (226). Validate fix: Redirect error, Blocked by robots.txt, Indexed-though-blocked. Request indexing: 10 shehron ke area hubs. Performance 28 din: 269 clicks, 54.4K impressions, avg position 6.7; "tiles" 16.7K impressions par sirf 3 clicks. AI features (3 mahine): 150 clicks, 24.9K impressions, top: M-Sand aur ACC cement product pages. Owner ke liye faisla: 17 categories (electricals-wires, sanitaryware-bath, plumbing-tanks, paint-finishes, cement-concrete, steel-rebar...) abhi noindex hain.
+- **22 Dec (Day 6):** Aakhri 8 keyword pages likhe (`lib/seo-keyword-content.ts`): same-day delivery, construction material shop, hardware tools, tiles + plywood, wholesale/bulk, sanitary + plumbing, electrical goods, building material store. Ab 22/22 pages unique hain, koi 301 ki zaroorat nahi padi. Same-day page sirf 60-min (in-stock) wala claim karta hai; "Same-Day Dispatch" sawaal abhi bhi owner ke paas. Wholesale page bulk orders page ke facts (₹25,000+ bulk pricing, BOQ quote, phased delivery) par hai. IndexNow 229 URLs, HTTP 200.
+- **22 Dec (Search Console, Day 6 run):** Sitemap resubmit, Success, 229 discovered. Request indexing: daily quota khatam (subah 10 area hubs bheje the); `/online-hardware-dukan-bangalore` pehle se indexed. Pages: 1,014 indexed / 195 not indexed (data abhi bhi 18 Dec tak), naya bug nahi. Performance 7 din (14-20 Dec): 79 clicks, 19.1K impressions, CTR 0.4%, avg position 6.6; top queries: intrihub, adani acc cement price, cement price, kajaria tiles, m sand price in bangalore.
