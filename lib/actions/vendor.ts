@@ -311,11 +311,25 @@ export async function updateVendorDeliverySettings(
  * Commission % used to turn this vendor's rate into the customer price
  * (vendor's own % if admin set one, else the category margin; never below 10%).
  */
-export async function getVendorPricingMargin(vendorId?: string | null, categoryId?: string | null): Promise<number> {
+export async function getVendorPricingMargin(
+  vendorId?: string | null,
+  categoryId?: string | null,
+  productId?: string | null
+): Promise<number> {
   const { getCategoryMarginPct } = await import("@/lib/pricing-server");
   try {
     const context = await resolveVendorContext();
     const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId || undefined);
+    if (productId && effectiveVendorId) {
+      // An existing product may have its own commission pinned by admin.
+      const product = await prisma.product.findFirst({
+        where: { id: productId, vendorId: effectiveVendorId },
+        select: { categoryId: true, categorySlug: true, commissionPct: true },
+      });
+      if (product) {
+        return await getCategoryMarginPct(prisma, product.categoryId, product.categorySlug, effectiveVendorId, product.commissionPct);
+      }
+    }
     return await getCategoryMarginPct(prisma, categoryId || null, null, effectiveVendorId || null);
   } catch {
     return await getCategoryMarginPct(prisma, categoryId || null, null, null);

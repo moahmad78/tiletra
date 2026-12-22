@@ -224,36 +224,73 @@ export async function reactivateVendor(vendorId: string) {
 }
 
 // 6. Update Vendor Commission Rate
-export async function updateVendorCommission(vendorId: string, commissionRate: number) {
+// mode: "all" = every product follows it now, "selected" = only productIds, "new" = products added from now on.
+export async function updateVendorCommission(
+  vendorId: string,
+  commissionRate: number,
+  mode: "all" | "selected" | "new" = "all",
+  productIds?: string[]
+) {
   if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
     if (!vendorId) return { success: false, error: "Vendor ID required" };
-
-    const { vendorCommissionError, recalcVendorLivePrices } = await import("@/lib/pricing-server");
-    const invalid = vendorCommissionError(commissionRate);
-    if (invalid) return { success: false, error: invalid };
-
-    const updated = await prisma.vendor.update({
-      where: { id: vendorId },
-      data: { commissionRate: Number(commissionRate) },
+    const { applyVendorCommission } = await import("@/lib/pricing-server");
+    const result = await applyVendorCommission(prisma, {
+      vendorId,
+      commissionRate: Number(commissionRate),
+      mode,
+      productIds,
+      changedById: "admin",
     });
+    if (!result.success) return { success: false, error: result.error };
 
-    // Customer prices are vendor rate + this commission, so re-price the vendor's live products now.
-    const { updatedCount, flaggedForReview } = await recalcVendorLivePrices(prisma, vendorId, "admin");
-
+    const vendor = await prisma.vendor.findUnique({ where: { id: vendorId } });
     safeRevalidate("/admin/vendors");
     safeRevalidate("/shop");
     safeRevalidate("/vendor/products");
-    return {
-      success: true,
-      vendor: updated,
-      updatedCount,
-      flaggedForReview,
-      message: `Commission set to ${Number(commissionRate) ? `${Number(commissionRate)}%` : "category default"}. ${updatedCount} live product prices recalculated${flaggedForReview ? ` (${flaggedForReview} above MRP, sent for review)` : ""}.`,
-    };
+    return { ...result, vendor };
   } catch (error: any) {
     console.error("Error updating commission rate:", error);
     return { success: false, error: error?.message || "Failed to update commission rate" };
+  }
+}
+
+// 6b. Products of a vendor with the commission each one uses (for the "choose products" option)
+export async function getVendorCommissionProducts(vendorId: string) {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized", products: [] } as never;
+  try {
+    const { getCategoryMarginPct } = await import("@/lib/pricing-server");
+    const products = await prisma.product.findMany({
+      where: { vendorId, status: { not: "discontinued" } },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        vendorRate: true,
+        sellingPrice: true,
+        mrp: true,
+        commissionPct: true,
+        categoryId: true,
+        categorySlug: true,
+      },
+    });
+    const rows = [];
+    for (const p of products) {
+      rows.push({
+        id: p.id,
+        name: p.name,
+        status: p.status,
+        vendorRate: p.vendorRate ? Number(p.vendorRate) : null,
+        sellingPrice: p.sellingPrice ? Number(p.sellingPrice) : null,
+        mrp: p.mrp ?? null,
+        ownCommissionPct: p.commissionPct !== null ? Number(p.commissionPct) : null,
+        effectivePct: await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, vendorId, p.commissionPct),
+      });
+    }
+    return { success: true, products: rows };
+  } catch (error: any) {
+    return { success: false, error: error?.message || "Failed to load products", products: [] };
   }
 }
 

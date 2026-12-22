@@ -36,7 +36,7 @@ export default function VendorEditProductPage() {
   const [vendorMarginPct, setVendorMarginPct] = useState<number>(10);
   useEffect(() => {
     if (!vendor?.id) return;
-    getVendorPricingMargin(vendor.id)
+    getVendorPricingMargin(vendor.id, null, typeof productId === "string" ? productId : null)
       .then((pct) => {
         if (Number.isFinite(pct) && pct > 0) setVendorMarginPct(pct);
       })

@@ -45,6 +45,7 @@ import {
   Compass,
 } from "lucide-react";
 import { toast } from "sonner";
+import CommissionApplyModal from "@/components/admin/CommissionApplyModal";
 import {
   getVendorDetailAnalytics,
   approveVendor,
@@ -70,7 +71,8 @@ export default function VendorDetailDashboardPage() {
   const [activeTab, setActiveTab] = useState<"overview" | "orders" | "products" | "trends">("overview");
 
   // Actions & Commission
-  const [commissionInput, setCommissionInput] = useState<number>(15.0);
+  const [commissionInput, setCommissionInput] = useState<number>(10);
+  const [commissionModalOpen, setCommissionModalOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [autoPublishLoading, setAutoPublishLoading] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -261,18 +263,8 @@ export default function VendorDetailDashboardPage() {
       toast.error("Commission must be at least 10% (or 0 to use the category default)");
       return;
     }
-    if (!window.confirm(`Set this vendor's commission to ${commissionInput || "the category default"}${commissionInput ? "%" : ""}? Customer prices of all their live products will be recalculated now.`)) {
-      return;
-    }
-    setActionLoading(true);
-    const res = await updateVendorCommission(vendorId, commissionInput);
-    setActionLoading(false);
-    if (res.success) {
-      toast.success(res.message);
-      loadData();
-    } else {
-      toast.error(res.error || "Failed to update commission");
-    }
+    // Ask where the new % applies: all products, chosen products, or new products only.
+    setCommissionModalOpen(true);
   };
 
   const handleApprove = async () => {
@@ -1271,6 +1263,15 @@ export default function VendorDetailDashboardPage() {
           </div>
         </div>
       </div>
+
+      <CommissionApplyModal
+        open={commissionModalOpen}
+        vendorId={vendorId}
+        vendorName={vendor.businessName}
+        newRate={commissionInput}
+        onClose={() => setCommissionModalOpen(false)}
+        onDone={() => loadData()}
+      />
 
       {/* Commission Rate Control Box */}
       <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">

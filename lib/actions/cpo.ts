@@ -146,7 +146,7 @@ export async function updateCpoVendorSettings(params: {
       return { success: false, error: "Vendor not found." };
     }
 
-    if (params.commissionRate !== undefined) {
+    if (params.commissionRate !== undefined && Number(params.commissionRate) !== Number(existing.commissionRate)) {
       const { vendorCommissionError } = await import("@/lib/pricing-server");
       const invalid = vendorCommissionError(params.commissionRate);
       if (invalid) return { success: false, error: invalid };

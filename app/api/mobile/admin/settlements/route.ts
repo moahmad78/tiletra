@@ -113,10 +113,18 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (commissionRate !== undefined) {
-      await prisma.vendor.update({
-        where: { id: vendorId },
-        data: { commissionRate: Number(commissionRate) },
-      });
+      const current = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { commissionRate: true } });
+      if (Number(current?.commissionRate) !== Number(commissionRate)) {
+        const { vendorCommissionError, recalcVendorLivePrices } = await import("@/lib/pricing-server");
+        const invalid = vendorCommissionError(commissionRate);
+        if (invalid) return mobileApiResponse({ success: false, error: invalid }, 400);
+        await prisma.vendor.update({
+          where: { id: vendorId },
+          data: { commissionRate: Number(commissionRate) },
+        });
+        // Customer prices follow the commission, so re-price this vendor's live products.
+        await recalcVendorLivePrices(prisma, vendorId, "admin");
+      }
     }
 
     if (settlementDays !== undefined || autopay !== undefined) {

@@ -144,7 +144,7 @@ export async function updateCategoryMarginAndRecalc(
     const rate = Number(p.vendorRate);
     if (!rate || rate <= 0) continue;
     // A vendor with their own commission % keeps it; others take the new category margin.
-    const productMargin = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId);
+    const productMargin = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId, p.commissionPct);
     const newSelling = calcSellingPrice(rate, productMargin);
     const oldSelling = p.sellingPrice ? Number(p.sellingPrice) : null;
     const exceedsMrp = Boolean(p.mrp && newSelling > p.mrp);

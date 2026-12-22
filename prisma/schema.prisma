@@ -177,6 +177,8 @@ model Product {
   mrp               Float?             // List price / MRP in INR
   vendorRate        Decimal?           @db.Decimal(12, 2)
   sellingPrice      Decimal?           @db.Decimal(12, 2)
+  // Commission % pinned to this product by admin; null = follow the vendor's commission.
+  commissionPct     Decimal?           @db.Decimal(5, 2)
   pendingReview     Boolean            @default(false)
   reviewReason      String?
   wastageFactor     Float?             @default(1.1)

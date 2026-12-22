@@ -190,6 +190,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       hashedPassword = null;
     }
 
+    // Commission is what turns vendor rates into customer prices: check a changed value,
+    // and re-price the vendor's live products after saving it.
+    let commissionChanged = false;
+    if (data.commissionRate !== undefined) {
+      const current = await prisma.vendor.findUnique({ where: { id }, select: { commissionRate: true } });
+      commissionChanged = Number(current?.commissionRate) !== Number(data.commissionRate);
+      if (commissionChanged) {
+        const { vendorCommissionError } = await import("@/lib/pricing-server");
+        const invalid = vendorCommissionError(data.commissionRate);
+        if (invalid) return mobileApiResponse({ success: false, error: invalid }, 400);
+      } else {
+        delete data.commissionRate;
+      }
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const v = await tx.vendor.update({
         where: { id },
@@ -208,6 +223,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
       return v;
     });
+
+    if (commissionChanged) {
+      const { recalcVendorLivePrices } = await import("@/lib/pricing-server");
+      await recalcVendorLivePrices(prisma, id, "admin");
+    }
 
     return mobileApiResponse({
       success: true,

@@ -58,16 +58,21 @@ export async function getVendorMarginPct(db: DbClient, vendorId?: string | null)
 }
 
 /**
- * Margin used to turn a vendor rate into the customer price.
- * The vendor's commission % wins when admin has set one; otherwise the category margin.
- * Either way it never goes below MIN_MARGIN_PCT.
+ * Margin used to turn a vendor rate into the customer price, first match wins:
+ * the product's own commission % (pinned by admin), the vendor's commission %,
+ * then the category margin. Never below MIN_MARGIN_PCT.
  */
 export async function getCategoryMarginPct(
   db: DbClient,
   categoryId?: string | null,
   categorySlug?: string | null,
-  vendorId?: string | null
+  vendorId?: string | null,
+  productCommissionPct?: unknown
 ): Promise<number> {
+  const productPct = Number(productCommissionPct);
+  if (productCommissionPct !== null && productCommissionPct !== undefined && Number.isFinite(productPct) && productPct > 0) {
+    return normalizeMarginPct(productPct);
+  }
   const vendorPct = await getVendorMarginPct(db, vendorId);
   if (vendorPct > 0) return normalizeMarginPct(vendorPct);
   if (!categoryId && !categorySlug) return MIN_MARGIN_PCT;
@@ -85,9 +90,16 @@ export async function resolveAndValidateProductPricing(params: {
   categoryId?: string | null;
   categorySlug?: string | null;
   vendorId?: string | null;
+  productCommissionPct?: unknown;
   existingVendorRate?: number | null;
 }) {
-  const marginPct = await getCategoryMarginPct(params.db, params.categoryId, params.categorySlug, params.vendorId);
+  const marginPct = await getCategoryMarginPct(
+    params.db,
+    params.categoryId,
+    params.categorySlug,
+    params.vendorId,
+    params.productCommissionPct
+  );
   const validation = validateVendorPricing({
     vendorRate: params.vendorRate,
     mrp: params.mrp,
@@ -257,10 +269,16 @@ export function vendorCommissionError(value: unknown): string | null {
 export async function recalcVendorLivePrices(
   db: DbClient,
   vendorId: string,
-  changedById: string
+  changedById: string,
+  productIds?: string[]
 ): Promise<{ updatedCount: number; flaggedForReview: number }> {
   const liveProducts = await db.product.findMany({
-    where: { vendorId, status: 'active', vendorRate: { not: null } },
+    where: {
+      vendorId,
+      status: 'active',
+      vendorRate: { not: null },
+      ...(productIds ? { id: { in: productIds } } : {}),
+    },
     include: { variants: true },
   });
   let updatedCount = 0;
@@ -268,7 +286,7 @@ export async function recalcVendorLivePrices(
   for (const p of liveProducts) {
     const rate = Number(p.vendorRate);
     if (!rate || rate <= 0) continue;
-    const marginPct = await getCategoryMarginPct(db, p.categoryId, p.categorySlug, vendorId);
+    const marginPct = await getCategoryMarginPct(db, p.categoryId, p.categorySlug, vendorId, p.commissionPct);
     const newSelling = calcSellingPrice(rate, marginPct);
     const oldSelling = p.sellingPrice ? Number(p.sellingPrice) : null;
     const exceedsMrp = Boolean(p.mrp && newSelling > p.mrp);
@@ -303,7 +321,7 @@ export async function recalcVendorLivePrices(
             newMrp: p.mrp ?? null,
             oldSellingPrice: oldSelling,
             newSellingPrice: newSelling,
-            reason: `Vendor commission updated to ${marginPct}%`,
+            reason: `Commission updated to ${marginPct}%`,
           },
         });
       }
@@ -312,4 +330,80 @@ export async function recalcVendorLivePrices(
     if (exceedsMrp) flaggedForReview++;
   }
   return { updatedCount, flaggedForReview };
+}
+
+export type CommissionApplyMode = 'all' | 'selected' | 'new';
+
+/**
+ * Applies an admin commission change for a vendor:
+ * - all:      vendor % changes and every product follows it (product pins cleared, live prices recalculated).
+ * - selected: only the chosen products get this % pinned; the vendor's % is unchanged.
+ * - new:      vendor % changes for products added from now on; existing products are pinned
+ *             to the % they use today, so their prices do not move.
+ */
+export async function applyVendorCommission(
+  db: DbClient,
+  params: {
+    vendorId: string;
+    commissionRate: number;
+    mode?: CommissionApplyMode;
+    productIds?: string[];
+    changedById: string;
+  }
+): Promise<{ success: boolean; error?: string; updatedCount: number; flaggedForReview: number; pinnedCount: number; message: string }> {
+  const mode: CommissionApplyMode = params.mode || 'all';
+  const rate = Number(params.commissionRate);
+  const fail = (error: string) => ({ success: false, error, updatedCount: 0, flaggedForReview: 0, pinnedCount: 0, message: error });
+  const invalid = vendorCommissionError(rate);
+  if (invalid) return fail(invalid);
+  const vendor = await db.vendor.findUnique({ where: { id: params.vendorId }, select: { id: true } });
+  if (!vendor) return fail('Vendor not found');
+  const label = rate ? `${rate}%` : 'the default';
+
+  if (mode === 'selected') {
+    const ids = Array.from(new Set((params.productIds || []).filter(Boolean)));
+    if (ids.length === 0) return fail('Choose at least one product');
+    const owned = await db.product.findMany({ where: { id: { in: ids }, vendorId: params.vendorId }, select: { id: true } });
+    const ownedIds = owned.map((p: any) => p.id);
+    if (ownedIds.length === 0) return fail('None of the chosen products belong to this vendor');
+    await db.product.updateMany({ where: { id: { in: ownedIds } }, data: { commissionPct: rate > 0 ? rate : null } });
+    const res = await recalcVendorLivePrices(db, params.vendorId, params.changedById, ownedIds);
+    return {
+      success: true,
+      ...res,
+      pinnedCount: ownedIds.length,
+      message: `Commission ${label} applied to ${ownedIds.length} chosen product(s); ${res.updatedCount} live price(s) recalculated.`,
+    };
+  }
+
+  if (mode === 'new') {
+    // Pin every existing product (that follows the vendor) to the margin it uses today.
+    const existing = await db.product.findMany({
+      where: { vendorId: params.vendorId, commissionPct: null },
+      select: { id: true, categoryId: true, categorySlug: true },
+    });
+    for (const p of existing) {
+      const current = await getCategoryMarginPct(db, p.categoryId, p.categorySlug, params.vendorId, null);
+      await db.product.update({ where: { id: p.id }, data: { commissionPct: current } });
+    }
+    await db.vendor.update({ where: { id: params.vendorId }, data: { commissionRate: rate } });
+    return {
+      success: true,
+      updatedCount: 0,
+      flaggedForReview: 0,
+      pinnedCount: existing.length,
+      message: `Commission ${label} will apply to new products. ${existing.length} existing product(s) keep their current price.`,
+    };
+  }
+
+  // all
+  await db.vendor.update({ where: { id: params.vendorId }, data: { commissionRate: rate } });
+  await db.product.updateMany({ where: { vendorId: params.vendorId }, data: { commissionPct: null } });
+  const res = await recalcVendorLivePrices(db, params.vendorId, params.changedById);
+  return {
+    success: true,
+    ...res,
+    pinnedCount: 0,
+    message: `Commission ${label} applied to all products; ${res.updatedCount} live price(s) recalculated${res.flaggedForReview ? ` (${res.flaggedForReview} above MRP, sent for review)` : ''}.`,
+  };
 }

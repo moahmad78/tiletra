@@ -43,6 +43,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import CommissionApplyModal from "@/components/admin/CommissionApplyModal";
 import { generateNotificationMessage, buildWhatsAppShareUrl } from "@/lib/notifications/whatsapp-templates";
 import VendorWorkspaceModal from "@/components/admin/VendorWorkspaceModal";
 
@@ -67,6 +68,7 @@ export default function AdminVendorsPage() {
 
   // Selected vendor inspection modal
   const [selectedVendor, setSelectedVendor] = useState<any | null>(null);
+  const [commissionTarget, setCommissionTarget] = useState<{ vendorId: string; rate: number } | null>(null);
   const [commissionInput, setCommissionInput] = useState<number>(10);
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
@@ -201,17 +203,13 @@ export default function AdminVendorsPage() {
     }
   };
 
+  // Opens the popup that asks where the new % applies (all / chosen / new products).
   const handleUpdateCommission = async (vendorId: string, rate: number) => {
-    if (!window.confirm(`Set this vendor's commission to ${rate || "the category default"}${rate ? "%" : ""}? Customer prices of all their live products will be recalculated now.`)) {
+    if (rate !== 0 && (rate < 10 || rate >= 100)) {
+      toast.error("Commission must be at least 10% (or 0 to use the category default)");
       return;
     }
-    const res = await updateVendorCommission(vendorId, rate);
-    if (res.success) {
-      toast.success(res.message);
-      loadVendors();
-    } else {
-      toast.error(res.error || "Failed to update commission");
-    }
+    setCommissionTarget({ vendorId, rate });
   };
 
   const handleToggleAutoPublish = async (vendorId: string, currentStatus: boolean) => {
@@ -317,6 +315,13 @@ export default function AdminVendorsPage() {
 
   return (
     <div className="space-y-6">
+      <CommissionApplyModal
+        open={Boolean(commissionTarget)}
+        vendorId={commissionTarget?.vendorId || ""}
+        newRate={commissionTarget?.rate ?? 0}
+        onClose={() => setCommissionTarget(null)}
+        onDone={() => loadVendors()}
+      />
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

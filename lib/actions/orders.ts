@@ -207,6 +207,7 @@ export async function createOrder(input: CreateOrderInput) {
                   mrp: true,
                   categoryId: true,
                   categorySlug: true,
+                  commissionPct: true,
                 },
               },
             },
@@ -223,7 +224,8 @@ export async function createOrder(input: CreateOrderInput) {
               tx,
               variant.product?.categoryId,
               variant.product?.categorySlug,
-              variant.product?.vendorId
+              variant.product?.vendorId,
+              variant.product?.commissionPct
             );
 
             const baseVRate = variant.vendorRate
@@ -309,11 +311,12 @@ export async function createOrder(input: CreateOrderInput) {
               mrp: true,
               categoryId: true,
               categorySlug: true,
+              commissionPct: true,
             },
           });
           if (product) {
             itemVendorId = product.vendorId || null;
-            itemMarginPct = await getCategoryMarginPct(tx, product.categoryId, product.categorySlug, product.vendorId);
+            itemMarginPct = await getCategoryMarginPct(tx, product.categoryId, product.categorySlug, product.vendorId, product.commissionPct);
             const baseRate = product.vendorRate ? Number(product.vendorRate) : 0;
             const pRateNum =
               baseRate > 0
@@ -1637,7 +1640,7 @@ export async function createRazorpayOrder({
         if (item.variantId && item.variantId !== "default") {
           const v = await prisma.productVariant.findUnique({
             where: { id: item.variantId },
-            include: { product: { select: { vendorRate: true, categoryId: true, categorySlug: true, vendorId: true } } },
+            include: { product: { select: { vendorRate: true, categoryId: true, categorySlug: true, vendorId: true, commissionPct: true } } },
           });
           if (v) {
             const baseVRate = v.vendorRate
@@ -1646,7 +1649,7 @@ export async function createRazorpayOrder({
                 ? Number(v.product.vendorRate)
                 : 0;
             if (baseVRate > 0) {
-              const marginPct = await getCategoryMarginPct(prisma, v.product?.categoryId, v.product?.categorySlug, v.product?.vendorId);
+              const marginPct = await getCategoryMarginPct(prisma, v.product?.categoryId, v.product?.categorySlug, v.product?.vendorId, v.product?.commissionPct);
               const { vendorRate } = await resolveLineVendorRate(prisma, {
                 productId: v.productId,
                 variantId: v.id,
@@ -1666,7 +1669,7 @@ export async function createRazorpayOrder({
           if (p) {
             const baseRate = p.vendorRate ? Number(p.vendorRate) : 0;
             if (baseRate > 0) {
-              const marginPct = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId);
+              const marginPct = await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId, p.commissionPct);
               const { vendorRate } = await resolveLineVendorRate(prisma, {
                 productId: p.id,
                 baseVendorRate: baseRate,

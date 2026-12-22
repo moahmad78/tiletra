@@ -102,7 +102,8 @@ export async function POST(request: NextRequest) {
               prisma,
               variant.product?.categoryId,
               variant.product?.categorySlug,
-              variant.product?.vendorId
+              variant.product?.vendorId,
+              variant.product?.commissionPct
             );
             unitPrice = calcSellingPrice(vRate, marginPct);
             const tiered = await resolveLineVendorRate(prisma, {
@@ -147,7 +148,7 @@ export async function POST(request: NextRequest) {
         if (product) {
           const pRate = product.vendorRate ? Number(product.vendorRate) : 0;
           if (pRate > 0) {
-            const marginPct = await getCategoryMarginPct(prisma, product.categoryId, product.categorySlug, product.vendorId);
+            const marginPct = await getCategoryMarginPct(prisma, product.categoryId, product.categorySlug, product.vendorId, product.commissionPct);
             const tiered = await resolveLineVendorRate(prisma, {
               productId: product.id,
               baseVendorRate: pRate,

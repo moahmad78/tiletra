@@ -473,7 +473,7 @@ export async function getProductBySlug(slug: string, options?: { includeAllStatu
           return null;
         }
       }
-      const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId);
+      const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId, (dbProduct as any).commissionPct);
       return formatProduct(dbProduct, { marginPct });
     }
   } catch (error) {
@@ -513,7 +513,7 @@ export async function getProductById(id: string, options?: { includeAllStatuses?
         return null;
       }
     }
-    const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId);
+    const marginPct = await getCategoryMarginPct(prisma, dbProduct.categoryId, dbProduct.categorySlug, dbProduct.vendorId, (dbProduct as any).commissionPct);
     return formatProduct(dbProduct, { marginPct });
   } catch (error) {
     console.error(`Error fetching product by id ${id}:`, error);
@@ -1673,6 +1673,7 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
         categoryId: updateData.categoryId ?? existing.categoryId,
         categorySlug: updateData.categorySlug ?? existing.categorySlug,
         vendorId: existing.vendorId,
+        productCommissionPct: (existing as any).commissionPct,
         existingVendorRate: existing.vendorRate ? Number(existing.vendorRate) : null,
       });
       updateData.vendorRate = updatePricingResolved.vendorRate;
@@ -2551,6 +2552,7 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
         categoryId: product.categoryId,
         categorySlug: product.categorySlug,
         vendorId: product.vendorId,
+        productCommissionPct: (product as any).commissionPct,
         existingVendorRate: product.vendorRate ? Number(product.vendorRate) : null,
       });
       productUpdateData.vendorRate = quickResolved.vendorRate;
