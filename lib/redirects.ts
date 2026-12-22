@@ -28,6 +28,9 @@ export async function getRedirectForPath(path: string): Promise<{ toPath: string
 
   const cached = redirectCache.get(normalized);
   if (cached && cached.expiresAt > now) {
+    // A cached "no redirect" entry has an empty toPath. Returning it as a redirect
+    // made pages send a 307 with no Location (Search Console: "Redirect error").
+    if (!cached.toPath) return null;
     return { toPath: cached.toPath, statusCode: cached.statusCode };
   }
 

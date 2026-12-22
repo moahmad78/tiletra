@@ -40,9 +40,7 @@ export const ROBOTS_DISALLOW = [
   "/delete-account/",
   "/wishlist",
   "/wishlist/",
-  "/help",
-  "/help/",
-  "/help/*",
+  // /help is not blocked: the page is noindex, and Google must crawl it to see that.
   "/search",
   "/search?*",
   "/*?*sort=*",

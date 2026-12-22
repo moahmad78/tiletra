@@ -614,9 +614,9 @@ export default function VitrifiedTilesBuyingGuidePage() {
                   <Link href="/guides/interior-material-checklist-contractors" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
                     building material checklist
                   </Link>
-                  , consult the{" "}
-                  <Link href="/guides/electrical-material-selection-guide-bengaluru" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
-                    electrical material selection guide
+                  , shop{" "}
+                  <Link href="/shop/electricals-wires" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                    electrical wires and fittings
                   </Link>
                   , browse our complete{" "}
                   <Link href="/shop/tiles-flooring" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">

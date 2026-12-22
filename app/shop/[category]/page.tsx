@@ -4,7 +4,7 @@ import { getProducts } from "@/lib/actions/products";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CategoryCatalogClient from "@/components/CategoryCatalogClient";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { getRedirectForPath } from "@/lib/redirects";
 import {
   BASE_SITE_URL,
@@ -123,8 +123,11 @@ export default async function CategoryPage({
 
   if (!category) {
     const redirectRecord = await getRedirectForPath(`/shop/${categorySlug}`);
-    if (redirectRecord) {
-      redirect(redirectRecord.toPath);
+    if (redirectRecord && redirectRecord.toPath) {
+      if (redirectRecord.statusCode === 302 || redirectRecord.statusCode === 307) {
+        redirect(redirectRecord.toPath);
+      }
+      permanentRedirect(redirectRecord.toPath);
     }
     notFound();
   }

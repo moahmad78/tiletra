@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { getProductBySlug, getProducts } from "@/lib/actions/products";
 import { prisma } from "@/lib/prisma";
 import ProductDetailsClient from "@/components/ProductDetailsClient";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { BASE_SITE_URL, getCanonicalUrl, generateProductSchema, generateBreadcrumbSchema, truncateAtWord } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { getRedirectForPath } from "@/lib/redirects";
@@ -149,7 +149,12 @@ export default async function ProductPage({
     // Check if a permanent 301 redirect exists for this product URL
     const redirectRecord = await getRedirectForPath(`/product/${slug}`);
     if (redirectRecord && redirectRecord.toPath) {
-      redirect(redirectRecord.toPath);
+      // 301/308 records are permanent: send 308 so Google moves the URL over
+      // instead of keeping the old one (a 307 is treated as temporary).
+      if (redirectRecord.statusCode === 302 || redirectRecord.statusCode === 307) {
+        redirect(redirectRecord.toPath);
+      }
+      permanentRedirect(redirectRecord.toPath);
     }
     notFound();
   }

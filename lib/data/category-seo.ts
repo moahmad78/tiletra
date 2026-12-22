@@ -59,8 +59,8 @@ export const CATEGORY_SEO: Record<string, CategorySeoData> = {
     isIndexable: true,
     deliveryText: "60-minute delivery in Bengaluru; 3-7 days Pan-India.",
     guideLink: {
-      title: "Electrical Material Selection Guide",
-      href: "/guides/electrical-material-selection-guide-bengaluru",
+      title: "Building Material List for House Construction",
+      href: "/guides/building-material-list-for-house-construction-bengaluru",
     },
   },
 

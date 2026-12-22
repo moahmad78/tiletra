@@ -250,14 +250,26 @@ export function middleware(request: NextRequest) {
     "/designs": "https://www.intrihub.com/shop",
     "/shop/sahil": "https://www.intrihub.com/shop",
     "/shop/paints-finishes": "https://www.intrihub.com/shop/paint-finishes",
-    "/shop/outdoor-tiles": "https://www.intrihub.com/shop/tiles-stone",
-    "/shop/bathroom-tiles": "https://www.intrihub.com/shop/tiles-stone",
-    "/shop/kitchen-tiles": "https://www.intrihub.com/shop/tiles-stone",
-    "/shop/wall-tiles": "https://www.intrihub.com/shop/tiles-stone",
-    "/shop/sanitaryware": "https://www.intrihub.com/shop/plumbing-sanitary",
-    "/shop/granite-marble": "https://www.intrihub.com/shop/tiles-stone",
-    "/shop/tile-adhesives": "https://www.intrihub.com/shop/adhesives-sealants-waterproofing",
+    // Point straight at the final URL (no redirect chains).
+    "/shop/outdoor-tiles": "https://www.intrihub.com/shop/tiles-flooring",
+    "/shop/bathroom-tiles": "https://www.intrihub.com/shop/tiles-flooring",
+    "/shop/kitchen-tiles": "https://www.intrihub.com/shop/tiles-flooring",
+    "/shop/wall-tiles": "https://www.intrihub.com/shop/tiles-flooring",
+    "/shop/sanitaryware": "https://www.intrihub.com/shop/sanitaryware-bath",
+    "/shop/granite-marble": "https://www.intrihub.com/shop/tiles-flooring",
+    "/shop/tile-adhesives": "https://www.intrihub.com/shop/waterproofing-adhesives",
     "/electrical-material-provider-pan-india": "https://www.intrihub.com/electrical-material-provider-india",
+    // Old URLs Search Console still reports as 404 / redirect error (22 Dec 2026).
+    "/shop/electricals": "https://www.intrihub.com/shop/electricals-wires",
+    "/shop/bath-fittings": "https://www.intrihub.com/shop/sanitaryware-bath",
+    "/electrical-materials-online": "https://www.intrihub.com/shop/electricals-wires",
+    "/tiles-online-india": "https://www.intrihub.com/shop/tiles-flooring",
+    "/paints-online-india": "https://www.intrihub.com/shop/paint-finishes",
+    "/plywood-online-india": "https://www.intrihub.com/shop/plywood-laminates-surfaces",
+    "/sanitaryware-online-india": "https://www.intrihub.com/shop/sanitaryware-bath",
+    "/wall-surface": "https://www.intrihub.com/shop/plywood-laminates-surfaces",
+    "/furniture-materials": "https://www.intrihub.com/furniture",
+    "/guides/electrical-material-selection-guide-bengaluru": "https://www.intrihub.com/shop/electricals-wires",
   };
 
   if (LEGACY_301_REDIRECTS[cleanPath]) {
