@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import {
   ChevronDown,
   ChevronLeft,
@@ -244,7 +245,7 @@ export default function CategoryNavBar() {
                 return (
                   <Link
                     key={cat.slug}
-                    href={`/shop/${cat.slug}`}
+                    href={`/shop/${resolveCanonicalCategorySlug(cat.slug)}`}
                     onMouseEnter={(e) => handleMouseEnterItem(cat, e)}
                     onMouseLeave={handleMouseLeaveItem}
                     className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap text-[12px] font-bold shrink-0 ${
@@ -322,7 +323,7 @@ export default function CategoryNavBar() {
               </p>
             </div>
             <Link
-              href={`/shop/${activeCategory.slug}`}
+              href={`/shop/${resolveCanonicalCategorySlug(activeCategory.slug)}`}
               className="text-[11px] font-bold text-[#F26522] hover:underline flex items-center gap-1 shrink-0 bg-[#F26522]/5 px-2.5 py-1 rounded-lg hover:bg-[#F26522]/10 transition-colors"
             >
               Browse All <ArrowRight size={11} />
@@ -339,7 +340,7 @@ export default function CategoryNavBar() {
                 {subcats.map((sub, idx) => (
                   <Link
                     key={idx}
-                    href={`/shop/${sub.slug}`}
+                    href={`/shop/${resolveCanonicalCategorySlug(sub.slug)}`}
                     className="flex items-center justify-between p-2 rounded-xl hover:bg-[#F26522]/5 transition-colors group/item"
                   >
                     <div>
@@ -383,7 +384,7 @@ export default function CategoryNavBar() {
           {/* Footer CTA: Prominent Generalized CTA */}
           <div className="mt-3 pt-2.5 border-t border-gray-100">
             <Link
-              href={`/shop/${activeCategory.slug}`}
+              href={`/shop/${resolveCanonicalCategorySlug(activeCategory.slug)}`}
               className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#052a51] hover:bg-[#F26522] text-white text-xs font-bold transition-colors shadow-2xs"
             >
               <span>View All {activeCategory.name} Supplies</span>

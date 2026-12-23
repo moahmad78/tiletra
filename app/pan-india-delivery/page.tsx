@@ -22,14 +22,14 @@ import JsonLd from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "Pan-India Building Materials Delivery",
   description:
-    "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru. Expanding local vendor network nationwide.",
+    "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru.",
   alternates: {
     canonical: getCanonicalUrl("/pan-india-delivery"),
   },
   openGraph: {
     title: "Pan-India Building Materials Delivery | IntriHub",
     description:
-      "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru. Expanding local vendor network nationwide.",
+      "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru.",
     url: getCanonicalUrl("/pan-india-delivery"),
     type: "website",
     siteName: "IntriHub",
@@ -96,7 +96,7 @@ export default function PanIndiaDeliveryPage() {
     url: `${BASE_SITE_URL}/pan-india-delivery`,
     name: "Pan-India Delivery — Building & Interior Materials Delivered Across India",
     description:
-      "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru. Expanding local vendor network nationwide.",
+      "IntriHub delivers construction & interior materials across India in 3-7 days, with 60-minute instant delivery in Bengaluru.",
     breadcrumb: breadcrumbSchema,
     provider: {
       "@type": "Organization",

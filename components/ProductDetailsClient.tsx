@@ -48,6 +48,7 @@ import VariantSelector from "@/components/products/VariantSelector";
 import ProductImageGallery from "@/components/products/ProductImageGallery";
 import { formatUnitLabel, formatUnitName, getProductPriceInfo } from "@/lib/formatters";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import { TierPriceTable } from "@/components/products/TierPricing";
 import { unitPriceForQty } from "@/lib/tier-pricing";
 
@@ -307,7 +308,7 @@ export default function ProductDetailsClient({
                   This item is no longer available in our active catalog. Please explore recommended in-stock alternatives below or explore the category.
                 </p>
                 <Link
-                  href={`/shop/${definedProduct.categorySlug}`}
+                  href={`/shop/${resolveCanonicalCategorySlug(definedProduct.categorySlug)}`}
                   className="inline-flex items-center gap-1.5 text-xs font-black text-[#052a51] hover:text-[#F26522] mt-2 underline underline-offset-2"
                 >
                   Browse all {definedProduct.categoryName} →
@@ -768,7 +769,7 @@ export default function ProductDetailsClient({
                 Similar Products
               </h2>
               <Link
-                href={`/shop/${definedProduct.categorySlug}`}
+                href={`/shop/${resolveCanonicalCategorySlug(definedProduct.categorySlug)}`}
                 className="text-xs font-bold text-[#F26522] hover:underline flex items-center gap-1 shrink-0"
               >
                 <span>View all</span>

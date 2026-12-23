@@ -32,7 +32,7 @@ export const revalidate = 3600; // 1-hour ISR revalidation
 
 const PAGE_TITLE = "Buy Building Materials Online";
 const PAGE_DESCRIPTION =
-  "Order verified building & construction materials online in Bengaluru. Direct manufacturer pricing on cement, TMT steel, CPVC plumbing, vitrified tiles, electricals, false ceiling, and hardware. Fast 60-minute site delivery with GST invoice.";
+  "Order cement, TMT steel, tiles, plumbing, electricals and hardware online in Bengaluru, with 60-minute site delivery and a GST invoice.";
 const CANONICAL_URL = getCanonicalUrl("/building-materials-online");
 
 export const metadata: Metadata = {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import { categories as defaultCategories, type Category } from "@/lib/data/categories";
 import { SafeImage } from "@/components/ui/SafeImage";
 
@@ -36,7 +37,7 @@ function DistinctCategoryItem({ cat }: { cat: Category }) {
 
   return (
     <Link
-      href={`/shop/${cat.slug}`}
+      href={`/shop/${resolveCanonicalCategorySlug(cat.slug)}`}
       aria-label={shortName}
       className="flex flex-col items-center shrink-0 w-[68px] sm:w-[74px] group active:scale-95 transition-transform scroll-snap-align-start"
     >

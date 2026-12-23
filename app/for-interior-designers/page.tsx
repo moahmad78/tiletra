@@ -9,7 +9,7 @@ import JsonLd from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "For Interior Designers & Studios",
   description:
-    "Curated interior material sourcing for design studios: luxury vitrified tiles, designer bath fittings, lighting, textures, and bespoke stone surfaces with trade discounts.",
+    "Interior material sourcing for design studios: vitrified tiles, designer bath fittings, lighting, textures and stone surfaces, with trade discounts.",
   alternates: {
     canonical: getCanonicalUrl("/for-interior-designers"),
   },

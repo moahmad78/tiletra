@@ -57,13 +57,13 @@ export const SEO_KEYWORDS: KeywordSEO[] = [
   { 
     slug: "online-sanitaryware-dukan", 
     title: "Online Sanitaryware Dukan | IntriHub", 
-    desc: "Buy sanitaryware, pipes & bathroom fittings online at best prices.",
+    desc: "WCs, wash basins, taps, showers, pipes and fittings in one order. See listed prices and get 60-minute delivery in Bengaluru.",
     h1Text: "Online Sanitaryware & Bathroom Fittings Dukan"
   },
   { 
     slug: "online-building-material-dukan", 
     title: "Online Building Material Dukan | IntriHub", 
-    desc: "All construction & building materials delivered directly to your site.",
+    desc: "Cement, steel, bricks, blocks, sand and roofing sheets delivered to your site, with a GST invoice and a bulk order desk for project quantities.",
     h1Text: "Online Building Material Dukan for Direct Site Delivery"
   },
 
@@ -71,7 +71,7 @@ export const SEO_KEYWORDS: KeywordSEO[] = [
   { 
     slug: "online-hardware-shop-bangalore", 
     title: "Online Hardware Shop in Bangalore | Fast Delivery - IntriHub", 
-    desc: "Buy hardware online in Bangalore with express delivery on IntriHub.",
+    desc: "Buy door and window fittings, kitchen hardware, screws, anchors and wiring online in Bangalore, with 60-minute delivery and a GST invoice.",
     h1Text: "Online Hardware Shop in Bangalore"
   },
   { 
@@ -89,13 +89,13 @@ export const SEO_KEYWORDS: KeywordSEO[] = [
   { 
     slug: "online-plumbing-hardware-shop-bangalore", 
     title: "Online Plumbing Hardware Shop Bangalore | IntriHub", 
-    desc: "CPVC pipes, fittings, taps, and plumbing items online in Bangalore.",
+    desc: "CPVC and PVC pipes, elbows, tees, ball valves, taps and water tanks online in Bangalore. Check sizes and get 60-minute delivery.",
     h1Text: "Online Plumbing Hardware Shop in Bangalore"
   },
   { 
     slug: "electrical-hardware-shop-online-bangalore", 
     title: "Electrical Hardware Shop Online Bangalore | IntriHub", 
-    desc: "Wires, switches, conduits, and electrical hardware online delivery.",
+    desc: "House wires, modular switches, MCBs, distribution boards, conduits and lighting in one cart, with 60-minute delivery in Bengaluru.",
     h1Text: "Electrical Hardware Shop Online Bangalore"
   },
 
@@ -121,7 +121,7 @@ export const SEO_KEYWORDS: KeywordSEO[] = [
   { 
     slug: "online-construction-material-shop-bangalore", 
     title: "Online Construction Material Shop Bangalore | IntriHub", 
-    desc: "Complete construction and hardware supply portal in Bangalore.",
+    desc: "Cement, TMT steel, bricks, sand, plumbing, electrical, tiles and paint for every stage of a Bangalore build, with GST invoice and site delivery.",
     h1Text: "Online Construction Material Shop in Bangalore"
   },
 
@@ -129,31 +129,31 @@ export const SEO_KEYWORDS: KeywordSEO[] = [
   { 
     slug: "buy-hardware-tools-online-bangalore", 
     title: "Buy Hardware Tools Online Bangalore | IntriHub", 
-    desc: "Power tools, hand tools, fasteners & hardware equipment online.",
+    desc: "Site tools, safety gear, screws, anchors and fixings online in Bangalore. See listed prices and specs, and get 60-minute delivery.",
     h1Text: "Buy Power & Hand Hardware Tools Online"
   },
   { 
     slug: "online-tiles-and-plywood-shop-bangalore", 
     title: "Online Tiles & Plywood Shop Bangalore | IntriHub", 
-    desc: "Vitrified tiles, marine ply, commercial plywood online delivery.",
+    desc: "Vitrified, wall, floor and bathroom tiles plus marine and waterproof plywood in one cart, with a tile quantity calculator for box counts.",
     h1Text: "Online Vitrified Tiles & Plywood Shop in Bangalore"
   },
   { 
     slug: "wholesale-hardware-shop-online-bangalore", 
     title: "Wholesale Hardware Shop Online Bangalore | IntriHub", 
-    desc: "Bulk hardware & building materials at wholesale pricing in Bangalore.",
+    desc: "Send your BOQ or WhatsApp list and get one consolidated quote for bulk hardware and building materials, with phased delivery and a GST invoice.",
     h1Text: "Wholesale Hardware & Building Material Online Supply"
   },
   { 
     slug: "online-sanitary-and-plumbing-store", 
     title: "Online Sanitary & Plumbing Store | IntriHub", 
-    desc: "Premium bathroom fittings, CPVC/PVC pipes & plumbing materials.",
+    desc: "What to order first for a bathroom: pipes, valves and tank before tiling, then WC, basin, taps and shower. Order both online at IntriHub.",
     h1Text: "Online Sanitaryware & Plumbing Material Store"
   },
   { 
     slug: "buy-electrical-goods-online-bangalore", 
     title: "Buy Electrical Goods Online Bangalore | IntriHub", 
-    desc: "Modular switches, wires, DB boxes, and lighting supplies online.",
+    desc: "New home electrical list for Bangalore: wires, conduits, distribution boards, modular switches, sockets, lights and fans in one order.",
     h1Text: "Buy Wires, Switches & Electrical Goods Online"
   },
   { 

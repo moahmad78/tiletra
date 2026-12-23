@@ -445,7 +445,7 @@ export default function USPSection() {
               Bulk Procurement Desk
             </Link>
             <Link
-              href="/vendor/register"
+              href="/vendor/apply"
               className="w-full sm:w-auto px-4 py-2.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl text-center transition-all"
             >
               Join as Vendor

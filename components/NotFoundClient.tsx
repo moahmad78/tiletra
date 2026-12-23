@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import { useRouter } from "next/navigation";
 import {
   Search,
@@ -141,7 +142,7 @@ export default function NotFoundClient() {
             return (
               <Link
                 key={i}
-                href={`/shop/${cat.slug}`}
+                href={`/shop/${resolveCanonicalCategorySlug(cat.slug)}`}
                 className="p-3 bg-white hover:bg-orange-50/50 border border-slate-200 hover:border-[#F26522]/40 rounded-2xl text-left transition-all group flex flex-col justify-between shadow-2xs hover:shadow-xs hover:-translate-y-0.5"
               >
                 <div className="w-8 h-8 rounded-xl bg-slate-50 group-hover:bg-[#F26522]/10 text-[#052A51] group-hover:text-[#F26522] flex items-center justify-center transition-colors mb-2">

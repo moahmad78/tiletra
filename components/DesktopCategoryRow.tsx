@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Category } from "@/lib/data/categories";
 import { SafeImage } from "@/components/ui/SafeImage";
@@ -19,7 +20,7 @@ function SafeDesktopCategoryCard({
 
   return (
     <Link
-      href={`/shop/${cat.slug}`}
+      href={`/shop/${resolveCanonicalCategorySlug(cat.slug)}`}
       aria-label={`Explore ${cat.name}`}
       className="shrink-0 w-[155px] sm:w-[165px] lg:w-[175px] group"
     >

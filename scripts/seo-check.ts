@@ -394,6 +394,8 @@ console.log("\n[Area pages] Checking category x area pages stay out of the index
     .map(([slug, c]) => `${slug} (${c.answer.trim().split(/\s+/).length} words)`);
   check("Keyword landing answers are 40-60 words", badAnswers.length === 0, badAnswers.join(", "));
   const h1s = entries.map(([, c]) => c.h1.toLowerCase());
+  const badDescs = SEO_KEYWORDS.filter((k) => k.desc.length < 70 || k.desc.length > 160).map((k) => `${k.slug} (${k.desc.length})`);
+  check("Keyword landing meta descriptions are 70-160 characters", badDescs.length === 0, badDescs.join(", "));
   check("Keyword landing H1s are unique", new Set(h1s).size === h1s.length);
   const answers = entries.map(([, c]) => c.answer);
   check("Keyword landing answers are unique", new Set(answers).size === answers.length);

@@ -11,7 +11,7 @@ import { getCanonicalUrl, generateBreadcrumbSchema, generateFAQSchema } from "@/
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQ)",
   description:
-    "Find answers to frequently asked questions about purchasing tiles, granite, electrical wires, sanitaryware, 60-minute site delivery in Bengaluru, returns, and factory-direct pricing on IntriHub.",
+    "Answers to common questions about buying tiles, granite, wires and sanitaryware on IntriHub: 60-minute delivery in Bengaluru, returns and pricing.",
   alternates: {
     canonical: getCanonicalUrl("/faq"),
   },

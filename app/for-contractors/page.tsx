@@ -9,7 +9,7 @@ import JsonLd from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "For Contractors & Builders",
   description:
-    "Bulk interior & construction materials for contractors: vitrified tiles, CPVC pipes, FRLS cables, tile adhesives, and sanitaryware with direct site delivery and GST billing.",
+    "Bulk materials for contractors: vitrified tiles, CPVC pipes, FRLS cables, tile adhesives and sanitaryware, with direct site delivery and GST billing.",
   alternates: {
     canonical: getCanonicalUrl("/for-contractors"),
   },

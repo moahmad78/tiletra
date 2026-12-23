@@ -24,7 +24,7 @@ import JsonLd from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "For Architects & Specifiers",
   description:
-    "Factory-direct material procurement for architectural firms and specifiers. Access technical compliance data, certified sample swatch boxes, R9-R11 slip ratings, single-batch manufacturing runs, and express site delivery in Bengaluru.",
+    "Material procurement for architects: technical data, sample swatch boxes, R9-R11 slip ratings, single-batch runs and express site delivery in Bengaluru.",
   alternates: {
     canonical: getCanonicalUrl("/for-architects"),
   },

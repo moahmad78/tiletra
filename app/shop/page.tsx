@@ -16,7 +16,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Shop All Interior & Construction Materials",
   description:
-    "Browse India's largest catalog of interior and construction supplies: electrical, lighting, tiles, sanitaryware, plywood, hardware, and furniture. Fast site delivery across Bangalore.",
+    "Browse interior and construction supplies by category: tiles, plywood, hardware, electrical, lighting and sanitaryware, with site delivery across Bangalore.",
   alternates: {
     canonical: getCanonicalUrl("/shop"),
   },
