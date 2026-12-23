@@ -670,10 +670,9 @@ export default function LoginScreen() {
           .
         </Text>
 
-        {/* Founder & Developer Credit Footer */}
+        {/* Company credit footer (legal name, not translated) */}
         <View style={styles.creditSection}>
-          <Text style={styles.creditText}>{tText("Developed by Sahil Sheikh")}</Text>
-          <Text style={styles.creditText}>{tText("Founder & CEO — Sahil Sheikh")}</Text>
+          <Text style={styles.creditText}>IntriHub Private Limited</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
