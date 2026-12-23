@@ -39,6 +39,77 @@ async function persistTranslations(lang: string, newEntries: Record<string, stri
   } catch {}
 }
 
+
+// ---- Request batching ----
+// A list screen mounts many cards at once. One request per card hits the server's
+// per-IP rate limit (shared by everyone on a mobile carrier's IP), and then names stay
+// in English. Texts asked for within a short window go out as one request instead.
+const BATCH_WINDOW_MS = 60;
+const MAX_BATCH = 50;
+type Waiter = (value: string | null) => void;
+const pending: Record<string, Map<string, Waiter[]>> = {};
+const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
+
+async function fetchTranslations(lang: string, texts: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < texts.length; i += MAX_BATCH) {
+    const chunk = texts.slice(i, i + MAX_BATCH);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await apiClient.post<{ success: boolean; translations: Record<string, string> }>(
+          "/api/translate/dynamic",
+          { texts: chunk, targetLang: lang },
+          {
+            headers: {
+              "x-intrihub-app": "mobile",
+              "x-intrihub-client-verification": "intrihub-expo-app-v1",
+            },
+          }
+        );
+        if (res.data?.success && res.data.translations) {
+          Object.assign(out, res.data.translations);
+          break;
+        }
+      } catch (err: any) {
+        // Rate limited: wait once and retry, otherwise give up (text stays in English).
+        if (err?.response?.status === 429 && attempt === 0) {
+          await new Promise((r) => setTimeout(r, 2500));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+  if (Object.keys(out).length) await persistTranslations(lang, out);
+  return out;
+}
+
+async function flush(lang: string) {
+  timers[lang] = undefined;
+  const queue = pending[lang];
+  if (!queue || queue.size === 0) return;
+  pending[lang] = new Map();
+  const texts = Array.from(queue.keys());
+  let result: Record<string, string> = {};
+  try {
+    result = await fetchTranslations(lang, texts);
+  } catch {}
+  for (const [text, waiters] of queue) {
+    const value = result[text] ?? null;
+    for (const w of waiters) w(value);
+  }
+}
+
+function requestTranslation(lang: string, text: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (!pending[lang]) pending[lang] = new Map();
+    const list = pending[lang].get(text);
+    if (list) list.push(resolve);
+    else pending[lang].set(text, [resolve]);
+    if (!timers[lang]) timers[lang] = setTimeout(() => flush(lang), BATCH_WINDOW_MS);
+  });
+}
+
 /**
  * Translate dynamic backend strings with fast fallback to original text while loading,
  * and persistent device-level caching for full offline capability.
@@ -90,34 +161,10 @@ export function useTranslatedText(sourceText?: string | null): string {
         return;
       }
 
-      // Fetch from backend dynamic translation endpoint
-      try {
-        const res = await apiClient.post<{
-          success: boolean;
-          translations: Record<string, string>;
-        }>(
-          "/api/translate/dynamic",
-          {
-            texts: [clean],
-            targetLang: currentLang,
-          },
-          {
-            headers: {
-              "x-intrihub-app": "mobile",
-              "x-intrihub-client-verification": "intrihub-expo-app-v1",
-            },
-          }
-        );
-
-        if (res.data?.success && res.data.translations?.[clean]) {
-          const trans = res.data.translations[clean];
-          await persistTranslations(currentLang, { [clean]: trans });
-          if (isCurrent && isMountedRef.current) {
-            setTranslated(trans);
-          }
-        }
-      } catch (err) {
-        // Fallback remains clean original text
+      // Fetch from backend (batched with other cards on screen)
+      const trans = await requestTranslation(currentLang, clean);
+      if (trans && isCurrent && isMountedRef.current) {
+        setTranslated(trans);
       }
     }
 
@@ -171,34 +218,17 @@ export function useTranslatedTexts(texts: string[]): Record<string, string> {
       setTranslations(resultMap);
 
       if (missing.length > 0) {
-        try {
-          const res = await apiClient.post<{
-            success: boolean;
-            translations: Record<string, string>;
-          }>(
-            "/api/translate/dynamic",
-            {
-              texts: missing,
-              targetLang: currentLang,
-            },
-            {
-              headers: {
-                "x-intrihub-app": "mobile",
-                "x-intrihub-client-verification": "intrihub-expo-app-v1",
-              },
+        const fetched = await fetchTranslations(currentLang, missing);
+        if (isCurrent && Object.keys(fetched).length) {
+          setTranslations((prev) => {
+            const next = { ...prev };
+            for (const t of texts) {
+              const v = t && fetched[t.trim()];
+              if (v) next[t] = v;
             }
-          );
-
-          if (res.data?.success && res.data.translations) {
-            await persistTranslations(currentLang, res.data.translations);
-            if (isCurrent) {
-              setTranslations((prev) => ({
-                ...prev,
-                ...res.data.translations,
-              }));
-            }
-          }
-        } catch {}
+            return next;
+          });
+        }
       }
     }
 

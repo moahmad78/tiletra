@@ -264,7 +264,9 @@ function RootLayout() {
           {/* First launch language selection modal */}
           <LanguageModal
             visible={!hasSelectedLanguage && !splashMounted}
-            onClose={() => {}}
+            onClose={() => {
+              useI18nStore.getState().setLanguage(useI18nStore.getState().language);
+            }}
             isFirstLaunch
           />
 

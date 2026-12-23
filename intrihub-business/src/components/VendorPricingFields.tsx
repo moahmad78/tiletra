@@ -29,8 +29,8 @@ export default function VendorPricingFields({
   const { tText } = useTranslation();
   const [rateTouched, setRateTouched] = useState(false);
   const [mrpTouched, setMrpTouched] = useState(false);
-  const [showReverseCalc, setShowReverseCalc] = useState(false);
-  const [targetPrice, setTargetPrice] = useState("");
+  // What the vendor is typing in Customer Price; null while they are not editing it.
+  const [customerInput, setCustomerInput] = useState<string | null>(null);
 
   useEffect(() => {
     if (!vendorRate) return;
@@ -53,44 +53,33 @@ export default function VendorPricingFields({
   const showRateRed = Boolean(rateTouched && result.rateError);
   const showMrpRed = Boolean(mrpTouched && result.mrpError);
 
-  const handleApplyTargetPrice = () => {
-    const targetNum = Number(targetPrice);
-    if (!Number.isFinite(targetNum) || targetNum <= 0) return;
-    const computedRate = rateFromTargetPrice(targetNum, marginPct);
-    if (computedRate > 0) {
-      onChangeVendorRate(String(computedRate));
-      setRateTouched(true);
+  // Customer price typed: work the vendor rate back with the same commission %.
+  const handleCustomerPriceChange = (val: string) => {
+    setCustomerInput(val);
+    const targetNum = Number(val);
+    if (!val || !Number.isFinite(targetNum) || targetNum <= 0) {
+      onChangeVendorRate("");
+      return;
     }
+    const computedRate = rateFromTargetPrice(targetNum, marginPct);
+    onChangeVendorRate(computedRate > 0 ? String(computedRate) : "");
+    setRateTouched(true);
   };
+
+  const customerValue =
+    customerInput !== null ? customerInput : result.sellingPrice > 0 ? String(result.sellingPrice) : "";
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>{tText("Pricing Setup")}</Text>
-        <TouchableOpacity onPress={() => setShowReverseCalc((v) => !v)}>
-          <Text style={styles.calcToggle}>
-            {showReverseCalc ? tText("Hide Calculator") : tText("Set target customer price")}
-          </Text>
-        </TouchableOpacity>
+        <Text style={styles.commissionChip}>
+          {tText("IntriHub commission")}: {marginPct}%
+        </Text>
       </View>
-
-      {showReverseCalc && (
-        <View style={styles.reverseBox}>
-          <Text style={styles.reverseLabel}>{tText("Target Customer Price (₹)")}</Text>
-          <View style={styles.reverseRow}>
-            <TextInput
-              style={styles.reverseInput}
-              value={targetPrice}
-              onChangeText={setTargetPrice}
-              keyboardType="number-pad"
-              placeholder="e.g. 950"
-            />
-            <TouchableOpacity style={styles.reverseBtn} onPress={handleApplyTargetPrice}>
-              <Text style={styles.reverseBtnText}>{tText("Calculate Rate")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
+      <Text style={styles.subtitle}>
+        {tText("Enter Your Rate or the Customer Price — the other fills in automatically.")}
+      </Text>
 
       {/* Input 1: Your Rate */}
       <View style={styles.fieldGroup}>
@@ -131,7 +120,26 @@ export default function VendorPricingFields({
         ) : null}
       </View>
 
-      {/* Input 2: Company MRP */}
+      {/* Input 2: Customer Price (two-way with Your Rate) */}
+      <View style={styles.fieldGroup}>
+        <Text style={styles.label}>{tText("Customer Price (₹)")}</Text>
+        <TextInput
+          style={styles.input}
+          value={customerValue}
+          onChangeText={handleCustomerPriceChange}
+          onFocus={() => setCustomerInput(customerValue)}
+          onBlur={() => setCustomerInput(null)}
+          keyboardType="number-pad"
+          placeholder="e.g. 1000"
+        />
+        <Text style={styles.subtitle}>
+          {customerInput !== null && result.sellingPrice > 0 && Number(customerInput) !== result.sellingPrice
+            ? `${tText("Rounded to ₹")}${result.sellingPrice.toLocaleString("en-IN")}`
+            : tText("Price the customer pays.")}
+        </Text>
+      </View>
+
+      {/* Input 3: Company MRP */}
       <View style={styles.fieldGroup}>
         <Text style={styles.label}>{tText("Company MRP (₹) *")}</Text>
         <TextInput
@@ -209,28 +217,18 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { fontSize: 13, fontWeight: "800", color: "#0F172A" },
-  calcToggle: { fontSize: 11, fontWeight: "700", color: "#1D4ED8", textDecorationLine: "underline" },
-  reverseBox: {
-    backgroundColor: "#EFF6FF",
-    borderRadius: 10,
-    padding: 10,
+  commissionChip: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#334155",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#E2E8F0",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  reverseLabel: { fontSize: 11, fontWeight: "700", color: "#1E3A8A", marginBottom: 6 },
-  reverseRow: { flexDirection: "row", gap: 8, alignItems: "center" },
-  reverseInput: {
-    flex: 1,
-    backgroundColor: "#FFF",
-    borderWidth: 1,
-    borderColor: "#93C5FD",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    fontSize: 13,
-  },
-  reverseBtn: { backgroundColor: "#1D4ED8", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  reverseBtnText: { color: "#FFF", fontSize: 11, fontWeight: "800" },
+  subtitle: { fontSize: 11, color: "#64748B", fontWeight: "600" },
   fieldGroup: { gap: 4 },
   label: { fontSize: 12, fontWeight: "700", color: "#1E293B" },
   input: {

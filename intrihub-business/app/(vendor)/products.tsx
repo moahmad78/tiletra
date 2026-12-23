@@ -35,6 +35,14 @@ import { getImageUrl } from "../../src/api/client";
 import ProductEditChoiceModal from "../../src/components/ProductEditChoiceModal";
 import { useTranslation } from "../../src/store/i18nStore";
 
+// Show the product's own unit of sale (pack, piece, bag...) instead of always "Box".
+function unitLabel(item: any, plural = false): string {
+  const raw = String(item?.unitOfSale || "box").trim();
+  const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  if (!plural || Number(item?.stockBoxes) === 1) return name;
+  return /(s|x|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`;
+}
+
 export default function VendorProductsScreen() {
   const { tText } = useTranslation();
   const router = useRouter();
@@ -128,7 +136,7 @@ export default function VendorProductsScreen() {
             </View>
 
             <Text style={styles.stockCount}>
-              {tText("Stock:")} <Text style={{ fontWeight: "800", color: COLORS.text }}>{item.stockBoxes} {tText("Boxes")}</Text>
+              {tText("Stock:")} <Text style={{ fontWeight: "800", color: COLORS.text }}>{item.stockBoxes} {unitLabel(item, true)}</Text>
             </Text>
           </View>
 
@@ -140,9 +148,10 @@ export default function VendorProductsScreen() {
 
           <View style={styles.pricingRow}>
             <Text style={styles.pricePerBox}>
-              ₹{item.pricePerBox?.toLocaleString("en-IN")} <Text style={styles.unitText}>{tText("/ Box")}</Text>
+              ₹{item.pricePerBox?.toLocaleString("en-IN")} <Text style={styles.unitText}>/ {unitLabel(item)}</Text>
             </Text>
-            {item.pricePerSqft ? (
+            {/* Per-sq.ft rate only means something for area-sold items (tiles, flooring). */}
+            {item.pricePerSqft && Number(item.pricePerSqft) !== Number(item.pricePerBox) ? (
               <Text style={styles.pricePerSqft}>₹{item.pricePerSqft} {tText("/ sq.ft")}</Text>
             ) : null}
           </View>

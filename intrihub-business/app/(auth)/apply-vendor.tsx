@@ -138,7 +138,7 @@ export default function ApplyVendorScreen() {
 
             <Text style={styles.successTitle}>{tText("Application Submitted!")}</Text>
             <Text style={styles.successSubtitle}>
-              {tText("Thank you for applying to sell on Intrihub Quickcommerce. Our partner onboarding executive will verify your details and activate your store within 24 hours.")} </Text>
+              {tText("Thank you for applying to sell on IntriHub. Our partner onboarding executive will verify your details and activate your store within 24 hours.")} </Text>
 
             <View style={styles.refBox}>
               <Text style={styles.refLabel}>{tText("APPLICATION REFERENCE NUMBER")}</Text>
@@ -175,7 +175,7 @@ export default function ApplyVendorScreen() {
           <View style={styles.formCard}>
             <View style={styles.heroBadge}>
               <Store size={16} color={COLORS.accentOrange} />
-              <Text style={styles.heroBadgeText}>{tText("JOIN INTRIHUB QUICKCOMMERCE")}</Text>
+              <Text style={styles.heroBadgeText}>{tText("JOIN INTRIHUB")}</Text>
             </View>
 
             <Text style={styles.formHeading}>{tText("Grow Your Retail Business")}</Text>

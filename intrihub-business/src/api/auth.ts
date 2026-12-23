@@ -144,7 +144,11 @@ export async function loginWithGoogle(params: {
 export async function logout(): Promise<void> {
   try {
     const { unregisterDevicePushToken } = await import("../hooks/usePushNotifications");
-    await unregisterDevicePushToken().catch(() => {});
+    // Never let a slow network hold up sign-out: give the push-token cleanup 2.5s at most.
+    await Promise.race([
+      unregisterDevicePushToken().catch(() => {}),
+      new Promise<void>((r) => setTimeout(r, 2500)),
+    ]);
   } catch {}
   await clearStoredTokens();
 }

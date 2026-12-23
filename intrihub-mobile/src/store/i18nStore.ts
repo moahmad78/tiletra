@@ -35,6 +35,9 @@ interface I18nState {
   tText: (text: string) => string;
 }
 
+// Bumped on every user selection; guards against stale async writes.
+let languageChangeSeq = 0;
+
 export const useI18nStore = create<I18nState>((set, get) => ({
   language: (i18n.language as SupportedLanguage) || "en",
   isReady: false,
@@ -42,9 +45,15 @@ export const useI18nStore = create<I18nState>((set, get) => ({
   hasSelectedLanguage: false,
 
   initLanguage: async () => {
+    const seqAtStart = languageChangeSeq;
     try {
       const stored = await AsyncStorage.getItem(STORAGE_KEY);
       const hasSelected = await AsyncStorage.getItem(HAS_SELECTED_KEY);
+      // The user picked a language while storage was loading: keep their choice.
+      if (languageChangeSeq !== seqAtStart) {
+        set({ isReady: true });
+        return;
+      }
 
       const validCodes = SUPPORTED_LANGUAGES.map((l) => l.code);
       const resolved = (
@@ -71,14 +80,20 @@ export const useI18nStore = create<I18nState>((set, get) => ({
   setLanguage: async (newLang: SupportedLanguage, syncBackend = true) => {
     if (!SUPPORTED_LANGUAGES.some((l) => l.code === newLang)) return;
 
+    const seq = ++languageChangeSeq;
     const isRTL = handleRtlDirection(newLang);
+    // Update the UI first, so the switch is instant and a slow i18next call can't block it.
+    set({ language: newLang, isRTL, hasSelectedLanguage: true });
     try {
       await i18n.changeLanguage(newLang);
     } catch (err) {
       console.warn("[i18n] Error changing language in i18next:", err);
     }
-
-    set({ language: newLang, isRTL, hasSelectedLanguage: true });
+    // A newer selection was made meanwhile: don't let this older one win.
+    if (seq !== languageChangeSeq) return;
+    if (i18n.language !== newLang) {
+      try { await i18n.changeLanguage(newLang); } catch {}
+    }
 
     try {
       await AsyncStorage.setItem(STORAGE_KEY, newLang);
@@ -86,10 +101,7 @@ export const useI18nStore = create<I18nState>((set, get) => ({
     } catch {}
 
     if (syncBackend) {
-      try {
-        const { default: axios } = await import("axios");
-        await axios.post("https://www.intrihub.com/api/user/language", { language: newLang });
-      } catch {}
+      syncLanguageToAccount(newLang).catch(() => {});
     }
   },
 
@@ -103,6 +115,28 @@ export const useI18nStore = create<I18nState>((set, get) => ({
     return translatePhrase(lang, text);
   },
 }));
+
+/**
+ * Save the chosen language to the signed-in account, so order, refund and cart
+ * notifications go out in it. The server keeps en / hi / kn; other languages get English.
+ */
+export async function syncLanguageToAccount(lang?: SupportedLanguage): Promise<void> {
+  if (!lang) {
+    // Wait for the saved language to load; never overwrite the account with a default.
+    for (let i = 0; i < 20 && !useI18nStore.getState().isReady; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    const st = useI18nStore.getState();
+    if (!st.isReady || !st.hasSelectedLanguage) return;
+  }
+  const chosen = lang || useI18nStore.getState().language;
+  const serverLang = chosen === "hi" || chosen === "kn" ? chosen : "en";
+  try {
+    const { apiClient, getStoredAccessToken } = await import("../api/client");
+    if (!(await getStoredAccessToken())) return;
+    await apiClient.post("/api/user/language", { language: serverLang });
+  } catch {}
+}
 
 /**
  * Universal Mobile useTranslation hook

@@ -88,7 +88,10 @@ export default function LanguageModal({
             <Search size={16} color="#94A3B8" />
             <TextInput
               style={styles.searchInput}
-              placeholder={t("common.searchLanguage") || "Search language / भाषा खोजें..."}
+              placeholder={(() => {
+                const v = t("common.searchLanguage");
+                return v && v !== "common.searchLanguage" ? v : "Search language / भाषा खोजें...";
+              })()}
               placeholderTextColor="#94A3B8"
               value={searchQuery}
               onChangeText={setSearchQuery}

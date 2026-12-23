@@ -16,7 +16,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import VendorPricingFields from "../../src/components/VendorPricingFields";
-import { validateVendorPricing } from "../../src/utils/pricing";
+import { validateVendorPricing, normalizeMarginPct, DEFAULT_MARGIN_PCT } from "../../src/utils/pricing";
 import {
   ArrowLeft,
   Camera,
@@ -50,6 +50,7 @@ import {
   createVendorProduct,
   fetchVendorCategories,
   fetchVendorDashboard,
+  fetchVendorProfile,
 } from "../../src/api/vendor";
 import { uploadBusinessImage } from "../../src/api/auth";
 import {
@@ -189,6 +190,17 @@ export default function AddProductScreen() {
     queryFn: () => fetchVendorDashboard(),
   });
   const isAutoPublish = Boolean(dashboardData?.vendor?.autoPublishEnabled);
+
+  // Admin-set commission for this vendor (0 = category default); turns rate into customer price.
+  const { data: profileData } = useQuery({
+    queryKey: ["vendor-profile"],
+    queryFn: () => fetchVendorProfile(),
+  });
+  const vendorCommission = Number(profileData?.vendor?.commissionRate);
+  const vendorMarginPct =
+    Number.isFinite(vendorCommission) && vendorCommission > 0
+      ? normalizeMarginPct(vendorCommission)
+      : DEFAULT_MARGIN_PCT;
 
   const { data: categoriesData } = useQuery({
     queryKey: ["vendor-categories"],
@@ -586,7 +598,7 @@ export default function AddProductScreen() {
         return;
       }
       if (activeStep <= 2 && next > 2) {
-        const check = validateVendorPricing({ vendorRate: buyRate, mrp });
+        const check = validateVendorPricing({ vendorRate: buyRate, mrp, marginPct: vendorMarginPct });
         if (!check.valid) {
           if (activeStep !== 2) setActiveStep(2);
           Alert.alert(tText("Pricing Error"), check.rateError || check.mrpError || tText("Please check Your Rate and MRP."));
@@ -612,7 +624,7 @@ export default function AddProductScreen() {
       return;
     }
 
-    const pricingCheck = validateVendorPricing({ vendorRate: buyRate, mrp });
+    const pricingCheck = validateVendorPricing({ vendorRate: buyRate, mrp, marginPct: vendorMarginPct });
     if (!pricingCheck.valid) {
       Alert.alert(tText("Pricing Error"), pricingCheck.rateError || pricingCheck.mrpError || "Please check Your Rate and Company MRP.");
       return;
@@ -675,7 +687,8 @@ export default function AddProductScreen() {
       modelNumber: modelNumber.trim() || undefined,
       condition,
       countryOfOrigin,
-      dispatchLeadTime,
+      // Instant (non-bulky) items go out the same day; only bulky items carry a chosen dispatch time.
+      dispatchLeadTime: isBulky ? dispatchLeadTime : "Same Day",
       warrantyType,
       isFragile,
       isBestseller,
@@ -1263,10 +1276,11 @@ export default function AddProductScreen() {
           <VendorPricingFields
             vendorRate={buyRate}
             mrp={mrp}
+            marginPct={vendorMarginPct}
             unitLabel={unitOfSale}
             onChangeVendorRate={(val) => {
               setBuyRate(val);
-              const check = validateVendorPricing({ vendorRate: val, mrp });
+              const check = validateVendorPricing({ vendorRate: val, mrp, marginPct: vendorMarginPct });
               if (check.sellingPrice > 0) {
                 setPricePerBox(String(check.sellingPrice));
                 setPricePerSqft(String(check.sellingPrice));
@@ -1277,7 +1291,7 @@ export default function AddProductScreen() {
 
           <View style={[styles.twoCol, { marginTop: 12 }]}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("Stock Quantity (")}{unitOfSale}s) *</Text>
+              <Text style={styles.inputLabel}>{tText("Stock Quantity (")}{unitOfSale}) *</Text>
               <TextInput
                 style={styles.inputBox}
                 value={stockBoxes}
@@ -1321,7 +1335,7 @@ export default function AddProductScreen() {
 
           {/* Low Stock Alert Threshold */}
           <View style={{ marginTop: 14 }}>
-            <Text style={styles.inputLabel}>{tText("Low Stock Alert Threshold (")}{unitOfSale}s)</Text>
+            <Text style={styles.inputLabel}>{tText("Low Stock Alert Threshold (")}{unitOfSale})</Text>
             <TextInput
               style={styles.inputBox}
               value={lowStockAlert}
@@ -1463,6 +1477,13 @@ export default function AddProductScreen() {
               <Text style={{ fontSize: 13, fontWeight: "800", color: "#052A51" }}>{tText("Dispatch Lead Time & Order Rules")}</Text>
             </View>
 
+            {!isBulky ? (
+              <View style={{ marginTop: 8, padding: 10, borderRadius: 8, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#A7F3D0" }}>
+                <Text style={{ fontSize: 12, fontWeight: "800", color: "#065F46" }}>{tText("⚡ Instant Delivery: 60–90 mins")}</Text>
+                <Text style={{ fontSize: 10, color: "#047857", marginTop: 2 }}>{tText("Tick Oversized / Bulky Item above to choose a custom dispatch time.")}</Text>
+              </View>
+            ) : (
+            <>
             <Text style={[styles.inputLabel, { marginTop: 8 }]}>{tText("Dispatch SLA")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 4 }} contentContainerStyle={{ gap: 6 }}>
               {Array.from(new Set(["Same Day", "24 Hours", "2-3 Days", "5-7 Days", dispatchLeadTime].filter(Boolean))).map((sla) => {
@@ -1488,6 +1509,8 @@ export default function AddProductScreen() {
               </TouchableOpacity>
             </ScrollView>
             {renderCustomChipEditor("dispatch", "e.g. 4 Hours, 10-15 Days...")}
+            </>
+            )}
 
             <View style={[styles.twoCol, { marginTop: 10 }]}>
               <View style={{ flex: 1 }}>
@@ -1695,10 +1718,13 @@ export default function AddProductScreen() {
               style={[styles.inputBox, { flex: 1 }]}
               value={primaryImageUrlInput}
               onChangeText={(val) => {
+                // Replace the link typed so far instead of adding every partial URL as a new image.
+                const previous = primaryImageUrlInput.trim();
                 setPrimaryImageUrlInput(val);
-                if (val.trim()) {
-                  setImages((prev) => Array.from(new Set([val.trim(), ...prev])));
-                }
+                setImages((prev) => {
+                  const rest = prev.filter((img) => img !== previous);
+                  return val.trim() ? Array.from(new Set([val.trim(), ...rest])) : rest;
+                });
               }}
               placeholder="https://example.com/tile.jpg"
             />

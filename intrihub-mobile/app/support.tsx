@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -33,6 +33,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useAuthStore } from "../src/store/authStore";
+import { getStoredAccessToken } from "../src/api/client";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
 import { useTranslation } from "../src/store/i18nStore";
 
@@ -92,6 +93,12 @@ export default function CustomerSupportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, isAuthenticated, logout } = useAuthStore();
+  // Show Sign Out whenever a session exists, even if the profile has not loaded yet.
+  const [hasSession, setHasSession] = useState(false);
+  useEffect(() => {
+    getStoredAccessToken().then((tok) => setHasSession(Boolean(tok))).catch(() => {});
+  }, [isAuthenticated]);
+  const canSignOut = isAuthenticated || Boolean(user) || hasSession;
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>("1");
   const [queryText, setQueryText] = useState("");
   const [sendingQuery, setSendingQuery] = useState(false);
@@ -115,9 +122,9 @@ export default function CustomerSupportScreen() {
 
   const handleLogout = () => {
     Alert.alert(tText("Sign Out"), tText("Are you sure you want to sign out of IntriHub?"), [
-      { text: "Cancel", style: "cancel" },
+      { text: tText("Cancel"), style: "cancel" },
       {
-        text: "Sign Out",
+        text: tText("Sign Out"),
         style: "destructive",
         onPress: async () => {
           await logout();
@@ -330,7 +337,7 @@ export default function CustomerSupportScreen() {
         <View style={styles.accountActionSection}>
           <Text style={styles.accountSectionTitle}>{tText("ACCOUNT & DATA PRIVACY")}</Text>
 
-          {isAuthenticated && (
+          {canSignOut && (
             <TouchableOpacity
               style={styles.actionRowBtn}
               onPress={handleLogout}
@@ -350,7 +357,7 @@ export default function CustomerSupportScreen() {
           )}
 
           <TouchableOpacity
-            style={[styles.actionRowBtn, { marginTop: isAuthenticated ? 10 : 0 }]}
+            style={[styles.actionRowBtn, { marginTop: canSignOut ? 10 : 0 }]}
             onPress={handleDeleteAccount}
             activeOpacity={0.8}
           >

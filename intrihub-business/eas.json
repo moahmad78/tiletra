@@ -35,6 +35,13 @@
       "ios": {
         "appleId": "apple-developer@intrihub.com"
       }
+    },
+    "playdraft": {
+      "android": {
+        "serviceAccountKeyPath": "C:/Users/moahm/.secrets/intrihub-play-publisher.json",
+        "track": "production",
+        "releaseStatus": "draft"
+      }
     }
   }
 }

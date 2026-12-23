@@ -2,6 +2,16 @@ import { create } from "zustand";
 import { User, UserRole } from "../types";
 import { getProfile, logout as apiLogout } from "../api/auth";
 import { getStoredAccessToken } from "../api/client";
+import { syncLanguageToAccount } from "./i18nStore";
+
+// Push the app's chosen language to the account once per signed-in user per app run.
+let languageSyncedFor: string | null = null;
+function syncLanguageOnce(user: { id?: string } | null) {
+  const id = user?.id ? String(user.id) : null;
+  if (!id || languageSyncedFor === id) return;
+  languageSyncedFor = id;
+  syncLanguageToAccount().catch(() => {});
+}
 
 interface AuthState {
   user: User | null;
@@ -52,12 +62,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       isAuthenticated: Boolean(user),
       role: user?.role || null,
     });
+    if (user) syncLanguageOnce(user);
   },
 
   logout: async () => {
     try {
       await apiLogout();
     } catch {}
+    languageSyncedFor = null;
     set({
       user: null,
       isAuthenticated: false,

@@ -73,6 +73,19 @@ export default function VendorProfileScreen() {
   const [langModalOpen, setLangModalOpen] = useState(false);
   const [notifModalOpen, setNotifModalOpen] = useState(false);
   const currentLangObj = languages.find((l) => l.code === language);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  // One tap: sign out, drop cached vendor data, and go straight to the login screen.
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      queryClient.clear();
+      router.replace("/(auth)/login" as any);
+    }
+  };
 
   const { data, refetch } = useQuery({
     queryKey: ["vendor-dashboard"],
@@ -1018,9 +1031,9 @@ export default function VendorProfileScreen() {
         </View>
 
         {/* Logout Button */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={logout} activeOpacity={0.85}>
-          <LogOut size={16} color={COLORS.error} />
-          <Text style={styles.logoutText}>{tText("Log Out Account")}</Text>
+        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} disabled={loggingOut} activeOpacity={0.85}>
+          {loggingOut ? <ActivityIndicator size="small" color={COLORS.error} /> : <LogOut size={16} color={COLORS.error} />}
+          <Text style={styles.logoutText}>{tText(loggingOut ? "Logging out..." : "Log Out Account")}</Text>
         </TouchableOpacity>
       </ScrollView>
 

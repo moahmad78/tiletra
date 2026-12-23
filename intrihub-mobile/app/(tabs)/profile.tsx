@@ -193,6 +193,20 @@ export default function ProfileScreen() {
     Linking.openURL("https://wa.me/917090120211?text=Hello%20Intrihub%20Support");
   };
 
+  const handleLogout = () => {
+    Alert.alert(tText("Sign Out"), tText("Are you sure you want to sign out of IntriHub?"), [
+      { text: tText("Cancel"), style: "cancel" },
+      {
+        text: tText("Sign Out"),
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          router.replace("/(tabs)/profile" as any);
+        },
+      },
+    ]);
+  };
+
   const handlePrivacyPolicy = () => {
     router.push("/privacy" as any);
   };
@@ -360,6 +374,13 @@ export default function ProfileScreen() {
             <ChevronRight size={18} color={COLORS.textMuted} />
           </TouchableOpacity>
         </View>
+
+        {isAuthenticated && (
+          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.85}>
+            <LogOut size={18} color={COLORS.error} />
+            <Text style={styles.logoutText}>{tText("Sign Out")}</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.appInfo}>
           <Text style={styles.taglineText}>{tText("Every Material. Every Space.")}</Text>
