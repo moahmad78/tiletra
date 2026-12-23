@@ -75,6 +75,10 @@ CREATE TABLE "OutreachCampaign" (
     "createdBy" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "OutreachCampaign_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE "OutreachRecipient" (
     "id" TEXT NOT NULL,
     "campaignId" TEXT NOT NULL,
@@ -84,21 +88,37 @@ CREATE TABLE "OutreachRecipient" (
     "error" TEXT,
     "externalMessageId" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "OutreachRecipient_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE "OutreachOptOut" (
     "address" TEXT NOT NULL,
     "reason" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "OutreachOptOut_pkey" PRIMARY KEY ("address")
+);
+
 CREATE TABLE "OutreachList" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "createdBy" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "OutreachList_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE "OutreachContact" (
     "id" TEXT NOT NULL,
     "listId" TEXT NOT NULL,
     "name" TEXT NOT NULL DEFAULT '',
     "phone" TEXT,
     "email" TEXT,
+
+    CONSTRAINT "OutreachContact_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE "CallLog" (
     "id" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
@@ -108,13 +128,26 @@ CREATE TABLE "CallLog" (
     "callBackAt" TIMESTAMP(3),
     "calledBy" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "CallLog_pkey" PRIMARY KEY ("id")
+);
+
 CREATE UNIQUE INDEX "OutreachCampaign_idempotencyKey_key" ON "OutreachCampaign"("idempotencyKey");
+
 CREATE INDEX "OutreachCampaign_createdAt_idx" ON "OutreachCampaign"("createdAt");
+
 CREATE UNIQUE INDEX "OutreachRecipient_externalMessageId_key" ON "OutreachRecipient"("externalMessageId");
+
 CREATE INDEX "OutreachRecipient_campaignId_status_idx" ON "OutreachRecipient"("campaignId", "status");
+
 CREATE UNIQUE INDEX "OutreachRecipient_campaignId_address_key" ON "OutreachRecipient"("campaignId", "address");
+
 CREATE INDEX "OutreachContact_listId_idx" ON "OutreachContact"("listId");
+
 CREATE INDEX "CallLog_phone_createdAt_idx" ON "CallLog"("phone", "createdAt");
+
 CREATE INDEX "CallLog_callBackAt_idx" ON "CallLog"("callBackAt");
+
 ALTER TABLE "OutreachRecipient" ADD CONSTRAINT "OutreachRecipient_campaignId_fkey" FOREIGN KEY ("campaignId") REFERENCES "OutreachCampaign"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
 ALTER TABLE "OutreachContact" ADD CONSTRAINT "OutreachContact_listId_fkey" FOREIGN KEY ("listId") REFERENCES "OutreachList"("id") ON DELETE CASCADE ON UPDATE CASCADE;

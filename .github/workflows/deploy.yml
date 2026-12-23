@@ -119,6 +119,11 @@ jobs:
             set -e
             echo "⚠️ Authorization confirmed. Running Prisma database migrations..."
             cd /var/www/intrihub
+            # Take the migration files from main, so tables can be created before the code that uses them is live.
+            git fetch origin main
+            git checkout origin/main -- prisma/migrations
+            # One time: the first try of this migration failed on a typo and changed nothing (23 Dec 2026).
+            npx prisma migrate resolve --rolled-back 20261223150000_helpdesk_refunds_messages || true
             npx prisma migrate deploy
             echo "✓ Prisma migrations applied successfully."
 
