@@ -21,6 +21,7 @@
  */
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export type PhoneLoginPurpose = "customer" | "vendor";
 
@@ -36,10 +37,41 @@ interface StoredRequest {
   /** sha256 of "<otp>:<secretHash>" for the WhatsApp OTP, when one was sent. */
   otpHash?: string;
   otpAttempts?: number;
+  /** True once the OTP send was reserved against the global cap (cleared again if the send fails). */
+  otpSent?: boolean;
 }
 
 export const OTP_MAX_ATTEMPTS = 5;
 export const OTP_RESEND_SECONDS = 30;
+/** OTP checks per phone number across all its requests (stops "new request = 5 fresh guesses"). */
+export const OTP_PHONE_VERIFY_LIMIT = 10;
+export const OTP_PHONE_VERIFY_WINDOW_MS = 60 * 60 * 1000;
+
+/** Each template OTP costs money: global caps, env-configurable. Over the cap -> reverse flow. */
+function otpSendCaps() {
+  const num = (v: string | undefined, d: number) => {
+    const n = parseInt(String(v ?? ""), 10);
+    return Number.isFinite(n) && n >= 0 ? n : d;
+  };
+  return {
+    perHour: num(process.env.WHATSAPP_OTP_MAX_PER_HOUR, 50),
+    perDay: num(process.env.WHATSAPP_OTP_MAX_PER_DAY, 200),
+  };
+}
+
+const SENT_MARK = '"otpSent":true';
+
+/**
+ * Compare-and-swap on the stored JSON: writes `next` only if the row still holds exactly
+ * `prevOtp` and is not used up. Returns false when another request changed it first.
+ */
+async function casRequest(id: string, prevOtp: string, next: StoredRequest, extra: { used?: boolean } = {}) {
+  const res = await prisma.emailOtpToken.updateMany({
+    where: { id, used: false, otp: prevOtp },
+    data: { otp: JSON.stringify(next), ...extra },
+  });
+  return res.count === 1;
+}
 
 /** Sending OTPs through the WhatsApp template can be switched off with WHATSAPP_OTP_ENABLED=false. */
 export function whatsappOtpEnabled() {
@@ -167,6 +199,9 @@ export async function startPhoneLogin(phone: string, purpose: PhoneLoginPurpose)
   if (whatsappOtpEnabled()) {
     data.otpHash = otpHashFor(otp, data.secretHash);
     data.otpAttempts = 0;
+    // Reserve the send first; the cap check below counts this row too, so parallel starts can
+    // never go over the cap (at worst they both fall back).
+    data.otpSent = true;
   }
   const row = await prisma.emailOtpToken.create({
     data: {
@@ -174,20 +209,30 @@ export async function startPhoneLogin(phone: string, purpose: PhoneLoginPurpose)
       otp: JSON.stringify(data),
       expiresAt: new Date(Date.now() + EXPIRY_MINUTES * 60 * 1000),
     },
-    select: { id: true },
+    select: { id: true, otp: true },
   });
 
   let otpSent = false;
   let otpError: string | undefined;
   if (data.otpHash) {
-    const sent = await sendLoginOtpOnWhatsApp(phone, otp);
+    const caps = otpSendCaps();
+    const reserved = (since: number) =>
+      prisma.emailOtpToken.count({
+        where: { email: { startsWith: KEY_PREFIX }, createdAt: { gte: new Date(Date.now() - since) }, otp: { contains: SENT_MARK } },
+      });
+    const overCap = (await reserved(60 * 60 * 1000)) > caps.perHour || (await reserved(24 * 60 * 60 * 1000)) > caps.perDay;
+    const sent: OtpSendResult = overCap ? { ok: false, reason: "send_cap" } : await sendLoginOtpOnWhatsApp(phone, otp);
+    if (overCap) console.warn("[phone-login] WhatsApp OTP send cap reached; using WhatsApp message login");
     otpSent = sent.ok;
     if (!sent.ok) {
       otpError = sent.reason;
-      // No OTP went out: drop the hash so this request can only finish through the reverse flow.
-      delete data.otpHash;
-      delete data.otpAttempts;
-      await prisma.emailOtpToken.update({ where: { id: row.id }, data: { otp: JSON.stringify(data) } });
+      // No OTP went out: drop the hash so this request can only finish through the reverse flow,
+      // and release the reservation so it does not count towards the cap.
+      const next = { ...data };
+      delete next.otpHash;
+      delete next.otpAttempts;
+      delete next.otpSent;
+      await casRequest(row.id, row.otp, next);
     }
   }
 
@@ -216,28 +261,33 @@ export async function confirmFromWhatsApp(fromWaId: string, text: string): Promi
   if (!m) return null;
   const code = m[1];
 
-  const row = await prisma.emailOtpToken.findFirst({
-    where: { email: KEY_PREFIX + code, used: false, expiresAt: { gt: new Date() } },
-  });
-  if (!row) return "❌ This login code has expired. Please go back to IntriHub and tap \"Verify with WhatsApp\" again.";
+  // Compare-and-swap with a few retries, so a concurrent OTP check cannot overwrite "verified"
+  // (and this write cannot undo an OTP attempt counted in between).
+  for (let i = 0; i < 5; i++) {
+    const row = await prisma.emailOtpToken.findFirst({
+      where: { email: KEY_PREFIX + code, used: false, expiresAt: { gt: new Date() } },
+    });
+    if (!row) return "❌ This login code has expired. Please go back to IntriHub and tap \"Verify with WhatsApp\" again.";
 
-  let data: StoredRequest;
-  try {
-    data = JSON.parse(row.otp);
-  } catch {
-    return null;
+    let data: StoredRequest;
+    try {
+      data = JSON.parse(row.otp);
+    } catch {
+      return null;
+    }
+    if (data.status === "verified") return "✅ Already verified. Please go back to IntriHub.";
+
+    const sender = normalizeIndianMobile(fromWaId);
+    if (!sender || sender !== data.phone) {
+      return `❌ Please send this code from the WhatsApp number you entered (ending ${data.phone.slice(-4)}).`;
+    }
+
+    const next: StoredRequest = { ...data, status: "verified", verifiedAt: new Date().toISOString() };
+    if (await casRequest(row.id, row.otp, next)) {
+      return "✅ Verified! You are now logged in to IntriHub. You can go back to the app or website.";
+    }
   }
-  if (data.status === "verified") return "✅ Already verified. Please go back to IntriHub.";
-
-  const sender = normalizeIndianMobile(fromWaId);
-  if (!sender || sender !== data.phone) {
-    return `❌ Please send this code from the WhatsApp number you entered (ending ${data.phone.slice(-4)}).`;
-  }
-
-  data.status = "verified";
-  data.verifiedAt = new Date().toISOString();
-  await prisma.emailOtpToken.update({ where: { id: row.id }, data: { otp: JSON.stringify(data) } });
-  return "✅ Verified! You are now logged in to IntriHub. You can go back to the app or website.";
+  return "⏳ Please try sending the code again.";
 }
 
 /**
@@ -274,38 +324,51 @@ export async function claimPhoneLogin(requestId: string, secret: string) {
 export async function verifyPhoneOtp(requestId: string, secret: string, otpInput: string) {
   if (!requestId || !secret) return { status: "invalid" as const };
   const otp = String(otpInput || "").replace(/\D/g, "");
-  const row = await prisma.emailOtpToken.findUnique({ where: { id: String(requestId) } });
-  if (!row || !row.email.startsWith(KEY_PREFIX)) return { status: "invalid" as const };
+  let phoneLimited = false;
 
-  let data: StoredRequest;
-  try {
-    data = JSON.parse(row.otp);
-  } catch {
-    return { status: "invalid" as const };
-  }
-  if (!safeEqual(sha256(String(secret)), data.secretHash)) return { status: "invalid" as const };
-  if (row.used) return { status: "used" as const };
-  if (row.expiresAt.getTime() < Date.now()) return { status: "expired" as const };
-  if (!data.otpHash) return { status: "no_otp" as const };
+  // Every check commits its own attempt with a compare-and-swap on the exact JSON it read. A check
+  // whose write loses the race tells the caller nothing and starts over, so at most
+  // OTP_MAX_ATTEMPTS results (wrong/verified) can ever be returned per request, however many
+  // calls run in parallel, and a correct OTP signs in exactly once.
+  for (let i = 0; i < 8; i++) {
+    const row = await prisma.emailOtpToken.findUnique({ where: { id: String(requestId) } });
+    if (!row || !row.email.startsWith(KEY_PREFIX)) return { status: "invalid" as const };
 
-  const attempts = data.otpAttempts || 0;
-  if (attempts >= OTP_MAX_ATTEMPTS) return { status: "locked" as const, attemptsLeft: 0 };
+    let data: StoredRequest;
+    try {
+      data = JSON.parse(row.otp);
+    } catch {
+      return { status: "invalid" as const };
+    }
+    if (!safeEqual(sha256(String(secret)), data.secretHash)) return { status: "invalid" as const };
+    if (row.used) return { status: "used" as const };
+    if (row.expiresAt.getTime() < Date.now()) return { status: "expired" as const };
+    if (!data.otpHash) return { status: "no_otp" as const };
 
-  if (otp.length !== 6 || !safeEqual(otpHashFor(otp, data.secretHash), data.otpHash)) {
-    data.otpAttempts = attempts + 1;
-    await prisma.emailOtpToken.update({ where: { id: row.id }, data: { otp: JSON.stringify(data) } });
-    const attemptsLeft = Math.max(0, OTP_MAX_ATTEMPTS - data.otpAttempts);
+    const attempts = data.otpAttempts || 0;
+    if (attempts >= OTP_MAX_ATTEMPTS) return { status: "locked" as const, attemptsLeft: 0 };
+
+    // Per-number limit across all requests (counted once per call).
+    if (i === 0 && !phoneLimited) {
+      phoneLimited = true;
+      if (!checkRateLimit(`phone-otp-verify:phone:${data.phone}`, OTP_PHONE_VERIFY_LIMIT, OTP_PHONE_VERIFY_WINDOW_MS).allowed) {
+        return { status: "rate_limited" as const };
+      }
+    }
+
+    const correct = otp.length === 6 && safeEqual(otpHashFor(otp, data.secretHash), data.otpHash);
+    const next: StoredRequest = { ...data, otpAttempts: attempts + 1 };
+    if (correct) {
+      next.status = "verified";
+      next.verifiedAt = new Date().toISOString();
+    }
+    if (!(await casRequest(row.id, row.otp, next, correct ? { used: true } : {}))) continue;
+
+    if (correct) return { status: "verified" as const, phone: data.phone, purpose: data.purpose };
+    const attemptsLeft = Math.max(0, OTP_MAX_ATTEMPTS - (attempts + 1));
     return attemptsLeft === 0 ? { status: "locked" as const, attemptsLeft } : { status: "wrong" as const, attemptsLeft };
   }
-
-  data.status = "verified";
-  data.verifiedAt = new Date().toISOString();
-  const claimed = await prisma.emailOtpToken.updateMany({
-    where: { id: row.id, used: false },
-    data: { used: true, otp: JSON.stringify(data) },
-  });
-  if (claimed.count !== 1) return { status: "used" as const };
-  return { status: "verified" as const, phone: data.phone, purpose: data.purpose };
+  return { status: "busy" as const };
 }
 
 /** Phone formats a stored number may have. */

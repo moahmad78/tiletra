@@ -114,7 +114,9 @@ export default function WhatsAppPhoneLogin({
       if (res.status === "wrong") {
         setOtp("");
         setError(res.error || tText("Incorrect OTP"));
-      } else if (res.status === "locked" || res.status === "no_otp") {
+      } else if (res.status === "busy") {
+        setError(res.error || tText("Please try again."));
+      } else if (res.status === "locked" || res.status === "no_otp" || res.status === "rate_limited") {
         setOtp("");
         setError(res.error || tText("Please log in via WhatsApp"));
         setMode("wa");

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { clientIpFrom } from "@/lib/client-ip";
 import {
   normalizeIndianMobile,
   phoneLoginEnabled,
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
       return mobileApiResponse({ success: false, error: "Please enter a valid 10-digit mobile number." }, 400);
     }
 
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const ip = clientIpFrom(req.headers);
     const byIp = checkRateLimit(`phone-login:ip:${ip}`, 10, 10 * 60 * 1000);
     const byPhone = checkRateLimit(`phone-login:phone:${phone}`, 5, 10 * 60 * 1000);
     if (!byIp.allowed || !byPhone.allowed) {
