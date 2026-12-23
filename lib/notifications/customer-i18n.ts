@@ -67,6 +67,34 @@ export function refundCompletedCopy(lang: NotifyLang, amount: number, orderId: s
   }
 }
 
+/** A refund staff paid by hand. It never claims to be on the original payment method. */
+export function manualRefundCopy(lang: NotifyLang, amount: number, orderId: string, method: string, reference: string): Copy {
+  const a = inr(amount);
+  const names: Record<string, Record<NotifyLang, string>> = {
+    bank_transfer: { en: "bank transfer", hi: "बैंक ट्रांसफर", kn: "ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ" },
+    upi: { en: "UPI", hi: "UPI", kn: "UPI" },
+    cash: { en: "cash", hi: "नकद", kn: "ನಗದು" },
+  };
+  const via = (names[method] || names.bank_transfer)[lang];
+  switch (lang) {
+    case "hi":
+      return {
+        title: "रिफंड का भुगतान किया गया 💰",
+        body: `ऑर्डर #${orderId} का ${a} रिफंड ${via} से दिया गया है। रेफरेंस: ${reference}`,
+      };
+    case "kn":
+      return {
+        title: "ಮರುಪಾವತಿ ಪಾವತಿಸಲಾಗಿದೆ 💰",
+        body: `ಆರ್ಡರ್ #${orderId} ಗಾಗಿ ${a} ಮರುಪಾವತಿಯನ್ನು ${via} ಮೂಲಕ ನೀಡಲಾಗಿದೆ. ಉಲ್ಲೇಖ: ${reference}`,
+      };
+    default:
+      return {
+        title: "Refund Paid 💰",
+        body: `Refund of ${a} for order #${orderId} has been paid by ${via}. Reference: ${reference}`,
+      };
+  }
+}
+
 type ReturnKey = "Requested" | "Approved" | "Pickup Scheduled" | "Received" | "Rejected" | "other";
 
 const RETURN_COPY: Record<NotifyLang, { title: string; bodies: Record<ReturnKey, (id: string) => string> }> = {

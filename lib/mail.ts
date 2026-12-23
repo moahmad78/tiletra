@@ -300,12 +300,15 @@ export async function sendEmail({
   text,
   replyTo = "support@intrihub.com",
   attachments,
+  headers,
 }: {
   to: string;
   subject: string;
   html: string;
   text?: string;
   replyTo?: string;
+  /** Extra mail headers, e.g. List-Unsubscribe on bulk mail. */
+  headers?: Record<string, string>;
   attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }): Promise<{ success: boolean; provider: string; messageId?: string; error?: string }> {
   const cleanTo = to.trim().toLowerCase();
@@ -341,6 +344,7 @@ export async function sendEmail({
           subject,
           html,
           text: plainTextBody,
+          ...(headers ? { headers } : {}),
           ...(attachments && attachments.length > 0 ? { attachments } : {}),
         });
 

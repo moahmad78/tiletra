@@ -3,14 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { deliverEmail } from "@/lib/actions/email-otp";
 import crypto from "crypto";
 
-const ALLOWED_SUPPORT_EMAIL = "info@intrihub.com";
+const ALLOWED_SUPPORT_EMAIL = "support@intrihub.com";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const cleanEmail = (body.email || "").trim().toLowerCase();
 
-    // STRICT CHECK: Only info@intrihub.com is authorized
+    // STRICT CHECK: Only support@intrihub.com is authorized
     if (cleanEmail !== ALLOWED_SUPPORT_EMAIL) {
       return NextResponse.json(
         {
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    console.log(`[HELP_DESK_OTP_GENERATED] email=${cleanEmail} otp=${otp} expiresIn=300s`);
+    console.log(`[HELP_DESK_OTP_GENERATED] email=${cleanEmail} expiresIn=300s`);
 
     // Clean IntriHub branded HTML email template
     const emailHtml = `

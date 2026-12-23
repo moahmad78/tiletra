@@ -200,6 +200,7 @@ export async function createVendorFromApplication(
     customPassword?: string;
     commissionRate?: number;
     gstNumber?: string;
+    kyc?: { panNumber: string; note: string }; // set when staff checked the papers
   }
 ) {
   if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
@@ -242,6 +243,11 @@ export async function createVendorFromApplication(
         success: false,
         error: `A vendor account already exists for ${user.email || user.phone} (Shop: ${user.vendor.businessName}).`,
       };
+    }
+
+    // The form is public: it must never take over a staff account by using its email or number.
+    if (user && !["customer", "vendor"].includes(user.role)) {
+      return { success: false, error: "This email or number belongs to a staff account." };
     }
 
     if (user) {
@@ -290,6 +296,13 @@ export async function createVendorFromApplication(
         commissionRate,
         applicationId: app.id,
         onboardingPath: "self_apply",
+        // The papers from the form belong to the shop, so the vendor does not upload them again.
+        aadharDocUrl: app.aadharDocUrl,
+        panDocUrl: app.panDocUrl,
+        shopPhotoUrl: app.shopPhotoUrl,
+        panNumber: options?.kyc?.panNumber || null,
+        kycStatus: options?.kyc ? "verified" : app.aadharDocUrl && app.panDocUrl ? "submitted" : "pending",
+        internalNotes: options?.kyc?.note || app.internalNotes,
       },
     });
 
@@ -306,34 +319,13 @@ export async function createVendorFromApplication(
     safeRevalidate("/admin/vendors");
     safeRevalidate("/vendor");
 
-    const { sendVendorWelcomeWhatsApp } = await import("@/lib/autobot/whatsapp");
-    const waRes = await sendVendorWelcomeWhatsApp({
-      phone: cleanPhone,
-      businessName: vendor.businessName,
-      username: email,
-      password: plainPassword,
-    });
-
-    if (email && email.includes("@")) {
-      try {
-        const { renderVendorWelcomeEmailHtml } = await import("@/lib/email-templates");
-        const { deliverEmail } = await import("@/lib/mail");
-        const { subject, html } = renderVendorWelcomeEmailHtml({
-          businessName: vendor.businessName,
-          username: email,
-          password: plainPassword,
-        });
-        await deliverEmail({ to: email, subject, html });
-      } catch (e) {
-        console.warn("[createVendorFromApplication] Welcome email failed:", e);
-      }
-    }
+    const { sendVendorWelcome } = await import("@/lib/vendor-welcome");
+    const sent = await sendVendorWelcome({ businessName: vendor.businessName, phone: cleanPhone, email, password: plainPassword });
 
     return {
       success: true,
       vendor,
-      whatsappSent: waRes.success,
-      whatsappError: waRes.error,
+      whatsappSent: sent.whatsappSent, whatsappError: sent.whatsappError, emailSent: sent.emailSent,
       credentials: {
         username: email,
         phone: cleanPhone,
@@ -346,6 +338,7 @@ export async function createVendorFromApplication(
     };
   } catch (error: any) {
     console.error("createVendorFromApplication error:", error);
-    return { success: false, error: error?.message || "Failed to create vendor account." };
+    const taken = error?.code === "P2002"; // the same person, or a second click
+    return { success: false, error: taken ? "This shop or person already has an account. Open the list again." : "Could not open the shop. Try again." };
   }
 }

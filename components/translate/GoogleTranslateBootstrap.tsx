@@ -80,6 +80,9 @@ export default function GoogleTranslateBootstrap() {
       id="google_translate_element"
       style={{ display: "none" }}
       className="notranslate"
+      // Google fills this box, sometimes before React starts; React must not compare what is inside.
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: "" }}
     />
   );
 }

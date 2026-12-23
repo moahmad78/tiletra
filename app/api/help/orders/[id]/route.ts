@@ -77,6 +77,11 @@ export async function GET(
       );
     }
 
+    const shares = await prisma.vendorOrderSplit.findMany({
+      where: { orderId: id },
+      select: { fulfillmentStatus: true, vendor: { select: { id: true, businessName: true, contactPhone: true } } },
+    });
+
     // Also fetch all past orders for this customer phone to show full lifetime metrics
     const customerPhone = order.customerPhone;
     let customerOrdersCount = 1;
@@ -95,6 +100,7 @@ export async function GET(
     return NextResponse.json({
       success: true,
       order,
+      vendors: shares.map((s) => ({ ...s.vendor, status: s.fulfillmentStatus })),
       customerMetrics: {
         totalOrders: customerOrdersCount,
         lifetimeSpend: customerLifetimeSpend,

@@ -179,6 +179,7 @@ export default async function RootLayout({
   return (
     <html
       lang={currentLang}
+      suppressHydrationWarning // Google Translate changes the style of <html> and <body> before React starts
       className={`${jakarta.variable} ${devanagari.variable} h-full antialiased`}
     >
       <head>
@@ -375,7 +376,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-white text-gray-900">
+      <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-white text-gray-900">
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

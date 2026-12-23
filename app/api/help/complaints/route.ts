@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
     const where: any = {};
     if (status && status !== "ALL") {
-      where.status = status;
+      where.status = { in: status.split(",") };
     }
     if (orderId) {
       where.orderId = orderId;

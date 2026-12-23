@@ -496,7 +496,7 @@ model Order {
   cancelReason           String?
   cancelledBy            String?         // customer | vendor | cpo | system
   refundId               String?
-  refundStatus           String?         // pending | processed | failed
+  refundStatus           String?         // pending | processed | partially_refunded | failed
   orderAlerts            OrderAlert[]
 
   createdAt              DateTime        @default(now())
@@ -507,6 +507,8 @@ model Order {
   items                  OrderItem[]
   returnRequests         ReturnRequest[]
   complaints             ComplaintNote[]
+  refunds                OrderRefund[]
+  supportMessages        OrderSupportMessage[]
   reviews                Review[]
   locationLogs           DeliveryLocationLog[]
 
@@ -616,11 +618,70 @@ model ReturnRequest {
   order           Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderItem       OrderItem?  @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
   user            User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  refunds         OrderRefund[]
 
   @@index([orderId])
   @@index([userId])
   @@index([status])
   @@index([type])
+}
+
+// Every refund, online or manual. The only source for "how much was refunded" (see lib/refunds.ts).
+model OrderRefund {
+  id                String    @id @default(cuid())
+  orderId           String
+  returnRequestId   String?
+  idempotencyKey    String    @unique
+  method            String    // original_payment | bank_transfer | upi | cash
+  status            String    // initiating | unknown | pending | processed | failed
+  amountPaise       Int
+  paidPaise         Int       // what the customer had paid, when this refund was made
+  razorpayPaymentId String?
+  razorpayRefundId  String?   @unique
+  reference         String?   // UTR / receipt number, required for manual refunds
+  notes             String?
+  error             String?
+  createdBy         String    // staff member (or "customer cancel" etc.)
+  processedAt       DateTime?
+  notifiedPendingAt DateTime?
+  notifiedDoneAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  returnRequest ReturnRequest? @relation(fields: [returnRequestId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([returnRequestId])
+  @@index([status])
+}
+
+// WhatsApp and email sent to a customer from the help desk order screen.
+model OrderSupportMessage {
+  id                String   @id @default(cuid())
+  orderId           String
+  idempotencyKey    String   @unique
+  channel           String   // whatsapp | email
+  recipient         String
+  templateName      String?
+  subject           String?
+  body              String
+  status            String   // sending | accepted | sent | delivered | read | failed
+  error             String?
+  externalMessageId String?  @unique
+  sentBy            String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
+
+// Last time each number wrote to us on WhatsApp: decides whether free text is allowed (24 hours).
+model WhatsAppInbound {
+  phone         String   @id // digits with country code, e.g. 919876543210
+  lastInboundAt DateTime
 }
 
 model ComplaintNote {
@@ -1749,4 +1810,88 @@ model PriceAuditLog {
 
   @@index([productId, createdAt])
   @@index([changedById, createdAt])
+}
+
+// ── Help desk outreach: bulk WhatsApp, email and SMS, and calling ────────────
+
+/// One bulk send. The server works through its recipients in small batches.
+model OutreachCampaign {
+  id             String    @id @default(cuid())
+  idempotencyKey String    @unique
+  channel        String    // whatsapp | email | sms
+  audience       String    // what staff picked, in words
+  templateName   String?
+  language       String?
+  values         Json?     // template blanks; {name} becomes the person's name
+  subject        String?
+  body           String
+  status         String    @default("sending") // sending | paused | done
+  pauseReason    String?
+  leaseUntil     DateTime? // the server process sending it right now holds this
+  createdBy      String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  recipients     OutreachRecipient[]
+
+  @@index([createdAt])
+}
+
+model OutreachRecipient {
+  id                String   @id @default(cuid())
+  campaignId        String
+  address           String   // 919876543210 or an email address
+  name              String   @default("")
+  status            String   @default("queued") // queued | sending | accepted | sent | delivered | read | failed | skipped
+  error             String?
+  externalMessageId String?  @unique
+  updatedAt         DateTime @updatedAt
+
+  campaign          OutreachCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, address])
+  @@index([campaignId, status])
+}
+
+/// People who said stop. Checked again right before every bulk message.
+model OutreachOptOut {
+  address   String   @id // 919876543210 or an email address
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+/// A list uploaded from Excel.
+model OutreachList {
+  id        String   @id @default(cuid())
+  name      String
+  createdBy String   // also confirmed that these people agreed to get messages
+  createdAt DateTime @default(now())
+
+  contacts  OutreachContact[]
+}
+
+model OutreachContact {
+  id     String  @id @default(cuid())
+  listId String
+  name   String  @default("")
+  phone  String?
+  email  String?
+
+  list   OutreachList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@index([listId])
+}
+
+model CallLog {
+  id         String    @id @default(cuid())
+  phone      String    // 919876543210
+  name       String    @default("")
+  result     String    // interested | call_back | no_answer | not_interested | do_not_contact
+  note       String?
+  callBackAt DateTime?
+  calledBy   String
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([callBackAt])
 }

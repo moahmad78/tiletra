@@ -63,7 +63,8 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        if (existingOrder && existingOrder.paymentStatus !== "Paid") {
+        // A repeated "captured" event must not turn a refunded order back into a paid one.
+        if (existingOrder && !["Paid", "Refunded"].includes(existingOrder.paymentStatus)) {
           await prisma.order.update({
             where: { id: existingOrder.id },
             data: {
@@ -76,6 +77,11 @@ export async function POST(req: NextRequest) {
           console.log(`[Razorpay Webhook] Idempotently marked order ${existingOrder.id} as Paid`);
         }
       }
+    }
+
+    if (["refund.created", "refund.processed", "refund.failed"].includes(event.event)) {
+      const { handleRefundWebhook } = await import("@/lib/refunds");
+      await handleRefundWebhook(event.payload?.refund?.entity);
     }
 
     return NextResponse.json({ status: "ok" });

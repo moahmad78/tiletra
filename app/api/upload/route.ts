@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import sharp from "sharp";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { randomBytes } from "crypto";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizeFilename } from "@/lib/sanitization";
 import {
@@ -151,6 +152,26 @@ export async function POST(req: NextRequest) {
       } catch { }
     }
 
+    // Papers for a vendor's KYC: added by the help desk, or by a new vendor on the public form (no login yet).
+    const formData = await req.formData();
+    const isKyc = formData.get("purpose") === "vendor-kyc";
+    if (!isAuthorized && isKyc) {
+      const { requireHelpdeskApi } = await import("@/lib/api-guard");
+      if (!(await requireHelpdeskApi())) {
+        isAuthorized = true;
+        actorType = "HELPDESK";
+      } else if (
+        formData.getAll("file").length === 1 &&
+        checkRateLimit(`upload-kyc:${ip}`, 12, 60 * 60 * 1000).allowed &&
+        checkRateLimit("upload-kyc:all", 200, 60 * 60 * 1000).allowed
+      ) {
+        isAuthorized = true;
+        actorType = "VENDOR_APPLICANT";
+      } else {
+        return NextResponse.json({ success: false, error: "Too many uploads. Please try again after some time." }, { status: 429 });
+      }
+    }
+
     if (!isAuthorized && process.env.NODE_ENV !== "production") {
       isAuthorized = true;
       actorType = "DEV_PANEL";
@@ -163,7 +184,6 @@ export async function POST(req: NextRequest) {
        );
     }
 
-    const formData = await req.formData();
     const files = (formData.getAll("file") as unknown) as File[];
     const shouldWatermark =
       formData.get("applyWatermark") === "true" ||
@@ -316,7 +336,8 @@ export async function POST(req: NextRequest) {
       const vendorPrefix = requestVendorId
         ? `v-${requestVendorId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 15)}-`
         : "";
-      const fileStem = `${vendorPrefix}${sanitizedBase || "upload"}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      // Identity papers get a name nobody can guess and that says nothing about what is inside.
+      const fileStem = isKyc ? `kyc-${randomBytes(20).toString("hex")}` : `${vendorPrefix}${sanitizedBase || "upload"}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const uniqueFileName = `${fileStem}${ext}`;
 
       // If PDF document, keep original buffer and mime
