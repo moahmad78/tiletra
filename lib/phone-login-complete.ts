@@ -1,6 +1,5 @@
 /**
- * Signs a user in after their mobile number was verified (WhatsApp reverse login or WhatsApp OTP).
- * Shared by /api/auth/phone-login/status and /api/auth/phone-login/verify so both behave the same,
+ * Signs a user in after their mobile number was verified (WhatsApp OTP),
  * including the vendor approval and role checks.
  */
 import { prisma } from "@/lib/prisma";

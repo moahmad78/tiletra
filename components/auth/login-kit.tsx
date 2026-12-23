@@ -14,8 +14,6 @@ export const AUTH_COLORS = {
   bg: "#f3f7fc",
   orange: "#f26522",
   error: "#c2410c",
-  green: "#13803f",
-  bubble: "#dcf5e3",
 };
 
 export function AuthLogo({ className = "h-9" }: { className?: string }) {
@@ -149,14 +147,12 @@ export function PrimaryButton({
   disabled,
   type = "submit",
   onClick,
-  tone = "navy",
 }: {
   children: React.ReactNode;
   loading?: boolean;
   disabled?: boolean;
   type?: "submit" | "button";
   onClick?: () => void;
-  tone?: "navy" | "green";
 }) {
   return (
     <button
@@ -164,7 +160,7 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || loading}
       className="w-full h-[60px] rounded-2xl text-white text-[18px] font-bold flex items-center justify-center gap-3 transition-opacity disabled:opacity-60 hover:opacity-95"
-      style={{ background: tone === "green" ? AUTH_COLORS.green : AUTH_COLORS.navy }}
+      style={{ background: AUTH_COLORS.navy }}
     >
       {loading ? <span className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white animate-spin" /> : null}
       {children}

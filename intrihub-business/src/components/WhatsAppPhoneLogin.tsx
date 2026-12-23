@@ -2,17 +2,13 @@
  * Mobile-number login with WhatsApp (IntriHub login design). Same file in both apps.
  *
  * Main flow: "Log in" (number) -> "Enter code" (6-digit OTP sent on WhatsApp) -> "You're in".
- * Fallback "Send us this": if the OTP could not be sent, after "No code?", or after too many
- * tries, the user sends a pre-typed WhatsApp message and we poll the server every 2s (and when
- * the app comes back to the foreground) until it is confirmed.
+ * No code: resend it. After too many tries a new code is needed.
  */
 import { useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Linking, AppState } from "react-native";
-import { MessageCircle } from "lucide-react-native";
-import { startPhoneLogin, checkPhoneLogin, verifyPhoneOtp } from "../api/auth";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { startPhoneLogin, verifyPhoneOtp } from "../api/auth";
 import { useTranslation } from "../store/i18nStore";
 import {
-  LC,
   CodeBoxes,
   ErrorText,
   FieldHeader,
@@ -30,15 +26,11 @@ import {
 type Started = {
   requestId: string;
   secret: string;
-  code: string;
-  whatsappLink: string;
-  whatsappNumber: string;
   expiresIn: number;
-  otpSent?: boolean;
   resendIn?: number;
 };
 
-export type PhoneStep = "enter" | "code" | "wa" | "done";
+export type PhoneStep = "enter" | "code" | "done";
 
 export default function WhatsAppPhoneLogin({
   onVerified,
@@ -70,11 +62,11 @@ export default function WhatsAppPhoneLogin({
   const [step, setStepState] = useState<PhoneStep>("enter");
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [, setSecondsLeft] = useState(0);
   const [resendLeft, setResendLeft] = useState(0);
-  const [otpUsable, setOtpUsable] = useState(true);
+  /** Too many wrong codes: the boxes stay off until a new code is sent. */
+  const [locked, setLocked] = useState(false);
   const doneRef = useRef(false);
-  const busyRef = useRef(false);
   const verifyingRef = useRef(false);
 
   const clean = phone.replace(/\D/g, "").slice(-10);
@@ -117,10 +109,10 @@ export default function WhatsAppPhoneLogin({
       const st = res as Started;
       setStarted(st);
       setOtp("");
-      setOtpUsable(Boolean(st.otpSent));
+      setLocked(false);
       setSecondsLeft(st.expiresIn || 600);
       setResendLeft(st.resendIn || 30);
-      setStep(st.otpSent ? "code" : "wa");
+      setStep("code");
     } catch {
       setError(tText("Network error. Please try again."));
     } finally {
@@ -146,10 +138,9 @@ export default function WhatsAppPhoneLogin({
         );
       } else if (res.status === "busy") {
         setError(res.error || tText("Please try again."));
-      } else if (res.status === "locked" || res.status === "no_otp" || res.status === "rate_limited") {
-        setOtpUsable(false);
-        setError("");
-        setStep("wa");
+      } else if (res.status === "locked" || res.status === "rate_limited") {
+        setLocked(true);
+        setError(res.error || tText("Too many wrong codes. Please get a new code."));
       } else {
         finishDenied(res);
       }
@@ -160,35 +151,6 @@ export default function WhatsAppPhoneLogin({
       setVerifying(false);
     }
   };
-
-  const poll = async () => {
-    if (!started || doneRef.current || busyRef.current) return;
-    busyRef.current = true;
-    try {
-      const res = await checkPhoneLogin(started.requestId, started.secret);
-      if (res.status === "pending") return;
-      if (res.success && res.status === "verified") finishOk(res);
-      else finishDenied(res);
-    } catch {
-      // network blip: keep polling
-    } finally {
-      busyRef.current = false;
-    }
-  };
-
-  // Poll only in the WhatsApp message flow.
-  useEffect(() => {
-    if (!started || step !== "wa") return;
-    const id = setInterval(poll, 2000);
-    const sub = AppState.addEventListener("change", (st) => {
-      if (st === "active") poll();
-    });
-    return () => {
-      clearInterval(id);
-      sub.remove();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started?.requestId, step]);
 
   // One clock for expiry and the resend cooldown.
   useEffect(() => {
@@ -228,7 +190,7 @@ export default function WhatsAppPhoneLogin({
     setStep("enter");
   };
 
-  const progress = step === "done" ? 100 : step === "wa" ? 55 : step === "code" ? 45 + otp.length * 4 : valid ? 25 : 0;
+  const progress = step === "done" ? 100 : step === "code" ? 45 + otp.length * 4 : valid ? 25 : 0;
   const hit = { top: 10, bottom: 10, left: 10, right: 10 };
 
   return (
@@ -260,7 +222,7 @@ export default function WhatsAppPhoneLogin({
           />
           {footer}
         </View>
-      ) : step === "code" ? (
+      ) : (
         <View>
           <Title>{tText("Enter code")}</Title>
           <SentTo label="WhatsApp ·" value={fmtPhone(clean)} onEdit={edit} editLabel={tText("Edit")} />
@@ -272,7 +234,7 @@ export default function WhatsAppPhoneLogin({
             }}
             onComplete={submitOtp}
             error={Boolean(error)}
-            disabled={verifying}
+            disabled={verifying || locked}
           />
           <ErrorText>{error}</ErrorText>
           <View style={[loginStyles.row, styles.codeFoot]}>
@@ -285,52 +247,7 @@ export default function WhatsAppPhoneLogin({
                 <Text style={loginStyles.link}>{tText("Resend code")}</Text>
               </TouchableOpacity>
             )}
-            <TouchableOpacity
-              onPress={() => {
-                setError("");
-                setStep("wa");
-              }}
-              hitSlop={hit}
-            >
-              <Text style={loginStyles.linkGreen}>{tText("No code?")}</Text>
-            </TouchableOpacity>
           </View>
-        </View>
-      ) : (
-        <View>
-          <Title>{tText("Send us this")}</Title>
-          <SentTo label={tText("From")} value={fmtPhone(clean)} onEdit={edit} editLabel={tText("Edit")} />
-          <ErrorText>{error}</ErrorText>
-          <View style={styles.bubbleWrap}>
-            <View style={styles.bubble}>
-              <Text style={styles.bubbleText}>
-                IntriHub login code: <Text style={styles.bubbleCode}>{started?.code}</Text>
-              </Text>
-            </View>
-          </View>
-          <PrimaryButton
-            tone="green"
-            title={tText("Open WhatsApp")}
-            icon={<MessageCircle size={22} color="#fff" />}
-            onPress={() => {
-              if (started?.whatsappLink) Linking.openURL(started.whatsappLink).catch(() => {});
-            }}
-          />
-          <Text style={[loginStyles.muted, loginStyles.center, styles.hint]}>
-            {tText("Send it from")} {fmtPhone(clean)} · {tText("we log you in as soon as it arrives")} · {fmtClock(secondsLeft)}
-          </Text>
-          {started?.otpSent && otpUsable ? (
-            <TouchableOpacity
-              onPress={() => {
-                setError("");
-                setOtp("");
-                setStep("code");
-              }}
-              style={styles.instead}
-            >
-              <Text style={[loginStyles.link, loginStyles.center]}>{tText("Enter code instead")}</Text>
-            </TouchableOpacity>
-          ) : null}
         </View>
       )}
     </View>
@@ -340,10 +257,4 @@ export default function WhatsAppPhoneLogin({
 const styles = StyleSheet.create({
   block: { marginTop: 22, marginBottom: 18 },
   codeFoot: { marginTop: 28 },
-  bubbleWrap: { alignItems: "flex-end", marginTop: 26, marginBottom: 20 },
-  bubble: { backgroundColor: LC.bubble, borderRadius: 18, borderTopRightRadius: 6, paddingHorizontal: 20, paddingVertical: 14 },
-  bubbleText: { fontSize: 18, color: LC.ink },
-  bubbleCode: { fontWeight: "800", letterSpacing: 1 },
-  hint: { marginTop: 14, fontSize: 13 },
-  instead: { marginTop: 18, paddingVertical: 6 },
 });

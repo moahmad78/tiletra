@@ -18,7 +18,7 @@ export async function OPTIONS() {
 }
 
 /**
- * Starts a mobile-number login: returns a WhatsApp link with the login code typed in.
+ * Starts a mobile-number login: sends a 6-digit OTP to the number on WhatsApp.
  * Body: { phone, purpose: "customer" | "vendor" }
  */
 export async function POST(req: NextRequest) {
@@ -71,6 +71,12 @@ export async function POST(req: NextRequest) {
     }
 
     const started = await startPhoneLogin(phone, purpose);
+    if (!started.otpSent) {
+      return mobileApiResponse(
+        { success: false, status: "send_failed", error: "We could not send the code on WhatsApp. Please try again in a minute or use email." },
+        503
+      );
+    }
     return mobileApiResponse({ success: true, ...started });
   } catch (err: any) {
     console.error("[phone-login/start] error:", err?.message);

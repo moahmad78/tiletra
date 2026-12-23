@@ -30,27 +30,6 @@ export async function POST(request: Request) {
     const rawBody = await request.text();
     const body = JSON.parse(rawBody || "{}");
 
-    // ── Mobile-number login: "IntriHub login code: 123456" sent from the user's WhatsApp ──
-    // Handled before the chat bot, and only when Meta's signature proves the message is real
-    // (otherwise anyone could post a fake message "from" someone else's number).
-    {
-      const loginMsg = body.entry?.[0]?.changes?.[0]?.value?.messages?.[0];
-      const loginText = loginMsg?.type === "text" ? String(loginMsg.text?.body || "") : "";
-      if (/intrihub\s+login\s+code/i.test(loginText)) {
-        const { verifyWhatsAppSignature, confirmFromWhatsApp } = await import("@/lib/phone-login");
-        if (!verifyWhatsAppSignature(rawBody, request.headers.get("x-hub-signature-256"))) {
-          console.warn("[WA_LOGIN] rejected: missing or invalid webhook signature");
-          return NextResponse.json({ status: "ignored" });
-        }
-        const reply = await confirmFromWhatsApp(String(loginMsg.from || ""), loginText);
-        if (reply) {
-          const { sendWhatsAppMessage } = await import("@/lib/autobot/whatsapp");
-          await sendWhatsAppMessage(String(loginMsg.from), reply).catch(() => {});
-        }
-        return NextResponse.json({ status: "login_code_handled" });
-      }
-    }
-
     console.log("Incoming WhatsApp Webhook Payload received");
 
     const entry = body.entry?.[0];

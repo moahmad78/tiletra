@@ -39,20 +39,20 @@ export async function POST(req: NextRequest) {
         );
       case "locked":
         return mobileApiResponse(
-          { success: false, status: "locked", attemptsLeft: 0, error: "Too many wrong OTPs. Please request a new OTP or log in via WhatsApp." },
+          { success: false, status: "locked", attemptsLeft: 0, error: "Too many wrong codes. Please get a new code." },
           429
         );
       case "expired":
         return mobileApiResponse({ success: false, status: "expired", error: "The OTP expired. Please request a new one." }, 410);
       case "rate_limited":
         return mobileApiResponse(
-          { success: false, status: "rate_limited", error: "Too many OTP attempts for this number. Please log in via WhatsApp or try again later." },
+          { success: false, status: "rate_limited", error: "Too many tries for this number. Please try again later or use email." },
           429
         );
       case "busy":
         return mobileApiResponse({ success: false, status: "busy", error: "Please try again." }, 409);
       case "no_otp":
-        return mobileApiResponse({ success: false, status: "no_otp", error: "No OTP was sent for this request. Please log in via WhatsApp." }, 400);
+        return mobileApiResponse({ success: false, status: "no_otp", error: "No code was sent for this request. Please start again." }, 400);
       default:
         return mobileApiResponse({ success: false, status: result.status, error: "This login request is no longer valid. Please start again." }, 400);
     }

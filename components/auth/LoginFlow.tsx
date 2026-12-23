@@ -4,12 +4,10 @@
  * The IntriHub login flow (website), shared by the customer login popup and /vendor/login.
  *
  * Mobile: number -> 6-digit OTP sent on WhatsApp -> "You're in".
- *   Fallback ("No code?", failed send, or too many tries): "Send us this" - the user sends a
- *   pre-typed WhatsApp message and we poll until the webhook confirms it.
+ *   No code: resend it. After too many tries a new code is needed.
  * Email: address -> 6-digit code by email -> "You're in" (send/verify come from the page).
  */
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle } from "lucide-react";
 import {
   AUTH_COLORS,
   AuthTitle,
@@ -31,15 +29,11 @@ export type EmailResult = { ok: true; data?: unknown } | { ok: false; error: str
 interface Started {
   requestId: string;
   secret: string;
-  code: string;
-  whatsappLink: string;
-  whatsappNumber: string;
   expiresIn: number;
-  otpSent?: boolean;
   resendIn?: number;
 }
 
-type Step = "enter" | "code" | "wa" | "done";
+type Step = "enter" | "code" | "done";
 
 export default function LoginFlow({
   purpose,
@@ -82,11 +76,10 @@ export default function LoginFlow({
   const [loading, setLoading] = useState(false);
   const [started, setStarted] = useState<Started | null>(null);
   const [resendLeft, setResendLeft] = useState(0);
-  const [expiresLeft, setExpiresLeft] = useState(0);
-  /** False once the OTP can no longer be used (too many tries), so "Enter code instead" hides. */
-  const [otpUsable, setOtpUsable] = useState(true);
+  const [, setExpiresLeft] = useState(0);
+  /** Too many wrong codes: the boxes stay off until a new code is sent. */
+  const [locked, setLocked] = useState(false);
   const doneRef = useRef(false);
-  const pollingRef = useRef(false);
 
   const digits = phone.replace(/\D/g, "");
   const phoneValid = /^[6-9]\d{9}$/.test(digits);
@@ -124,11 +117,11 @@ export default function LoginFlow({
       }
       doneRef.current = false;
       setStarted(j);
-      setOtpUsable(Boolean(j.otpSent));
+      setLocked(false);
       setCode("");
       setResendLeft(j.resendIn || 30);
       setExpiresLeft(j.expiresIn || 600);
-      setStep(j.otpSent ? "code" : "wa");
+      setStep("code");
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -151,15 +144,14 @@ export default function LoginFlow({
       setCode("");
       if (j.status === "wrong") {
         setError(`Wrong code. ${j.attemptsLeft} ${j.attemptsLeft === 1 ? "try" : "tries"} left.`);
-      } else if (j.status === "locked" || j.status === "no_otp" || j.status === "rate_limited") {
-        setError("");
-        setOtpUsable(false);
-        setStep("wa");
+      } else if (j.status === "locked" || j.status === "rate_limited") {
+        setLocked(true);
+        setError(j.error || "Too many wrong codes. Please get a new code.");
       } else if (j.status === "busy") {
         setError("Please try again.");
       } else {
         setError(j.error || "Login failed. Please try again.");
-        if (j.status === "denied" || j.status === "expired" || j.status === "used" || j.status === "invalid") {
+        if (j.status === "denied" || j.status === "expired" || j.status === "used" || j.status === "invalid" || j.status === "no_otp") {
           setStarted(null);
           setStep("enter");
         }
@@ -171,43 +163,6 @@ export default function LoginFlow({
     }
   };
 
-  const poll = async () => {
-    if (!started || doneRef.current || pollingRef.current) return;
-    pollingRef.current = true;
-    try {
-      const res = await fetch("/api/auth/phone-login/status", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ requestId: started.requestId, secret: started.secret, client: "web" }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (j.status === "pending") return;
-      if (j.success && j.status === "verified") return void (await finish(j, "phone"));
-      doneRef.current = true;
-      setError(j.error || "Login failed. Please try again.");
-      setStarted(null);
-      setStep("enter");
-    } catch {
-      // keep polling
-    } finally {
-      pollingRef.current = false;
-    }
-  };
-
-  useEffect(() => {
-    if (step !== "wa" || !started) return;
-    const id = setInterval(poll, 2000);
-    const onBack = () => document.visibilityState === "visible" && poll();
-    document.addEventListener("visibilitychange", onBack);
-    window.addEventListener("focus", onBack);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onBack);
-      window.removeEventListener("focus", onBack);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, started?.requestId]);
-
   // ── Email ──
   const startEmail = async () => {
     if (!emailValid || loading) return;
@@ -216,7 +171,9 @@ export default function LoginFlow({
     try {
       const r = await emailAuth.send(email.trim().toLowerCase());
       if (!r.ok) return setError(r.error);
+      doneRef.current = false;
       setStarted(null);
+      setLocked(false);
       setCode("");
       setResendLeft(60);
       setStep("code");
@@ -266,7 +223,7 @@ export default function LoginFlow({
   };
 
   const progress =
-    step === "done" ? 100 : step === "wa" ? 55 : step === "code" ? 45 + code.length * 4 : (method === "phone" ? phoneValid : emailValid) ? 25 : 0;
+    step === "done" ? 100 : step === "code" ? 45 + code.length * 4 : (method === "phone" ? phoneValid : emailValid) ? 25 : 0;
 
   return (
     <div className="space-y-7">
@@ -313,7 +270,7 @@ export default function LoginFlow({
           {onGoogle ? <GoogleButton onClick={onGoogle} /> : null}
           {footer}
         </form>
-      ) : step === "code" ? (
+      ) : (
         <div>
           <AuthTitle>Enter code</AuthTitle>
           <SentToLine
@@ -327,7 +284,7 @@ export default function LoginFlow({
               onChange={(v) => { setCode(v); if (error) setError(""); }}
               onComplete={(v) => (method === "phone" ? verifyPhone(v) : verifyEmail(v))}
               error={Boolean(error)}
-              disabled={loading}
+              disabled={loading || locked}
             />
           </div>
           {error ? <p className="mt-4 text-[16px] font-bold" style={{ color: AUTH_COLORS.error }}>{error}</p> : null}
@@ -344,45 +301,7 @@ export default function LoginFlow({
                 Resend code
               </button>
             )}
-            {method === "phone" && started ? (
-              <button type="button" onClick={() => { setError(""); setStep("wa"); }} className="font-bold hover:underline" style={{ color: AUTH_COLORS.green }}>
-                No code?
-              </button>
-            ) : null}
           </div>
-        </div>
-      ) : (
-        <div>
-          <AuthTitle>Send us this</AuthTitle>
-          <SentToLine label="From" value={fmtPhone(digits)} onEdit={edit} />
-          {error ? <p className="mt-4 text-[15px] font-bold" style={{ color: AUTH_COLORS.error }}>{error}</p> : null}
-          <div className="mt-7 flex justify-end">
-            <div className="rounded-2xl rounded-tr-md px-6 py-4 text-[18px] sm:text-[19px]" style={{ background: AUTH_COLORS.bubble, color: AUTH_COLORS.ink }}>
-              IntriHub login code: <strong className="font-extrabold tracking-wide">{started?.code}</strong>
-            </div>
-          </div>
-          <a
-            href={started?.whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 w-full h-[60px] rounded-2xl text-white text-[18px] font-bold flex items-center justify-center gap-3 hover:opacity-95"
-            style={{ background: AUTH_COLORS.green }}
-          >
-            <MessageCircle size={22} /> Open WhatsApp
-          </a>
-          <p className="mt-4 text-center text-[13px]" style={{ color: AUTH_COLORS.muted }}>
-            Send it from {fmtPhone(digits)} · we log you in as soon as it arrives · {fmtClock(expiresLeft)}
-          </p>
-          {started?.otpSent && otpUsable ? (
-            <button
-              type="button"
-              onClick={() => { setError(""); setCode(""); setStep("code"); }}
-              className="mt-5 w-full text-center text-[16px] font-bold hover:underline"
-              style={{ color: AUTH_COLORS.ink }}
-            >
-              Enter code instead
-            </button>
-          ) : null}
         </div>
       )}
     </div>

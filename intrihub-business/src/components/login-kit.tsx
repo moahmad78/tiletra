@@ -15,8 +15,6 @@ export const LC = {
   bg: "#F3F7FC",
   orange: "#F26522",
   error: "#C2410C",
-  green: "#13803F",
-  bubble: "#DCF5E3",
   halo: "#E3E9F2",
 };
 
@@ -161,19 +159,15 @@ export function PrimaryButton({
   onPress,
   loading,
   disabled,
-  tone = "navy",
-  icon,
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  tone?: "navy" | "green";
-  icon?: React.ReactNode;
 }) {
   return (
     <TouchableOpacity
-      style={[s.button, { backgroundColor: tone === "green" ? LC.green : LC.navy }, (disabled || loading) && s.dim]}
+      style={[s.button, { backgroundColor: LC.navy }, (disabled || loading) && s.dim]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.88}
@@ -183,7 +177,6 @@ export function PrimaryButton({
         <ActivityIndicator color="#fff" size="small" />
       ) : (
         <View style={s.buttonRow}>
-          {icon}
           <Text style={s.buttonText}>{title}</Text>
         </View>
       )}
@@ -293,7 +286,6 @@ export function fmtPhone(d: string) {
 export const loginStyles = StyleSheet.create({
   gap: { height: 16 },
   link: { fontSize: 16, fontWeight: "800", color: LC.ink },
-  linkGreen: { fontSize: 16, fontWeight: "800", color: LC.green },
   muted: { fontSize: 15, color: LC.muted },
   center: { textAlign: "center" },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
