@@ -215,6 +215,12 @@ export function CodeBoxes({ value, onChange, onComplete, error, disabled }: { va
   const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(true);
   const active = Math.min(value.length, 5);
+  // Switching the input off (while checking, or when locked) drops the focus: take it back after.
+  useEffect(() => {
+    if (disabled) return;
+    const id = setTimeout(() => ref.current?.focus(), 50);
+    return () => clearTimeout(id);
+  }, [disabled]);
   return (
     <TouchableOpacity activeOpacity={1} onPress={() => ref.current?.focus()} style={s.codeRow} accessibilityLabel="Enter the 6-digit code">
       {Array.from({ length: 6 }, (_, i) => {
