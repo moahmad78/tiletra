@@ -224,7 +224,7 @@ export default function Inquiry({ staffName, onChanged }: { staffName: string; o
             <ul className="space-y-2">
               {rows.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => { setOpenId(r.id); setMessage(""); }} aria-current={r.id === openId ? "true" : undefined} className={`w-full text-left rounded-2xl bg-white border px-5 py-4 transition cursor-pointer hover:border-[#08264f] ${r.id === openId ? "border-[#08264f] shadow-[0_0_0_4px_#e3e9f2]" : "border-[#e3e9f2]"}`}>
+                  <button type="button" onClick={() => { setOpenId(r.id); setMessage(""); window.scrollTo(0, 0); }} aria-current={r.id === openId ? "true" : undefined} className={`w-full text-left rounded-2xl bg-white border px-5 py-4 transition cursor-pointer hover:border-[#08264f] ${r.id === openId ? "border-[#08264f] shadow-[0_0_0_4px_#e3e9f2]" : "border-[#e3e9f2]"}`}>
                     <span className="flex items-center justify-between gap-3"><span className="font-bold text-[17px] truncate">{r.shop}</span><Tag tone={TONE[r.state]}>{r.state}</Tag></span>
                     <span className="mt-1 flex items-center justify-between gap-3 text-[15px] text-[#5b6b82]"><span className="truncate">{[r.owner, r.category].filter(Boolean).join(" · ")}</span><span className="shrink-0">{ago(r.createdAt)}</span></span>
                   </button>
