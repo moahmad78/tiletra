@@ -1,23 +1,31 @@
 /**
- * Mobile-number login with WhatsApp.
+ * Mobile-number login with WhatsApp (IntriHub login design). Same file in both apps.
  *
- * Main flow: enter number -> we send a 6-digit OTP on WhatsApp -> type it here -> logged in.
- * Fallback: if the OTP could not be sent, or the user taps "Log in via WhatsApp", they send a
- * pre-typed message from WhatsApp and we poll the server every 2s (and when the app comes back
- * to the foreground) until it is confirmed.
+ * Main flow: "Log in" (number) -> "Enter code" (6-digit OTP sent on WhatsApp) -> "You're in".
+ * Fallback "Send us this": if the OTP could not be sent, after "No code?", or after too many
+ * tries, the user sends a pre-typed WhatsApp message and we poll the server every 2s (and when
+ * the app comes back to the foreground) until it is confirmed.
  */
 import { useEffect, useRef, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, Linking, AppState } from "react-native";
-import { MessageCircle, Phone, RotateCw, KeyRound } from "lucide-react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Linking, AppState } from "react-native";
+import { MessageCircle } from "lucide-react-native";
 import { startPhoneLogin, checkPhoneLogin, verifyPhoneOtp } from "../api/auth";
 import { useTranslation } from "../store/i18nStore";
-
-const GREEN = "#25D366";
-const NAVY = "#052A51";
-const ORANGE = "#F26522";
-const OTP_LEN = 6;
-/** After this long on the OTP screen, the WhatsApp fallback link is highlighted. */
-const FALLBACK_HINT_SECONDS = 45;
+import {
+  LC,
+  CodeBoxes,
+  ErrorText,
+  FieldHeader,
+  PhoneInput,
+  PrimaryButton,
+  SentTo,
+  Title,
+  TruckProgress,
+  YoureIn,
+  fmtClock,
+  fmtPhone,
+  loginStyles,
+} from "./login-kit";
 
 type Started = {
   requestId: string;
@@ -30,26 +38,41 @@ type Started = {
   resendIn?: number;
 };
 
+export type PhoneStep = "enter" | "code" | "wa" | "done";
+
 export default function WhatsAppPhoneLogin({
   onVerified,
   onDenied,
+  header,
+  switchLabel,
+  onSwitch,
+  footer,
+  onStepChange,
 }: {
   /** Tokens are already stored when this runs. */
   onVerified: (res: any) => void;
   /** Server refused after verification (e.g. vendor not approved). */
   onDenied?: (res: any) => void;
+  /** Title row shown on the first screen ("Log in" and anything beside it). */
+  header?: React.ReactNode;
+  /** Link beside "Mobile number", e.g. "Use email". */
+  switchLabel?: string;
+  onSwitch?: () => void;
+  /** Shown under the button on the first screen (Google, terms). */
+  footer?: React.ReactNode;
+  onStepChange?: (step: PhoneStep) => void;
 }) {
   const { tText } = useTranslation();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [started, setStarted] = useState<Started | null>(null);
-  const [mode, setMode] = useState<"otp" | "wa">("otp");
+  const [step, setStepState] = useState<PhoneStep>("enter");
   const [otp, setOtp] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [resendLeft, setResendLeft] = useState(0);
-  const [otpAge, setOtpAge] = useState(0);
+  const [otpUsable, setOtpUsable] = useState(true);
   const doneRef = useRef(false);
   const busyRef = useRef(false);
   const verifyingRef = useRef(false);
@@ -57,9 +80,21 @@ export default function WhatsAppPhoneLogin({
   const clean = phone.replace(/\D/g, "").slice(-10);
   const valid = /^[6-9]\d{9}$/.test(clean);
 
+  const setStep = (st: PhoneStep) => {
+    setStepState(st);
+    onStepChange?.(st);
+  };
+
+  const finishOk = (res: any) => {
+    doneRef.current = true;
+    setStep("done");
+    setTimeout(() => onVerified(res), 800);
+  };
+
   const finishDenied = (res: any) => {
     doneRef.current = true;
     setStarted(null);
+    setStep("enter");
     if (onDenied && res.status === "denied") onDenied(res);
     else setError(res.error || tText("Login failed. Please try again."));
   };
@@ -79,19 +114,13 @@ export default function WhatsAppPhoneLogin({
         return;
       }
       doneRef.current = false;
-      const s = res as Started;
-      setStarted(s);
+      const st = res as Started;
+      setStarted(st);
       setOtp("");
-      setOtpAge(0);
-      setSecondsLeft(s.expiresIn || 600);
-      setResendLeft(s.resendIn || 30);
-      if (s.otpSent) {
-        setMode("otp");
-      } else {
-        // OTP could not be sent: go straight to the WhatsApp message flow.
-        setMode("wa");
-        Linking.openURL(s.whatsappLink).catch(() => {});
-      }
+      setOtpUsable(Boolean(st.otpSent));
+      setSecondsLeft(st.expiresIn || 600);
+      setResendLeft(st.resendIn || 30);
+      setStep(st.otpSent ? "code" : "wa");
     } catch {
       setError(tText("Network error. Please try again."));
     } finally {
@@ -100,26 +129,27 @@ export default function WhatsAppPhoneLogin({
   };
 
   const submitOtp = async (value: string) => {
-    if (!started || doneRef.current || verifyingRef.current || value.length !== OTP_LEN) return;
+    if (!started || doneRef.current || verifyingRef.current || value.length !== 6) return;
     verifyingRef.current = true;
     setVerifying(true);
     setError("");
     try {
       const res = await verifyPhoneOtp(started.requestId, started.secret, value);
-      if (res.success && res.status === "verified") {
-        doneRef.current = true;
-        onVerified(res);
-        return;
-      }
+      if (res.success && res.status === "verified") return finishOk(res);
+      setOtp("");
       if (res.status === "wrong") {
-        setOtp("");
-        setError(res.error || tText("Incorrect OTP"));
+        const left = typeof res.attemptsLeft === "number" ? res.attemptsLeft : undefined;
+        setError(
+          left !== undefined
+            ? `${tText("Wrong code.")} ${left} ${left === 1 ? tText("try left.") : tText("tries left.")}`
+            : res.error || tText("Wrong code.")
+        );
       } else if (res.status === "busy") {
         setError(res.error || tText("Please try again."));
       } else if (res.status === "locked" || res.status === "no_otp" || res.status === "rate_limited") {
-        setOtp("");
-        setError(res.error || tText("Please log in via WhatsApp"));
-        setMode("wa");
+        setOtpUsable(false);
+        setError("");
+        setStep("wa");
       } else {
         finishDenied(res);
       }
@@ -137,12 +167,8 @@ export default function WhatsAppPhoneLogin({
     try {
       const res = await checkPhoneLogin(started.requestId, started.secret);
       if (res.status === "pending") return;
-      if (res.success && res.status === "verified") {
-        doneRef.current = true;
-        onVerified(res);
-      } else {
-        finishDenied(res);
-      }
+      if (res.success && res.status === "verified") finishOk(res);
+      else finishDenied(res);
     } catch {
       // network blip: keep polling
     } finally {
@@ -152,33 +178,35 @@ export default function WhatsAppPhoneLogin({
 
   // Poll only in the WhatsApp message flow.
   useEffect(() => {
-    if (!started || mode !== "wa") return;
+    if (!started || step !== "wa") return;
     const id = setInterval(poll, 2000);
-    const sub = AppState.addEventListener("change", (s) => {
-      if (s === "active") poll();
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "active") poll();
     });
     return () => {
       clearInterval(id);
       sub.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started?.requestId, mode]);
+  }, [started?.requestId, step]);
 
-  // One clock for expiry, resend cooldown and the fallback hint.
+  // One clock for expiry and the resend cooldown.
   useEffect(() => {
     if (!started) return;
     const id = setInterval(() => {
-      setResendLeft((s) => (s > 0 ? s - 1 : 0));
-      setOtpAge((s) => s + 1);
-      setSecondsLeft((s) => {
-        if (s <= 1) {
+      setResendLeft((x) => (x > 0 ? x - 1 : 0));
+      setSecondsLeft((x) => {
+        if (x <= 1) {
           clearInterval(id);
-          doneRef.current = true;
-          setStarted(null);
-          setError(tText("The login code expired. Please try again."));
+          if (!doneRef.current) {
+            doneRef.current = true;
+            setStarted(null);
+            setStep("enter");
+            setError(tText("The login code expired. Please try again."));
+          }
           return 0;
         }
-        return s - 1;
+        return x - 1;
       });
     }, 1000);
     return () => clearInterval(id);
@@ -188,199 +216,134 @@ export default function WhatsAppPhoneLogin({
   // Keep counting a "please wait" cooldown on the number screen.
   useEffect(() => {
     if (started || resendLeft <= 0) return;
-    const id = setTimeout(() => setResendLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+    const id = setTimeout(() => setResendLeft((x) => (x > 0 ? x - 1 : 0)), 1000);
     return () => clearTimeout(id);
   }, [started, resendLeft]);
 
-  const changeNumber = () => {
+  const edit = () => {
     doneRef.current = true;
     setStarted(null);
+    setOtp("");
     setError("");
+    setStep("enter");
   };
 
-  if (!started) {
-    const disabled = !valid || loading || resendLeft > 0;
-    return (
-      <View style={styles.wrap}>
-        <Text style={styles.label}>{tText("Mobile number")}</Text>
-        <View style={styles.inputRow}>
-          <View style={styles.prefix}>
-            <Phone size={15} color={NAVY} />
-            <Text style={styles.prefixText}>+91</Text>
-          </View>
-          <TextInput
-            value={phone}
-            onChangeText={(t) => setPhone(t.replace(/[^\d]/g, "").slice(0, 10))}
-            placeholder="98765 43210"
-            placeholderTextColor="#94a3b8"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
-            maxLength={10}
-            style={styles.input}
-          />
-        </View>
-        {error ? <Text style={styles.error}>{error}</Text> : null}
-        <TouchableOpacity style={[styles.greenBtn, disabled && { opacity: 0.5 }]} disabled={disabled} onPress={start} activeOpacity={0.85}>
-          {loading ? <ActivityIndicator color="#fff" /> : <MessageCircle size={18} color="#fff" />}
-          <Text style={styles.greenBtnText}>
-            {tText("Send OTP on WhatsApp")}
-            {resendLeft > 0 ? ` (${resendLeft}s)` : ""}
-          </Text>
-        </TouchableOpacity>
-        <Text style={styles.hint}>{tText("We will send a 6-digit OTP to this number on WhatsApp.")}</Text>
-      </View>
-    );
-  }
-
-  const mm = Math.floor(secondsLeft / 60);
-  const ss = String(secondsLeft % 60).padStart(2, "0");
-
-  if (mode === "otp") {
-    const hint = otpAge >= FALLBACK_HINT_SECONDS;
-    return (
-      <View style={styles.wrap}>
-        <View style={{ alignItems: "center", gap: 2 }}>
-          <Text style={styles.title}>{tText("Enter the OTP sent on WhatsApp")}</Text>
-          <Text style={styles.codeHint}>+91 {clean}</Text>
-        </View>
-        <TextInput
-          value={otp}
-          onChangeText={(t) => {
-            const v = t.replace(/\D/g, "").slice(0, OTP_LEN);
-            setOtp(v);
-            setError("");
-            if (v.length === OTP_LEN) submitOtp(v);
-          }}
-          placeholder="••••••"
-          placeholderTextColor="#cbd5e1"
-          keyboardType="number-pad"
-          autoComplete="sms-otp"
-          textContentType="oneTimeCode"
-          maxLength={OTP_LEN}
-          autoFocus
-          accessibilityLabel={tText("6-digit OTP")}
-          style={[styles.otpInput, error ? { borderColor: "#D64545" } : null]}
-        />
-        {error ? <Text style={[styles.error, { textAlign: "center" }]}>{error}</Text> : null}
-        <TouchableOpacity
-          style={[styles.orangeBtn, (otp.length !== OTP_LEN || verifying) && { opacity: 0.5 }]}
-          disabled={otp.length !== OTP_LEN || verifying}
-          onPress={() => submitOtp(otp)}
-          activeOpacity={0.85}
-        >
-          {verifying ? <ActivityIndicator color="#fff" /> : <KeyRound size={18} color="#fff" />}
-          <Text style={styles.greenBtnText}>{tText("Verify OTP")}</Text>
-        </TouchableOpacity>
-        <View style={styles.linksRow}>
-          <TouchableOpacity onPress={changeNumber}>
-            <Text style={styles.link}>{tText("Change number")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={start}
-            disabled={resendLeft > 0 || loading}
-            style={{ flexDirection: "row", alignItems: "center", gap: 4, opacity: resendLeft > 0 ? 0.5 : 1 }}
-          >
-            <RotateCw size={12} color={NAVY} />
-            <Text style={[styles.link, { color: NAVY }]}>
-              {resendLeft > 0 ? `${tText("Resend OTP")} (${resendLeft}s)` : tText("Resend OTP")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <TouchableOpacity onPress={() => { setError(""); setMode("wa"); }}>
-          <Text style={[styles.fallback, hint && styles.fallbackStrong]}>
-            {tText("Didn't get the OTP? Log in via WhatsApp instead")}
-          </Text>
-        </TouchableOpacity>
-        <Text style={styles.timer}>
-          {tText("Code valid for")} {mm}:{ss}
-        </Text>
-      </View>
-    );
-  }
+  const progress = step === "done" ? 100 : step === "wa" ? 55 : step === "code" ? 45 + otp.length * 4 : valid ? 25 : 0;
+  const hit = { top: 10, bottom: 10, left: 10, right: 10 };
 
   return (
-    <View style={styles.wrap}>
-      {error ? <Text style={[styles.error, { textAlign: "center" }]}>{error}</Text> : null}
-      <Text style={styles.step}>1. {tText("Tap Open WhatsApp")}</Text>
-      <Text style={styles.step}>2. {tText("Press Send on the message that is already typed")}</Text>
-      <Text style={styles.step}>3. {tText("Come back here. You will be logged in automatically.")}</Text>
-      <TouchableOpacity style={styles.greenBtn} onPress={() => Linking.openURL(started.whatsappLink).catch(() => {})} activeOpacity={0.85}>
-        <MessageCircle size={18} color="#fff" />
-        <Text style={styles.greenBtnText}>{tText("Open WhatsApp")}</Text>
-      </TouchableOpacity>
-      <View style={styles.codeBox}>
-        <Text style={styles.codeHint}>{tText("Message to send from")} +91 {clean}</Text>
-        <Text style={styles.code}>IntriHub login code: {started.code}</Text>
-        <Text style={styles.codeHint}>WhatsApp +{started.whatsappNumber}</Text>
-      </View>
-      <View style={styles.waitRow}>
-        <ActivityIndicator size="small" color={GREEN} />
-        <Text style={styles.waitText}>
-          {tText("Waiting for your WhatsApp message")} · {mm}:{ss}
-        </Text>
-      </View>
-      <View style={styles.linksRow}>
-        <TouchableOpacity onPress={changeNumber}>
-          <Text style={styles.link}>{tText("Change number")}</Text>
-        </TouchableOpacity>
-        {started.otpSent ? (
-          <TouchableOpacity onPress={() => { setError(""); setMode("otp"); }} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <KeyRound size={12} color={NAVY} />
-            <Text style={[styles.link, { color: NAVY }]}>{tText("Enter OTP instead")}</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
+    <View>
+      <TruckProgress value={progress} />
+
+      {step === "done" ? (
+        <YoureIn title={tText("You're in")} />
+      ) : step === "enter" ? (
+        <View>
+          {header}
+          <View style={styles.block}>
+            <FieldHeader label={tText("Mobile number")} action={switchLabel} onAction={onSwitch} />
+            <PhoneInput
+              value={phone}
+              onChange={(v) => {
+                setPhone(v);
+                if (error) setError("");
+              }}
+              onSubmit={start}
+            />
+            <ErrorText>{error}</ErrorText>
+          </View>
+          <PrimaryButton
+            title={resendLeft > 0 ? `${tText("Get code on WhatsApp")} (${resendLeft}s)` : tText("Get code on WhatsApp")}
             onPress={start}
-            disabled={resendLeft > 0 || loading}
-            style={{ flexDirection: "row", alignItems: "center", gap: 4, opacity: resendLeft > 0 ? 0.5 : 1 }}
-          >
-            <RotateCw size={12} color={NAVY} />
-            <Text style={[styles.link, { color: NAVY }]}>
-              {tText("New code")}
-              {resendLeft > 0 ? ` (${resendLeft}s)` : ""}
-            </Text>
-          </TouchableOpacity>
-        )}
-      </View>
+            loading={loading}
+            disabled={!valid || resendLeft > 0}
+          />
+          {footer}
+        </View>
+      ) : step === "code" ? (
+        <View>
+          <Title>{tText("Enter code")}</Title>
+          <SentTo label="WhatsApp ·" value={fmtPhone(clean)} onEdit={edit} editLabel={tText("Edit")} />
+          <CodeBoxes
+            value={otp}
+            onChange={(v) => {
+              setOtp(v);
+              if (error) setError("");
+            }}
+            onComplete={submitOtp}
+            error={Boolean(error)}
+            disabled={verifying}
+          />
+          <ErrorText>{error}</ErrorText>
+          <View style={[loginStyles.row, styles.codeFoot]}>
+            {resendLeft > 0 ? (
+              <Text style={loginStyles.muted}>
+                {tText("Resend in")} {fmtClock(resendLeft)}
+              </Text>
+            ) : (
+              <TouchableOpacity onPress={start} disabled={loading} hitSlop={hit}>
+                <Text style={loginStyles.link}>{tText("Resend code")}</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => {
+                setError("");
+                setStep("wa");
+              }}
+              hitSlop={hit}
+            >
+              <Text style={loginStyles.linkGreen}>{tText("No code?")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : (
+        <View>
+          <Title>{tText("Send us this")}</Title>
+          <SentTo label={tText("From")} value={fmtPhone(clean)} onEdit={edit} editLabel={tText("Edit")} />
+          <ErrorText>{error}</ErrorText>
+          <View style={styles.bubbleWrap}>
+            <View style={styles.bubble}>
+              <Text style={styles.bubbleText}>
+                IntriHub login code: <Text style={styles.bubbleCode}>{started?.code}</Text>
+              </Text>
+            </View>
+          </View>
+          <PrimaryButton
+            tone="green"
+            title={tText("Open WhatsApp")}
+            icon={<MessageCircle size={22} color="#fff" />}
+            onPress={() => {
+              if (started?.whatsappLink) Linking.openURL(started.whatsappLink).catch(() => {});
+            }}
+          />
+          <Text style={[loginStyles.muted, loginStyles.center, styles.hint]}>
+            {tText("Send it from")} {fmtPhone(clean)} · {tText("we log you in as soon as it arrives")} · {fmtClock(secondsLeft)}
+          </Text>
+          {started?.otpSent && otpUsable ? (
+            <TouchableOpacity
+              onPress={() => {
+                setError("");
+                setOtp("");
+                setStep("code");
+              }}
+              style={styles.instead}
+            >
+              <Text style={[loginStyles.link, loginStyles.center]}>{tText("Enter code instead")}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 12 },
-  label: { fontSize: 12, fontWeight: "800", color: NAVY, textTransform: "uppercase", letterSpacing: 0.5 },
-  title: { fontSize: 15, fontWeight: "800", color: NAVY, textAlign: "center" },
-  inputRow: { flexDirection: "row", height: 52, borderWidth: 1.5, borderColor: "#e2e8f0", borderRadius: 14, overflow: "hidden", backgroundColor: "#fff" },
-  prefix: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, backgroundColor: "#f8fafc", borderRightWidth: 1, borderRightColor: "#e2e8f0" },
-  prefixText: { fontSize: 15, fontWeight: "800", color: NAVY },
-  input: { flex: 1, paddingHorizontal: 12, fontSize: 16, fontWeight: "600", color: NAVY },
-  otpInput: {
-    height: 58,
-    borderWidth: 1.5,
-    borderColor: "#e2e8f0",
-    borderRadius: 14,
-    backgroundColor: "#fff",
-    textAlign: "center",
-    fontSize: 26,
-    fontWeight: "900",
-    letterSpacing: 12,
-    color: NAVY,
-  },
-  error: { color: "#D64545", fontSize: 13, fontWeight: "600" },
-  greenBtn: { height: 52, borderRadius: 14, backgroundColor: GREEN, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  orangeBtn: { height: 52, borderRadius: 14, backgroundColor: ORANGE, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  greenBtnText: { color: "#fff", fontSize: 15, fontWeight: "900" },
-  hint: { fontSize: 12, color: "#64748b", textAlign: "center", lineHeight: 17 },
-  step: { fontSize: 14, color: "#334155", lineHeight: 20 },
-  codeBox: { borderWidth: 1, borderStyle: "dashed", borderColor: "#cbd5e1", backgroundColor: "#f8fafc", borderRadius: 14, padding: 12, alignItems: "center", gap: 2 },
-  codeHint: { fontSize: 11, color: "#64748b" },
-  code: { fontSize: 15, fontWeight: "900", color: ORANGE },
-  waitRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  waitText: { fontSize: 13, color: "#64748b", fontWeight: "600" },
-  linksRow: { flexDirection: "row", justifyContent: "space-between" },
-  link: { fontSize: 13, fontWeight: "800", color: "#64748b" },
-  fallback: { fontSize: 12, color: "#64748b", textAlign: "center", textDecorationLine: "underline", fontWeight: "600" },
-  fallbackStrong: { color: "#128C4A", fontWeight: "900" },
-  timer: { fontSize: 11, color: "#94a3b8", textAlign: "center" },
+  block: { marginTop: 22, marginBottom: 18 },
+  codeFoot: { marginTop: 28 },
+  bubbleWrap: { alignItems: "flex-end", marginTop: 26, marginBottom: 20 },
+  bubble: { backgroundColor: LC.bubble, borderRadius: 18, borderTopRightRadius: 6, paddingHorizontal: 20, paddingVertical: 14 },
+  bubbleText: { fontSize: 18, color: LC.ink },
+  bubbleCode: { fontWeight: "800", letterSpacing: 1 },
+  hint: { marginTop: 14, fontSize: 13 },
+  instead: { marginTop: 18, paddingVertical: 6 },
 });

@@ -3,9 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,10 +15,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
 import * as AuthSession from "expo-auth-session";
 import Constants, { ExecutionEnvironment } from "expo-constants";
-import Svg, { Path } from "react-native-svg";
-import { ArrowLeft, ShieldCheck, Mail, ArrowRight, RotateCw, Lock, ChevronLeft, Eye, EyeOff, KeyRound } from "lucide-react-native";
+import { X, Eye, EyeOff } from "lucide-react-native";
 import WhatsAppPhoneLogin from "../../src/components/WhatsAppPhoneLogin";
-import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import {
+  LC,
+  CodeBoxes,
+  ErrorText,
+  FieldHeader,
+  GoogleButton,
+  PrimaryButton,
+  SentTo,
+  TextField,
+  Title,
+  TruckProgress,
+  YoureIn,
+  fmtClock,
+  loginStyles,
+} from "../../src/components/login-kit";
 import { sendOtp, verifyOtp, checkAuthMethod, loginWithPassword } from "../../src/api/auth";
 import { setStoredTokens } from "../../src/api/client";
 import { useAuthStore } from "../../src/store/authStore";
@@ -47,29 +58,6 @@ function getOAuthRedirectUrl(): string {
   return AuthSession.makeRedirectUri({ scheme: "intrihub", path: "oauth" });
 }
 
-function GoogleIcon() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24">
-      <Path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-      />
-      <Path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-      />
-      <Path
-        fill="#FBBC05"
-        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-      />
-      <Path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-      />
-    </Svg>
-  );
-}
-
 export default function LoginScreen() {
   const { tText } = useTranslation();
   const router = useRouter();
@@ -81,10 +69,10 @@ export default function LoginScreen() {
     Platform.OS === "android" ? 44 : 48
   );
 
-  const [step, setStep] = useState<"input" | "otp" | "password">("input");
-  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [step, setStep] = useState<"input" | "otp" | "password" | "done">("input");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("phone");
   const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
+  const [name] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
@@ -99,6 +87,22 @@ export default function LoginScreen() {
     registerCustomerPushToken().catch(() => {});
     router.replace("/(tabs)/profile" as any);
   }, [router]);
+
+  /** Email and password logins: show "You're in", then leave. */
+  const finishEmailLogin = (loggedIn: Parameters<typeof setUser>[0]) => {
+    setStep("done");
+    setTimeout(() => {
+      setUser(loggedIn);
+      navigateAfterLogin();
+    }, 800);
+  };
+
+  const backToInput = () => {
+    setStep("input");
+    setOtp("");
+    setPassword("");
+    setError("");
+  };
 
   // If already authenticated, redirect immediately to Account page
   useEffect(() => {
@@ -212,8 +216,7 @@ export default function LoginScreen() {
     try {
       const res = await loginWithPassword(email.trim().toLowerCase(), password, "customer");
       if (res.success && res.user) {
-        setUser(res.user);
-        navigateAfterLogin();
+        finishEmailLogin(res.user);
       } else {
         setError(res.error || "Invalid password. Please check your credentials.");
       }
@@ -225,9 +228,9 @@ export default function LoginScreen() {
     }
   };
 
-  const handleVerifyOtp = async () => {
+  const handleVerifyOtp = async (code?: string) => {
     setError("");
-    const cleanOtp = otp.trim();
+    const cleanOtp = (code ?? otp).trim();
     if (cleanOtp.length !== 6) {
       setError("Please enter the 6-digit verification code");
       return;
@@ -242,8 +245,7 @@ export default function LoginScreen() {
       });
 
       if (res.success && res.user) {
-        setUser(res.user);
-        navigateAfterLogin();
+        finishEmailLogin(res.user);
       } else {
         setError(res.error || "Invalid verification code. Please try again.");
       }
@@ -363,632 +365,180 @@ export default function LoginScreen() {
     router.push("/privacy" as Parameters<typeof router.push>[0]);
   };
 
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)" as any);
+  };
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const progress =
+    step === "done" ? 100 : step === "otp" || step === "password" ? 45 + otp.length * 4 : emailValid ? 25 : 0;
+
+  const footer = (
+    <View>
+      <View style={loginStyles.gap} />
+      <GoogleButton title={tText("Continue with Google")} onPress={handleGooglePress} loading={googleLoading} disabled={loading} />
+      <Text style={[loginStyles.muted, loginStyles.center, styles.terms]}>
+        {tText("By continuing, you accept our")}{" "}
+        <Text style={styles.termsLink} onPress={handleTermsOfUse}>
+          {tText("Terms")}
+        </Text>{" "}
+        &{" "}
+        <Text style={styles.termsLink} onPress={handlePrivacyPolicy}>
+          {tText("Privacy")}
+        </Text>
+      </Text>
+    </View>
+  );
+
+  const loginTitle = <Title>{tText("Log in")}</Title>;
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
-      <ScrollView contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]} keyboardShouldPersistTaps="handled">
-        {/* Top Header Row */}
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingTop: topPadding }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.topNav}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => {
-              if (step === "otp" || step === "password") {
-                setStep("input");
-                setOtp("");
-                setPassword("");
-                setError("");
-              } else {
-                router.back();
-              }
-            }}
-          >
-            {step === "otp" || step === "password" ? (
-              <ChevronLeft size={20} color={COLORS.text} />
-            ) : (
-              <ArrowLeft size={20} color={COLORS.text} />
-            )}
+          <Image
+            source={require("../../assets/intri-web-logo.png")} // eslint-disable-line @typescript-eslint/no-require-imports
+            style={styles.brandLogo}
+            contentFit="contain"
+            alt="IntriHub"
+          />
+          <TouchableOpacity onPress={goBack} style={styles.closeBtn} accessibilityLabel={tText("Close")} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <X size={28} color={LC.ink} strokeWidth={2.2} />
           </TouchableOpacity>
-
-          <View style={styles.badgeRow}>
-            <View style={styles.secureBadge}>
-              <ShieldCheck size={13} color={COLORS.accentOrange} style={{ marginRight: 4 }} />
-              <Text style={styles.secureBadgeText}>{tText("Secure Login")}</Text>
-            </View>
-          </View>
         </View>
 
-        {/* Brand Banner */}
-        <View style={styles.brandSection}>
-          <View style={styles.logoRow}>
-            <Image
-              source={require("../../assets/intri-web-logo.png")} // eslint-disable-line @typescript-eslint/no-require-imports
-              style={styles.brandLogo}
-              contentFit="contain"
-              transition={150}
-              alt=""
+        <View style={styles.body}>
+          {loginMethod === "phone" ? (
+            <WhatsAppPhoneLogin
+              header={loginTitle}
+              switchLabel={tText("Use email")}
+              onSwitch={() => {
+                setLoginMethod("email");
+                setError("");
+              }}
+              footer={footer}
+              onVerified={(res) => {
+                if (res.user) setUser(res.user);
+                navigateAfterLogin();
+              }}
             />
-          </View>
-          <Text style={styles.brandTitle}>
-            {step === "input"
-              ? tText("Welcome to Intrihub")
-              : step === "password"
-              ? "Account Sign In"
-              : "Verify Your Email"}
-          </Text>
-          <Text style={styles.brandSubtitle}>
-            {step === "input"
-              ? tText("India's interior & construction supply marketplace")
-              : step === "password"
-              ? `Enter your account password for ${email}`
-              : `We've sent a 6-digit verification code to ${email}`}
-          </Text>
-        </View>
-
-        {/* Error Alert */}
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        {step === "input" ? (
-          <View style={[styles.formCard, SHADOWS.sm]}>
-            {/* 1. Continue with Google Button (Top Primary) */}
-            <TouchableOpacity
-              style={styles.googleButton}
-              onPress={handleGooglePress}
-              disabled={loading || googleLoading}
-              activeOpacity={0.85}
-            >
-              {googleLoading ? (
-                <ActivityIndicator color={COLORS.primary} size="small" />
-              ) : (
-                <>
-                  <View style={styles.googleLeft}>
-                    <GoogleIcon />
-                    <Text style={styles.googleButtonText}>{tText("Continue with Google")}</Text>
+          ) : (
+            <View>
+              <TruckProgress value={progress} />
+              {step === "done" ? (
+                <YoureIn title={tText("You're in")} />
+              ) : step === "input" ? (
+                <View>
+                  {loginTitle}
+                  <View style={styles.block}>
+                    <FieldHeader
+                      label={tText("Email")}
+                      action={tText("Use mobile")}
+                      underline
+                      onAction={() => {
+                        setLoginMethod("phone");
+                        setError("");
+                      }}
+                    />
+                    <TextField
+                      label={tText("Email")}
+                      value={email}
+                      onChange={(v) => {
+                        setEmail(v);
+                        if (error) setError("");
+                      }}
+                      placeholder="name@company.com"
+                      keyboardType="email-address"
+                      onSubmit={handleEmailSubmit}
+                    />
+                    <ErrorText>{error}</ErrorText>
                   </View>
-                  <View style={styles.fastestBadge}>
-                    <Text style={styles.fastestText}>{tText("FASTEST")}</Text>
+                  <PrimaryButton title={tText("Get code")} onPress={handleEmailSubmit} loading={loading} disabled={!emailValid || googleLoading} />
+                  {footer}
+                </View>
+              ) : step === "password" ? (
+                <View>
+                  <Title>{tText("Enter password")}</Title>
+                  <SentTo label={tText("Email") + " ·"} value={email.trim()} onEdit={backToInput} editLabel={tText("Edit")} />
+                  <View style={styles.block}>
+                    <TextField
+                      label={tText("Password")}
+                      value={password}
+                      onChange={setPassword}
+                      placeholder={tText("Account password")}
+                      secure={!showPassword}
+                      autoFocus
+                      onSubmit={handlePasswordSubmit}
+                      right={
+                        <TouchableOpacity onPress={() => setShowPassword(!showPassword)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                          {showPassword ? <EyeOff size={20} color={LC.muted} /> : <Eye size={20} color={LC.muted} />}
+                        </TouchableOpacity>
+                      }
+                    />
+                    <ErrorText>{error}</ErrorText>
                   </View>
-                </>
-              )}
-            </TouchableOpacity>
-
-            {/* 2. Divider */}
-            <View style={styles.dividerRow}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>{tText("OR")}</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            {/* Login method: email or mobile number */}
-            <View style={styles.methodTabs}>
-              {(["email", "phone"] as const).map((m) => (
-                <TouchableOpacity
-                  key={m}
-                  style={[styles.methodTab, loginMethod === m && styles.methodTabActive]}
-                  onPress={() => {
-                    setLoginMethod(m);
-                    setError("");
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={[styles.methodTabText, loginMethod === m && styles.methodTabTextActive]}>
-                    {m === "email" ? tText("Email") : tText("Mobile number")}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {loginMethod === "phone" ? (
-              <WhatsAppPhoneLogin
-                onVerified={(res) => {
-                  if (res.user) setUser(res.user);
-                  navigateAfterLogin();
-                }}
-              />
-            ) : (
-            <>
-            {/* 3. Email Input */}
-            <Text style={styles.label}>{tText("Work or Personal Email *")}</Text>
-            <View style={styles.inputWithIcon}>
-              <Mail size={18} color={COLORS.textMuted} style={styles.fieldIcon} />
-              <TextInput
-                style={styles.inputIconText}
-                placeholder="name@example.com"
-                placeholderTextColor="#94a3b8"
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoCorrect={false}
-              />
-            </View>
-
-            {/* Optional Full Name Input */}
-            <Text style={styles.label}>{tText("Full Name (Optional)")}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={tText("e.g. IntriHub")}
-              placeholderTextColor={COLORS.textTertiary}
-              value={name}
-              onChangeText={setName}
-            />
-
-            {/* 4. Continue with Email Button */}
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handleEmailSubmit}
-              disabled={loading || googleLoading}
-              activeOpacity={0.85}
-            >
-              {loading ? (
-                <ActivityIndicator color={COLORS.textWhite} size="small" />
+                  <PrimaryButton title={tText("Log in")} onPress={handlePasswordSubmit} loading={loading} disabled={!password} />
+                </View>
               ) : (
-                <View style={styles.btnRow}>
-                  <Text style={styles.primaryButtonText}>{tText("Continue")}</Text>
-                  <ArrowRight size={16} color={COLORS.textWhite} style={{ marginLeft: 8 }} />
+                <View>
+                  <Title>{tText("Enter code")}</Title>
+                  <SentTo label={tText("Email") + " ·"} value={email.trim()} onEdit={backToInput} editLabel={tText("Edit")} />
+                  <CodeBoxes
+                    value={otp}
+                    onChange={(v) => {
+                      setOtp(v);
+                      if (error) setError("");
+                    }}
+                    onComplete={handleVerifyOtp}
+                    error={Boolean(error)}
+                    disabled={loading}
+                  />
+                  <ErrorText>{error}</ErrorText>
+                  <View style={[loginStyles.row, styles.codeFoot]}>
+                    {canResend ? (
+                      <TouchableOpacity onPress={handleResendOtp} disabled={loading} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                        <Text style={loginStyles.link}>{tText("Resend code")}</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <Text style={loginStyles.muted}>
+                        {tText("Resend in")} {fmtClock(timer)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
               )}
-            </TouchableOpacity>
-            </>
-            )}
-          </View>
-        ) : step === "password" ? (
-          /* Password Verification Step (Dedicated Reviewer / Password-enabled customer) */
-          <View style={[styles.formCard, SHADOWS.sm]}>
-            <View style={styles.otpHeaderIcon}>
-              <KeyRound size={26} color={COLORS.primary} />
             </View>
-            <Text style={styles.formHeading}>{tText("Enter Password")}</Text>
-            <Text style={styles.formSub}>
-              {tText("Account password for")} <Text style={styles.highlight}>{email}</Text>
-            </Text>
-
-            <View style={styles.passwordContainer}>
-              <TextInput
-                style={styles.passwordInput}
-                placeholder={tText("Enter account password")}
-                placeholderTextColor={COLORS.textTertiary}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoFocus
-              />
-              <TouchableOpacity
-                style={styles.eyeBtn}
-                onPress={() => setShowPassword(!showPassword)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                {showPassword ? (
-                  <EyeOff size={20} color={COLORS.textTertiary} />
-                ) : (
-                  <Eye size={20} color={COLORS.textTertiary} />
-                )}
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handlePasswordSubmit}
-              disabled={loading}
-              activeOpacity={0.85}
-            >
-              {loading ? (
-                <ActivityIndicator color={COLORS.textWhite} size="small" />
-              ) : (
-                <Text style={styles.primaryButtonText}>{tText("Sign In")}</Text>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.changeBtn}
-              onPress={() => {
-                setStep("input");
-                setPassword("");
-                setError("");
-              }}
-              disabled={loading}
-            >
-              <Text style={styles.changeBtnText}>{tText("Back to Email Entry")}</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          /* OTP Verification Step */
-          <View style={[styles.formCard, SHADOWS.sm]}>
-            <View style={styles.otpHeaderIcon}>
-              <Lock size={26} color={COLORS.primary} />
-            </View>
-            <Text style={styles.formHeading}>{tText("Enter 6-Digit Code")}</Text>
-            <Text style={styles.formSub}>
-              {tText("Enter the code sent to")} <Text style={styles.highlight}>{email}</Text>
-            </Text>
-
-            <TextInput
-              style={styles.otpInput}
-              placeholder="••••••"
-              placeholderTextColor="#94a3b8"
-              value={otp}
-              onChangeText={setOtp}
-              keyboardType="numeric"
-              maxLength={6}
-              autoFocus
-            />
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handleVerifyOtp}
-              disabled={loading}
-              activeOpacity={0.85}
-            >
-              {loading ? (
-                <ActivityIndicator color={COLORS.textWhite} size="small" />
-              ) : (
-                <Text style={styles.primaryButtonText}>{tText("Verify & Sign In")}</Text>
-              )}
-            </TouchableOpacity>
-
-            {/* Resend Timer / Action */}
-            <View style={styles.resendRow}>
-              {canResend ? (
-                <TouchableOpacity
-                  onPress={handleResendOtp}
-                  disabled={loading}
-                  style={styles.resendBtn}
-                >
-                  <RotateCw size={14} color={COLORS.primary} style={{ marginRight: 6 }} />
-                  <Text style={styles.resendText}>{tText("Resend Code")}</Text>
-                </TouchableOpacity>
-              ) : (
-                <Text style={styles.timerText}>
-                  {tText("Resend code in")} <Text style={styles.timerCount}>{timer}s</Text>
-                </Text>
-              )}
-            </View>
-
-            <TouchableOpacity
-              style={styles.changeBtn}
-              onPress={() => {
-                setStep("input");
-                setOtp("");
-                setError("");
-              }}
-              disabled={loading}
-            >
-              <Text style={styles.changeBtnText}>{tText("Back to Email Entry")}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <Text style={styles.termsText}>
-          {tText("By continuing, you agree to Intrihub's")}{"\n"}
-          <Text style={styles.termsLink} onPress={handleTermsOfUse}>
-            {tText("Terms of Use")} </Text>{" "}
-          {tText("and")}{" "}
-          <Text style={styles.termsLink} onPress={handlePrivacyPolicy}>
-            {tText("Privacy Policy")} </Text>
-          .
-        </Text>
-
-        {/* Company credit footer (legal name, not translated) */}
-        <View style={styles.creditSection}>
-          <Text style={styles.creditText}>IntriHub Private Limited</Text>
+          )}
         </View>
+
+        <Image
+          source={require("../../assets/login-warehouse.webp")} // eslint-disable-line @typescript-eslint/no-require-imports
+          style={styles.warehouse}
+          contentFit="cover"
+          contentPosition={{ left: "62%", bottom: 0 }}
+          alt=""
+        />
+        <Text style={styles.creditText}>IntriHub Private Limited</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  methodTabs: { flexDirection: "row", backgroundColor: "#f1f5f9", borderRadius: 12, padding: 4, marginBottom: 14, gap: 4 },
-  methodTab: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: "center" },
-  methodTabActive: { backgroundColor: "#ffffff", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  methodTabText: { fontSize: 13, fontWeight: "700", color: "#64748b" },
-  methodTabTextActive: { color: COLORS.primary, fontWeight: "800" },
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    padding: SPACING.xl,
-    paddingTop: Platform.OS === "android" ? 44 : 20,
-  },
-  topNav: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  badgeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  intriBadge: {
-    backgroundColor: COLORS.accentOrange,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.sm,
-    marginRight: 8,
-  },
-  intriBadgeText: {
-    color: COLORS.textWhite,
-    fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
-  },
-  secureBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  secureBadgeText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.textSecondary,
-  },
-  brandSection: {
-    marginBottom: 24,
-  },
-  logoRow: {
-    alignItems: "flex-start",
-    marginBottom: 14,
-  },
-  brandLogo: {
-    width: 140,
-    height: 38,
-  },
-  brandTitle: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: COLORS.primary,
-    letterSpacing: -0.5,
-  },
-  brandSubtitle: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-    lineHeight: 18,
-  },
-  errorText: {
-    backgroundColor: "#fee2e2",
-    color: COLORS.error,
-    padding: 12,
-    borderRadius: RADIUS.md,
-    marginBottom: 16,
-    fontSize: 13,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  formCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: SPACING.xl,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  googleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-  },
-  googleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  googleButtonText: {
-    color: COLORS.primary,
-    fontSize: 14,
-    fontWeight: "800",
-    marginLeft: 12,
-  },
-  fastestBadge: {
-    backgroundColor: COLORS.accentOrange,
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: RADIUS.sm,
-  },
-  fastestText: {
-    color: COLORS.textWhite,
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
-  },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 18,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: COLORS.border,
-  },
-  dividerText: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: COLORS.textMuted,
-    marginHorizontal: 12,
-    letterSpacing: 0.8,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.textSecondary,
-    marginBottom: 6,
-  },
-  inputWithIcon: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: COLORS.surfaceSecondary,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 12,
-    marginBottom: 14,
-  },
-  fieldIcon: {
-    marginRight: 8,
-  },
-  inputIconText: {
-    flex: 1,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: COLORS.text,
-  },
-  input: {
-    backgroundColor: COLORS.surfaceSecondary,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: COLORS.text,
-    marginBottom: 18,
-  },
-  primaryButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.md,
-    paddingVertical: 13,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryButtonText: {
-    color: COLORS.textWhite,
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  otpHeaderIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginBottom: 12,
-  },
-  formHeading: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: COLORS.text,
-    textAlign: "center",
-  },
-  formSub: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-    marginBottom: 18,
-    textAlign: "center",
-  },
-  highlight: {
-    fontWeight: "700",
-    color: COLORS.primary,
-  },
-  otpInput: {
-    backgroundColor: COLORS.surfaceSecondary,
-    borderRadius: RADIUS.md,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    paddingVertical: 13,
-    fontSize: 24,
-    fontWeight: "800",
-    color: COLORS.primary,
-    textAlign: "center",
-    letterSpacing: 8,
-    marginBottom: 18,
-  },
-  resendRow: {
-    alignItems: "center",
-    marginTop: 14,
-  },
-  resendBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  resendText: {
-    color: COLORS.primary,
-    fontSize: 12,
-    fontWeight: "800",
-  },
-  timerText: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-  },
-  timerCount: {
-    fontWeight: "800",
-    color: COLORS.primary,
-  },
-  changeBtn: {
-    alignItems: "center",
-    marginTop: 14,
-  },
-  changeBtnText: {
-    color: COLORS.primary,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  passwordContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: COLORS.surfaceSecondary,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: 14,
-    marginBottom: 16,
-  },
-  passwordInput: {
-    flex: 1,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: COLORS.text,
-  },
-  eyeBtn: {
-    padding: 6,
-  },
-  termsText: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    textAlign: "center",
-    marginTop: 20,
-    lineHeight: 16,
-  },
-  termsLink: {
-    color: COLORS.primary,
-    fontWeight: "700",
-    textDecorationLine: "underline",
-  },
-  creditSection: {
-    marginTop: 18,
-    paddingBottom: 24,
-    alignItems: "center",
-  },
-  creditText: {
-    fontSize: 11,
-    fontWeight: "500",
-    color: COLORS.textMuted,
-    lineHeight: 16,
-  },
+  container: { flex: 1, backgroundColor: LC.bg },
+  scrollContent: { flexGrow: 1, paddingBottom: 24 },
+  topNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, marginBottom: 22 },
+  brandLogo: { width: 150, height: 44 },
+  closeBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center", marginRight: -8 },
+  body: { paddingHorizontal: 24 },
+  block: { marginTop: 22, marginBottom: 18 },
+  codeFoot: { marginTop: 28 },
+  terms: { marginTop: 18, fontSize: 14 },
+  termsLink: { fontWeight: "800", color: LC.ink, textDecorationLine: "underline" },
+  warehouse: { width: "100%", height: 220, marginTop: "auto", paddingTop: 24, opacity: 0.95 },
+  creditText: { textAlign: "center", fontSize: 12, color: LC.muted, marginTop: 10 },
 });
-
