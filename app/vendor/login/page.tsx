@@ -149,7 +149,7 @@ export default function VendorLoginPage() {
 
         {/* Phones and tablets: warehouse photo at the bottom */}
         <div
-          className="lg:hidden h-[230px] sm:h-[300px] bg-cover bg-[position:62%_100%] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
+          className="lg:hidden h-[260px] sm:h-[340px] bg-no-repeat bg-[length:auto_140%] bg-[position:58%_100%] [mask-image:linear-gradient(to_bottom,transparent,black_35%)]"
           style={{ backgroundImage: "url('/images/auth/portal-showcase-bg.webp')" }}
           aria-hidden="true"
         />

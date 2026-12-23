@@ -10,6 +10,7 @@ import {
   Linking,
 } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
@@ -615,13 +616,16 @@ export default function BusinessLoginScreen() {
           )}
         </View>
 
-        <Image
-          source={require("../../assets/login-warehouse.webp")} // eslint-disable-line @typescript-eslint/no-require-imports
-          style={styles.warehouse}
-          contentFit="cover"
-          contentPosition={{ left: "62%", bottom: 0 }}
-          alt=""
-        />
+        <View style={styles.warehouse}>
+          <Image
+            source={require("../../assets/login-warehouse.webp")} // eslint-disable-line @typescript-eslint/no-require-imports
+            style={styles.warehouseImg}
+            contentFit="cover"
+            contentPosition={{ left: "58%", bottom: 0 }}
+            alt=""
+          />
+          <LinearGradient colors={[LC.bg, "rgba(243,247,252,0)"]} style={styles.warehouseFade} pointerEvents="none" />
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -651,5 +655,7 @@ const styles = StyleSheet.create({
   unapprovedText: { fontSize: 16, color: LC.ink, marginTop: 18, lineHeight: 23 },
   unapprovedInfo: { marginTop: 10, marginBottom: 22, lineHeight: 21 },
   altLink: { marginTop: 18, paddingVertical: 6 },
-  warehouse: { width: "100%", height: 220, marginTop: "auto", paddingTop: 24 },
+  warehouse: { width: "100%", height: 250, marginTop: "auto", paddingTop: 24, overflow: "hidden" },
+  warehouseFade: { position: "absolute", left: 0, right: 0, top: 0, height: 90 },
+  warehouseImg: { width: "170%", height: "100%", marginLeft: "-42%" },
 });

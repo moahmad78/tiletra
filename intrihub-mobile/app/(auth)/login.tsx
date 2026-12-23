@@ -10,6 +10,7 @@ import {
   Linking,
 } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
@@ -515,13 +516,16 @@ export default function LoginScreen() {
           )}
         </View>
 
-        <Image
-          source={require("../../assets/login-warehouse.webp")} // eslint-disable-line @typescript-eslint/no-require-imports
-          style={styles.warehouse}
-          contentFit="cover"
-          contentPosition={{ left: "62%", bottom: 0 }}
-          alt=""
-        />
+        <View style={styles.warehouse}>
+          <Image
+            source={require("../../assets/login-warehouse.webp")} // eslint-disable-line @typescript-eslint/no-require-imports
+            style={styles.warehouseImg}
+            contentFit="cover"
+            contentPosition={{ left: "58%", bottom: 0 }}
+            alt=""
+          />
+          <LinearGradient colors={[LC.bg, "rgba(243,247,252,0)"]} style={styles.warehouseFade} pointerEvents="none" />
+        </View>
         <Text style={styles.creditText}>IntriHub Private Limited</Text>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -539,6 +543,8 @@ const styles = StyleSheet.create({
   codeFoot: { marginTop: 28 },
   terms: { marginTop: 18, fontSize: 14 },
   termsLink: { fontWeight: "800", color: LC.ink, textDecorationLine: "underline" },
-  warehouse: { width: "100%", height: 220, marginTop: "auto", paddingTop: 24, opacity: 0.95 },
+  warehouse: { width: "100%", height: 250, marginTop: "auto", paddingTop: 24, overflow: "hidden" },
+  warehouseFade: { position: "absolute", left: 0, right: 0, top: 0, height: 90 },
+  warehouseImg: { width: "170%", height: "100%", marginLeft: "-42%" },
   creditText: { textAlign: "center", fontSize: 12, color: LC.muted, marginTop: 10 },
 });
