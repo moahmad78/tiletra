@@ -82,7 +82,7 @@ export type SupportTemplate = { name: string; language: string; category: string
  */
 export async function getApprovedSupportTemplates(categories: string[] = ["UTILITY"]): Promise<{ templates: SupportTemplate[]; error?: string }> {
   const token = process.env.WHATSAPP_TOKEN?.trim();
-  const waba = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID?.trim();
+  const waba = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID?.trim() || "1891979858847338"; // IntriHub Pvt Ltd (an id, not a secret)
   if (!token || !waba) return { templates: [], error: "WhatsApp is not configured on the server." };
   try {
     const res = await fetch(
