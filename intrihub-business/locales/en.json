@@ -1,5 +1,6 @@
 {
   "common": {
+    "searchLanguage": "Search language...",
     "save": "Save",
     "saved": "Saved",
     "cancel": "Cancel",

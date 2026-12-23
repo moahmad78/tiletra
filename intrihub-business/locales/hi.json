@@ -1,5 +1,6 @@
 {
   "common": {
+    "searchLanguage": "भाषा खोजें...",
     "save": "सहेजें",
     "saved": "सहेजा गया",
     "cancel": "रद्द करें",
@@ -1676,7 +1677,7 @@
     "WhatsApp Partner Desk": "व्हाट्सएप पार्टनर डेस्क",
     "Working Hours": "काम के घंटे",
     "Write your article body (HTML headings, paragraphs, lists)...": "अपने लेख का मुख्य भाग (HTML शीर्षक, पैराग्राफ, सूचियाँ) लिखें...",
-    "Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to &quot;Unrestricted&quot; or &quot;No restrictions&quot; so orders ring even after 2 hours idle.": "Xiaomi (MIUI), विवो, ओप्पो और सैमसंग फोन डिफ़ॉल्ट रूप से बैकग्राउंड ऐप्स को बंद कर देते हैं। बैटरी उपयोग को \"अप्रतिबंधित\" या \"कोई प्रतिबंध नहीं\" पर सेट करें ताकि 2 घंटे निष्क्रिय रहने के बाद भी ऑर्डर बजते रहें।",
+    "Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to \"Unrestricted\" or \"No restrictions\" so orders ring even after 2 hours idle.": "Xiaomi (MIUI), विवो, ओप्पो और सैमसंग फोन डिफ़ॉल्ट रूप से बैकग्राउंड ऐप्स को बंद कर देते हैं। बैटरी उपयोग को \"अप्रतिबंधित\" या \"कोई प्रतिबंध नहीं\" पर सेट करें ताकि 2 घंटे निष्क्रिय रहने के बाद भी ऑर्डर बजते रहें।",
     "You arrange own transport and delivery to customer doorstep.": "आप ग्राहक के दरवाजे तक परिवहन और डिलीवरी की व्यवस्था स्वयं करते हैं।",
     "You need at least one variant when multi-variant is enabled.": "मल्टी-वेरिएंट सक्षम होने पर आपको कम से कम एक वेरिएंट की आवश्यकता होती है।",
     "Your Payout": "आपका भुगतान",
