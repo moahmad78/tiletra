@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-const ALLOWED_SUPPORT_EMAIL = "info@intrihub.com";
+const ALLOWED_SUPPORT_EMAIL = "support@intrihub.com";
+
+/** Refunds are made from this desk, so a code dies after 5 wrong tries. */
+const MAX_WRONG = 5;
+const wrongTries = new Map<string, number>();
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,7 +13,7 @@ export async function POST(req: NextRequest) {
     const cleanEmail = (body.email || "").trim().toLowerCase();
     const cleanOtp = (body.otp || "").trim();
 
-    // STRICT CHECK: Only info@intrihub.com is allowed
+    // STRICT CHECK: Only support@intrihub.com is allowed
     if (cleanEmail !== ALLOWED_SUPPORT_EMAIL) {
       return NextResponse.json(
         { success: false, error: "Access Denied: This email is not authorized to access the Customer Support Desk." },
@@ -35,6 +39,21 @@ export async function POST(req: NextRequest) {
     });
 
     if (!token) {
+      const current = await prisma.emailOtpToken.findFirst({
+        where: { email: cleanEmail, used: false, expiresAt: { gt: new Date() } },
+        orderBy: { createdAt: "desc" },
+        select: { id: true },
+      });
+      if (current) {
+        const tries = (wrongTries.get(current.id) || 0) + 1;
+        if (wrongTries.size > 500) wrongTries.clear();
+        wrongTries.set(current.id, tries);
+        if (tries >= MAX_WRONG) {
+          await prisma.emailOtpToken.update({ where: { id: current.id }, data: { used: true } });
+          wrongTries.delete(current.id);
+          return NextResponse.json({ success: false, error: "Too many wrong codes. Get a new one." }, { status: 429 });
+        }
+      }
       return NextResponse.json(
         { success: false, error: "Invalid or expired OTP. Please verify the code or request a new one." },
         { status: 400 }

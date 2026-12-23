@@ -21,10 +21,10 @@ import {
 } from "lucide-react";
 import {
   getAdminTransactions,
-  processAdminRefund,
   markCodPaymentCollected,
 } from "@/lib/actions/transactions";
 import { toast } from "sonner";
+import RefundDialog from "./RefundDialog";
 
 export default function AdminTransactionsPage() {
   const [loading, setLoading] = useState(true);
@@ -61,26 +61,7 @@ export default function AdminTransactionsPage() {
     fetchTransactions();
   }, [fetchTransactions]);
 
-  const handleRefund = async (orderId: string, currentTotal: number) => {
-    const reason = prompt(
-      `Enter reason for refunding ₹${currentTotal.toLocaleString("en-IN")} for Order #${orderId}:`,
-      "Customer requested refund"
-    );
-    if (!reason) return;
-
-    try {
-      setProcessingId(orderId);
-      const res = await processAdminRefund({ orderId, reason });
-      if (res.success) {
-        toast.success(res.message);
-        fetchTransactions();
-      } else {
-        toast.error(res.error);
-      }
-    } finally {
-      setProcessingId(null);
-    }
-  };
+  const [refundOrderId, setRefundOrderId] = useState<string | null>(null);
 
   const handleCollectCod = async (orderId: string) => {
     if (!confirm(`Confirm that cash has been physically received for COD Order #${orderId}?`)) {
@@ -382,9 +363,11 @@ export default function AdminTransactionsPage() {
                           )}
 
                           {/* Refund Trigger */}
-                          {o.paymentStatus === "Paid" && (
+                          {o.paymentStatus === "Paid" && o.refundStatus === "pending" && o.orderStatus === "Cancelled" ? (
+                            <span className="text-[11px] font-bold text-amber-700">Refund on the way</span>
+                          ) : o.paymentStatus === "Paid" && (
                             <button
-                              onClick={() => handleRefund(o.id, o.total)}
+                              onClick={() => setRefundOrderId(o.id)}
                               disabled={isProcessing}
                               className="px-2 py-1 text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg transition cursor-pointer"
                               title="Trigger refund"
@@ -402,6 +385,10 @@ export default function AdminTransactionsPage() {
           </div>
         )}
       </div>
+
+      {refundOrderId && (
+        <RefundDialog orderId={refundOrderId} onClose={() => setRefundOrderId(null)} onDone={fetchTransactions} />
+      )}
     </div>
   );
 }

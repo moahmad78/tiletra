@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 
     const where: any = {};
     if (status && status !== "ALL") {
-      where.status = status;
+      where.status = { in: status.split(",") };
     }
     if (orderId) {
       where.orderId = orderId;
@@ -178,110 +178,60 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH /api/help/returns - Update Status / Process Refund
+const RETURN_STATUSES = ["Requested", "Approved", "Pickup Scheduled", "Received", "Rejected", "Completed"];
+
+// PATCH /api/help/returns - Update a return's status or notes.
+// Money never moves here: "Refunded" is set only by lib/refunds.ts, once the refund is really done.
 export async function PATCH(req: NextRequest) {
   const denied = await requireHelpdeskApi();
   if (denied) return denied;
   try {
-    const body = await req.json();
-    const {
-      id,
-      status,
-      refundAmount,
-      refundMethod,
-      refundNotes,
-      notes,
-    } = body;
+    const { id, status, notes, refundAmount, refundMethod } = await req.json();
 
     if (!id) {
-      return NextResponse.json(
-        { success: false, error: "Return Request ID is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "Return Request ID is required" }, { status: 400 });
+    }
+    if (status === "Refunded" || refundAmount || refundMethod) {
+      return NextResponse.json({ success: false, error: "Use Process Refund to refund a customer." }, { status: 400 });
+    }
+    if (status && !RETURN_STATUSES.includes(status)) {
+      return NextResponse.json({ success: false, error: "Unknown return status" }, { status: 400 });
     }
 
-    const updateData: any = {};
-    if (status) updateData.status = status;
-    if (notes !== undefined) updateData.notes = notes;
-
-    // Process refund parameters
-    if (refundAmount !== undefined && refundAmount !== null) {
-      updateData.refundAmount = parseFloat(refundAmount);
+    const current = await prisma.returnRequest.findUnique({ where: { id }, select: { status: true } });
+    if (!current) {
+      return NextResponse.json({ success: false, error: "Return request not found" }, { status: 404 });
     }
-    if (refundMethod) {
-      updateData.refundMethod = refundMethod;
-    }
-    if (refundNotes) {
-      updateData.refundNotes = refundNotes;
-    }
-
-    if (status === "Refunded" || status === "Completed" || refundAmount) {
-      updateData.refundDate = new Date();
-      updateData.resolvedAt = new Date();
-      if (!updateData.status) updateData.status = "Refunded";
+    if (status && current.status === "Refunded") {
+      return NextResponse.json({ success: false, error: "This return is already refunded." }, { status: 409 });
     }
 
     const updated = await prisma.returnRequest.update({
       where: { id },
-      data: updateData,
-      include: {
-        order: true,
+      data: {
+        ...(status ? { status } : {}),
+        ...(notes !== undefined ? { notes } : {}),
+        ...(status === "Completed" || status === "Rejected" ? { resolvedAt: new Date() } : {}),
       },
+      include: { order: true },
     });
 
-    // If refund was processed, log audit note
-    if (updateData.refundAmount) {
-      await prisma.complaintNote.create({
-        data: {
-          orderId: updated.orderId,
-          customerPhone: updated.order.customerPhone,
-          customerName: updated.order.customerName,
-          note: `[Refund Processed] Amount: ₹${updateData.refundAmount} via ${updateData.refundMethod || "Original Payment"}. Notes: ${refundNotes || "Processed by support staff"}`,
-          status: "Resolved",
-          priority: "Medium",
-          category: "Payment",
-          createdBy: "Support Desk",
-          resolvedAt: new Date(),
-        },
-      });
-    }
-
-    // Notify Customer of Return Status Update (U11) / Refund Completed (U10)
-    try {
-      const { notify } = await import("@/lib/notifications/service");
-      if (updated.order?.userId) {
-        const { getUserNotifyLang, refundCompletedCopy, returnStatusCopy } = await import(
-          "@/lib/notifications/customer-i18n"
-        );
-        const lang = await getUserNotifyLang(updated.order.userId);
-        if (updateData.refundAmount) {
-          const copy = refundCompletedCopy(lang, Number(updateData.refundAmount), updated.orderId);
-          await notify({
-            type: "REFUND_COMPLETED",
-            userId: updated.order.userId,
-            title: copy.title,
-            body: copy.body,
-            data: {
-              orderId: updated.orderId,
-              amount: updateData.refundAmount,
-            },
-          }).catch(() => {});
-        } else {
-          const copy = returnStatusCopy(lang, updated.orderId, updated.status);
-          await notify({
-            type: "RETURN_STATUS",
-            userId: updated.order.userId,
-            title: copy.title,
-            body: copy.body,
-            data: {
-              orderId: updated.orderId,
-              status: updated.status,
-            },
-          }).catch(() => {});
-        }
+    // Notify Customer of Return Status Update (U11)
+    if (status && status !== current.status && updated.order?.userId) {
+      try {
+        const { notify } = await import("@/lib/notifications/service");
+        const { getUserNotifyLang, returnStatusCopy } = await import("@/lib/notifications/customer-i18n");
+        const copy = returnStatusCopy(await getUserNotifyLang(updated.order.userId), updated.orderId, updated.status);
+        await notify({
+          type: "RETURN_STATUS",
+          userId: updated.order.userId,
+          title: copy.title,
+          body: copy.body,
+          data: { orderId: updated.orderId, status: updated.status },
+        });
+      } catch (pushErr) {
+        console.warn("[returns/PATCH] Customer push error:", pushErr);
       }
-    } catch (pushErr) {
-      console.warn("[returns/PATCH] Customer push error:", pushErr);
     }
 
     return NextResponse.json({ success: true, returnRequest: updated });

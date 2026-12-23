@@ -67,6 +67,26 @@ export async function requireHelpdeskApi(): Promise<NextResponse | null> {
   return requireStaffApi().then((denied) => (denied ? unauthorized("Help desk login required") : null));
 }
 
+/**
+ * Who is acting, for refund and message records. The help desk has one shared login, so staff
+ * also type their name; the signed-in account is always recorded next to it.
+ */
+export async function getHelpdeskActor(typedName?: unknown): Promise<string> {
+  let account = "admin";
+  try {
+    const { cookies } = await import("next/headers");
+    const help = verifyHelpSessionToken((await cookies()).get(HELP_COOKIE)?.value);
+    if (help.valid && help.email) account = help.email;
+    else {
+      const { getAdminSession } = await import("@/lib/server-auth");
+      const { getCpoSession } = await import("@/lib/cpo/auth");
+      account = (await getAdminSession())?.email || (await getCpoSession())?.email || account;
+    }
+  } catch {}
+  const name = String(typedName ?? "").replace(/[^\p{L}\p{M}\p{N} .'-]/gu, "").trim().slice(0, 60);
+  return name ? `${name} (${account})` : account;
+}
+
 /** The signed-in customer/vendor/admin (web cookie or mobile Bearer). Returns their user id. */
 export async function requireUserApi(req: Request): Promise<{ userId: string } | NextResponse> {
   try {

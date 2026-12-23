@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  return NextResponse.json({
-    authenticated: false,
-  });
+  // Admin and CPO are already signed in to the admin panel; the desk opens for them too.
+  const { requireStaffApi } = await import("@/lib/api-guard");
+  return NextResponse.json({ authenticated: !(await requireStaffApi()) });
 }

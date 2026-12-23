@@ -169,54 +169,83 @@ export async function getAdminTransactions(filters: TransactionFilters = {}) {
   }
 }
 
+/**
+ * Refunds everything that is still refundable, then cancels the order and stops vendor payouts.
+ * The money moves first (lib/refunds.ts): if that fails, the order is left as it was.
+ */
 export async function processAdminRefund(params: {
   orderId: string;
   reason?: string;
-  adminName?: string;
+  /** Only for orders without an online payment: how staff already paid the customer back. */
+  manual?: { method: "bank_transfer" | "upi" | "cash"; reference: string };
 }) {
   if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
   try {
-    const { orderId, reason = "Customer requested refund / Cancelled order", adminName = "Admin" } = params;
+    const { orderId, manual } = params;
+    const reason = (params.reason || "Customer requested refund").trim().slice(0, 300);
+    const { createRefund, getRefundSummary, syncRefund } = await import("@/lib/refunds");
+    const { getHelpdeskActor } = await import("@/lib/api-guard");
+    const actor = await getHelpdeskActor();
 
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-    });
+    // An earlier try may have had no clear answer from Razorpay: find out before doing anything.
+    let summary = await getRefundSummary(orderId);
+    const unclear = summary.refunds.filter((r) => r.status === "initiating" || r.status === "unknown");
+    if (unclear.length) {
+      for (const r of unclear) await syncRefund(r.id);
+      summary = await getRefundSummary(orderId);
+    }
+    if (summary.refunds.some((r) => r.status === "initiating" || r.status === "unknown")) {
+      return { success: false, error: "Razorpay has not confirmed the refund yet. Order not changed. Press Refund again in a few minutes to check." };
+    }
+    if (summary.refundedEarlier) return { success: false, error: "This transaction is already refunded" };
 
-    if (!order) {
-      return { success: false, error: "Order not found" };
+    let onTheWay = summary.refunds.some((r) => r.status === "pending");
+    let note = "earlier";
+    if (summary.refundablePaise > 0) {
+      const refund = await createRefund({
+        orderId,
+        method: summary.onlineAvailable ? "original_payment" : manual?.method || "bank_transfer",
+        reference: summary.onlineAvailable ? null : manual?.reference,
+        notes: reason,
+        idempotencyKey: crypto.randomUUID(),
+        createdBy: actor,
+      });
+      if (refund.status === "failed") {
+        return { success: false, error: `Refund failed, order not changed: ${refund.error || "Razorpay refused it"}` };
+      }
+      if (refund.status === "initiating" || refund.status === "unknown") {
+        return { success: false, error: "Razorpay has not confirmed the refund yet. Order not changed. Press Refund again in a few minutes to check." };
+      }
+      onTheWay ||= refund.status === "pending";
+      note = `₹${(refund.amountPaise / 100).toLocaleString("en-IN")}`;
+    } else if (!summary.refunds.some((r) => r.status === "processed" || r.status === "pending")) {
+      return { success: false, error: "The customer has not paid for this order, so there is nothing to refund." };
     }
 
-    if (order.paymentStatus === "Refunded") {
-      return { success: false, error: "This transaction is already refunded" };
-    }
-
-    // 1. Update Order in DB
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paymentStatus: "Refunded",
-        orderStatus: "Cancelled",
-        internalNotes: `[REFUND PROCESSED]: ₹${order.total} refunded on ${new Date().toLocaleString("en-IN")}. Reason: ${reason}. Authorized by ${adminName}`,
-      },
+    // The refund is made. Cancel the order and stop vendor payouts together.
+    const line = `[REFUND]: ${note} on ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}. Reason: ${reason}. By ${actor}`;
+    const alreadyPaid = await prisma.vendorOrderSplit.count({ where: { orderId, payoutId: { not: null } } });
+    const updated = await prisma.$transaction(async (tx) => {
+      const current = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { internalNotes: true } });
+      // Payouts take only "delivered" shares, so "cancelled" keeps this one out. The amounts are a
+      // price snapshot the database layer refuses to change.
+      await tx.vendorOrderSplit.updateMany({
+        where: { orderId, payoutId: null },
+        data: { fulfillmentStatus: "cancelled", cancelledBy: "cpo", cancelReason: reason },
+      });
+      return tx.order.update({
+        where: { id: orderId },
+        data: { orderStatus: "Cancelled", cancelledBy: "cpo", cancelReason: reason, internalNotes: [current.internalNotes, line].filter(Boolean).join("\n") },
+      });
     });
 
-    // 2. Cancel splits so vendor payouts are stopped
-    await prisma.vendorOrderSplit.updateMany({
-      where: { orderId },
-      data: {
-        fulfillmentStatus: "cancelled",
-        vendorPayoutAmount: 0,
-      },
-    });
-
-    // 3. Log into Admin Activity table
     try {
-      await (prisma as any).adminNotification.create({
+      await prisma.adminNotification.create({
         data: {
-          title: `Refund Processed: #${order.id}`,
-          message: `₹${order.total.toLocaleString("en-IN")} refunded to ${order.customerName} (${reason}). Authorized by ${adminName}`,
+          title: `Refund: #${orderId}`,
+          message: `Refund ${note} to ${updated.customerName} (${reason}). By ${actor}`,
           type: "refund",
-          link: `/admin/orders/${order.id}`,
+          link: `/admin/orders/${orderId}`,
         },
       });
     } catch {}
@@ -227,7 +256,9 @@ export async function processAdminRefund(params: {
 
     return {
       success: true,
-      message: `Refund of ₹${order.total.toLocaleString("en-IN")} recorded successfully for Order #${order.id}.`,
+      message:
+        (onTheWay ? "Refund started. Razorpay is sending it to the customer." : "Refund done. Order cancelled.") +
+        (alreadyPaid ? " The vendor was already paid for this order: settle that with the vendor." : ""),
       order: updated,
     };
   } catch (error: any) {

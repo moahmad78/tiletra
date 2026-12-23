@@ -58,7 +58,7 @@ export async function GET(
 
       const headers: Record<string, string> = {
         "Content-Type": mimeType,
-        "Cache-Control": isStaticPlaceholder ? "public, max-age=86400" : "public, max-age=31536000, immutable",
+        "Cache-Control": filename.startsWith("kyc-") ? "private, no-store" : isStaticPlaceholder ? "public, max-age=86400" : "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
         "Content-Disposition": isSafeImage ? "inline" : "attachment",
       };

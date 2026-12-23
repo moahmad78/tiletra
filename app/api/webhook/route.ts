@@ -30,6 +30,14 @@ export async function POST(request: Request) {
     const rawBody = await request.text();
     const body = JSON.parse(rawBody || "{}");
 
+    // Help desk: 24-hour reply window and delivery status of our messages (Meta-signed calls only).
+    try {
+      const { isSignedByMeta, recordWhatsAppEvents } = await import("@/lib/whatsapp-service");
+      if (isSignedByMeta(rawBody, request.headers.get("x-hub-signature-256"))) await recordWhatsAppEvents(body);
+    } catch (err) {
+      console.warn("[webhook] Help desk event not saved:", err);
+    }
+
     console.log("Incoming WhatsApp Webhook Payload received");
 
     const entry = body.entry?.[0];
@@ -97,7 +105,8 @@ export async function POST(request: Request) {
 
       if (chatErr) {
         console.error("Error creating chat:", chatErr);
-        return NextResponse.json({ error: "Failed to create chat" }, { status: 500 });
+        // Not a 500: Meta would send the same message again and again, and the chat bot would still be down.
+        return NextResponse.json({ status: "chat_not_saved" });
       }
       chat = newChat;
     } else {
@@ -195,6 +204,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ status: "success" });
   } catch (error) {
     console.error("Webhook processing error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ status: "chat_not_saved" });
   }
 }

@@ -230,6 +230,13 @@ export default function OrderDetailPage({
           </a>
 
           <Link
+            href={`/help?order=${order.id}`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-50 hover:bg-[#F26522] text-[#F26522] hover:text-white border border-orange-200 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-95"
+            title="Refund, complaint, message or call"
+          >
+            Help Desk
+          </Link>
+          <Link
             href={`/admin/invoices?orderId=${order.id}`}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-50 hover:bg-[#F26522] text-[#F26522] hover:text-white border border-orange-200 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-95"
             title="Open in Official GST Tax Invoice Generator with Auto-Sequential Serial"

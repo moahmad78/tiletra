@@ -1816,6 +1816,12 @@ async function authorizeOrderCancel(
   const { isAdminCaller, resolveActingVendorId } = await import("@/lib/vendor-acting");
   if (await isAdminCaller()) return null;
 
+  if (cancelledBy === "cpo") {
+    // The help desk cancels for the company too; its signed session is checked here.
+    const { requireHelpdeskApi } = await import("@/lib/api-guard");
+    return (await requireHelpdeskApi()) ? "Unauthorized to cancel this order." : null;
+  }
+
   if (cancelledBy === "customer") {
     let callerId: string | null = null;
     try {
@@ -1991,47 +1997,29 @@ export async function cancelOrder(input: CancelOrderInput) {
     let refundStatus = isPrepaid ? "pending" : "not_applicable";
 
     if (isPrepaid) {
-      if (order.refundId || order.refundStatus === "processed") {
+      const { createRefund, onlinePaymentId, razorpayConfigured } = await import("@/lib/refunds");
+      if (order.refundId && order.refundStatus === "processed") {
         refundResultId = order.refundId;
         refundStatus = "processed";
-      } else {
-        const keyId = process.env.RAZORPAY_KEY_ID;
-        const keySecret = process.env.RAZORPAY_KEY_SECRET;
-        const paymentId = order.razorpayPaymentId || order.paymentId;
-
-        if (keyId && keySecret && paymentId) {
-          try {
-            const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-            const refund = await razorpay.payments.refund(paymentId, {
-              amount: Math.round(order.total * 100),
-              notes: {
-                orderId: order.id,
-                reason: reason.trim(),
-                cancelledBy,
-              },
-            });
-
-            refundResultId = refund.id;
-            refundStatus = "processed";
-
-            await prisma.order.update({
-              where: { id: order.id },
-              data: {
-                refundId: refund.id,
-                refundStatus: "processed",
-                paymentStatus: "Refunded",
-              },
-            });
-          } catch (refErr: any) {
-            console.error("[cancelOrder] Razorpay refund failed:", refErr?.message || refErr);
-            refundStatus = "failed";
-            await prisma.order.update({
-              where: { id: order.id },
-              data: {
-                refundStatus: "failed",
-              },
-            });
-          }
+      } else if (razorpayConfigured() && onlinePaymentId(order)) {
+        try {
+          // Refunds whatever is left (the help desk may already have refunded a part).
+          const refund = await createRefund({
+            orderId: order.id,
+            method: "original_payment",
+            idempotencyKey: `cancel_${crypto.createHash("sha256").update(order.id).digest("hex").slice(0, 40)}`,
+            createdBy: `Order cancelled by ${cancelledBy}`,
+            notes: reason.trim(),
+            notifyStarted: false,
+          });
+          refundResultId = refund.razorpayRefundId;
+          refundStatus = refund.status === "processed" || refund.status === "failed" ? refund.status : "pending";
+        } catch (refErr: any) {
+          console.error("[cancelOrder] Refund failed:", refErr?.message || refErr);
+          refundStatus = "failed";
+          await prisma.order
+            .update({ where: { id: order.id }, data: { refundStatus: "failed" } })
+            .catch(() => {});
         }
       }
     }

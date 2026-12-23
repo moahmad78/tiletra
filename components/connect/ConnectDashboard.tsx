@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   MessageSquare,
@@ -216,9 +217,12 @@ export default function ConnectDashboard({
         setAgentDraftText("");
         setTranslatedDraft(null);
         fetchConversations();
+      } else {
+        toast.error(data.error || "Message not sent");
       }
     } catch (err) {
       console.error("Failed to send message:", err);
+      toast.error("Message not sent. Check your connection.");
     }
   };
 

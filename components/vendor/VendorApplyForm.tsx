@@ -69,17 +69,18 @@ export default function VendorApplyForm() {
       setUploadingDoc(field);
       const data = new FormData();
       data.append("file", file);
+      data.append("purpose", "vendor-kyc");
 
       const res = await fetch("/api/upload", {
         method: "POST",
         body: data,
       });
 
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error("Upload failed");
+        throw new Error(json.error || "Upload failed");
       }
 
-      const json = await res.json();
       if (json.url) {
         setFormData((prev) => ({ ...prev, [field]: json.url }));
         toast.success(`${field === "aadharDocUrl" ? "Aadhar" : field === "panDocUrl" ? "PAN" : "Shop Photo"} uploaded!`);
