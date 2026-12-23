@@ -6,6 +6,7 @@ import {
   phoneLoginEnabled,
   startPhoneLogin,
   findVendorByPhone,
+  OTP_RESEND_SECONDS,
   type PhoneLoginPurpose,
 } from "@/lib/phone-login";
 
@@ -42,6 +43,15 @@ export async function POST(req: NextRequest) {
     if (!byIp.allowed || !byPhone.allowed) {
       return mobileApiResponse(
         { success: false, error: "Too many attempts. Please wait a few minutes and try again." },
+        429
+      );
+    }
+    // One OTP per number every OTP_RESEND_SECONDS (resend cooldown).
+    const cooldown = checkRateLimit(`phone-login:cooldown:${phone}`, 1, OTP_RESEND_SECONDS * 1000);
+    if (!cooldown.allowed) {
+      const retryAfter = Math.max(1, Math.ceil((cooldown.resetTime - Date.now()) / 1000));
+      return mobileApiResponse(
+        { success: false, status: "cooldown", retryAfter, error: `Please wait ${retryAfter} seconds before requesting a new OTP.` },
         429
       );
     }

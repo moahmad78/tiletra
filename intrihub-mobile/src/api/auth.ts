@@ -150,6 +150,7 @@ export async function uploadAvatarImage(
 // ── Mobile-number login with WhatsApp (free, no SMS) ──
 // 1. startPhoneLogin returns a wa.me link with "IntriHub login code: 123456" already typed.
 // 2. The user sends it from their own WhatsApp; checkPhoneLogin then returns the session.
+// Preferred: when otpSent is true, a 6-digit OTP was sent on WhatsApp; verifyPhoneOtp signs in.
 export interface PhoneLoginStart {
   success: boolean;
   error?: string;
@@ -159,6 +160,11 @@ export interface PhoneLoginStart {
   whatsappLink?: string;
   whatsappNumber?: string;
   expiresIn?: number;
+  /** True when a 6-digit OTP was sent to the number on WhatsApp. */
+  otpSent?: boolean;
+  resendIn?: number;
+  status?: string;
+  retryAfter?: number;
 }
 
 export async function startPhoneLogin(phone: string): Promise<PhoneLoginStart> {
@@ -178,6 +184,24 @@ export async function checkPhoneLogin(
   const res = await apiClient.post(
     "/api/auth/phone-login/status",
     { requestId, secret, client: "mobile", pushToken },
+    { validateStatus: () => true }
+  );
+  const data = res.data || { success: false, status: "error" };
+  if (data.success && data.status === "verified" && data.tokens) {
+    await setStoredTokens(data.tokens.accessToken, data.tokens.refreshToken);
+  }
+  return data;
+}
+
+export async function verifyPhoneOtp(
+  requestId: string,
+  secret: string,
+  otp: string,
+  pushToken?: string
+): Promise<AuthResponse & { status?: string; vendorStatus?: string; attemptsLeft?: number }> {
+  const res = await apiClient.post(
+    "/api/auth/phone-login/verify",
+    { requestId, secret, otp, client: "mobile", pushToken },
     { validateStatus: () => true }
   );
   const data = res.data || { success: false, status: "error" };
