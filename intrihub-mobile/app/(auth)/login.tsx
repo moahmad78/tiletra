@@ -661,7 +661,7 @@ export default function LoginScreen() {
         )}
 
         <Text style={styles.termsText}>
-          {tText("By continuing, you agree to Intrihub&apos;s")}{"\n"}
+          {tText("By continuing, you agree to Intrihub's")}{"\n"}
           <Text style={styles.termsLink} onPress={handleTermsOfUse}>
             {tText("Terms of Use")} </Text>{" "}
           {tText("and")}{" "}

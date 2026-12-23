@@ -323,7 +323,7 @@ export default function WhatsAppPhoneLogin({
 
         <button
           type="button"
-          onClick={() => setMode("wa")}
+          onClick={() => { setOtpError(""); setMode("wa"); }}
           className={`w-full text-center text-xs font-semibold underline-offset-2 hover:underline ${
             showFallbackHint ? "text-[#128C4A] font-black" : "text-gray-500"
           }`}

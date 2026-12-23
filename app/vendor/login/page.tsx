@@ -327,7 +327,9 @@ export default function VendorLoginPage() {
       ? `Enter the 6-digit security code sent to ${email || "your email"}.`
       : portalMode === "cpo"
         ? "Chief Product Officer & catalog operations gateway. Enter your registered CPO email to receive a 6-digit OTP."
-        : "Seller & CPO operations workspace. Enter your registered vendor or partner email to receive a 6-digit code.";
+        : loginMethod === "phone"
+          ? "Seller & CPO operations workspace. Enter your registered vendor mobile number to get a 6-digit OTP on WhatsApp."
+          : "Seller & CPO operations workspace. Enter your registered vendor or partner email to receive a 6-digit code.";
 
   return (
     <AuthPortalShell

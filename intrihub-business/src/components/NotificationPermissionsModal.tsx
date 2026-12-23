@@ -251,7 +251,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
-                  {tText("Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to &quot;Unrestricted&quot; or &quot;No restrictions&quot; so orders ring even after 2 hours idle.")} </Text>
+                  {tText("Xiaomi (MIUI), Vivo, Oppo, and Samsung phones kill background apps by default. Set Battery Usage to \"Unrestricted\" or \"No restrictions\" so orders ring even after 2 hours idle.")} </Text>
                 <TouchableOpacity style={styles.actionLink} onPress={() => Linking.openSettings().catch(() => {})}>
                   <Text style={styles.actionLinkText}>{tText("Open Battery Settings")}</Text>
                   <ExternalLink size={14} color={COLORS.primary} />

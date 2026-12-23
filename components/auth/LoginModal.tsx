@@ -227,7 +227,7 @@ export default function LoginModal() {
     tab === "choose"
       ? "Choose how you'd like to continue. Your orders and saved addresses will be linked to your account."
       : tab === "phone"
-        ? "Verify your number with one WhatsApp message. No OTP to type."
+        ? "We'll send a 6-digit OTP to your WhatsApp."
       : step === "input"
         ? "We will email you a 6-digit one-time password to verify your account."
         : `Code sent to ${email}`;
@@ -256,7 +256,7 @@ export default function LoginModal() {
         <button
           onClick={closeLoginModal}
           aria-label="Close modal"
-          className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-9 md:top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
         >
           <X size={16} />
         </button>
@@ -493,10 +493,18 @@ export default function LoginModal() {
             Our official website is www.intrihub.com — please do not enter your details on any other site.
           </span>
         </div>
+
+        {/* On phones the sheet fills the bottom of the screen, so Support sits inside it (a floating
+            button would cover the notice above). */}
+        <div className="md:hidden flex justify-center bg-gray-50 pb-4">
+          <AuthSupportWidget portalType="general" inlineFooter />
+        </div>
       </motion.div>
 
-      {/* Floating Support Button strictly when Customer Login Modal is open */}
-      <AuthSupportWidget portalType="general" />
+      {/* Floating Support Button while the Customer Login Modal is open (tablet/desktop) */}
+      <div className="hidden md:block">
+        <AuthSupportWidget portalType="general" />
+      </div>
     </div>
   );
 }

@@ -44,12 +44,19 @@ export default function LanguageModal({
     }
   };
 
+  // First launch: Continue (and Android back) saves the language shown as ticked, even when the
+  // user did not tap one. That marks the language as chosen, which closes the modal.
+  const handleConfirmAndClose = () => {
+    setLanguage(language);
+    onClose();
+  };
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={isFirstLaunch ? undefined : onClose}
+      onRequestClose={isFirstLaunch ? handleConfirmAndClose : onClose}
     >
       <Pressable
         style={styles.backdrop}
@@ -147,7 +154,7 @@ export default function LanguageModal({
           {isFirstLaunch && (
             <TouchableOpacity
               style={styles.confirmBtn}
-              onPress={onClose}
+              onPress={handleConfirmAndClose}
               activeOpacity={0.8}
             >
               <Text style={styles.confirmBtnText}>

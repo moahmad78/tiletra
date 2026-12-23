@@ -61,7 +61,7 @@ export default function PrivacyPolicyScreen() {
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>{tText("Legal &amp; Policies")}</Text>
+          <Text style={styles.headerTitle}>{tText("Legal & Policies")}</Text>
           <Text style={styles.headerSubtitle}>{tText("Intrihub Marketplace • Pan-India")}</Text>
         </View>
       </View>
@@ -127,11 +127,11 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <ShieldCheck size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>{tText("Privacy &amp; Data Protection")}</Text>
+              <Text style={styles.bannerHeading}>{tText("Privacy & Data Protection")}</Text>
               <Text style={styles.bannerSub}>
                 {tText("Effective: September 2026 • Version 2.0 (DPDPA Compliant)")} </Text>
               <Text style={styles.bannerDescription}>
-                {tText("IntriHub&apos;s only official website is www.intrihub.com. We adhere to India&apos;s Digital Personal Data Protection Act and never sell or rent your personal data.")} </Text>
+                {tText("IntriHub's only official website is www.intrihub.com. We adhere to India's Digital Personal Data Protection Act and never sell or rent your personal data.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
@@ -166,7 +166,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("3. Vendor Partner &amp; 3PL Logistics Data Sharing")}</Text>
+                <Text style={styles.sectionTitle}>{tText("3. Vendor Partner & 3PL Logistics Data Sharing")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("For Pan-India orders fulfilled via our nationwide network, delivery details (name, delivery address, phone number, and order contents) are shared securely with verified local vendor partners and 3PL carriers solely for the purpose of crate packaging, transit, and site drop-off.")} </Text>
@@ -175,7 +175,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Lock size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("4. Security &amp; Data Localization")}</Text>
+                <Text style={styles.sectionTitle}>{tText("4. Security & Data Localization")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("All network communication is encrypted using enterprise-grade 256-bit SSL/TLS 1.3 encryption. Customer data is securely maintained in Indian cloud infrastructure in compliance with the DPDPA.")} </Text>
@@ -190,7 +190,7 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <Scale size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>{tText("Terms &amp; Conditions")}</Text>
+              <Text style={styles.bannerHeading}>{tText("Terms & Conditions")}</Text>
               <Text style={styles.bannerSub}>
                 {tText("Commercial Terms • Updated September 2026")} </Text>
               <Text style={styles.bannerDescription}>
@@ -229,7 +229,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Scale size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("4. Governing Law &amp; Jurisdiction")}</Text>
+                <Text style={styles.sectionTitle}>{tText("4. Governing Law & Jurisdiction")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("All commercial transactions shall be governed by the laws of India. Any legal proceedings shall be subject to the exclusive jurisdiction of the competent courts in")} <Text style={styles.boldText}>{tText("Bengaluru, Karnataka")}</Text>.
@@ -245,7 +245,7 @@ export default function PrivacyPolicyScreen() {
               <View style={styles.shieldCircle}>
                 <RotateCcw size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.bannerHeading}>{tText("Returns &amp; Replacements")}</Text>
+              <Text style={styles.bannerHeading}>{tText("Returns & Replacements")}</Text>
               <Text style={styles.bannerSub}>
                 {tText("100% Damage Protection Guarantee")} </Text>
               <Text style={styles.bannerDescription}>
@@ -292,7 +292,7 @@ export default function PrivacyPolicyScreen() {
               <Text style={styles.bannerSub}>
                 {tText("Nationwide Building Materials Logistics")} </Text>
               <Text style={styles.bannerDescription}>
-                {tText("We deliver building &amp; interior materials across all Indian states and Union Territories.")} </Text>
+                {tText("We deliver building & interior materials across all Indian states and Union Territories.")} </Text>
             </View>
 
             <View style={styles.sectionCard}>
@@ -328,7 +328,7 @@ export default function PrivacyPolicyScreen() {
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <PhoneCall size={18} color={COLORS.primary} style={styles.sectionIcon} />
-            <Text style={styles.sectionTitle}>{tText("Support &amp; Contact")}</Text>
+            <Text style={styles.sectionTitle}>{tText("Support & Contact")}</Text>
           </View>
           <Text style={styles.sectionBody}>
             {tText("For legal inquiries, returns assistance, or order delivery support:")} </Text>
