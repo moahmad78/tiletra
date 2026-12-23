@@ -991,7 +991,7 @@ As a dedicated local supplier based right in Begur, IntriHub provides immediate 
       },
       {
         question: "Can I inspect tile or hardware samples at your Begur hub?",
-        answer: "Yes, contractors and homeowners can coordinate with our Begur team on WhatsApp (+91 92649 20211) for material samples and specification reviews.",
+        answer: "Yes, contractors and homeowners can coordinate with our Begur team on WhatsApp (+91 70901 20211) for material samples and specification reviews.",
       },
       {
         question: "Do you deliver heavy cement and tile pallet loads in Begur?",
@@ -1034,7 +1034,7 @@ Contractors and property owners in Bommanahalli trust IntriHub for prompt, depen
       },
       {
         question: "How do I order emergency replenishment supplies in Bommanahalli?",
-        answer: "You can place orders directly on intrihub.com or message our fast-track project desk on WhatsApp (+91 92649 20211) for immediate dispatch.",
+        answer: "You can place orders directly on intrihub.com or message our fast-track project desk on WhatsApp (+91 70901 20211) for immediate dispatch.",
       },
     ],
     productFilter: { categorySlug: "hardware-fittings", limit: 8 },
@@ -1053,7 +1053,7 @@ Contractors and property owners in Bommanahalli trust IntriHub for prompt, depen
 
 From our central facility in Begur, our rapid logistics fleet reaches HSR Layout job sites in under 60 minutes via 24th Main and HSR Ring Road. We eliminate traditional showroom markups by connecting you directly with accredited manufacturers of 710 waterproof plywood, HDHMR boards, 1mm decorative laminates, soft-close Blum-compatible drawer systems, and architectural PVD door handles.
 
-Every panel, tile carton, and sanitary fixture is inspected for zero surface flaws and transported with protective corner guards. Experience transparent trade pricing, batch-consistent supply for multi-room interior projects, and dedicated WhatsApp project support (+91 92649 20211) for fast-track site execution across HSR Layout.
+Every panel, tile carton, and sanitary fixture is inspected for zero surface flaws and transported with protective corner guards. Experience transparent trade pricing, batch-consistent supply for multi-room interior projects, and dedicated WhatsApp project support (+91 70901 20211) for fast-track site execution across HSR Layout.
 
 HSR Layout is renowned for upscale modern homes, trendy commercial cafes, and high-spec corporate offices requiring top-tier interior finishing materials. IntriHub supplies HSR Layout's interior designers, architects, and modular contractors with calibrated marine plywood, designer Italian-look tiles, architectural door hardware, and energy-efficient lighting. Our rapid delivery service covers all sectors from Sector 1 to Sector 7, ensuring bespoke joinery and luxury surface materials reach your site in pristine condition with transparent trade pricing.
 
@@ -1131,7 +1131,7 @@ For residential towers, tech campuses, and villas in Electronic City, IntriHub d
 
 Our direct dispatch logistics from Begur navigate Sarjapur Road and 80 Feet Road to deliver to Koramangala project sites within 60 minutes. We provide lead-free CPVC plumbing systems, FRLS copper electrical cables, certified BWP marine plywood, designer sanitary fixtures, and precision architectural hardware at direct factory rates.
 
-By centralizing procurement through IntriHub's digital platform, project engineers eliminate the time-consuming process of visiting crowded traditional hardware markets. Enjoy verified product test certificates, transparent pricing without middleman markups, and dedicated WhatsApp order tracking (+91 92649 20211) for every site in Koramangala.
+By centralizing procurement through IntriHub's digital platform, project engineers eliminate the time-consuming process of visiting crowded traditional hardware markets. Enjoy verified product test certificates, transparent pricing without middleman markups, and dedicated WhatsApp order tracking (+91 70901 20211) for every site in Koramangala.
 
 Koramangala demands premium architectural finishes, high-spec commercial MEP supplies, and rapid turnaround for prime retail and hospitality fit-outs. IntriHub fulfills the stringent material needs of Koramangala projects with curated selections of structural steel, acoustic drywalls, designer sanitaryware, and certified electrical switchgear. We coordinate timed morning deliveries across Koramangala's blocks to navigate local traffic restrictions, ensuring flawless site logistics and authentic material certifications.
 

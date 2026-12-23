@@ -108,7 +108,7 @@ export function PhoneField({ value, onChange, autoFocus }: { value: string; onCh
         inputMode="numeric"
         autoComplete="tel-national"
         aria-label="Mobile number"
-        placeholder="98765 43210"
+        placeholder="Enter mobile number"
         value={value}
         maxLength={11}
         autoFocus={autoFocus}
@@ -130,7 +130,7 @@ export function EmailField({ value, onChange, autoFocus }: { value: string; onCh
         type="email"
         autoComplete="email"
         aria-label="Email"
-        placeholder="name@company.com"
+        placeholder="Enter email"
         value={value}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}

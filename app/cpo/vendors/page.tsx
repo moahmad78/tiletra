@@ -550,7 +550,7 @@ export default function CpoVendorsPage() {
                     required
                     value={newVendor.contactEmail}
                     onChange={(e) => setNewVendor({ ...newVendor, contactEmail: e.target.value })}
-                    placeholder="vendor@company.com"
+                    placeholder="Enter email"
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-[#F26522]"
                   />
                 </div>

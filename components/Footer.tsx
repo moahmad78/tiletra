@@ -19,6 +19,8 @@ import {
 import {
   PHONE_DISPLAY,
   PHONE_TEL,
+  PHONE2_DISPLAY,
+  PHONE2_TEL,
   COMPANY_NAME,
   CIN,
   REGISTERED_OFFICE_STRING,
@@ -225,6 +227,14 @@ export default function Footer() {
                     translate="no"
                   >
                     {PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={PHONE2_TEL}
+                    aria-label={`Call IntriHub Support at ${PHONE2_DISPLAY}`}
+                    className="text-[#F26522] hover:text-white font-semibold text-xs tracking-wide transition-colors notranslate"
+                    translate="no"
+                  >
+                    {PHONE2_DISPLAY}
                   </a>
                 </div>
               </li>

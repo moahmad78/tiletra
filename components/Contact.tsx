@@ -27,6 +27,8 @@ import { CONTACT_PERSONS, CORE_DEPARTMENTS } from "@/lib/data/contacts";
 import {
   PHONE_DISPLAY,
   PHONE_TEL,
+  PHONE2_DISPLAY,
+  PHONE2_TEL,
   PHONE_WA,
   COMPANY_NAME,
   CIN,
@@ -358,7 +360,7 @@ export default function Contact() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Phone size={14} className="text-emerald-400" />
-                    <span>Support Phone: <a href={PHONE_TEL} className="text-white hover:underline font-bold">{PHONE_DISPLAY}</a></span>
+                    <span>Support Phone: <a href={PHONE_TEL} className="text-white hover:underline font-bold">{PHONE_DISPLAY}</a>, <a href={PHONE2_TEL} className="text-white hover:underline font-bold">{PHONE2_DISPLAY}</a></span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock size={14} className="text-[#F26522]" />

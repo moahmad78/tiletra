@@ -315,7 +315,7 @@ export default function AdminLoginPage() {
                 value={email}
                 disabled={isLockedOut}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@intrihub.com"
+                placeholder="Enter email"
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-[#052a51] placeholder-slate-400 focus:outline-none focus:border-[#F26522] focus:bg-white transition-all shadow-2xs disabled:bg-slate-100 disabled:text-slate-400"
               />
             </div>

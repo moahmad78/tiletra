@@ -8,6 +8,9 @@ export const CIN = "U43299KA2026PTC230136";
 export const PHONE_DISPLAY = "+91 70901 20211";
 export const PHONE_TEL = "tel:+917090120211";
 export const PHONE_WA = "https://wa.me/917090120211";
+// Calls only (it sends the login codes, so it is not a WhatsApp chat number).
+export const PHONE2_DISPLAY = "+91 94489 20192";
+export const PHONE2_TEL = "tel:+919448920192";
 export const PHONE_SCHEMA = "+91-70901-20211";
 
 export const EMAIL = "support@intrihub.com";

@@ -889,7 +889,7 @@ export default function ProductDetailsClient({
                 </label>
                 <input
                   type="text"
-                  placeholder="+91 98765 43210 or you@example.com"
+                  placeholder="Enter mobile number or email"
                   value={notifyContact}
                   onChange={(e) => setNotifyContact(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#F26522] focus:ring-1 focus:ring-[#F26522]"

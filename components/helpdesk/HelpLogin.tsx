@@ -64,7 +64,7 @@ export default function HelpLogin({ signedIn, onDone }: { signedIn: boolean; onD
               <h1 className={title}>Help desk</h1>
               <label className="block">
                 <Label>Email</Label>
-                <input ref={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" className={`${fieldClass} h-[60px]`} />
+                <input ref={input} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter email" className={`${fieldClass} h-[60px]`} />
               </label>
               <ErrorLine>{error}</ErrorLine>
               <PrimaryButton loading={loading} disabled={!email.includes("@")}>Get code</PrimaryButton>

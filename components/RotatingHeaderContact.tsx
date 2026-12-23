@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Phone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/siteConfig";
+import { PHONE_DISPLAY, PHONE_TEL, PHONE2_DISPLAY, PHONE2_TEL } from "@/lib/siteConfig";
 
 const ROTATING_HELPLINE_ITEMS = [
   {
@@ -16,8 +16,8 @@ const ROTATING_HELPLINE_ITEMS = [
   {
     id: "support",
     label: "Customer Support",
-    phone: PHONE_DISPLAY,
-    tel: PHONE_TEL,
+    phone: PHONE2_DISPLAY,
+    tel: PHONE2_TEL,
   },
   {
     id: "orders",

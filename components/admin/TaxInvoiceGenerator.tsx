@@ -1181,7 +1181,7 @@ Every Material. Every Space. • www.intrihub.com`;
                     type="tel"
                     value={invoice.customerPhone}
                     onChange={(e) => updateField("customerPhone", e.target.value)}
-                    placeholder="+91 98450 12345"
+                    placeholder="Enter mobile number"
                     className="w-full h-10 px-3 text-xs font-semibold text-gray-800 rounded-xl border border-gray-200 focus:border-[#F26522] focus:ring-1 focus:ring-[#F26522] focus:outline-none"
                   />
                 </div>
@@ -1197,7 +1197,7 @@ Every Material. Every Space. • www.intrihub.com`;
                     type="email"
                     value={invoice.customerEmail}
                     onChange={(e) => updateField("customerEmail", e.target.value)}
-                    placeholder="client@company.com"
+                    placeholder="Enter email"
                     className="w-full h-10 px-3 text-xs font-medium text-gray-800 rounded-xl border border-gray-200 focus:border-[#F26522] focus:outline-none"
                   />
                 </div>

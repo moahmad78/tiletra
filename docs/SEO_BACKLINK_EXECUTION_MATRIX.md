@@ -1,7 +1,7 @@
 # IntriHub SEO Backlink Execution Matrix & Anchor Diversification Guide
 
 **Product:** [IntriHub](https://intrihub.com)  
-**Founder & Developer:** Sahil Sheikh (+91 92649 20211 / +91 70901 20211)  
+**Founder & Developer:** Sahil Sheikh (+91 70901 20211 / +91 70901 20211)  
 **Registered Hub:** 41, 10th A Cross Rd, Janapriya Layout, Begur, Bengaluru, Karnataka 560114  
 **Date:** September 2026  
 **Status:** Ready for Backlink Rollout & Google Search Console Indexing  
@@ -58,7 +58,7 @@
 - **Target URLs:** Rows 1 to 10
 - **Primary Actions:**
   1. Update IndiaMART catalog for Sahil Sheikh / IntriHub with exact-match product listings linking to each URL.
-  2. Create 10 Google Business Profile (GBP) update posts featuring high-res imagery, Begur address, and phone number (+91 92649 20211).
+  2. Create 10 Google Business Profile (GBP) update posts featuring high-res imagery, Begur address, and phone number (+91 70901 20211).
   3. Submit URLs individually to Google Search Console URL Inspection tool for immediate indexing priority.
 
 ### Phase 2: Week 2 — Extended Product Categories

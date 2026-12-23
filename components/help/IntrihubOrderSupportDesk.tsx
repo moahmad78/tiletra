@@ -279,7 +279,7 @@ export default function IntrihubOrderSupportDesk({
                   onFocus={() => {
                     if (searchQuery.trim().length >= 2) setShowSuggestions(true);
                   }}
-                  placeholder="Lookup by Mobile Number (e.g. 7090120211) or Order ID (#IH-xxxx)..."
+                  placeholder="Enter mobile number or order ID"
                   className="w-full pl-10 pr-9 py-2 bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-slate-900 placeholder:text-white/60 focus:placeholder:text-slate-400 text-xs font-semibold rounded-2xl border border-white/20 focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/30 focus:outline-none transition-all shadow-inner"
                 />
                 {searchQuery ? (

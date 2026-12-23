@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { PHONE_DISPLAY, PHONE_TEL, PHONE2_DISPLAY, PHONE2_TEL } from "@/lib/siteConfig";
 import { Trash2, AlertTriangle, CheckCircle2, ShieldAlert, ArrowLeft, Mail, Phone, Loader2, AlertCircle } from "lucide-react";
 
 export default function DeleteAccountPage() {
@@ -155,7 +156,7 @@ export default function DeleteAccountPage() {
                   required
                   value={emailOrPhone}
                   onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="e.g. user@example.com or +91 9876543210"
+                  placeholder="Enter email or mobile number"
                   className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#052a51] focus:border-transparent"
                 />
               </div>
@@ -201,7 +202,10 @@ export default function DeleteAccountPage() {
             </p>
             <p className="flex items-center gap-2">
               <Phone size={14} className="text-[#052a51]" />
-              Helpline: +91 91720 03004
+              <span>
+                Call: <a href={PHONE_TEL} className="text-[#052a51] font-semibold underline">{PHONE_DISPLAY}</a> or{" "}
+                <a href={PHONE2_TEL} className="text-[#052a51] font-semibold underline">{PHONE2_DISPLAY}</a>
+              </span>
             </p>
           </div>
         </div>
