@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BookOpen, Clock, Tag, Search, Sparkles, User, Calendar } from "lucide-react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { BookOpen } from "lucide-react";
+import ShopPage from "@/components/fresh/ShopPage";
+import { EmptyNote, Heading } from "@/components/fresh/parts";
 import { getGuidePosts, seedInitialGuidesIfEmpty, type GuidePostItem } from "@/lib/actions/guides";
 import { BASE_SITE_URL, getCanonicalUrl, generateBreadcrumbSchema, safeJsonLd } from "@/lib/seo";
 
@@ -57,6 +57,14 @@ export async function generateMetadata({
 
 export const revalidate = 60; // ISR revalidate every 60 seconds
 
+const TRENDS = [
+  ["Matte tiles", "/matte-tiles-bangalore"], ["Terracotta tiles", "/terracotta-look-tiles"], ["Sandstone tiles", "/sandstone-effect-tiles"],
+  ["Travertine tiles", "/warm-travertine-tiles"], ["Honey oak tiles", "/honey-oak-wood-tiles"], ["E0 plywood", "/e0-grade-plywood"],
+  ["Veneer designs", "/plywood-veneer-designs"], ["Modular furniture", "/modular-plywood-furniture"], ["Acoustic panels", "/acoustic-panels-interior"],
+  ["Nature laminates", "/nature-inspired-laminates"], ["Cement price", "/cement-price-in-bangalore"], ["TMT bar price", "/tmt-bar-price-in-bangalore"],
+  ["Inspiration", "/inspiration"], ["Checklist for contractors", "/guides/interior-material-checklist-contractors"],
+];
+
 export default async function GuidesIndexPage({
   searchParams,
 }: {
@@ -108,128 +116,35 @@ export default async function GuidesIndexPage({
           __html: safeJsonLd(breadcrumbsSchema),
         }}
       />
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
-        <Header />
-
-        <div className="w-full max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
-          {/* Header Banner */}
-          <div className="bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#052A51] text-white rounded-3xl p-6 sm:p-10 md:p-14 mb-8 shadow-xl relative overflow-hidden">
-            <div className="relative z-10 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold uppercase tracking-wider mb-4 border border-white/10">
-                <BookOpen size={14} />
-                Knowledge Base & Material Guides
-              </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-                Interior & Construction Material Buying Guides
-              </h1>
-              <p className="text-white/80 text-sm sm:text-base mt-3 leading-relaxed">
-                Clear, practical advice on choosing materials, calculating quantities, comparing specifications, and managing project procurement without guesswork.
-              </p>
-            </div>
-          </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar">
-            {categories.map((cat) => {
-              const isActive = activeCategory.toLowerCase() === cat.toLowerCase();
-              return (
-                <Link
-                  key={cat}
-                  href={cat === "all" ? "/guides" : `/guides?category=${encodeURIComponent(cat)}`}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#052A51] text-white shadow-md shadow-[#052A51]/20 scale-102"
-                      : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80"
-                  }`}
-                >
-                  {cat === "all" ? "All Guides" : cat}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Guides Grid */}
-          {filteredGuides.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-xs">
-              <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-slate-800">No guides found</h3>
-              <p className="text-sm text-slate-500 mt-1">
-                There are no published guides in this category yet. Check back soon!
-              </p>
-              <Link
-                href="/guides"
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#052A51] text-white text-xs font-semibold rounded-xl"
-              >
-                View All Guides
+      <ShopPage page="guides">
+        <Heading title="Guides" />
+        <nav className="f-lookups f-gtop" aria-label="Topic">
+          {categories.map((cat) => (
+            <Link key={cat} href={cat === "all" ? "/guides" : `/guides?category=${encodeURIComponent(cat)}`} aria-current={activeCategory.toLowerCase() === cat.toLowerCase() ? "true" : undefined}>
+              {cat === "all" ? "All" : cat}
+            </Link>
+          ))}
+        </nav>
+        {filteredGuides.length === 0 ? (
+          <EmptyNote icon={<BookOpen className="f-i" />} title="No guides here yet" text="Try another topic." href="/guides" action="All guides" />
+        ) : (
+          <div className="f-guides">
+            {filteredGuides.map((guide: GuidePostItem, n) => (
+              <Link key={guide.id || guide.slug} href={`/guides/${guide.slug}`} className="f-card f-guide">
+                <div className="f-gpic">
+                  {guide.featuredImage ? <Image src={guide.featuredImage} alt="" fill sizes="(max-width:767px) 100vw, 420px" className="object-cover" priority={n < 2} /> : <BookOpen className="f-i" />}
+                </div>
+                <h2>{guide.title}</h2>
+                <p className="f-mut">{(guide as any).readTime || `${guide.readTimeMinutes || 5} min read`}</p>
               </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {filteredGuides.map((guide: GuidePostItem) => (
-                <Link
-                  key={guide.id || guide.slug}
-                  href={`/guides/${guide.slug}`}
-                  className="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-[#052A51]/30 hover:shadow-xl transition-all duration-300 flex flex-col"
-                >
-                  <div className="relative h-56 w-full bg-slate-100 overflow-hidden">
-                    {guide.featuredImage ? (
-                      <Image
-                        src={guide.featuredImage}
-                        alt={guide.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        priority={true}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                        <BookOpen className="w-12 h-12" />
-                      </div>
-                    )}
-                    <div className="absolute top-4 left-4 bg-[#052A51]/90 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs">
-                      {guide.category}
-                    </div>
-                  </div>
-
-                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center gap-3 text-xs text-slate-500 font-medium mb-3">
-                        <span className="flex items-center gap-1">
-                          <Clock size={13} /> {(guide as any).readTime || `${guide.readTimeMinutes || 5} min read`}
-                        </span>
-                        <span>•</span>
-                        <span>
-                          {new Date(guide.publishedAt).toLocaleDateString("en-IN", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
-
-                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#052A51] transition-colors line-clamp-2 leading-snug">
-                        {guide.title}
-                      </h2>
-
-                      {guide.excerpt && (
-                        <p className="text-slate-600 text-sm mt-3 line-clamp-3 leading-relaxed">
-                          {guide.excerpt}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[#052A51] font-bold text-sm">
-                      <span>Read Complete Guide</span>
-                      <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <Footer />
-      </main>
+            ))}
+          </div>
+        )}
+        <section className="f-sec">
+          <div className="f-head"><h2>Material trends</h2></div>
+          <nav className="f-lookups" aria-label="Material trends">{TRENDS.map(([name, href]) => <Link key={href} href={href}>{name}</Link>)}</nav>
+        </section>
+      </ShopPage>
     </>
   );
 }

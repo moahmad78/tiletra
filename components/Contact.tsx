@@ -73,7 +73,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-12 md:py-16 bg-[#02152b] text-white">
+    <section id="contact" className="py-12 md:py-16 bg-[#08264f] text-white">
       <div className="w-full max-w-[1400px] mx-auto px-[20px] md:px-[24px] lg:px-[32px] space-y-12">
         <SectionHeader
           label="DIRECT ESCALATION"
@@ -95,10 +95,10 @@ export default function Contact() {
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-[#1E9E6B] flex items-center justify-center border border-emerald-500/40">
                 <MessageCircle size={24} />
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full inline-block">
+              <span className="text-[10px] font-extrabold   text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full inline-block">
                 ⚡ Fastest Channel (&lt; 5 Mins)
               </span>
-              <h3 className="text-lg font-black text-white">WhatsApp Quick Order Desk</h3>
+              <h3 className="text-lg font-extrabold text-white">WhatsApp Quick Order Desk</h3>
               <p className="text-xs text-neutral-300 leading-relaxed font-medium">
                 Send room dimensions, site photos, or BOM material lists for instant quote estimation and dispatch.
               </p>
@@ -108,7 +108,7 @@ export default function Contact() {
               href={`${PHONE_WA}?text=Hi%20Intrihub,%20I%20need%20urgent%20building%20materials%20for%20my%20site.`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full h-11 bg-[#1E9E6B] hover:bg-emerald-600 text-white text-xs font-black rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95"
+              className="w-full h-11 bg-[#1E9E6B] hover:bg-emerald-600 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95"
             >
               <MessageCircle size={15} />
               <span>Chat on WhatsApp ({PHONE_DISPLAY})</span>
@@ -121,16 +121,16 @@ export default function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="p-6 rounded-3xl bg-gradient-to-br from-[#052a51]/70 to-[#0a3e74]/40 border border-white/10 flex flex-col justify-between space-y-4"
+            className="p-6 rounded-3xl bg-gradient-to-br from-[#08264f]/70 to-[#0a3e74]/40 border border-white/10 flex flex-col justify-between space-y-4"
           >
             <div className="space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-[#F26522]/20 text-[#F26522] flex items-center justify-center border border-[#F26522]/30">
                 <Truck size={24} />
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#F26522] bg-[#F26522]/10 px-2.5 py-0.5 rounded-full inline-block">
+              <span className="text-[10px] font-extrabold   text-[#F26522] bg-[#F26522]/10 px-2.5 py-0.5 rounded-full inline-block">
                 60-Minute Site Dispatch
               </span>
-              <h3 className="text-lg font-black text-white">Operations & Logistics Desk</h3>
+              <h3 className="text-lg font-extrabold text-white">Operations & Logistics Desk</h3>
               <p className="text-xs text-neutral-300 leading-relaxed font-medium">
                 Live truck tracking, delivery rescheduling, or ground-floor staging coordination across Bengaluru.
               </p>
@@ -157,10 +157,10 @@ export default function Contact() {
               <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
                 <ShieldCheck size={24} />
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 bg-amber-500/10 px-2.5 py-0.5 rounded-full inline-block">
+              <span className="text-[10px] font-extrabold   text-amber-300 bg-amber-500/10 px-2.5 py-0.5 rounded-full inline-block">
                 Executive Desk (Sahil Sheikh)
               </span>
-              <h3 className="text-lg font-black text-white">Founder Escalation</h3>
+              <h3 className="text-lg font-extrabold text-white">Founder Escalation</h3>
               <p className="text-xs text-neutral-300 leading-relaxed font-medium">
                 Direct hotline for enterprise contractor partnerships, critical resolution, or institutional inquiries.
               </p>
@@ -181,10 +181,10 @@ export default function Contact() {
           {/* Left 7 Columns: Segmented Support Ticket Form */}
           <div className="lg:col-span-7 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
             <div>
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#F26522]">
+              <span className="text-[11px] font-extrabold   text-[#F26522]">
                 Submit Support Request
               </span>
-              <h3 className="text-xl sm:text-2xl font-black text-white mt-1">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-1">
                 How Can Our Operations Team Assist You?
               </h3>
               <p className="text-xs text-neutral-400 mt-1">
@@ -197,7 +197,7 @@ export default function Contact() {
                 <div className="w-14 h-14 rounded-full bg-[#1E9E6B] text-white flex items-center justify-center mx-auto">
                   <CheckCircle2 size={28} />
                 </div>
-                <h4 className="text-lg font-black text-white">Inquiry Received Successfully</h4>
+                <h4 className="text-lg font-extrabold text-white">Inquiry Received Successfully</h4>
                 <p className="text-xs text-neutral-300 max-w-md mx-auto leading-relaxed">
                   Thank you, <strong>{name}</strong>. Our dedicated department manager has been notified and will contact you at <strong>{phone}</strong> within 15 minutes.
                 </p>
@@ -228,7 +228,7 @@ export default function Contact() {
                         onClick={() => setSelectedCategory(cat)}
                         className={`px-3 py-2 rounded-xl text-xs font-bold text-left transition-all cursor-pointer border ${
                           selectedCategory === cat
-                            ? "bg-[#F26522] text-white border-[#F26522] shadow-xs"
+                            ? "bg-[#c2410c] text-white border-[#F26522] shadow-xs"
                             : "bg-white/5 border-white/10 text-neutral-300 hover:bg-white/10"
                         }`}
                       >
@@ -317,7 +317,7 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-12 bg-[#F26522] hover:bg-[#d95a1e] text-white text-sm font-black rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
+                  className="w-full h-12 bg-[#c2410c] hover:bg-[#d95a1e] text-white text-sm font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-98"
                 >
                   {isSubmitting ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -393,7 +393,7 @@ export default function Contact() {
                     </div>
                     <a
                       href={`mailto:${dept.email}`}
-                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#F26522] text-white text-[11px] font-bold transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#c2410c] text-white text-[11px] font-bold transition-colors"
                     >
                       {dept.email}
                     </a>

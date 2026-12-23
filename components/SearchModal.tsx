@@ -128,7 +128,7 @@ export default function SearchModal({
               }
             }}
             placeholder="Search wires, switches, paint, plywood, tiles..."
-            className="flex-1 text-sm sm:text-base font-semibold text-[#052a51] placeholder-gray-400 focus:outline-none bg-transparent"
+            className="flex-1 text-sm sm:text-base font-semibold text-[#08264f] placeholder-gray-400 focus:outline-none bg-transparent"
           />
           {query && (
             <button
@@ -146,7 +146,7 @@ export default function SearchModal({
 
           <button
             type="submit"
-            className="px-3.5 py-1.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 shadow-xs"
+            className="px-3.5 py-1.5 bg-[#c2410c] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 shadow-xs"
           >
             Search
           </button>
@@ -154,7 +154,7 @@ export default function SearchModal({
             type="button"
             onClick={onClose}
             title="Close (Esc)"
-            className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#052a51] text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0"
+            className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#08264f] text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0"
           >
             Esc
           </button>
@@ -164,7 +164,7 @@ export default function SearchModal({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
           {!query.trim() ? (
             <div>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+              <p className="text-xs font-bold text-gray-400   mb-3">
                 Popular Searches
               </p>
               <div className="flex flex-wrap gap-2">
@@ -173,7 +173,7 @@ export default function SearchModal({
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="px-3.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#052a51] text-xs font-bold rounded-full transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
+                    className="px-3.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-[#08264f] text-xs font-bold rounded-full transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <Tag size={12} className="text-[#F26522]" />
                     <span>{term}</span>
@@ -188,7 +188,7 @@ export default function SearchModal({
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-10 text-gray-500">
-              <p className="text-base font-bold text-[#052a51]">
+              <p className="text-base font-bold text-[#08264f]">
                 No matching products found for &quot;{query}&quot;
               </p>
               <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">
@@ -208,7 +208,7 @@ export default function SearchModal({
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-gray-400  ">
                   Results ({results.length})
                 </p>
                 <Link
@@ -238,7 +238,7 @@ export default function SearchModal({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                      <span className="text-[10px] font-bold text-[#F26522] uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-[#F26522]  ">
                         {product.categoryName}
                       </span>
                       {product.material && (
@@ -248,7 +248,7 @@ export default function SearchModal({
                         </>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-[#052a51] line-clamp-1 group-hover:text-[#F26522] transition-colors">
+                    <p className="text-xs sm:text-sm font-bold text-[#08264f] line-clamp-1 group-hover:text-[#F26522] transition-colors">
                       {product.name}
                     </p>
                   </div>
@@ -258,7 +258,7 @@ export default function SearchModal({
                       return (
                         <div className="flex flex-col items-end notranslate" translate="no">
                           <div className="flex items-baseline gap-0.5 notranslate" translate="no">
-                            <span className="text-xs sm:text-sm font-black text-[#052a51] notranslate" translate="no">
+                            <span className="text-xs sm:text-sm font-extrabold text-[#08264f] notranslate" translate="no">
                               {priceInfo.formattedPrice}
                             </span>
                             {priceInfo.unitSuffix && (

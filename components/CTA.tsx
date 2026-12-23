@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function CTA() {
   return (
-    <section className="py-24 lg:py-32 bg-gradient-to-br from-[#052a51] to-[#022046] relative overflow-hidden">
+    <section className="py-24 lg:py-32 bg-gradient-to-br from-[#08264f] to-[#022046] relative overflow-hidden">
       <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-black/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/3"></div>
       

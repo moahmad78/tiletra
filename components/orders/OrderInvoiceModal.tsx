@@ -79,7 +79,7 @@ export default function OrderInvoiceModal({
         ]
           .filter(Boolean)
           .join(", ")
-      : "Begur Main Road, Bangalore, Karnataka - 560114";
+      : "";
 
   const pMethod = String(order?.paymentMethod || "cod").toLowerCase();
   const paymentText = pMethod === "cod" ? "COD Payment" : "Online Payment";
@@ -157,8 +157,8 @@ export default function OrderInvoiceModal({
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50 no-print">
           <div className="flex items-center gap-2">
             <Package size={18} className="text-[#F26522]" />
-            <h3 className="font-black text-[#052a51] text-sm">
-              Tax Invoice: #{orderId}
+            <h3 className="font-extrabold text-[#08264f] text-sm">
+              Bill: {orderId}
             </h3>
           </div>
 
@@ -166,7 +166,7 @@ export default function OrderInvoiceModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#052a51] hover:bg-[#041f3d] text-white text-xs font-bold rounded-xl transition-all shadow-xs active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#08264f] hover:bg-[#08264f] text-white text-xs font-bold rounded-xl transition-all shadow-xs active:scale-95 cursor-pointer"
             >
               <Printer size={14} />
               <span>Print / Download PDF</span>
@@ -194,7 +194,7 @@ export default function OrderInvoiceModal({
 
           <div className="relative z-10">
             {/* Header */}
-            <div className="invoice-avoid-break flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b-2 border-[#052a51]">
+            <div className="invoice-avoid-break flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b-2 border-[#08264f]">
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -203,14 +203,13 @@ export default function OrderInvoiceModal({
                   className="h-12 w-auto object-contain mb-2"
                 />
                 <div className="text-[11px] text-slate-700 font-semibold leading-relaxed">
-                  <div>GSTIN: <b>29AAAAA0000A1Z5</b></div>
-                  <div>Mobile: <b>+91 7090120211</b></div>
+                  <div>Mobile: <b>+91 70901 20211</b></div>
                   <div>Email: <b>support@intrihub.com</b></div>
                 </div>
               </div>
 
               <div className="text-left sm:text-right">
-                <p className="text-lg font-black text-[#052a51]">OFFICIAL TAX INVOICE</p>
+                <p className="text-lg font-extrabold text-[#08264f]">ORDER BILL</p>
                 <p className="text-xs font-bold text-gray-800 mt-1">Order #: {orderId}</p>
                 <p className="text-xs text-gray-500 mt-0.5">Date: {orderDate}</p>
                 <p className="text-xs font-bold text-gray-900 mt-1">Payment: <span>{paymentText}</span></p>
@@ -219,7 +218,7 @@ export default function OrderInvoiceModal({
 
             {/* Billed To */}
             <div className="invoice-avoid-break py-5 border-b border-gray-100 text-xs">
-              <span className="font-black text-[#052a51] uppercase tracking-wider block mb-1 border-b border-gray-100 pb-1">
+              <span className="font-extrabold text-[#08264f]   block mb-1 border-b border-gray-100 pb-1">
                 Billed & Delivered To:
               </span>
               <p className="text-sm font-extrabold text-[#0f172a] mt-1">{customerName}</p>
@@ -233,7 +232,7 @@ export default function OrderInvoiceModal({
             <div className="py-6">
               <table className="invoice-table w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-y-2 border-slate-300 text-[#052a51] font-extrabold uppercase text-[10px] tracking-wider">
+                  <tr className="bg-slate-50 border-y-2 border-slate-300 text-[#08264f] font-extrabold  text-[10px] ">
                     <th className="py-2.5 px-2 text-center w-10">#</th>
                     <th className="py-2.5 px-2">Product Description</th>
                     <th className="py-2.5 px-2 text-center w-24">Quantity</th>
@@ -251,11 +250,11 @@ export default function OrderInvoiceModal({
                           <p className="text-[11px] text-gray-500 font-normal">{item.variantDetails}</p>
                         )}
                       </td>
-                      <td className="py-3 px-2 text-center font-bold">{item.boxQuantity || item.quantity || 1} Box</td>
+                      <td className="py-3 px-2 text-center font-bold">{item.boxQuantity || item.quantity || 1}</td>
                       <td className="py-3 px-2 text-right text-gray-600">
                         {formatPrice(item.pricePerBox || item.price || 0)}
                       </td>
-                      <td className="py-3 px-2 text-right font-black text-[#052a51]">
+                      <td className="py-3 px-2 text-right font-extrabold text-[#08264f]">
                         {formatPrice(item.totalPrice || (item.pricePerBox || 0) * (item.boxQuantity || 1))}
                       </td>
                     </tr>
@@ -268,7 +267,7 @@ export default function OrderInvoiceModal({
             <div className="invoice-avoid-break border-t-2 border-gray-200 pt-4 flex flex-row justify-between items-end text-xs">
               <div className="text-[11px] text-gray-500 leading-relaxed max-w-xs">
                 <p className="font-bold text-gray-800 mb-0.5">Terms & Notes:</p>
-                <p>• Computer-generated tax invoice verified by IntriHub Pvt Ltd.</p>
+                <p>• Computer-generated bill from IntriHub. Prices include GST.</p>
                 <p>• Every Material. Every Space. • www.intrihub.com</p>
               </div>
 
@@ -278,13 +277,19 @@ export default function OrderInvoiceModal({
                     <span>Subtotal:</span>
                     <span>{formatPrice(subtotal)}</span>
                   </div>
+                  {Number(order.discount) > 0 && (
+                    <div className="flex justify-between text-gray-600">
+                      <span>Coupon:</span>
+                      <span>−{formatPrice(order.discount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-gray-600">
                     <span>Delivery & Freight:</span>
                     <span>{deliveryFee === 0 ? "FREE" : formatPrice(deliveryFee)}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-black text-[#052a51] pt-2 border-t-2 border-dashed border-gray-300">
+                  <div className="flex justify-between text-sm font-extrabold text-[#08264f] pt-2 border-t-2 border-dashed border-gray-300">
                     <span>Grand Total:</span>
-                    <span className="text-[#052a51]">{formatPrice(total)}</span>
+                    <span className="text-[#08264f]">{formatPrice(total)}</span>
                   </div>
                 </div>
 
@@ -296,7 +301,7 @@ export default function OrderInvoiceModal({
                       alt="IntriHub Authorized Signature"
                       className="h-10 w-auto mx-auto object-contain"
                     />
-                    <p className="text-[9px] font-extrabold text-emerald-600 uppercase mt-0.5">✔ Digitally Signed</p>
+                    <p className="text-[9px] font-extrabold text-emerald-600  mt-0.5">✔ Digitally Signed</p>
                   </div>
                   <p className="text-[10px] text-gray-600 font-semibold mt-1">Authorized Signatory</p>
                 </div>

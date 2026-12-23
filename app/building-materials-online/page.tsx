@@ -268,12 +268,12 @@ export default function BuildingMaterialsOnlinePage() {
               
               {/* Left Column: Value Prop & CTA */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/80 border border-amber-300/80 text-amber-950 text-xs font-semibold tracking-wide uppercase">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/80 border border-amber-300/80 text-amber-950 text-xs font-semibold tracking-wide ">
                   <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   Direct Factory Sourcing • Zero Middlemen Markups
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
                   Buy <span className="text-amber-600 underline decoration-amber-400 decoration-wavy underline-offset-4">Building Materials Online</span> with 60-Minute Delivery
                 </h1>
 
@@ -346,7 +346,7 @@ export default function BuildingMaterialsOnlinePage() {
                       sizes="(max-width: 768px) 100vw, 500px"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">Live Inventory Dispatch</span>
+                      <span className="text-xs font-semibold   text-amber-300">Live Inventory Dispatch</span>
                       <h3 className="text-lg font-bold">Bangalore&apos;s Fastest Construction Marketplace</h3>
                       <p className="text-xs text-stone-200">Zero site downtime • Flatbed & express fleet on standby</p>
                     </div>
@@ -377,7 +377,7 @@ export default function BuildingMaterialsOnlinePage() {
         <section className="py-16 bg-white border-b border-stone-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Shop Building & Construction Materials by Category
               </h2>
               <p className="text-slate-700 text-sm sm:text-base font-normal">
@@ -417,7 +417,7 @@ export default function BuildingMaterialsOnlinePage() {
                       </div>
 
                       <div className="pt-2 border-t border-stone-200/70">
-                        <span className="text-[11px] font-bold text-slate-700 block uppercase tracking-wider mb-1.5">
+                        <span className="text-[11px] font-bold text-slate-700 block   mb-1.5">
                           Top Brands:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -463,7 +463,7 @@ export default function BuildingMaterialsOnlinePage() {
         <section className="py-16 bg-[#FDFBF7] border-b border-stone-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Why Buy Construction Materials Online from IntriHub?
               </h2>
               <p className="text-slate-700 text-sm sm:text-base font-normal">
@@ -531,7 +531,7 @@ export default function BuildingMaterialsOnlinePage() {
         <section className="py-16 bg-white border-b border-stone-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 How to Order Building Materials Online in 3 Steps
               </h2>
               <p className="text-slate-700 text-sm sm:text-base font-normal">
@@ -541,7 +541,7 @@ export default function BuildingMaterialsOnlinePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="bg-[#FDFBF7] p-6 rounded-2xl border border-stone-200 relative text-center space-y-3">
-                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-black text-lg mx-auto shadow-sm">
+                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-extrabold text-lg mx-auto shadow-sm">
                   1
                 </div>
                 <h3 className="text-base font-bold text-slate-900">Select Required Materials</h3>
@@ -551,7 +551,7 @@ export default function BuildingMaterialsOnlinePage() {
               </div>
 
               <div className="bg-[#FDFBF7] p-6 rounded-2xl border border-stone-200 relative text-center space-y-3">
-                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-black text-lg mx-auto shadow-sm">
+                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-extrabold text-lg mx-auto shadow-sm">
                   2
                 </div>
                 <h3 className="text-base font-bold text-slate-900">Live Inventory & GST Checkout</h3>
@@ -561,7 +561,7 @@ export default function BuildingMaterialsOnlinePage() {
               </div>
 
               <div className="bg-[#FDFBF7] p-6 rounded-2xl border border-stone-200 relative text-center space-y-3">
-                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-black text-lg mx-auto shadow-sm">
+                <div className="w-12 h-12 bg-amber-500 text-slate-950 rounded-2xl flex items-center justify-center font-extrabold text-lg mx-auto shadow-sm">
                   3
                 </div>
                 <h3 className="text-base font-bold text-slate-900">60-Min Site Delivery</h3>
@@ -579,8 +579,8 @@ export default function BuildingMaterialsOnlinePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-slate-800/80 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-stone-700/60 shadow-md">
                 <div className="space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Technical Construction Guide</span>
-                  <h3 className="text-xl sm:text-2xl font-black">
+                  <span className="text-xs font-bold   text-amber-400">Technical Construction Guide</span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold">
                     Building a New Home in Bengaluru? Read Our Complete 7-Stage Checklist
                   </h3>
                   <p className="text-xs sm:text-sm text-stone-300">
@@ -596,10 +596,10 @@ export default function BuildingMaterialsOnlinePage() {
                 </Link>
               </div>
 
-              <div className="bg-gradient-to-br from-[#052A51] to-[#093A6D] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-blue-900/60 shadow-md">
+              <div className="bg-gradient-to-br from-[#08264f] to-[#093A6D] rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-blue-900/60 shadow-md">
                 <div className="space-y-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FF9900]">Related Buying Guide</span>
-                  <h3 className="text-xl sm:text-2xl font-black">
+                  <span className="text-xs font-bold   text-[#FF9900]">Related Buying Guide</span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold">
                     Vitrified Tiles Online: Complete Buying Guide for Indian Homes (2026)
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-200">
@@ -608,7 +608,7 @@ export default function BuildingMaterialsOnlinePage() {
                 </div>
                 <Link
                   href="/guides/vitrified-tiles-online-buying-guide"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F26522] text-white font-bold text-xs sm:text-sm hover:bg-[#d95a1e] transition-colors whitespace-nowrap shadow-md self-start"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#c2410c] text-white font-bold text-xs sm:text-sm hover:bg-[#d95a1e] transition-colors whitespace-nowrap shadow-md self-start"
                 >
                   <span>Read Vitrified Tiles Guide</span>
                   <ArrowRight className="w-4 h-4" />
@@ -651,7 +651,7 @@ export default function BuildingMaterialsOnlinePage() {
                 <HelpCircle className="w-4 h-4 text-amber-700" />
                 Frequently Asked Questions
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Everything You Need to Know About Buying Building Materials Online
               </h2>
             </div>

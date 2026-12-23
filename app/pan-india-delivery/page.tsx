@@ -107,7 +107,7 @@ export default function PanIndiaDeliveryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f3f7fc] text-slate-900 flex flex-col font-sans">
       <JsonLd data={breadcrumbSchema} id="pan-india-breadcrumb-schema" />
       <JsonLd data={pageSchema} id="pan-india-page-schema" />
       <Header />
@@ -135,7 +135,7 @@ export default function PanIndiaDeliveryPage() {
         </div>
 
         {/* Hero Section */}
-        <section className="bg-gradient-to-b from-[#052a51] to-[#031d38] text-white py-14 sm:py-20 relative overflow-hidden">
+        <section className="bg-gradient-to-b from-[#08264f] to-[#031d38] text-white py-14 sm:py-20 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(#F26522_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F26522]/20 border border-[#F26522]/40 text-[#F26522] text-xs sm:text-sm font-semibold mb-6">
@@ -172,9 +172,9 @@ export default function PanIndiaDeliveryPage() {
             </div>
 
             {/* Pan-India Card */}
-            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 hover:border-[#052a51]/50 hover:shadow-md transition-all">
-              <div className="w-12 h-12 rounded-xl bg-[#052a51]/10 text-[#052a51] flex items-center justify-center mb-6">
-                <Truck size={26} className="text-[#052a51]" />
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 hover:border-[#08264f]/50 hover:shadow-md transition-all">
+              <div className="w-12 h-12 rounded-xl bg-[#08264f]/10 text-[#08264f] flex items-center justify-center mb-6">
+                <Truck size={26} className="text-[#08264f]" />
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-3 flex items-center gap-2">
                 <span>🚚 Pan-India Delivery — 3 to 7 Business Days</span>
@@ -182,7 +182,7 @@ export default function PanIndiaDeliveryPage() {
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
                 Outside Bengaluru, we currently deliver across India within 3-7 business days, depending on your location and order size. This covers our full catalog — tiles, granite, electrical goods, plumbing materials, plywood, hardware, and more — shipped factory-direct to your doorstep or site.
               </p>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#052a51] bg-slate-100 px-3 py-2 rounded-lg border border-slate-200">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#08264f] bg-slate-100 px-3 py-2 rounded-lg border border-slate-200">
                 <ShieldCheck size={15} />
                 <span>Factory-direct dispatch with tracking</span>
               </div>
@@ -190,7 +190,7 @@ export default function PanIndiaDeliveryPage() {
           </div>
 
           {/* Expansion Roadmap Card */}
-          <div className="bg-gradient-to-br from-slate-900 to-[#052a51] text-white rounded-2xl p-6 sm:p-10 shadow-lg mb-14 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-slate-900 to-[#08264f] text-white rounded-2xl p-6 sm:p-10 shadow-lg mb-14 relative overflow-hidden">
             <div className="max-w-3xl relative z-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold mb-4">
                 <Building2 size={14} className="text-[#F26522]" />
@@ -205,7 +205,7 @@ export default function PanIndiaDeliveryPage() {
               <div className="flex flex-wrap gap-4 pt-2">
                 <Link
                   href="/vendor/apply"
-                  className="inline-flex items-center gap-2 bg-[#F26522] hover:bg-[#d9531e] text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all hover:shadow-md"
+                  className="inline-flex items-center gap-2 bg-[#c2410c] hover:bg-[#a8370a] text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all hover:shadow-md"
                 >
                   <Handshake size={16} />
                   <span>Become a Vendor Partner</span>
@@ -257,7 +257,7 @@ export default function PanIndiaDeliveryPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/shop"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#052a51] hover:bg-[#031d38] text-white px-6 py-3.5 rounded-xl font-bold text-sm transition-all shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#08264f] hover:bg-[#031d38] text-white px-6 py-3.5 rounded-xl font-bold text-sm transition-all shadow-sm"
               >
                 <Package size={17} />
                 <span>Browse Catalog</span>

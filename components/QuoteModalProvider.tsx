@@ -101,7 +101,7 @@ ${fullName}`;
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeModal}
-              className="absolute inset-0 bg-[#052a51]/60 backdrop-blur-md"
+              className="absolute inset-0 bg-[#08264f]/60 backdrop-blur-md"
             />
 
             {/* Modal Content */}
@@ -117,7 +117,7 @@ ${fullName}`;
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-gray-50/50">
                 <div>
-                  <h2 className="text-2xl font-bold text-[#052a51] tracking-tight">Request Your Free Quote</h2>
+                  <h2 className="text-2xl font-bold text-[#08264f] tracking-tight">Request Your Free Quote</h2>
                   <p className="text-sm text-gray-500 mt-1">Fill out the form and our Intrihub team will contact you shortly.</p>
                 </div>
                 <button
@@ -141,11 +141,11 @@ ${fullName}`;
                     >
                       <CheckCircle2 size={40} />
                     </motion.div>
-                    <h3 className="text-3xl font-bold text-[#052a51] mb-2">Thank you!</h3>
+                    <h3 className="text-3xl font-bold text-[#08264f] mb-2">Thank you!</h3>
                     <p className="text-gray-600 mb-8 text-lg">Your email client has been opened to send the inquiry. Our team will contact you shortly.</p>
                     <div className="flex gap-4">
                       <a href="tel:+917090120211" className="w-full">
-                        <Button className="w-full px-6 h-12 bg-[#052a51] hover:bg-[#031b36] text-white rounded-xl font-bold">
+                        <Button className="w-full px-6 h-12 bg-[#08264f] hover:bg-[#031b36] text-white rounded-xl font-bold">
                           Call Now
                         </Button>
                       </a>
@@ -270,7 +270,7 @@ ${fullName}`;
                     <div className="pt-2">
                       <button 
                         type="submit"
-                        className="w-full h-14 bg-[#F26522] hover:bg-[#d95a1e] text-white rounded-xl font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-0.5 transition-all"
+                        className="w-full h-14 bg-[#c2410c] hover:bg-[#d95a1e] text-white rounded-xl font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-0.5 transition-all"
                       >
                         Get Free Quote
                       </button>

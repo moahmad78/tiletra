@@ -27,7 +27,7 @@ export default function ProductSlider({
       {/* Section Header */}
       <div className="flex items-center justify-between px-4 mb-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-[16px] font-black text-[#052a51] tracking-tight">
+          <h2 className="text-[16px] font-extrabold text-[#08264f] tracking-tight">
             {title}
           </h2>
           {tag && (

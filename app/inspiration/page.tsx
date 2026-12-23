@@ -141,20 +141,20 @@ export default function InspirationPage() {
           __html: safeJsonLd(breadcrumbsSchema),
         }}
       />
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Hero Banner */}
-          <div className="bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#021830] text-white rounded-3xl p-6 sm:p-10 md:p-14 mb-12 shadow-xl relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#08264f] via-[#093A6D] to-[#021830] text-white rounded-3xl p-6 sm:p-10 md:p-14 mb-12 shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-[#F26522]/15 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="relative z-10 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold uppercase tracking-wider mb-4 border border-white/10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold   mb-4 border border-white/10">
                 <Sparkles size={14} />
                 Design Mood Boards &amp; Surface Trends
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
                 Architectural Material Inspiration
               </h1>
               <p className="text-sm sm:text-base text-gray-300 mt-4 leading-relaxed">
@@ -163,7 +163,7 @@ export default function InspirationPage() {
               <div className="mt-6 flex items-center gap-3">
                 <Link
                   href="/shop"
-                  className="px-5 py-2.5 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-bold text-xs transition-all shadow-xs"
+                  className="px-5 py-2.5 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-bold text-xs transition-all shadow-xs"
                 >
                   Explore All Materials
                 </Link>
@@ -181,7 +181,7 @@ export default function InspirationPage() {
           <section className="mb-14">
             <div className="flex items-center justify-between mb-6 pb-3 border-b border-gray-200">
               <div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#052A51] flex items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] flex items-center gap-2">
                   <Palette size={22} className="text-[#F26522]" />
                   Trending Finishes &amp; Surface Aesthetics
                 </h2>
@@ -200,14 +200,14 @@ export default function InspirationPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span className="text-[10px] font-bold   text-slate-400">
                         {item.category}
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-[#F26522] border border-orange-200">
                         {item.badge}
                       </span>
                     </div>
-                    <h3 className="text-base font-black text-[#052A51] group-hover:text-[#F26522] transition-colors mb-2">
+                    <h3 className="text-base font-extrabold text-[#08264f] group-hover:text-[#F26522] transition-colors mb-2">
                       {item.title}
                     </h3>
                     <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">
@@ -215,7 +215,7 @@ export default function InspirationPage() {
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#052A51] group-hover:text-[#F26522] transition-colors">
+                  <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#08264f] group-hover:text-[#F26522] transition-colors">
                     <span>View Specifications &amp; Pricing</span>
                     <ArrowRight size={14} className="transform group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -226,8 +226,8 @@ export default function InspirationPage() {
 
           {/* Section: Architectural Design Concepts */}
           <section className="mb-14">
-            <h2 className="text-xl sm:text-2xl font-black text-[#052A51] mb-6 pb-3 border-b border-gray-200 flex items-center gap-2">
-              <Compass size={22} className="text-[#052A51]" />
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-6 pb-3 border-b border-gray-200 flex items-center gap-2">
+              <Compass size={22} className="text-[#08264f]" />
               Curated Architectural Themes
             </h2>
 
@@ -238,13 +238,13 @@ export default function InspirationPage() {
                   className={`p-6 rounded-2xl border border-gray-200 bg-gradient-to-br ${theme.color} flex flex-col justify-between`}
                 >
                   <div>
-                    <h3 className="text-base font-black text-[#052A51] mb-2">{theme.title}</h3>
+                    <h3 className="text-base font-extrabold text-[#08264f] mb-2">{theme.title}</h3>
                     <p className="text-xs text-gray-600 leading-relaxed">{theme.desc}</p>
                   </div>
                   <div className="pt-4 mt-4">
                     <Link
                       href="/shop"
-                      className="text-xs font-bold text-[#052A51] hover:text-[#F26522] inline-flex items-center gap-1"
+                      className="text-xs font-bold text-[#08264f] hover:text-[#F26522] inline-flex items-center gap-1"
                     >
                       <span>Explore Theme Catalog</span>
                       <ArrowRight size={12} />

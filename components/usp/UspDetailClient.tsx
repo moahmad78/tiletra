@@ -59,7 +59,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
 
           <Link
             href="/why-intrihub"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#F26522] hover:text-white text-slate-700 font-bold text-xs transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#c2410c] hover:text-white text-slate-700 font-bold text-xs transition-all"
           >
             <ArrowLeft size={13} />
             <span>All 20 USPs Hub</span>
@@ -68,21 +68,21 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
       </nav>
 
       {/* 2. Hero Header Section */}
-      <header className="relative bg-gradient-to-r from-[#031b34] via-[#052a51] to-[#08386a] text-white py-12 md:py-16 overflow-hidden border-b border-white/10">
+      <header className="relative bg-gradient-to-r from-[#031b34] via-[#08264f] to-[#08386a] text-white py-12 md:py-16 overflow-hidden border-b border-white/10">
         {/* Glow Accents */}
         <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F26522]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-black uppercase tracking-wider text-orange-300">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-extrabold   text-orange-300">
               <span>{usp.pillarEmoji}</span>
               <span>Pillar {usp.pillarId}: {usp.pillarName}</span>
               <span className="text-white/40">•</span>
               <span>USP #{usp.number}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-[1.15]">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
               {usp.h1}
             </h1>
 
@@ -94,7 +94,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
             <div className="pt-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-black text-sm transition-all shadow-lg shadow-orange-500/25 hover:-translate-y-0.5 active:scale-95"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-extrabold text-sm transition-all shadow-lg shadow-orange-500/25 hover:-translate-y-0.5 active:scale-95"
               >
                 <span>Start Shopping on IntriHub</span>
                 <ArrowRight size={16} />
@@ -111,7 +111,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
           <article className="lg:col-span-8 space-y-8">
             {/* Executive Summary Card */}
             <section className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-xs font-black text-[#F26522] uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#F26522]  ">
                 <Sparkles size={16} />
                 <span>Executive Overview</span>
               </div>
@@ -122,11 +122,11 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
 
             {/* Concrete Real-World Scenario Showcase */}
             <section className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-orange-50/70 via-white to-amber-50/50 border border-orange-200 shadow-xs space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F26522]/10 text-[#F26522] text-xs font-bold uppercase tracking-wide">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#F26522]/10 text-[#F26522] text-xs font-bold  tracking-wide">
                 <Building2 size={14} />
                 <span>Concrete Implementation</span>
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
                 {usp.concreteScenario.title}
               </h2>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
@@ -136,7 +136,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
 
             {/* In-Depth Body Paragraphs */}
             <section className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-4">
-              <h2 className="text-xl sm:text-2xl font-black text-[#052a51]">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f]">
                 Why This Advantage Matters for Your Project
               </h2>
               <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
@@ -148,7 +148,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
 
             {/* Key Platform Benefits Checklist */}
             <section className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-4">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
                 Key Strategic Takeaways
               </h2>
               <ul className="space-y-3">
@@ -164,11 +164,11 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
             {/* Visible FAQs Section (Marked up with FAQPage JSON-LD) */}
             <section className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-5">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-black text-[#052a51] uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#08264f]  ">
                   <HelpCircle size={16} className="text-[#F26522]" />
                   <span>Frequently Asked Questions</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                   Questions About {usp.h1}
                 </h2>
               </div>
@@ -179,8 +179,8 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
                     key={idx}
                     className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"
                   >
-                    <h3 className="text-sm sm:text-base font-black text-[#052a51] flex items-start gap-2">
-                      <span className="text-[#F26522] font-black">Q:</span>
+                    <h3 className="text-sm sm:text-base font-extrabold text-[#08264f] flex items-start gap-2">
+                      <span className="text-[#F26522] font-extrabold">Q:</span>
                       <span>{faq.q}</span>
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-5">
@@ -193,11 +193,11 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
             </section>
 
             {/* Primary Action Card */}
-            <section className="p-8 rounded-3xl bg-gradient-to-r from-[#031b34] to-[#052a51] text-white text-center space-y-4 shadow-xl border border-white/10">
-              <span className="px-3 py-1 rounded-full bg-white/10 text-orange-300 text-xs font-bold uppercase tracking-wider inline-block">
+            <section className="p-8 rounded-3xl bg-gradient-to-r from-[#031b34] to-[#08264f] text-white text-center space-y-4 shadow-xl border border-white/10">
+              <span className="px-3 py-1 rounded-full bg-white/10 text-orange-300 text-xs font-bold   inline-block">
                 Ready to Experience Frictionless Procurement?
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-white">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
                 One Platform → Every Material → One Order → Direct to Site
               </h2>
               <p className="text-sm text-slate-300 max-w-xl mx-auto">
@@ -206,7 +206,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
               <div className="pt-2">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-black text-sm md:text-base transition-all shadow-lg hover:scale-105 active:scale-95"
+                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-extrabold text-sm md:text-base transition-all shadow-lg hover:scale-105 active:scale-95"
                 >
                   <span>Start Shopping on IntriHub</span>
                   <ArrowRight size={18} />
@@ -219,10 +219,10 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
           <aside className="lg:col-span-4 space-y-6">
             {/* Hub Link Card */}
             <div className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-4">
-              <span className="text-xs font-black uppercase text-[#F26522] tracking-wider block">
+              <span className="text-xs font-extrabold  text-[#F26522]  block">
                 The Master Architecture
               </span>
-              <h3 className="text-lg font-black text-slate-900">
+              <h3 className="text-lg font-extrabold text-slate-900">
                 Explore All 20 USPs of IntriHub
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -230,7 +230,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
               </p>
               <Link
                 href="/why-intrihub"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#052a51] hover:bg-[#0b3b6d] text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#08264f] hover:bg-[#0b3b6d] text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <span>View Full 20-USP Hub</span>
                 <ArrowRight size={14} />
@@ -240,14 +240,14 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
             {/* Sibling Pillar Pages (Internal Linking for Sitelinks & SEO Crawl Density) */}
             <div className="p-6 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase text-slate-500 tracking-wider">
+                <span className="text-xs font-extrabold  text-slate-500 ">
                   Related Pillar Advantages
                 </span>
                 <span className="text-xs font-bold text-[#F26522]">
                   Pillar {usp.pillarId}
                 </span>
               </div>
-              <h3 className="text-base font-black text-slate-900">
+              <h3 className="text-base font-extrabold text-slate-900">
                 Explore Sibling Solutions
               </h3>
 
@@ -271,8 +271,8 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
             </div>
 
             {/* Quick Fast Facts Box */}
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-[#052a51] text-white shadow-xs space-y-3">
-              <span className="text-[11px] font-black uppercase tracking-wider text-orange-400">
+            <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-[#08264f] text-white shadow-xs space-y-3">
+              <span className="text-[11px] font-extrabold   text-orange-400">
                 Service Delivery Standard
               </span>
               <h4 className="text-base font-bold text-white">
@@ -280,7 +280,7 @@ export default function UspDetailClient({ usp }: UspDetailClientProps) {
               </h4>
               <ul className="text-xs text-slate-300 space-y-2 pt-1">
                 <li className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#F26522]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#c2410c]" />
                   <span>60-Minute average delivery time</span>
                 </li>
                 <li className="flex items-center gap-2">

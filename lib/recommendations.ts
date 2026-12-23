@@ -4,46 +4,29 @@ import { products, type Product } from "@/lib/data/products";
 
 const RECENTLY_VIEWED_KEY = "intrihub-recently-viewed";
 
-/**
- * Record a product visit in local storage
- */
-export function trackProductView(productId: string) {
+const MAX_RECENT = 12;
+
+/** Remembers a viewed product, card data included, so rows can show it without another request. */
+export function trackProductView(product: Product) {
   if (typeof window === "undefined") return;
-
   try {
-    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
-    let ids: string[] = stored ? JSON.parse(stored) : [];
-
-    // Remove if existing to move to front
-    ids = ids.filter((id) => id !== productId);
-    ids.unshift(productId);
-
-    // Keep max 12 items
-    ids = ids.slice(0, 12);
-    localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(ids));
+    const { id, name, slug, categorySlug, categoryName, description, material, unitOfSale, mrp } = product;
+    const card = { id, name, slug, categorySlug, categoryName, description: description?.slice(0, 80) || "", material, unitOfSale, mrp, hasVariants: product.hasVariants, images: product.images?.slice(0, 1) || [], variants: product.variants } as Product;
+    const rest = getRecentlyViewed(id, MAX_RECENT);
+    localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify([card, ...rest].slice(0, MAX_RECENT)));
   } catch (e) {
     console.error("Failed to track product view", e);
   }
 }
 
-/**
- * Retrieve recently viewed products for current user
- */
-export function getRecentlyViewed(currentProductId?: string, limit = 6, productCatalog: Product[] = products): Product[] {
+/** Products this browser looked at last, newest first. Older saves held only ids: those are skipped. */
+export function getRecentlyViewed(currentProductId?: string, limit = 6): Product[] {
   if (typeof window === "undefined") return [];
-
   try {
-    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
-    if (!stored) return [];
-
-    const ids: string[] = JSON.parse(stored);
-    const filteredIds = currentProductId ? ids.filter((id) => id !== currentProductId) : ids;
-
-    return filteredIds
-      .map((id) => productCatalog.find((p) => p.id === id || p.slug === id))
-      .filter((p): p is Product => Boolean(p))
-      .slice(0, limit);
-  } catch (e) {
+    const list: unknown = JSON.parse(localStorage.getItem(RECENTLY_VIEWED_KEY) || "[]");
+    if (!Array.isArray(list)) return [];
+    return list.filter((p): p is Product => !!p && typeof p === "object" && !!p.id && Array.isArray(p.variants) && p.id !== currentProductId).slice(0, limit);
+  } catch {
     return [];
   }
 }
@@ -73,50 +56,22 @@ export function getYouMayAlsoLike(product: Product, limit = 4, productCatalog: P
   );
 }
 
-export type FrequentPair = {
-  mainProduct: Product;
-  pairedProduct: Product;
-  bundleDiscountPercent: number;
-  totalOriginalPrice: number;
-  totalBundlePrice: number;
-  savings: number;
-};
 
-/**
- * "Frequently Bought Together" paired co-occurrence logic:
- * Finds a matching floor/wall complement or subway companion tile
- */
-export function getFrequentlyBoughtTogether(product: Product, productCatalog: Product[] = products): FrequentPair | null {
-  // Find a complementary tile (e.g. wall for floor, or subway for bathroom)
-  let paired = productCatalog.find((p) => {
-    if (p.id === product.id) return false;
-    if (product.categorySlug === "floor-tiles" && p.categorySlug === "wall-tiles") return true;
-    if (product.categorySlug === "bathroom-tiles" && p.categorySlug === "floor-tiles") return true;
-    if (product.categorySlug === "kitchen-tiles" && p.categorySlug === "wall-tiles") return true;
-    return p.material === product.material;
-  });
+/** What goes with what: goods of the first kind are laid, fixed or finished with goods of the second. */
+const GOES_WITH: [RegExp, RegExp][] = [
+  [/tile|granite|marble|stone/i, /adhesive|grout/i],
+  [/adhesive|grout/i, /tile|granite/i],
+  [/ply|laminate|board|door/i, /hinge|channel|handle|screw|fevicol|hardware/i],
+  [/paint/i, /putty|primer|roller|brush/i],
+  [/cement/i, /sand|aggregate/i],
+];
 
-  if (!paired) {
-    paired = productCatalog.find((p) => p.id !== product.id) || productCatalog[0];
-  }
-
-  if (!paired) return null;
-
-  const mainBoxPrice = product.variants[0]?.pricePerBox || 2000;
-  const pairedBoxPrice = paired.variants[0]?.pricePerBox || 1500;
-  const totalOriginal = mainBoxPrice + pairedBoxPrice;
-  const discountPercent = 10; // 10% bundle saving
-  const savings = Math.round((totalOriginal * discountPercent) / 100);
-  const totalBundlePrice = totalOriginal - savings;
-
-  return {
-    mainProduct: product,
-    pairedProduct: paired,
-    bundleDiscountPercent: discountPercent,
-    totalOriginalPrice: totalOriginal,
-    totalBundlePrice,
-    savings,
-  };
+/** One product people need along with this one, or null when the catalogue has no real match. */
+export function getFrequentlyBoughtTogether(product: Product, catalog: Product[]): Product | null {
+  const kind = `${product.name} ${product.categoryName}`;
+  const want = GOES_WITH.find(([a]) => a.test(kind))?.[1];
+  if (!want) return null;
+  return catalog.find((p) => p.id !== product.id && want.test(p.name) && p.categorySlug !== product.categorySlug && p.variants.some((v) => v.stockBoxes > 0)) || null;
 }
 
 /**

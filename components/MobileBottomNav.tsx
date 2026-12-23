@@ -35,7 +35,7 @@ export default function MobileBottomNav() {
               href={item.href}
               className={cn(
                 "flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors",
-                isActive ? "text-[#F26522]" : "text-[#052a51]"
+                isActive ? "text-[#F26522]" : "text-[#08264f]"
               )}
             >
               <Icon
@@ -43,7 +43,7 @@ export default function MobileBottomNav() {
                 strokeWidth={isActive ? 2.5 : 1.8}
                 className={cn(
                   "transition-colors",
-                  isActive ? "text-[#F26522]" : "text-[#052a51]"
+                  isActive ? "text-[#F26522]" : "text-[#08264f]"
                 )}
               />
               {item.label}
@@ -54,7 +54,7 @@ export default function MobileBottomNav() {
         {/* CTA button */}
         <button
           onClick={openModal}
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white bg-[#F26522] active:bg-[#d95a1e] transition-colors"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-white bg-[#c2410c] active:bg-[#d95a1e] transition-colors"
         >
           <span className="text-[18px] leading-none">✦</span>
           Quote

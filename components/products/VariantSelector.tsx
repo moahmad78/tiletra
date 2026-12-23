@@ -177,7 +177,7 @@ function VariantSelectorInner({
           {/* 1. Color Swatches Row */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-[#052a51] uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-xs font-extrabold text-[#08264f]   flex items-center gap-1.5">
                 <span>Color:</span>
                 <span className="text-[#F26522] normal-case font-bold">{selectedVariant.color}</span>
               </label>
@@ -222,7 +222,7 @@ function VariantSelectorInner({
                       )}
                     </span>
 
-                    <span className="text-xs font-bold text-[#052a51]">{col}</span>
+                    <span className="text-xs font-bold text-[#08264f]">{col}</span>
                   </button>
                 );
               })}
@@ -232,7 +232,7 @@ function VariantSelectorInner({
           {/* 2. Volume / Dimension Chips Row */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-[#052a51] uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-xs font-extrabold text-[#08264f]   flex items-center gap-1.5">
                 <span>{primaryAttributeLabel}:</span>
                 <span className="text-[#F26522] normal-case font-bold">
                   {selectedVariant.attributeValue || selectedVariant.size}
@@ -271,7 +271,7 @@ function VariantSelectorInner({
                       isCombinationUnavailable
                         ? "opacity-35 line-through bg-gray-100/80 text-gray-400 border-dashed border-gray-300 pointer-events-none cursor-not-allowed"
                         : isSelected
-                        ? "border-[#052a51] bg-[#052a51] text-white shadow-xs"
+                        ? "border-[#08264f] bg-[#08264f] text-white shadow-xs"
                         : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     } ${!isCombinationUnavailable && isOutOfStock ? "opacity-60" : ""}`}
                   >
@@ -288,7 +288,7 @@ function VariantSelectorInner({
                     )}
 
                     {!isCombinationUnavailable && isOutOfStock && (
-                      <span className="text-[9px] font-black uppercase text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
+                      <span className="text-[9px] font-extrabold  text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
                         Out of stock
                       </span>
                     )}
@@ -302,7 +302,7 @@ function VariantSelectorInner({
         /* ── CASE B: COLOR-ONLY VARIANTS ── */
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-black text-[#052a51] uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-xs font-extrabold text-[#08264f]   flex items-center gap-1.5">
               <span>Color:</span>
               <span className="text-[#F26522] normal-case font-bold">{selectedVariant.color}</span>
             </label>
@@ -342,7 +342,7 @@ function VariantSelectorInner({
                     )}
                   </span>
 
-                  <span className="text-xs font-bold text-[#052a51]">{v.color}</span>
+                  <span className="text-xs font-bold text-[#08264f]">{v.color}</span>
 
                   {v.pricePerBox !== selectedVariant.pricePerBox && (
                     <span className="text-[10px] text-gray-500 font-semibold">
@@ -358,7 +358,7 @@ function VariantSelectorInner({
         /* ── CASE C: SIZE / VOLUME / DIMENSION CHIPS (Default) ── */
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-black text-[#052a51] uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-xs font-extrabold text-[#08264f]   flex items-center gap-1.5">
               <span>{primaryAttributeLabel}:</span>
               <span className="text-[#F26522] normal-case font-bold">
                 {selectedVariant.attributeValue || selectedVariant.size}
@@ -386,7 +386,7 @@ function VariantSelectorInner({
                     isUnavailable
                       ? "opacity-35 line-through bg-gray-100/80 text-gray-400 border-dashed border-gray-300 pointer-events-none cursor-not-allowed"
                       : isSelected
-                      ? "border-[#052a51] bg-[#052a51] text-white shadow-xs"
+                      ? "border-[#08264f] bg-[#08264f] text-white shadow-xs"
                       : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                   } ${!isUnavailable && isOutOfStock ? "opacity-60" : ""}`}
                 >
@@ -403,7 +403,7 @@ function VariantSelectorInner({
                   )}
 
                   {!isUnavailable && isOutOfStock && (
-                    <span className="text-[9px] font-black uppercase text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
+                    <span className="text-[9px] font-extrabold  text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
                       Out of stock
                     </span>
                   )}

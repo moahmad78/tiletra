@@ -58,16 +58,16 @@ export default function ShippingPolicyPage() {
         <div className="p-5 bg-orange-50/80 border border-orange-200/70 rounded-2xl flex items-start gap-3.5">
           <Truck className="text-[#F26522] shrink-0 mt-0.5" size={22} />
           <div>
-            <h3 className="font-extrabold text-[#052a51] text-base">Standard Site Delivery</h3>
+            <h3 className="font-extrabold text-[#08264f] text-base">Standard Site Delivery</h3>
             <p className="text-xs sm:text-sm text-neutral-700 mt-1 leading-relaxed">
               Safe crate &amp; pallet logistics with doorstep offloading across Bengaluru and pan-India destinations.
             </p>
           </div>
         </div>
         <div className="p-5 bg-blue-50/80 border border-blue-200/70 rounded-2xl flex items-start gap-3.5">
-          <Clock className="text-[#052a51] shrink-0 mt-0.5" size={22} />
+          <Clock className="text-[#08264f] shrink-0 mt-0.5" size={22} />
           <div>
-            <h3 className="font-extrabold text-[#052a51] text-base">60-Min Bengaluru &amp; Pan-India 3–7 Days</h3>
+            <h3 className="font-extrabold text-[#08264f] text-base">60-Min Bengaluru &amp; Pan-India 3–7 Days</h3>
             <p className="text-xs sm:text-sm text-neutral-700 mt-1 leading-relaxed">
               60-minute instant delivery in Bengaluru via micro-dark stores, and 3–7 business day nationwide delivery across India.
             </p>
@@ -76,8 +76,8 @@ export default function ShippingPolicyPage() {
       </div>
 
       <section id="packaging" className="space-y-2.5 pt-4 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">1</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">1</span>
           Heavy Freight & Reinforced Pallet Packaging
         </h2>
         <p className="text-neutral-700">
@@ -86,8 +86,8 @@ export default function ShippingPolicyPage() {
       </section>
 
       <section id="unloading" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">2</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">2</span>
           Ground Floor Delivery & Site Unloading
         </h2>
         <p className="text-neutral-700">
@@ -96,8 +96,8 @@ export default function ShippingPolicyPage() {
       </section>
 
       <section id="inspection" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">3</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">3</span>
           Delivery Inspection & Verification
         </h2>
         <p className="text-neutral-700">
@@ -106,8 +106,8 @@ export default function ShippingPolicyPage() {
       </section>
 
       <section id="coverage" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">4</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">4</span>
           Serviceable Cities &amp; Coverage
         </h2>
         <p className="text-neutral-700">
@@ -127,7 +127,7 @@ export default function ShippingPolicyPage() {
         </div>
         <Link
           href="/account/orders"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#052a51] hover:bg-[#022046] text-white font-bold text-xs shadow-xs transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#08264f] hover:bg-[#022046] text-white font-bold text-xs shadow-xs transition-colors shrink-0"
         >
           <span>Track My Order</span>
           <ArrowRight size={14} />

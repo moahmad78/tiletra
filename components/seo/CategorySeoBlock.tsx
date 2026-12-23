@@ -101,17 +101,17 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
     <section className="mt-12 border-t border-gray-200 pt-10 space-y-10">
       {/* ── Featured Technical Buying Guide Link ── */}
       {guide && (
-        <div className="bg-gradient-to-br from-[#052A51] to-[#093A6D] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-md border border-blue-900/40">
+        <div className="bg-gradient-to-br from-[#08264f] to-[#093A6D] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-md border border-blue-900/40">
           <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#FF9900]">
+            <span className="text-xs font-bold   text-[#FF9900]">
               {guide.badge}
             </span>
-            <h3 className="text-xl sm:text-2xl font-black">{guide.title}</h3>
+            <h3 className="text-xl sm:text-2xl font-extrabold">{guide.title}</h3>
             <p className="text-xs sm:text-sm text-slate-200 max-w-2xl">{guide.desc}</p>
           </div>
           <Link
             href={guide.href}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-bold text-xs sm:text-sm transition-all whitespace-nowrap shadow-md self-start sm:self-center"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-bold text-xs sm:text-sm transition-all whitespace-nowrap shadow-md self-start sm:self-center"
           >
             <span>Read Buying Guide</span>
             <ArrowRight size={15} />
@@ -122,7 +122,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       {/* ── Sub-category Sections & Crawlable Links (per SEO spec) ── */}
       {seo.subCategoryH2s && seo.subCategoryH2s.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-lg font-black text-[#052a51]">
+          <h3 className="text-lg font-extrabold text-[#08264f]">
             Explore {categoryName} Sub-Categories
           </h3>
           <div className="flex flex-wrap gap-2.5">
@@ -141,7 +141,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       {/* ── Popular Subcategories & Specific Materials ── */}
       {hubData?.subcategories && hubData.subcategories.length > 0 && (
         <div>
-          <h3 className="text-lg font-black text-[#052a51] mb-3">
+          <h3 className="text-lg font-extrabold text-[#08264f] mb-3">
             Popular {categoryName} Specifications &amp; Quick Links
           </h3>
           <div className="flex flex-wrap gap-2.5">
@@ -149,7 +149,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
               <Link
                 key={sub.href}
                 href={sub.href}
-                className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-800 hover:border-[#F26522] hover:text-[#052a51] hover:bg-[#F26522]/5 transition-all shadow-2xs"
+                className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-800 hover:border-[#F26522] hover:text-[#08264f] hover:bg-[#F26522]/5 transition-all shadow-2xs"
               >
                 {sub.label}
               </Link>
@@ -161,7 +161,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       {/* ── Price Intent Guides ── */}
       {hubData?.priceGuides && hubData.priceGuides.length > 0 && (
         <div>
-          <h3 className="text-lg font-black text-[#052a51] mb-3">
+          <h3 className="text-lg font-extrabold text-[#08264f] mb-3">
             Current {categoryName} Market Price Guides &amp; Estimation Tools
           </h3>
           <div className="flex flex-wrap gap-2.5">
@@ -169,7 +169,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
               <Link
                 key={pg.href}
                 href={pg.href}
-                className="px-4 py-2 rounded-xl border border-blue-200/80 bg-blue-50/50 text-xs font-bold text-[#052a51] hover:border-[#052a51] hover:bg-blue-100/60 transition-all shadow-2xs"
+                className="px-4 py-2 rounded-xl border border-blue-200/80 bg-blue-50/50 text-xs font-bold text-[#08264f] hover:border-[#08264f] hover:bg-blue-100/60 transition-all shadow-2xs"
               >
                 📊 {pg.label}
               </Link>
@@ -180,7 +180,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
 
       {/* ── SEO Prose Block (150-250 words unique intro copy) ── */}
       <div className="max-w-4xl bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-2xs">
-        <h2 className="text-xl sm:text-2xl font-black text-[#052a51] mb-4 leading-tight">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-4 leading-tight">
           {seo.h1 || seo.seoHeading}
         </h2>
         <div className="prose prose-slate max-w-none text-[15px] leading-relaxed text-gray-700 space-y-4">
@@ -194,7 +194,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       <div>
         <div className="flex items-center gap-2 mb-4">
           <MapPin size={18} className="text-[#F26522]" />
-          <h3 className="text-lg font-black text-[#052a51]">
+          <h3 className="text-lg font-extrabold text-[#08264f]">
             Shop {categoryName} by Delivery Area — Bengaluru &amp; Karnataka Hubs
           </h3>
         </div>
@@ -205,7 +205,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
               href={`/shop/${categorySlug}/${loc.slug}`}
               className="group flex flex-col gap-0.5 px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:border-[#F26522]/40 hover:bg-[#F26522]/5 transition-all"
             >
-              <span className="text-[13px] font-bold text-gray-800 group-hover:text-[#052a51] leading-tight">
+              <span className="text-[13px] font-bold text-gray-800 group-hover:text-[#08264f] leading-tight">
                 {loc.name}
               </span>
               <span className="text-[11px] text-gray-400 leading-tight">{loc.area}</span>
@@ -217,7 +217,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       {/* ── Category FAQs ── */}
       {seo.faqs.length > 0 && (
         <div className="max-w-3xl">
-          <h3 className="text-lg font-black text-[#052a51] mb-4">
+          <h3 className="text-lg font-extrabold text-[#08264f] mb-4">
             Frequently Asked Questions — {categoryName} in Bangalore
           </h3>
           <div className="space-y-4">
@@ -245,7 +245,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
       {/* ── Cross-Category Links ── */}
       {crossLinkCategories.length > 0 && (
         <div>
-          <h3 className="text-base font-black text-gray-700 mb-3">
+          <h3 className="text-base font-extrabold text-gray-700 mb-3">
             Need something else for your project?
           </h3>
           <div className="flex flex-wrap gap-3">
@@ -253,7 +253,7 @@ export default function CategorySeoBlock({ categorySlug, categoryName }: Categor
               <Link
                 key={cat.slug}
                 href={`/shop/${cat.slug}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 bg-white text-[13px] font-bold text-gray-700 hover:border-[#052a51]/30 hover:bg-[#052a51]/5 hover:text-[#052a51] transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 bg-white text-[13px] font-bold text-gray-700 hover:border-[#08264f]/30 hover:bg-[#08264f]/5 hover:text-[#08264f] transition-all"
               >
                 {cat.name}
                 <ArrowRight size={13} />

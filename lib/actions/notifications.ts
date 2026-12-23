@@ -69,6 +69,32 @@ export async function markAllAdminNotificationsAsRead() {
 // 2. CUSTOMER NOTIFICATIONS (Strictly Scoped by userId)
 // =========================================================================
 
+/** Order number written in an alert, for example "Order #IH-1234 Confirmed!". */
+function orderIdIn(n: { title: string; message: string; link: string | null }): string | null {
+  const inLink = n.link?.match(/\/account\/orders\/([\w-]+)|[?&](?:order|orderId|id)=([\w-]+)/);
+  return inLink?.[1] || inLink?.[2] || `${n.title} ${n.message}`.match(/#([\w-]{4,})/)?.[1] || null;
+}
+
+const productSlugIn = (link: string | null) => link?.match(/\/product\/([^/?#]+)/)?.[1] || null;
+
+/** Photos of the ordered items (or of the product) each alert is about. */
+async function photosForAlerts(userId: string, alerts: { id: string; title: string; message: string; link: string | null }[]) {
+  const orderIds = [...new Set(alerts.map(orderIdIn).filter((x): x is string => !!x))];
+  const slugs = [...new Set(alerts.map((n) => productSlugIn(n.link)).filter((x): x is string => !!x))];
+  const [orders, products] = await Promise.all([
+    orderIds.length
+      ? prisma.order.findMany({
+          where: { id: { in: orderIds }, userId },
+          select: { id: true, items: { select: { image: true, product: { select: { images: true } } }, take: 5 } },
+        })
+      : [],
+    slugs.length ? prisma.product.findMany({ where: { slug: { in: slugs } }, select: { slug: true, images: true } }) : [],
+  ]);
+  const byOrder = new Map(orders.map((o) => [o.id, [...new Set(o.items.map((i) => i.image || i.product?.images?.[0] || "").filter(Boolean))]]));
+  const bySlug = new Map(products.map((p) => [p.slug, p.images.slice(0, 1)]));
+  return new Map(alerts.map((n) => [n.id, byOrder.get(orderIdIn(n) || "") || bySlug.get(productSlugIn(n.link) || "") || []]));
+}
+
 export async function getCustomerNotifications(userId: string, limit = 20) {
   if (await denyUnlessSelf(userId)) return [] as never;
   if (!userId || typeof userId !== "string") return [];
@@ -78,7 +104,10 @@ export async function getCustomerNotifications(userId: string, limit = 20) {
       orderBy: { createdAt: "desc" },
       take: limit,
     });
+    // The alerts matter more than their photos: without photos the list still shows.
+    const photos = await photosForAlerts(userId, notifications).catch(() => new Map<string, string[]>());
     return notifications.map((n) => ({
+      images: photos.get(n.id) || [],
       id: n.id,
       userId: n.userId,
       type: (n.type as any) || "info",

@@ -186,7 +186,7 @@ export default function ProductImageGallery({
                 type="button"
                 onClick={() => scrollThumbnails("up")}
                 aria-label="Scroll thumbnails up"
-                className="hidden md:flex items-center justify-center w-full py-1 text-gray-400 hover:text-[#052a51] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                className="hidden md:flex items-center justify-center w-full py-1 text-gray-400 hover:text-[#08264f] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
               >
                 <ChevronUp size={16} />
               </button>
@@ -233,7 +233,7 @@ export default function ProductImageGallery({
                 type="button"
                 onClick={() => scrollThumbnails("down")}
                 aria-label="Scroll thumbnails down"
-                className="hidden md:flex items-center justify-center w-full py-1 text-gray-400 hover:text-[#052a51] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                className="hidden md:flex items-center justify-center w-full py-1 text-gray-400 hover:text-[#08264f] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
               >
                 <ChevronDown size={16} />
               </button>
@@ -290,13 +290,13 @@ export default function ProductImageGallery({
             {/* Badges (Top Left) */}
             <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10 pointer-events-none">
               {product.isBestseller && (
-                <span className="px-2.5 py-1 bg-[#F26522] text-white text-[10px] sm:text-[11px] font-extrabold rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
+                <span className="px-2.5 py-1 bg-[#c2410c] text-white text-[10px] sm:text-[11px] font-extrabold rounded-full   shadow-sm flex items-center gap-1">
                   <Sparkles size={11} />
                   Bestseller
                 </span>
               )}
               {product.isNew && (
-                <span className="px-2.5 py-1 bg-[#052a51] text-white text-[10px] sm:text-[11px] font-extrabold rounded-full uppercase tracking-wider shadow-sm">
+                <span className="px-2.5 py-1 bg-[#08264f] text-white text-[10px] sm:text-[11px] font-extrabold rounded-full   shadow-sm">
                   New Arrival
                 </span>
               )}
@@ -313,7 +313,7 @@ export default function ProductImageGallery({
                 type="button"
                 onClick={handleShare}
                 aria-label="Share product"
-                className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-600 hover:text-[#052a51] hover:bg-white active:scale-95 transition-all cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-600 hover:text-[#08264f] hover:bg-white active:scale-95 transition-all cursor-pointer"
               >
                 <Share2 size={16} />
               </button>
@@ -343,7 +343,7 @@ export default function ProductImageGallery({
                     handlePrevImage();
                   }}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-[#052a51] hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-[#08264f] hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -354,7 +354,7 @@ export default function ProductImageGallery({
                     handleNextImage();
                   }}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-[#052a51] hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-md flex items-center justify-center text-[#08264f] hover:bg-white hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -384,7 +384,7 @@ export default function ProductImageGallery({
                   openLightbox();
                 }}
                 aria-label="Expand image fullscreen"
-                className="pointer-events-auto p-1.5 rounded-full bg-white/90 backdrop-blur-sm text-gray-700 hover:text-[#052a51] hover:bg-white shadow-md active:scale-95 transition-all cursor-pointer"
+                className="pointer-events-auto p-1.5 rounded-full bg-white/90 backdrop-blur-sm text-gray-700 hover:text-[#08264f] hover:bg-white shadow-md active:scale-95 transition-all cursor-pointer"
               >
                 <Maximize2 size={15} />
               </button>

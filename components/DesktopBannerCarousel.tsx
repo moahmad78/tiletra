@@ -25,7 +25,7 @@ const DEFAULT_DESKTOP_SLIDES: BannerSlide[] = HOMEPAGE_BANNERS.map((b, i) => ({
   ctaText: b.cta,
   ctaHref: b.href,
   image: b.image,
-  accentColor: ["#F26522", "#052a51", "#2F7A4F", "#F26522"][i % 4],
+  accentColor: ["#F26522", "#08264f", "#2F7A4F", "#F26522"][i % 4],
 }));
 
 function BannerSlideItem({
@@ -60,19 +60,19 @@ function BannerSlideItem({
       )}
 
       {/* Gradient Scrim for Readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#052a51]/95 via-[#052a51]/75 to-transparent w-full md:w-[65%]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#08264f]/95 via-[#08264f]/75 to-transparent w-full md:w-[65%]" />
 
       {/* Slide Content */}
       <div className="relative z-20 h-full flex flex-col justify-center max-w-xl pl-8 lg:pl-12 pr-6 text-white">
         <span
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 w-fit shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold   mb-3 w-fit shadow-xs"
           style={{ backgroundColor: `${accent}33`, color: "#FFF", border: `1px solid ${accent}88` }}
         >
           <Tag size={13} className="text-[#F26522]" />
           {slide.badge || "Special Offer"}
         </span>
 
-        <h2 className="text-2xl lg:text-3xl xl:text-4xl font-black leading-tight tracking-tight text-white drop-shadow-sm">
+        <h2 className="text-2xl lg:text-3xl xl:text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">
           {slide.headline}
         </h2>
 
@@ -83,7 +83,7 @@ function BannerSlideItem({
         <div className="flex items-center gap-4 mt-6">
           <Link
             href={slide.ctaHref || "/shop"}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#C84607] hover:bg-[#a83a06] text-white text-xs font-black rounded-xl shadow-md transition-all hover:scale-105 active:scale-95"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#C84607] hover:bg-[#a83a06] text-white text-xs font-extrabold rounded-xl shadow-md transition-all hover:scale-105 active:scale-95"
           >
             <span>{slide.ctaText || "Shop Now"}</span>
             <ArrowRight size={15} />
@@ -133,7 +133,7 @@ export default function DesktopBannerCarousel({ slides }: { slides?: BannerSlide
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="relative w-full h-[300px] md:h-[330px] lg:h-[360px] xl:h-[380px] rounded-3xl overflow-hidden shadow-sm border border-gray-100 bg-[#052a51]">
+      <div className="relative w-full h-[300px] md:h-[330px] lg:h-[360px] xl:h-[380px] rounded-3xl overflow-hidden shadow-sm border border-gray-100 bg-[#08264f]">
         {/* Slides Track */}
         {bannerSlides.map((slide, index) => (
           <BannerSlideItem
@@ -173,7 +173,7 @@ export default function DesktopBannerCarousel({ slides }: { slides?: BannerSlide
             >
               <span
                 className={`h-2 rounded-full block transition-transform duration-300 ${
-                  i === current ? "w-6 bg-[#F26522]" : "w-2 bg-white/60 group-hover:bg-white"
+                  i === current ? "w-6 bg-[#c2410c]" : "w-2 bg-white/60 group-hover:bg-white"
                 }`}
               />
             </button>

@@ -72,10 +72,10 @@ export default function WhyChooseUs() {
                     transition={{ delay: idx * 0.05 }}
                     className="flex items-center gap-3 h-[72px] px-4 rounded-[16px] bg-white border border-gray-100 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)] hover:border-[#F26522]/50 hover:-translate-y-1 transition-all duration-300 group"
                   >
-                    <div className="w-10 h-10 rounded-full bg-[#052a51]/5 flex items-center justify-center shrink-0 group-hover:bg-[#F26522]/10 transition-colors">
-                      <Icon className="text-[#052a51] group-hover:text-[#F26522] transition-colors" size={20} />
+                    <div className="w-10 h-10 rounded-full bg-[#08264f]/5 flex items-center justify-center shrink-0 group-hover:bg-[#F26522]/10 transition-colors">
+                      <Icon className="text-[#08264f] group-hover:text-[#F26522] transition-colors" size={20} />
                     </div>
-                    <span className="font-bold text-[#052a51] text-[14px] leading-tight">
+                    <span className="font-bold text-[#08264f] text-[14px] leading-tight">
                       {feature.title}
                     </span>
                   </motion.div>

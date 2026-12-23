@@ -95,32 +95,32 @@ const webpageSchema = {
 
 export default function WhyIntrihubPage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#f3f7fc] text-slate-900 flex flex-col antialiased">
       <JsonLd data={webpageSchema} id="why-intrihub-webpage-schema" />
       <JsonLd data={breadcrumbsSchema} id="why-intrihub-breadcrumbs-schema" />
       <JsonLd data={hubFaqSchema} id="why-intrihub-faq-schema" />
 
       <Header />
 
-      <main className="flex-grow pt-[56px] md:pt-[128px]">
+      <main className="flex-grow pt-[56px] md:pt-[190px]">
         {/* ========================================================================= */}
         {/* 1. HERO BANNER                                                            */}
         {/* ========================================================================= */}
-        <header className="relative bg-gradient-to-r from-[#031b34] via-[#052a51] to-[#0a3f78] text-white py-14 md:py-20 overflow-hidden border-b border-white/10">
+        <header className="relative bg-gradient-to-r from-[#031b34] via-[#08264f] to-[#0a3f78] text-white py-14 md:py-20 overflow-hidden border-b border-white/10">
           <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F26522]/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F26522]/20 border border-[#F26522]/50 text-orange-300 text-xs sm:text-sm font-black uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F26522]/20 border border-[#F26522]/50 text-orange-300 text-xs sm:text-sm font-extrabold  ">
               <Sparkles className="w-4 h-4 text-[#F26522]" />
               <span>The Complete 20-USP Master Architecture</span>
             </div>
 
             <div className="space-y-2 max-w-4xl mx-auto">
-              <p className="text-xs sm:text-sm font-bold text-orange-400 uppercase tracking-widest">
+              <p className="text-xs sm:text-sm font-bold text-orange-400  ">
                 Every Material. Every Space.
               </p>
-              <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
                 One Platform <span className="text-[#F26522]">→</span> Every Material{" "}
                 <span className="text-[#F26522]">→</span> One Order{" "}
                 <span className="text-[#F26522]">→</span> Direct to Site
@@ -138,7 +138,7 @@ export default function WhyIntrihubPage() {
             <div className="pt-2">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-black text-sm md:text-base transition-all shadow-lg hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-extrabold text-sm md:text-base transition-all shadow-lg hover:scale-105 active:scale-95"
               >
                 <span>Start Shopping on IntriHub</span>
                 <ArrowRight size={18} />
@@ -159,18 +159,18 @@ export default function WhyIntrihubPage() {
                 {/* Pillar Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-200">
                   <div>
-                    <div className="inline-flex items-center gap-2 text-xs font-black text-[#F26522] uppercase tracking-wider mb-1">
+                    <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#F26522]   mb-1">
                       <span>{pillar.emoji}</span>
                       <span>Strategic Pillar 0{pillar.id}</span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-[#052a51] tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#08264f] tracking-tight">
                       {pillar.name}
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-600 mt-1">
                       {pillar.description}
                     </p>
                   </div>
-                  <span className="text-xs font-black text-slate-700 bg-slate-100 px-3 py-1 rounded-lg self-start sm:self-auto">
+                  <span className="text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg self-start sm:self-auto">
                     {pillarUsps.length} Advantages
                   </span>
                 </div>
@@ -185,15 +185,15 @@ export default function WhyIntrihubPage() {
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-md bg-orange-50 text-[#F26522] border border-orange-200/60">
+                          <span className="text-[10px] font-extrabold  px-2.5 py-1 rounded-md bg-orange-50 text-[#F26522] border border-orange-200/60">
                             {usp.badge}
                           </span>
-                          <span className="text-xs font-black text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                          <span className="text-xs font-extrabold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
                             #{usp.number}
                           </span>
                         </div>
 
-                        <h3 className="text-lg font-black text-slate-900 group-hover:text-[#052a51] transition-colors leading-snug">
+                        <h3 className="text-lg font-extrabold text-slate-900 group-hover:text-[#08264f] transition-colors leading-snug">
                           {usp.h1}
                         </h3>
 
@@ -218,11 +218,11 @@ export default function WhyIntrihubPage() {
           {/* ========================================================================= */}
           <section className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-black text-[#052a51] uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#08264f]  ">
                 <HelpCircle size={16} className="text-[#F26522]" />
                 <span>Frequently Asked Questions</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
                 Understanding the IntriHub Advantage
               </h2>
             </div>
@@ -230,7 +230,7 @@ export default function WhyIntrihubPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
               {hubFaqSchema.mainEntity.map((item, idx) => (
                 <div key={idx} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <h3 className="text-sm font-black text-[#052a51]">
+                  <h3 className="text-sm font-extrabold text-[#08264f]">
                     {item.name}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -244,11 +244,11 @@ export default function WhyIntrihubPage() {
           {/* ========================================================================= */}
           {/* 4. BOTTOM FAST ACTION CTA                                                 */}
           {/* ========================================================================= */}
-          <section className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-[#031b34] to-[#052a51] text-white text-center space-y-5 shadow-xl border border-white/10">
-            <span className="px-3 py-1 rounded-full bg-white/10 text-orange-300 text-xs font-bold uppercase tracking-wider inline-block">
+          <section className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-[#031b34] to-[#08264f] text-white text-center space-y-5 shadow-xl border border-white/10">
+            <span className="px-3 py-1 rounded-full bg-white/10 text-orange-300 text-xs font-bold   inline-block">
               Modern Materials Quick-Commerce
             </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-white">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               Ready to Source Materials for Your Next Project?
             </h2>
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
@@ -257,7 +257,7 @@ export default function WhyIntrihubPage() {
             <div className="pt-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-black text-base transition-all shadow-lg hover:scale-105 active:scale-95"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-extrabold text-base transition-all shadow-lg hover:scale-105 active:scale-95"
               >
                 <span>Start Shopping on IntriHub</span>
                 <ArrowRight size={18} />

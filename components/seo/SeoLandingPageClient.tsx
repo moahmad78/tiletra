@@ -62,7 +62,7 @@ export default function SeoLandingPageClient({
   const getPageTypeBadge = (type: string) => {
     switch (type) {
       case "CATEGORY":
-        return { label: "Catalog Category", color: "bg-blue-50 text-[#052a51] border-blue-200" };
+        return { label: "Catalog Category", color: "bg-blue-50 text-[#08264f] border-blue-200" };
       case "SUBCATEGORY":
         return { label: "Specialized Material", color: "bg-orange-50 text-[#F26522] border-orange-200" };
       case "LOCAL":
@@ -84,10 +84,10 @@ export default function SeoLandingPageClient({
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#f3f7fc]">
       <Header />
 
-      <main className="flex-1 pt-[72px] md:pt-[130px] lg:pt-[140px]">
+      <main className="flex-1 pt-[72px] md:pt-[190px]">
         {/* ── Breadcrumb Navigation ────────────────────────────── */}
         <div className="bg-white border-b border-slate-200 py-3">
           <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -143,7 +143,7 @@ export default function SeoLandingPageClient({
               </div>
 
               {/* H1 Title */}
-              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-4">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-4">
                 {pageData.h1}
               </h1>
 
@@ -156,7 +156,7 @@ export default function SeoLandingPageClient({
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#products-section"
-                  className="px-5 py-2.5 bg-[#F26522] hover:bg-[#d95a1e] text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-sm hover:shadow flex items-center gap-2 active:scale-95"
+                  className="px-5 py-2.5 bg-[#c2410c] hover:bg-[#d95a1e] text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-sm hover:shadow flex items-center gap-2 active:scale-95"
                 >
                   <ShoppingBag size={16} />
                   <span>Browse In-Stock Materials</span>
@@ -233,7 +233,7 @@ export default function SeoLandingPageClient({
                 <div id="products-section" className="scroll-mt-24 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                         In-Stock Materials for {pageData.targetKeyword}
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -261,7 +261,7 @@ export default function SeoLandingPageClient({
                       </p>
                       <Link
                         href="/shop"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#052a51] text-white rounded-xl text-xs font-bold hover:bg-[#083b70] transition-colors"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#08264f] text-white rounded-xl text-xs font-bold hover:bg-[#083b70] transition-colors"
                       >
                         Explore General Catalog
                       </Link>
@@ -273,10 +273,10 @@ export default function SeoLandingPageClient({
                 {pageData.pageType === "CATEGORY" && subCategoryPages.length > 0 && (
                   <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-4">
                     <div>
-                      <span className="text-[11px] font-bold text-[#F26522] uppercase tracking-wider">
+                      <span className="text-[11px] font-bold text-[#F26522]  ">
                         Specialized Classifications
                       </span>
-                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                         Shop by Type — {pageData.title.split("—")[0].trim()}
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -313,11 +313,11 @@ export default function SeoLandingPageClient({
                 {priceGuidePages.length > 0 && (
                   <div className="bg-gradient-to-br from-amber-500/10 via-amber-50/50 to-orange-500/10 rounded-2xl p-6 sm:p-8 border border-amber-200/80 space-y-4">
                     <div>
-                      <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-amber-800   flex items-center gap-1.5">
                         <Sparkles size={12} className="text-amber-600" />
                         Market Intelligence &amp; Cost Estimation
                       </span>
-                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                         Price Guides &amp; Rate Estimators
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -354,7 +354,7 @@ export default function SeoLandingPageClient({
                 {pageData.faqItems && pageData.faqItems.length > 0 && (
                   <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-4">
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                         Frequently Asked Questions
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -399,14 +399,14 @@ export default function SeoLandingPageClient({
                 <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-4">
                   <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <ShieldCheck size={18} className="text-[#F26522]" />
-                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                    <h3 className="text-sm font-bold text-slate-900  ">
                       Verified Supplier Profile
                     </h3>
                   </div>
 
                   <div className="space-y-3 text-xs sm:text-sm text-slate-700">
                     <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-400   block">
                         Official Entity
                       </span>
                       <strong className="text-slate-900 font-bold text-base">IntriHub</strong>
@@ -414,26 +414,26 @@ export default function SeoLandingPageClient({
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-400   block">
                         Headquarters & Hub
                       </span>
                       <p className="text-slate-800 font-medium">Begur, Bengaluru, Karnataka</p>
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-400   block">
                         Direct Desk & Escalation
                       </span>
                       <a
                         href={PHONE_TEL}
-                        className="text-[#052a51] hover:text-[#F26522] font-bold text-sm transition-colors block"
+                        className="text-[#08264f] hover:text-[#F26522] font-bold text-sm transition-colors block"
                       >
                         {PHONE_DISPLAY}
                       </a>
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                      <span className="text-[11px] font-bold text-slate-400   block">
                         Website URL
                       </span>
                       <Link
@@ -447,7 +447,7 @@ export default function SeoLandingPageClient({
 
                   <a
                     href={PHONE_TEL}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#052a51] hover:bg-[#0a3a6c] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-95"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#08264f] hover:bg-[#0a3a6c] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors active:scale-95"
                   >
                     <Phone size={14} />
                     <span>Call Support ({PHONE_DISPLAY})</span>
@@ -457,7 +457,7 @@ export default function SeoLandingPageClient({
                 {/* Sibling Related Pages (SEO Internal Equity Transfer) */}
                 {siblingPages.length > 0 && (
                   <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-2xs space-y-3">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-wider">
+                    <h3 className="text-xs font-extrabold text-slate-400  ">
                       Related Sourcing Pages
                     </h3>
                     <ul className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -482,7 +482,7 @@ export default function SeoLandingPageClient({
                 {/* Price Guides Sidebar Card */}
                 {priceGuidePages.length > 0 && (
                   <div className="bg-white rounded-2xl p-6 border border-amber-200/80 shadow-2xs space-y-3">
-                    <h3 className="text-xs font-black text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <h3 className="text-xs font-extrabold text-amber-800   flex items-center gap-1.5">
                       <Sparkles size={12} className="text-amber-600" />
                       Price &amp; Rate Indices
                     </h3>
@@ -507,8 +507,8 @@ export default function SeoLandingPageClient({
 
                 {/* Parent Category Link */}
                 {parentCategoryPage && (
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-[#052a51] text-white space-y-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-orange-400 block">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-[#08264f] text-white space-y-2">
+                    <span className="text-[10px] font-bold   text-orange-400 block">
                       Main Hub
                     </span>
                     <h4 className="font-bold text-sm text-white">

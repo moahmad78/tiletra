@@ -24,7 +24,7 @@ export default function ErrorBoundary({
       </p>
       <button
         onClick={() => reset()}
-        className="px-6 py-2.5 bg-[#F26522] hover:bg-[#d95516] text-white font-medium rounded-lg transition-colors shadow-sm"
+        className="px-6 py-2.5 bg-[#c2410c] hover:bg-[#d95516] text-white font-medium rounded-lg transition-colors shadow-sm"
       >
         Try again
       </button>

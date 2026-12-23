@@ -38,7 +38,7 @@ function SafeDesktopCategoryCard({
         </div>
 
         <div className="px-1 py-2 flex items-center justify-center flex-1">
-          <p className="text-xs sm:text-sm font-bold text-[#052a51] group-hover:text-[#F26522] transition-colors leading-tight line-clamp-1">
+          <p className="text-xs sm:text-sm font-bold text-[#08264f] group-hover:text-[#F26522] transition-colors leading-tight line-clamp-1">
             {cat.name}
           </p>
         </div>
@@ -74,7 +74,7 @@ export default function DesktopCategoryRow({ categories }: DesktopCategoryRowPro
         {/* Section Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-xl lg:text-2xl font-black text-[#052a51] tracking-tight">
+            <h2 className="text-xl lg:text-2xl font-extrabold text-[#08264f] tracking-tight">
               Categories
             </h2>
           </div>
@@ -82,14 +82,14 @@ export default function DesktopCategoryRow({ categories }: DesktopCategoryRowPro
             <button
               onClick={() => handleManualScroll("left")}
               aria-label="Previous categories"
-              className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#F26522] hover:text-[#F26522] text-[#052a51] shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+              className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#F26522] hover:text-[#F26522] text-[#08264f] shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={() => handleManualScroll("right")}
               aria-label="Next categories"
-              className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#F26522] hover:text-[#F26522] text-[#052a51] shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
+              className="w-8 h-8 rounded-full bg-white border border-gray-200 hover:border-[#F26522] hover:text-[#F26522] text-[#08264f] shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-95"
             >
               <ChevronRight size={16} />
             </button>

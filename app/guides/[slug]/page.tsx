@@ -156,17 +156,17 @@ export default async function BuyingGuideDetailPage({
         }}
       />
 
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap">
-            <Link href="/" className="hover:text-[#052A51] transition-colors">
+            <Link href="/" className="hover:text-[#08264f] transition-colors">
               Home
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
-            <Link href="/guides" className="hover:text-[#052A51] transition-colors">
+            <Link href="/guides" className="hover:text-[#08264f] transition-colors">
               Guides
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
@@ -177,7 +177,7 @@ export default async function BuyingGuideDetailPage({
 
           {/* Article Header Card */}
           <header className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/80 shadow-xs mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#052A51]/10 text-[#052A51] text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#08264f]/10 text-[#08264f] text-xs font-bold   mb-4">
               <Tag size={13} />
               {guide.category}
             </div>
@@ -189,7 +189,7 @@ export default async function BuyingGuideDetailPage({
             {/* Author & Meta Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-100 text-xs sm:text-sm text-slate-600">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#052A51] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-[#08264f] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                   {guide.authorName ? guide.authorName.charAt(0) : "I"}
                 </div>
                 <div>
@@ -209,7 +209,7 @@ export default async function BuyingGuideDetailPage({
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1.5">
-                  <Clock size={14} className="text-[#052A51]" />
+                  <Clock size={14} className="text-[#08264f]" />
                   {(guide as any).readTime || `${(guide as any).readTimeMinutes || 5} min read`}
                 </span>
               </div>
@@ -230,7 +230,7 @@ export default async function BuyingGuideDetailPage({
 
             {/* Excerpt */}
             {guide.excerpt && (
-              <div className="mt-8 p-5 bg-gradient-to-r from-[#052A51]/5 to-transparent border-l-4 border-[#052A51] rounded-r-2xl">
+              <div className="mt-8 p-5 bg-gradient-to-r from-[#08264f]/5 to-transparent border-l-4 border-[#08264f] rounded-r-2xl">
                 <p className="text-base sm:text-lg text-slate-700 font-medium italic leading-relaxed">
                   {guide.excerpt}
                 </p>
@@ -241,12 +241,12 @@ export default async function BuyingGuideDetailPage({
           {/* Main Article Content */}
           <div className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/80 shadow-xs mb-10">
             <div
-              className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-100 prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-6 prose-h3:mb-3 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:text-base sm:prose-p:text-lg prose-ul:my-4 prose-li:text-slate-700 prose-li:my-1 prose-img:rounded-2xl prose-img:shadow-md prose-img:border prose-img:border-slate-200 prose-a:text-[#052A51] prose-a:font-semibold hover:prose-a:text-[#FF9900] prose-a:transition-colors prose-blockquote:border-l-4 prose-blockquote:border-[#FF9900] prose-blockquote:bg-amber-50/50 prose-blockquote:p-4 prose-blockquote:rounded-r-xl prose-blockquote:italic"
+              className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-100 prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-6 prose-h3:mb-3 prose-p:text-slate-700 prose-p:leading-relaxed prose-p:text-base sm:prose-p:text-lg prose-ul:my-4 prose-li:text-slate-700 prose-li:my-1 prose-img:rounded-2xl prose-img:shadow-md prose-img:border prose-img:border-slate-200 prose-a:text-[#08264f] prose-a:font-semibold hover:prose-a:text-[#FF9900] prose-a:transition-colors prose-blockquote:border-l-4 prose-blockquote:border-[#FF9900] prose-blockquote:bg-amber-50/50 prose-blockquote:p-4 prose-blockquote:rounded-r-xl prose-blockquote:italic"
               dangerouslySetInnerHTML={{ __html: guide.content }}
             />
 
             {/* Internal Product Callout Box */}
-            <div className="mt-12 p-6 sm:p-8 bg-gradient-to-br from-[#052A51] to-[#093A6D] text-white rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+            <div className="mt-12 p-6 sm:p-8 bg-gradient-to-br from-[#08264f] to-[#093A6D] text-white rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
               <div className="space-y-1 text-center sm:text-left">
                 <h3 className="text-lg sm:text-xl font-bold">Looking to procure materials for your project?</h3>
                 <p className="text-white/80 text-sm">
@@ -255,7 +255,7 @@ export default async function BuyingGuideDetailPage({
               </div>
               <Link
                 href="/shop"
-                className="px-6 py-3 bg-[#FF9900] hover:bg-[#FF8800] text-[#052A51] font-bold text-sm rounded-xl shadow-md transition-transform active:scale-95 whitespace-nowrap"
+                className="px-6 py-3 bg-[#FF9900] hover:bg-[#FF8800] text-[#08264f] font-bold text-sm rounded-xl shadow-md transition-transform active:scale-95 whitespace-nowrap"
               >
                 Explore Marketplace
               </Link>
@@ -269,7 +269,7 @@ export default async function BuyingGuideDetailPage({
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Related Buying Guides</h2>
                 <Link
                   href="/guides"
-                  className="text-xs sm:text-sm font-bold text-[#052A51] hover:underline flex items-center gap-1"
+                  className="text-xs sm:text-sm font-bold text-[#08264f] hover:underline flex items-center gap-1"
                 >
                   View all guides <ArrowRight size={14} />
                 </Link>
@@ -295,12 +295,12 @@ export default async function BuyingGuideDetailPage({
                           <BookOpen size={24} />
                         </div>
                       )}
-                      <div className="absolute top-3 left-3 bg-[#052A51]/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                      <div className="absolute top-3 left-3 bg-[#08264f]/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                         {rel.category}
                       </div>
                     </div>
                     <div className="p-4 flex-1 flex flex-col justify-between">
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#052A51] transition-colors line-clamp-2 leading-snug">
+                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#08264f] transition-colors line-clamp-2 leading-snug">
                         {rel.title}
                       </h3>
                       <p className="text-xs text-slate-400 font-medium mt-3">

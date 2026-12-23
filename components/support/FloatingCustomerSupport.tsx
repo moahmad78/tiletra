@@ -108,19 +108,19 @@ export default function FloatingCustomerSupport() {
             type="button"
             id="floating-customer-support-btn"
             onClick={() => setIsOpen(true)}
-            className="relative flex items-center gap-2.5 px-4 py-3 bg-[#052a51] hover:bg-[#031d38] text-white rounded-full shadow-[0_8px_30px_rgba(5,42,81,0.35)] border-2 border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer group select-none"
+            className="relative flex items-center gap-2.5 px-4 py-3 bg-[#08264f] hover:bg-[#031d38] text-white rounded-full shadow-[0_8px_30px_rgba(5,42,81,0.35)] border-2 border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer group select-none"
             aria-label="Customer Support and Contact Details"
           >
             <div className="relative flex items-center justify-center">
               <Headphones size={20} className="text-[#F26522] group-hover:rotate-12 transition-transform duration-300" />
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-[#052a51]"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-[#08264f]"></span>
               </span>
             </div>
 
             <div className="flex flex-col items-start leading-none text-left">
-              <span className="text-[11px] font-black uppercase tracking-wider text-white">
+              <span className="text-[11px] font-extrabold   text-white">
                 Customer Support
               </span>
               <span className="text-[9.5px] font-semibold text-[#F26522]">
@@ -154,7 +154,7 @@ export default function FloatingCustomerSupport() {
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
-              <div className="bg-gradient-to-r from-[#052a51] via-[#083666] to-[#0a4275] p-5 sm:p-6 text-white relative">
+              <div className="bg-gradient-to-r from-[#08264f] via-[#083666] to-[#0a4275] p-5 sm:p-6 text-white relative">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#F26522] shadow-inner shrink-0">
@@ -162,10 +162,10 @@ export default function FloatingCustomerSupport() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="font-black text-lg text-white leading-tight">
+                        <h2 className="font-extrabold text-lg text-white leading-tight">
                           Intrihub Support Desk
                         </h2>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold  ">
                           Active
                         </span>
                       </div>
@@ -192,7 +192,7 @@ export default function FloatingCustomerSupport() {
                     onClick={() => setActiveTab("quick")}
                     className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       activeTab === "quick"
-                        ? "bg-white text-[#052a51] shadow-xs"
+                        ? "bg-white text-[#08264f] shadow-xs"
                         : "text-white/80 hover:text-white"
                     }`}
                   >
@@ -205,7 +205,7 @@ export default function FloatingCustomerSupport() {
                     onClick={() => setActiveTab("team")}
                     className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       activeTab === "team"
-                        ? "bg-white text-[#052a51] shadow-xs"
+                        ? "bg-white text-[#08264f] shadow-xs"
                         : "text-white/80 hover:text-white"
                     }`}
                   >
@@ -218,7 +218,7 @@ export default function FloatingCustomerSupport() {
                     onClick={() => setActiveTab("faq")}
                     className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       activeTab === "faq"
-                        ? "bg-white text-[#052a51] shadow-xs"
+                        ? "bg-white text-[#08264f] shadow-xs"
                         : "text-white/80 hover:text-white"
                     }`}
                   >
@@ -234,7 +234,7 @@ export default function FloatingCustomerSupport() {
                 {activeTab === "quick" && (
                   <div className="space-y-4">
                     <div>
-                      <p className="text-xs font-black text-gray-500 uppercase tracking-wider mb-2.5">
+                      <p className="text-xs font-extrabold text-gray-500   mb-2.5">
                         Instant Communication Channels
                       </p>
 
@@ -245,7 +245,7 @@ export default function FloatingCustomerSupport() {
                             href="tel:+917090120211"
                             className="flex items-center gap-3 flex-1 min-w-0"
                           >
-                            <div className="w-10 h-10 rounded-xl bg-[#052a51] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-10 h-10 rounded-xl bg-[#08264f] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                               <Phone size={18} />
                             </div>
                             <div className="min-w-0">
@@ -257,7 +257,7 @@ export default function FloatingCustomerSupport() {
                             type="button"
                             onClick={() => copyToClipboard("+917090120211", "Customer Hotline")}
                             title="Copy number"
-                            className="p-1.5 text-gray-400 hover:text-[#052a51] transition-colors rounded-lg hover:bg-gray-200"
+                            className="p-1.5 text-gray-400 hover:text-[#08264f] transition-colors rounded-lg hover:bg-gray-200"
                           >
                             {copiedText === "+917090120211" ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
                           </button>
@@ -279,7 +279,7 @@ export default function FloatingCustomerSupport() {
                               <p className="text-xs font-bold text-gray-900 truncate">+91 70901 20211</p>
                             </div>
                           </a>
-                          <span className="px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider bg-emerald-200 text-emerald-900 rounded-md">
+                          <span className="px-2 py-0.5 text-[9.5px] font-extrabold   bg-emerald-200 text-emerald-900 rounded-md">
                             Instant
                           </span>
                         </div>
@@ -302,7 +302,7 @@ export default function FloatingCustomerSupport() {
                             type="button"
                             onClick={() => copyToClipboard("+917090120211", "Operations Hotline")}
                             title="Copy number"
-                            className="p-1.5 text-gray-400 hover:text-[#052a51] transition-colors rounded-lg hover:bg-gray-200"
+                            className="p-1.5 text-gray-400 hover:text-[#08264f] transition-colors rounded-lg hover:bg-gray-200"
                           >
                             {copiedText === "+917090120211" ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
                           </button>
@@ -314,7 +314,7 @@ export default function FloatingCustomerSupport() {
                             href={`mailto:${EMAIL}`}
                             className="flex items-center gap-3 flex-1 min-w-0"
                           >
-                            <div className="w-10 h-10 rounded-xl bg-[#F26522] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-10 h-10 rounded-xl bg-[#c2410c] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                               <Mail size={18} />
                             </div>
                             <div className="min-w-0">
@@ -337,7 +337,7 @@ export default function FloatingCustomerSupport() {
                     {/* Location & Support Schedule */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       <div className="p-3.5 rounded-2xl bg-gray-50 border border-gray-200/80 flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[#052a51]/10 text-[#052a51] flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-xl bg-[#08264f]/10 text-[#08264f] flex items-center justify-center shrink-0 mt-0.5">
                           <MapPin size={16} />
                         </div>
                         <div>
@@ -366,7 +366,7 @@ export default function FloatingCustomerSupport() {
                 {/* ── TAB 2: KEY TEAM & DESKS ── */}
                 {activeTab === "team" && (
                   <div className="space-y-3">
-                    <p className="text-xs font-black text-gray-500 uppercase tracking-wider mb-2">
+                    <p className="text-xs font-extrabold text-gray-500   mb-2">
                       Department Leads & Desks
                     </p>
 
@@ -378,11 +378,11 @@ export default function FloatingCustomerSupport() {
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="text-xs font-black text-gray-900 truncate">
+                              <p className="text-xs font-extrabold text-gray-900 truncate">
                                 {person.name}
                               </p>
                               {person.isFounder && (
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#052a51] text-white">
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold   bg-[#08264f] text-white">
                                   Founder
                                 </span>
                               )}
@@ -393,7 +393,7 @@ export default function FloatingCustomerSupport() {
                             <div className="flex items-center gap-3 text-xs text-gray-700 font-semibold mt-1.5 flex-wrap">
                               <a
                                 href={`tel:${person.tel}`}
-                                className="text-[#052a51] hover:underline flex items-center gap-1"
+                                className="text-[#08264f] hover:underline flex items-center gap-1"
                               >
                                 <Phone size={11} />
                                 <span>{person.phone}</span>
@@ -428,7 +428,7 @@ export default function FloatingCustomerSupport() {
                 {/* ── TAB 3: FAQS ── */}
                 {activeTab === "faq" && (
                   <div className="space-y-2.5">
-                    <p className="text-xs font-black text-gray-500 uppercase tracking-wider mb-2">
+                    <p className="text-xs font-extrabold text-gray-500   mb-2">
                       Frequently Asked Questions
                     </p>
 
@@ -490,7 +490,7 @@ export default function FloatingCustomerSupport() {
                   href="https://wa.me/917090120211?text=Hello%20Intrihub%20Team,%20I%20have%20an%20urgent%20query."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-4 bg-[#25D366] hover:bg-[#20b858] text-white text-xs font-black rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 px-4 bg-[#25D366] hover:bg-[#20b858] text-white text-xs font-extrabold rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
                 >
                   <MessageSquare size={15} />
                   <span>Start WhatsApp Chat</span>

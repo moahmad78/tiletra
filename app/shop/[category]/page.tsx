@@ -1,8 +1,7 @@
 import { Metadata } from "next";
 import { getCategoryBySlug } from "@/lib/actions/categories";
 import { getProducts } from "@/lib/actions/products";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import ShopPage from "@/components/fresh/ShopPage";
 import CategoryCatalogClient from "@/components/CategoryCatalogClient";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { getRedirectForPath } from "@/lib/redirects";
@@ -164,54 +163,18 @@ export default async function CategoryPage({
       <JsonLd data={itemListSchema} id="category-itemlist-schema" />
       <JsonLd data={localBusinessSchema} id="category-localbusiness-schema" />
       {faqSchema && <JsonLd data={faqSchema} id="category-faq-schema" />}
-      <main className="min-h-screen flex flex-col bg-[#F3F4F5] pt-[56px] md:pt-[175px] lg:pt-[180px]">
-        <Header />
+      <ShopPage page="shop">
+        <CategoryCatalogClient products={categoryProducts} categoryName={category.name} />
 
-        {/* Category Catalog & Products Grid */}
-        <section className="py-6 sm:py-8 md:py-10 flex-1">
-          <div className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
-            <CategoryCatalogClient
-              products={categoryProducts}
-              categoryName={category.name}
-            />
-
-            {/* Editorial Category Intro & FAQs (mirrors JSON-LD FAQPage) */}
-            <div className="mt-10 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#052A51] mb-3">
-                {seo.seoHeading || category.name}
-              </h2>
-              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                {seo.introContent}
-              </p>
-
-              {seo.faqs.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-slate-100">
-                  <h3 className="text-base font-bold text-[#052A51] mb-4">
-                    Frequently Asked Questions
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {seo.faqs.map((faq) => (
-                      <div
-                        key={faq.question}
-                        className="p-4 rounded-xl bg-slate-50 border border-slate-100"
-                      >
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 mb-1.5">
-                          {faq.question}
-                        </h4>
-                        <p className="text-xs text-slate-600 leading-relaxed">
-                          {faq.answer}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <Footer />
-      </main>
+        {/* The FAQ data for search engines (JSON-LD above) repeats exactly this text. */}
+        <div className="f-card f-fold">
+          <details>
+            <summary><h2 className="f-sumh">{seo.seoHeading || category.name}</h2></summary>
+            <p>{seo.introContent}</p>
+          </details>
+          {seo.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+        </div>
+      </ShopPage>
     </>
   );
 }

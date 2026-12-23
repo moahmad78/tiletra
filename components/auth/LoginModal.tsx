@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -12,7 +11,6 @@ import { AUTH_COLORS, AuthLogo, OfficialSiteNote, TermsLine } from "@/components
 
 /** Customer login popup (opened from Buy Now, checkout, account, header). */
 export default function LoginModal() {
-  const router = useRouter();
   const { isLoginModalOpen, closeLoginModal, sendEmailOtp, verifyEmailOtp, completePhoneLogin, pendingIntent } = useAuthStore();
   const { setBuyNowItem } = useCartStore();
   // OAuth error coming back in the URL
@@ -40,9 +38,10 @@ export default function LoginModal() {
   const authStatus = useAuthStatus();
   if (!isHydrated || !isLoginModalOpen || authStatus === "loading") return null;
 
+  // A full page load: right after login the page still has calls running, and those pull a soft move back to the old page.
   const handlePostLogin = async () => {
     if (pendingIntent?.type === "checkout") {
-      router.push("/checkout");
+      window.location.assign("/checkout");
     } else if (pendingIntent?.type === "buy_now") {
       const { productId, variantId, quantity } = pendingIntent.data;
       try {
@@ -55,7 +54,7 @@ export default function LoginModal() {
       } catch (e) {
         console.error("buy_now intent error:", e);
       }
-      router.push("/checkout?mode=direct");
+      window.location.assign("/checkout?mode=direct");
     }
   };
 

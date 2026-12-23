@@ -41,9 +41,9 @@ export default function Hero() {
   };
 
   return (<>
-    <section id="home" className="relative min-h-[calc(100vh-150px)] flex flex-col justify-between overflow-hidden bg-[#052a51]">
+    <section id="home" className="relative min-h-[calc(100vh-150px)] flex flex-col justify-between overflow-hidden bg-[#08264f]">
       {/* Background Image Slider & Gradient Overlay */}
-      <div className="absolute inset-0 z-0 bg-[#052a51] overflow-hidden">
+      <div className="absolute inset-0 z-0 bg-[#08264f] overflow-hidden">
         {images.map((src, idx) => (
           <div
             key={idx}
@@ -74,7 +74,7 @@ export default function Hero() {
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               className={`w-2.5 h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                currentSlide === idx ? "bg-[#F26522] w-8" : "bg-white/50 hover:bg-white"
+                currentSlide === idx ? "bg-[#c2410c] w-8" : "bg-white/50 hover:bg-white"
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
@@ -94,7 +94,7 @@ export default function Hero() {
             className="w-full lg:w-[55%]"
           >
             {/* Badge */}
-            <motion.div variants={itemVariants} className="inline-flex items-center gap-2 bg-[#052a51]/80 backdrop-blur-sm text-white px-5 py-2.5 rounded-full mb-8 border border-white/10">
+            <motion.div variants={itemVariants} className="inline-flex items-center gap-2 bg-[#08264f]/80 backdrop-blur-sm text-white px-5 py-2.5 rounded-full mb-8 border border-white/10">
               <Star size={14} className="text-[#F26522] fill-[#F26522]" />
               <span className="font-bold text-sm tracking-wide">Premium Tile Contractor in Bangalore</span>
             </motion.div>
@@ -135,14 +135,14 @@ export default function Hero() {
               <Button
                 onClick={openModal}
                 size="lg"
-                className="flex-1 sm:flex-none sm:w-auto px-2 sm:px-8 bg-[#F26522] hover:bg-[#d95a1e] text-white rounded-[14px] h-[50px] sm:h-[56px] font-bold text-[14px] sm:text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-1 transition-all whitespace-nowrap"
+                className="flex-1 sm:flex-none sm:w-auto px-2 sm:px-8 bg-[#c2410c] hover:bg-[#d95a1e] text-white rounded-[14px] h-[50px] sm:h-[56px] font-bold text-[14px] sm:text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-1 transition-all whitespace-nowrap"
               >
                 Get Free Quote <ArrowRight className="ml-1 sm:ml-2 w-4 h-4 sm:w-5 sm:h-5 hidden sm:inline-block" />
               </Button>
               <a href="tel:+917090120211" className="flex-1 sm:flex-none sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full sm:px-8 bg-[#052a51]/80 hover:bg-[#031b36] backdrop-blur-md text-white rounded-[14px] h-[50px] sm:h-[56px] font-bold text-[14px] sm:text-lg border border-white/10 hover:-translate-y-1 transition-all whitespace-nowrap"
+                  className="w-full sm:px-8 bg-[#08264f]/80 hover:bg-[#031b36] backdrop-blur-md text-white rounded-[14px] h-[50px] sm:h-[56px] font-bold text-[14px] sm:text-lg border border-white/10 hover:-translate-y-1 transition-all whitespace-nowrap"
                 >
                   Call Now
                 </Button>
@@ -158,8 +158,8 @@ export default function Hero() {
             className="w-full lg:w-[45%] flex items-center justify-center"
           >
             <div className="w-full max-w-[500px] bg-white/90 backdrop-blur-xl rounded-[24px] shadow-[0_20px_40px_rgba(0,0,0,0.12)] p-6 lg:p-8 animate-[float_6s_ease-in-out_infinite]">
-              <h3 className="text-2xl font-[800] text-[#052a51] mb-3">Request Free Estimate</h3>
-              <p className="text-[#052a51]/70 text-sm mb-4">Fill the form and we’ll get back shortly.</p>
+              <h3 className="text-2xl font-[800] text-[#08264f] mb-3">Request Free Estimate</h3>
+              <p className="text-[#08264f]/70 text-sm mb-4">Fill the form and we’ll get back shortly.</p>
               <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
                 {/* Row 1 – Name */}
                 <div className="flex gap-4">
@@ -217,12 +217,12 @@ export default function Hero() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full h-[56px] bg-[#F26522] hover:bg-[#d95a1e] text-white rounded-xl font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-0.5 transition-all cursor-pointer"
+                  className="w-full h-[56px] bg-[#c2410c] hover:bg-[#d95a1e] text-white rounded-xl font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-0.5 transition-all cursor-pointer"
                 >
                   Get Free Quote
                 </button>
                 {/* Security Note */}
-                <div className="flex items-center justify-center gap-2 text-[#052a51]/60 text-xs font-semibold mt-2">
+                <div className="flex items-center justify-center gap-2 text-[#08264f]/60 text-xs font-semibold mt-2">
                   <Lock size={12} />
                   <span>Your information is 100% secure.</span>
                 </div>

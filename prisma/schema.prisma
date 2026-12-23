@@ -23,6 +23,10 @@ model User {
   mustChangePassword    Boolean                 @default(false)
   avatar                String?
   birthday              DateTime?
+  // For the GST bill
+  gstNumber             String?
+  businessName          String?
+  panNumber             String?
   language              String                  @default("en") // "en" | "hi" | "kn"
   pushToken             String?
   createdAt             DateTime                @default(now())

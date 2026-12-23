@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fresh.css" layer(components);
 
 @theme inline {
   --color-primary: #052a51;
@@ -30,7 +31,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
-  --header-desktop-offset: 168px;
+  --header-desktop-offset: 174px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -161,7 +162,7 @@ body {
 /* 3. Desktop Large Screens (>= 1025px) */
 @media screen and (min-width: 1025px) {
   :root {
-    --header-desktop-offset: 168px;
+    --header-desktop-offset: 174px;
     --container-padding: 32px;
   }
 

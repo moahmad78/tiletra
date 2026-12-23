@@ -34,10 +34,10 @@ export default function CartAddons() {
     <div className="bg-white rounded-3xl p-6 border border-gray-200/80 shadow-2xs space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-base font-black text-[#052a51]">Add These Too</h3>
+          <h3 className="text-base font-extrabold text-[#08264f]">Add These Too</h3>
           <p className="text-xs text-gray-500">Popular companion supplies & essentials</p>
         </div>
-        <span className="text-[10px] font-black uppercase text-[#F26522] bg-[#F26522]/10 px-2.5 py-0.5 rounded-md">
+        <span className="text-[10px] font-extrabold  text-[#F26522] bg-[#F26522]/10 px-2.5 py-0.5 rounded-md">
           Recommended
         </span>
       </div>
@@ -61,14 +61,14 @@ export default function CartAddons() {
               <div className="min-w-0">
                 <Link
                   href={`/product/${prod.slug}`}
-                  className="text-xs font-bold text-[#052a51] hover:text-[#F26522] line-clamp-1"
+                  className="text-xs font-bold text-[#08264f] hover:text-[#F26522] line-clamp-1"
                 >
                   {prod.name}
                 </Link>
                 <p className="text-[10px] text-gray-400">
                   {prod.variants[0].size} · {prod.variants[0].finish}
                 </p>
-                <p className="text-xs font-black text-[#F26522] mt-0.5">
+                <p className="text-xs font-extrabold text-[#F26522] mt-0.5">
                   {formatPrice(getLowestBoxPrice(prod))}
                   <span className="text-[10px] text-gray-400 font-normal">/box</span>
                 </p>
@@ -77,7 +77,7 @@ export default function CartAddons() {
 
             <button
               onClick={() => handleAdd(prod)}
-              className="shrink-0 w-8 h-8 rounded-xl bg-[#052a51] hover:bg-[#F26522] text-white flex items-center justify-center transition-colors active:scale-90 shadow-2xs"
+              className="shrink-0 w-8 h-8 rounded-xl bg-[#08264f] hover:bg-[#c2410c] text-white flex items-center justify-center transition-colors active:scale-90 shadow-2xs"
               title="Add 1 box to cart"
             >
               {addedId === prod.id ? <Check size={14} /> : <Plus size={15} strokeWidth={2.5} />}

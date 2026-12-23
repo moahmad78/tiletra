@@ -52,7 +52,7 @@ function DistinctCategoryItem({ cat }: { cat: Category }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-30 group-hover:opacity-10 transition-opacity pointer-events-none" />
       </div>
-      <span className="text-[11px] font-bold text-[#052a51] group-hover:text-[#F26522] transition-colors mt-1.5 text-center leading-tight truncate max-w-full px-0.5">
+      <span className="text-[11px] font-bold text-[#08264f] group-hover:text-[#F26522] transition-colors mt-1.5 text-center leading-tight truncate max-w-full px-0.5">
         {shortName}
       </span>
     </Link>

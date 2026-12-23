@@ -75,7 +75,7 @@ export default function Services() {
               />
               
               {/* Dark Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#052a51]/95 via-[#052a51]/40 to-transparent transition-opacity duration-300 group-hover:from-[#052a51]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08264f]/95 via-[#08264f]/40 to-transparent transition-opacity duration-300 group-hover:from-[#08264f]" />
               
               {/* Content */}
               <div className="absolute inset-0 p-5 flex flex-col justify-end">
@@ -102,7 +102,7 @@ export default function Services() {
         >
           <button 
             onClick={openModal}
-            className="inline-flex items-center justify-center px-10 h-[56px] bg-[#F26522] hover:bg-[#d95a1e] text-white rounded-full font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+            className="inline-flex items-center justify-center px-10 h-[56px] bg-[#c2410c] hover:bg-[#d95a1e] text-white rounded-full font-bold text-lg shadow-[0_8px_20px_rgba(242,101,34,0.3)] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
           >
             Get Free Quote
           </button>

@@ -1,16 +1,17 @@
 import { Metadata } from "next";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Contact from "@/components/Contact";
-import GoogleMap from "@/components/GoogleMap";
-import { QuoteModalProvider } from "@/components/QuoteModalProvider";
+import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
+import ShopPage from "@/components/fresh/ShopPage";
+import ContactForm from "@/components/fresh/ContactForm";
+import { Brand, Heading } from "@/components/fresh/parts";
+import { COMPANY_NAME, EMAIL, PHONE2_DISPLAY, PHONE2_TEL, PHONE_DISPLAY, PHONE_WA, REGISTERED_OFFICE_STRING } from "@/lib/siteConfig";
 import { BASE_SITE_URL, getCanonicalUrl, generateBreadcrumbSchema } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 
 export const metadata: Metadata = {
   title: "Contact: Customer & Site Support",
   description:
-    "Contact IntriHub for direct-from-factory building supplies, contractor trade pricing, and fast site delivery in Bengaluru.",
+    "Call, WhatsApp or write to IntriHub about an order, a return or a bulk price. Building and interior materials in Bengaluru.",
   alternates: {
     canonical: getCanonicalUrl("/contact"),
   },
@@ -37,7 +38,7 @@ export default function ContactPage() {
     "@id": `${BASE_SITE_URL}/contact#webpage`,
     name: "Contact IntriHub",
     url: `${BASE_SITE_URL}/contact`,
-    description: "Official contact directory and customer support for IntriHub quick-commerce building materials platform.",
+    description: "Contact details and customer support of IntriHub.",
     mainEntity: {
       "@type": "LocalBusiness",
       "@id": `${BASE_SITE_URL}/#organization`,
@@ -84,45 +85,24 @@ export default function ContactPage() {
   ]);
 
   return (
-    <QuoteModalProvider>
+    <ShopPage page="contact">
+      <Heading title="How can we help?" />
+      <div className="f-three f-help">
+        <a className="f-card" href={PHONE_WA} target="_blank" rel="noopener noreferrer"><span className="f-big"><Brand name="whatsapp" /></span><h2>WhatsApp or call</h2><p>{PHONE_DISPLAY}</p></a>
+        <a className="f-card" href={PHONE2_TEL}><span className="f-big"><Phone className="f-i f-c-ph" /></span><h2>Call</h2><p>{PHONE2_DISPLAY}</p></a>
+        <a className="f-card" href={`mailto:${EMAIL}`}><span className="f-big"><Mail className="f-i f-c-ml" /></span><h2>Email</h2><p>{EMAIL}</p></a>
+      </div>
+      <section className="f-split">
+        <ContactForm about="help" />
+        <div className="f-card f-pad">
+          <h2>Office</h2>
+          <p className="f-mut">{COMPANY_NAME}<br />{REGISTERED_OFFICE_STRING}</p>
+          <Link className="f-all" href="/faq">Common questions</Link>
+        </div>
+      </section>
+      <p className="f-tiny">Our only website is www.intrihub.com.</p>
       <JsonLd data={contactPageSchema} id="contact-page-schema" />
       <JsonLd data={breadcrumbsSchema} id="contact-breadcrumbs-schema" />
-      <main className="min-h-screen bg-[#F8FAFC] flex flex-col">
-        <Header />
-
-        {/* Page Hero */}
-        <div className="pt-36 sm:pt-44 md:pt-48 pb-10 bg-[#052a51] relative overflow-hidden shrink-0">
-          <div className="w-full max-w-[1400px] mx-auto px-[20px] md:px-[24px] lg:px-[32px] relative z-10 text-center">
-            <span className="px-3.5 py-1.5 bg-[#F26522]/20 border border-[#F26522]/40 rounded-full text-[#F26522] text-xs font-bold uppercase tracking-wider inline-block mb-3">
-              Direct Support & Dispatch Helpline
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-              Get in <span className="text-[#F26522]">Touch with IntriHub</span>
-            </h1>
-            <p className="text-white/80 text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-              We&apos;re here to power your construction and interior projects. Reach out for 60-minute site dispatch, project trade queries, or custom material quotes.
-            </p>
-            <div className="inline-flex items-center gap-2 mt-5 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white/90 text-xs sm:text-sm max-w-xl mx-auto backdrop-blur-xs">
-              <span>
-                IntriHub&apos;s only official website is <strong className="text-white font-bold underline decoration-[#F26522] underline-offset-2">www.intrihub.com</strong>. We are not affiliated with any other website using a similar name.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Section Component */}
-        <div className="bg-[#02152b] pb-10">
-          <Contact />
-        </div>
-
-        {/* Full width Map */}
-        <div className="w-full shrink-0">
-          <GoogleMap />
-        </div>
-
-        <Footer />
-      </main>
-    </QuoteModalProvider>
+    </ShopPage>
   );
 }
-

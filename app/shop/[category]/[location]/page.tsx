@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCategoryBySlug } from "@/lib/actions/categories";
 import { getProducts } from "@/lib/actions/products";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import ShopPage from "@/components/fresh/ShopPage";
 import CategoryCatalogClient from "@/components/CategoryCatalogClient";
 import JsonLd from "@/components/JsonLd";
 import {
@@ -20,7 +19,7 @@ import { SEO_LOCATIONS, getLocationBySlug } from "@/lib/data/seo-locations";
 import { categories as allCategories } from "@/lib/data/categories";
 import LocationSeoIntro from "@/components/seo/LocationSeoIntro";
 import { getCategorySeo } from "@/lib/data/category-seo";
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 // Cache generated location pages at the edge for 24 hours (ISR) to ensure sub-800ms TTFB under concurrency
 export const revalidate = 86400;
@@ -156,88 +155,25 @@ export default async function CategoryLocationPage({
       <JsonLd data={localBusinessSchema} id="location-localbusiness-schema" />
       <JsonLd data={faqSchema} id="location-faq-schema" />
 
-      <main className="min-h-screen flex flex-col bg-[#F3F4F5] pt-[56px] md:pt-[175px] lg:pt-[180px]">
-        <Header />
-
-        <section className="py-6 sm:py-8 md:py-10 flex-1">
-          <div className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
-            {/* Visual Breadcrumb Navigation Bar */}
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-4 overflow-x-auto whitespace-nowrap py-1"
-            >
-              <Link href="/" className="hover:text-[#F26522] flex items-center gap-1 transition-colors">
-                <Home size={13} />
-                <span>Home</span>
-              </Link>
-              <ChevronRight size={13} className="text-gray-400 shrink-0" />
-              <Link href="/shop" className="hover:text-[#F26522] transition-colors">
-                Shop
-              </Link>
-              <ChevronRight size={13} className="text-gray-400 shrink-0" />
-              <Link href={`/shop/${category.slug}`} className="hover:text-[#F26522] transition-colors">
-                {category.name}
-              </Link>
-              <ChevronRight size={13} className="text-gray-400 shrink-0" />
-              <Link href={`/areas/${location.slug}`} className="text-[#052a51] font-bold hover:text-[#F26522] transition-colors">
-                {location.name}
-              </Link>
-            </nav>
-
-            {/* Natural, Semantic H1 */}
-            <div className="mb-5">
-              <h1 className="text-2xl sm:text-3xl font-black text-[#052a51] tracking-tight">
-                {naturalH1}
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Verified building &amp; interior materials with rapid dispatch to {location.name} ({location.pincodes.join(", ")})
-              </p>
-            </div>
-
-            {/* Rich Location Logistics Block */}
-            <LocationSeoIntro categoryName={category.name} location={location} />
-
-            {/* Product Catalog Display */}
-            <CategoryCatalogClient
-              products={products}
-              categoryName={`${category.name} — ${location.name}`}
-              headingLevel="h2"
-            />
-
-            {/* Localized FAQ Accordion */}
-            {combinedFaqs.length > 0 && (
-              <div className="mt-12 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 shadow-xs max-w-4xl">
-                <h3 className="text-lg sm:text-xl font-black text-[#052a51] mb-5">
-                  Frequently Asked Questions — {category.name} in {location.name}
-                </h3>
-                <div className="space-y-3">
-                  {combinedFaqs.map((faq, i) => (
-                    <details
-                      key={i}
-                      className="group rounded-2xl border border-gray-200 bg-gray-50/50 overflow-hidden"
-                    >
-                      <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none font-bold text-sm text-gray-800 select-none hover:bg-gray-100/60 transition-colors">
-                        <span>{faq.question}</span>
-                        <ChevronRight
-                          size={16}
-                          className="text-gray-400 shrink-0 transition-transform group-open:rotate-90"
-                        />
-                      </summary>
-                      <div className="px-5 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-200/60 pt-3 bg-white">
-                        {faq.answer}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* End of content */}
-          </div>
-        </section>
-
-        <Footer />
-      </main>
+      <ShopPage page="shop">
+        <nav aria-label="Breadcrumb" className="f-crumb">
+          <Link href="/shop">Shop</Link><ChevronRight size={14} />
+          <Link href={`/shop/${category.slug}`}>{category.name}</Link><ChevronRight size={14} />
+          <Link href={`/areas/${location.slug}`}>{location.name}</Link>
+        </nav>
+        <div className="f-ph">
+          <h1 className="f-t">{naturalH1}</h1>
+          <p className="f-mut">Verified building and interior materials, sent quickly to {location.name} ({location.pincodes.join(", ")})</p>
+        </div>
+        <CategoryCatalogClient products={products} categoryName={`${category.name}, ${location.name}`} headingLevel="h2" />
+        <div className="mt-8"><LocationSeoIntro categoryName={category.name} location={location} /></div>
+        {combinedFaqs.length > 0 && (
+          <section className="f-sec">
+            <div className="f-head"><h2>Questions</h2></div>
+            <div className="f-card f-fold">{combinedFaqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div>
+          </section>
+        )}
+      </ShopPage>
     </>
   );
 }

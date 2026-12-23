@@ -28,6 +28,8 @@ export type InAppNotification = {
   title: string;
   body: string;
   link: string;
+  /** Photos of the items this is about. */
+  images?: string[];
   read: boolean;
   createdAt: string;
 };
@@ -45,6 +47,8 @@ type NotificationsState = {
   notifications: InAppNotification[];
   unreadCount: number;
   isLoading: boolean;
+  /** The one that just came in, shown as a card for a few seconds. */
+  arrived: InAppNotification | null;
   preferences: NotificationPreferences;
 
   // Actions
@@ -56,6 +60,7 @@ type NotificationsState = {
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   deleteNotification: (id: string) => Promise<void>;
+  clearArrived: () => void;
   reset: () => void;
   updatePreferences: (updates: Partial<NotificationPreferences>) => void;
   getUnreadCount: () => number;
@@ -68,6 +73,7 @@ export const useNotificationsStore = create<NotificationsState>()(
       notifications: [],
       unreadCount: 0,
       isLoading: false,
+      arrived: null,
       preferences: {
         orderUpdates: true,
         priceDrops: true,
@@ -89,7 +95,13 @@ export const useNotificationsStore = create<NotificationsState>()(
             getUnreadCustomerNotificationCount(userId),
           ]);
 
+          const before = get();
+          const known = new Set(before.notifications.map((n) => n.id));
+          const newest = list[0] as InAppNotification | undefined;
+          const isNew = before.currentUserId === userId && newest && !newest.read && !known.has(newest.id);
+
           set({
+            ...(isNew ? { arrived: newest } : {}),
             currentUserId: userId,
             notifications: list as InAppNotification[],
             unreadCount: count,
@@ -189,8 +201,11 @@ export const useNotificationsStore = create<NotificationsState>()(
         }
       },
 
+      clearArrived: () => set({ arrived: null }),
+
       reset: () => {
         set({
+          arrived: null,
           currentUserId: null,
           notifications: [],
           unreadCount: 0,

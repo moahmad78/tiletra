@@ -39,7 +39,8 @@ export async function getUserAddresses(userId: string) {
       orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
     });
 
-    // If user has few or no saved addresses, automatically backfill from their past orders
+    // Only someone with no saved address gets one from past orders. Otherwise a deleted address would come back.
+    if (addresses.length > 0) return addresses;
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { phone: true },

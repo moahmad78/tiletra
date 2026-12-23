@@ -3,7 +3,7 @@ import {
   handleMobileCorsOptions,
   mobileApiResponse,
 } from "@/lib/mobile-auth";
-import { resolveAppVersionPolicy } from "@/lib/semver";
+import { resolveAppVersionPolicy } from "@/lib/app-version-policy";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";

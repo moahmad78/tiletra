@@ -57,7 +57,7 @@ export default function OrderTrackingModal({
               <Truck size={18} />
             </div>
             <div>
-              <h3 className="font-black text-[#052a51] text-sm">Live Shipment Tracker</h3>
+              <h3 className="font-extrabold text-[#08264f] text-sm">Live Shipment Tracker</h3>
               <p className="text-[11px] text-gray-400">Order ID: #{order.id}</p>
             </div>
           </div>
@@ -73,14 +73,14 @@ export default function OrderTrackingModal({
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Status banner */}
-          <div className="p-4 bg-gradient-to-br from-[#052a51] to-[#0a3869] rounded-2xl text-white space-y-1">
+          <div className="p-4 bg-gradient-to-br from-[#08264f] to-[#0a3869] rounded-2xl text-white space-y-1">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[#F26522] text-white">
+                <span className="text-[10px] font-extrabold   px-2 py-0.5 rounded bg-[#c2410c] text-white">
                   Status: {currentStatus}
                 </span>
                 {order.isScheduled && (
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-purple-500 text-white">
+                  <span className="text-[10px] font-extrabold   px-2 py-0.5 rounded bg-purple-500 text-white">
                     Scheduled
                   </span>
                 )}
@@ -133,7 +133,7 @@ export default function OrderTrackingModal({
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 z-10 font-bold text-xs ${
                       isCurrent
-                        ? "bg-[#F26522] text-white ring-4 ring-orange-100"
+                        ? "bg-[#c2410c] text-white ring-4 ring-orange-100"
                         : isCompleted
                         ? "bg-emerald-500 text-white"
                         : "bg-gray-100 text-gray-400 border border-gray-200"
@@ -148,7 +148,7 @@ export default function OrderTrackingModal({
                         isCurrent
                           ? "text-[#F26522]"
                           : isCompleted
-                          ? "text-[#052a51]"
+                          ? "text-[#08264f]"
                           : "text-gray-400"
                       }`}
                     >
@@ -166,10 +166,10 @@ export default function OrderTrackingModal({
           {/* Delivery Site Destination */}
           {order.shippingAddress && (
             <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 block mb-1">
+              <span className="text-[10px] font-extrabold   text-gray-400 block mb-1">
                 Destination Site Address:
               </span>
-              <p className="font-bold text-[#052a51]">{order.customerName}</p>
+              <p className="font-bold text-[#08264f]">{order.customerName}</p>
               <p className="text-gray-600">
                 {typeof order.shippingAddress === "string"
                   ? order.shippingAddress
@@ -187,7 +187,7 @@ export default function OrderTrackingModal({
               href="https://wa.me/917090120211?text=Hi%20Gulshan%20Ali,%20I%20want%20an%20update%20on%20my%20order"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl flex items-center justify-center gap-2 transition-colors shadow-xs"
+              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-xs"
             >
               <span>Contact Delivery Manager on WhatsApp</span>
             </a>

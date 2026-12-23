@@ -105,7 +105,7 @@ export default function WorkProcess() {
                   {/* Number Badge */}
                   <motion.div 
                     animate={{ 
-                      backgroundColor: ["#052a51", "#052a51", "#F26522", "#052a51", "#052a51"],
+                      backgroundColor: ["#08264f", "#08264f", "#F26522", "#08264f", "#08264f"],
                       boxShadow: [
                         "0px 0px 0px rgba(242,101,34,0)", 
                         "0px 0px 0px rgba(242,101,34,0)", 
@@ -115,7 +115,7 @@ export default function WorkProcess() {
                       ]
                     }}
                     transition={{ duration: 4.5, ease: "easeInOut", repeat: Infinity, times }}
-                    className="w-10 h-10 lg:w-8 lg:h-8 rounded-full text-white flex items-center justify-center font-bold text-base lg:text-sm mb-0 lg:mb-6 mr-6 lg:mr-0 group-hover:bg-[#F26522] transition-colors relative z-10 shrink-0 shadow-sm"
+                    className="w-10 h-10 lg:w-8 lg:h-8 rounded-full text-white flex items-center justify-center font-bold text-base lg:text-sm mb-0 lg:mb-6 mr-6 lg:mr-0 group-hover:bg-[#c2410c] transition-colors relative z-10 shrink-0 shadow-sm"
                   >
                     {step.number}
                   </motion.div>
@@ -136,13 +136,13 @@ export default function WorkProcess() {
                         ]
                       }}
                       transition={{ duration: 4.5, ease: "easeInOut", repeat: Infinity, times }}
-                      className="w-16 h-16 lg:w-20 lg:h-20 bg-white rounded-[16px] lg:rounded-[20px] shadow-[0_8px_20px_rgba(0,0,0,0.04)] border-2 border-gray-50 flex items-center justify-center mb-0 lg:mb-5 text-[#052a51] group-hover:border-[#F26522] group-hover:text-[#F26522] group-hover:-translate-y-1.5 transition-all duration-300 relative z-10 cursor-pointer shrink-0"
+                      className="w-16 h-16 lg:w-20 lg:h-20 bg-white rounded-[16px] lg:rounded-[20px] shadow-[0_8px_20px_rgba(0,0,0,0.04)] border-2 border-gray-50 flex items-center justify-center mb-0 lg:mb-5 text-[#08264f] group-hover:border-[#F26522] group-hover:text-[#F26522] group-hover:-translate-y-1.5 transition-all duration-300 relative z-10 cursor-pointer shrink-0"
                     >
                       <Icon className="w-7 h-7 lg:w-8 lg:h-8" />
                     </motion.div>
 
                     {/* Title */}
-                    <h3 className="font-bold text-[#052a51] text-lg lg:text-[17px] mt-4 lg:mt-0 group-hover:text-[#F26522] transition-colors">
+                    <h3 className="font-bold text-[#08264f] text-lg lg:text-[17px] mt-4 lg:mt-0 group-hover:text-[#F26522] transition-colors">
                       {step.title}
                     </h3>
                   </div>

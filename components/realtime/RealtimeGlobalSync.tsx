@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useAuthStore } from "@/lib/auth-store";
 import { getSocket } from "@/lib/socket";
+import { useNotificationsStore } from "@/lib/notifications-store";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -22,9 +23,18 @@ export default function RealtimeGlobalSync() {
     let socket: any = null;
     let timer: NodeJS.Timeout | null = null;
 
+    // Staff and seller screens show a toast; in the shop the bell takes the alert, once it is saved.
+    const staffScreen = () => /^\/(admin|vendor|help)(\/|$)/.test(window.location.pathname);
+    const refreshBell = () => {
+      if (staffScreen() || !user?.id) return false;
+      setTimeout(() => void useNotificationsStore.getState().fetchForUser(user.id), 1200);
+      return true;
+    };
+
     // 1. Live Order Status Updates (Customer Facing)
     const handleOrderStatusUpdated = (data: any) => {
       console.log("⚡ [REALTIME] order-status-updated:", data);
+      if (refreshBell()) return;
       const orderId = data.orderId || data.id || "Order";
       const status = data.status || data.newStatus || "Updated";
       const readableStatus = status.replace(/_/g, " ").toUpperCase();
@@ -42,6 +52,7 @@ export default function RealtimeGlobalSync() {
     // 2. Generic System Notifications
     const handleNotification = (data: any) => {
       console.log("⚡ [REALTIME] notification:", data);
+      if (refreshBell()) return;
       toast(data.title || "New Notification", {
         description: data.message || data.body || "",
         duration: 6000,

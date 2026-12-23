@@ -82,7 +82,7 @@ export default function CartDrawer() {
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <ShoppingBag size={20} className="text-[#F26522]" />
-            <h2 className="text-lg font-bold text-[#052a51]">
+            <h2 className="text-lg font-bold text-[#08264f]">
               Your Cart
               {items.length > 0 && (
                 <span className="ml-2 text-sm font-medium text-gray-500">
@@ -106,13 +106,13 @@ export default function CartDrawer() {
               <ShoppingBag size={32} className="text-gray-400" />
             </div>
             <div>
-              <p className="text-lg font-bold text-[#052a51]">Your cart is empty</p>
+              <p className="text-lg font-bold text-[#08264f]">Your cart is empty</p>
               <p className="text-sm text-gray-500 mt-1">Browse our collection and add materials to your cart</p>
             </div>
             <Link
               href="/shop"
               onClick={closeCart}
-              className="mt-2 px-6 py-3 bg-[#F26522] text-white font-bold rounded-xl hover:bg-[#d95a1e] transition-colors flex items-center gap-2"
+              className="mt-2 px-6 py-3 bg-[#c2410c] text-white font-bold rounded-xl hover:bg-[#d95a1e] transition-colors flex items-center gap-2"
             >
               Explore Products <ArrowRight size={16} />
             </Link>
@@ -154,7 +154,7 @@ export default function CartDrawer() {
                         onClick={closeCart}
                         className="block group"
                       >
-                        <p className="text-sm font-bold text-[#052a51] leading-tight line-clamp-1 group-hover:text-[#F26522] transition-colors">
+                        <p className="text-sm font-bold text-[#08264f] leading-tight line-clamp-1 group-hover:text-[#F26522] transition-colors">
                           {item.product.name}
                         </p>
                       </Link>
@@ -172,23 +172,23 @@ export default function CartDrawer() {
                         <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-1">
                           <button
                             onClick={() => updateQuantity(item.variant.id, item.quantity - 1)}
-                            className="w-7 h-7 flex items-center justify-center text-[#052a51] hover:text-[#F26522] transition-colors"
+                            className="w-7 h-7 flex items-center justify-center text-[#08264f] hover:text-[#F26522] transition-colors"
                           >
                             <Minus size={13} />
                           </button>
-                          <span className="text-sm font-bold text-[#052a51] min-w-[1.5rem] text-center">
+                          <span className="text-sm font-bold text-[#08264f] min-w-[1.5rem] text-center">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => updateQuantity(item.variant.id, item.quantity + 1)}
-                            className="w-7 h-7 flex items-center justify-center text-[#052a51] hover:text-[#F26522] transition-colors"
+                            className="w-7 h-7 flex items-center justify-center text-[#08264f] hover:text-[#F26522] transition-colors"
                           >
                             <Plus size={13} />
                           </button>
                         </div>
 
                       {/* Price */}
-                      <p className="text-sm font-bold text-[#052a51]">
+                      <p className="text-sm font-bold text-[#08264f]">
                         {formatPrice(lineTotal(item))}
                       </p>
                     </div>
@@ -220,7 +220,7 @@ export default function CartDrawer() {
                   <span className="font-medium">{totalSqft.toFixed(0)} sq.ft</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold text-[#052a51]">
+              <div className="flex justify-between text-base font-bold text-[#08264f]">
                 <span>Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
@@ -235,11 +235,11 @@ export default function CartDrawer() {
                     router.push("/checkout");
                   }
                 }}
-                className="w-full h-12 bg-[#F26522] text-white font-bold rounded-xl hover:bg-[#d95a1e] transition-all hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center gap-2 active:scale-95"
+                className="w-full h-12 bg-[#c2410c] text-white font-bold rounded-xl hover:bg-[#d95a1e] transition-all hover:-translate-y-0.5 hover:shadow-lg flex items-center justify-center gap-2 active:scale-95"
               >
                 Proceed to Checkout <ArrowRight size={18} />
               </button>
-              <Link href="/cart" onClick={closeCart} className="block text-center text-sm text-[#052a51] font-medium hover:text-[#F26522] transition-colors">
+              <Link href="/cart" onClick={closeCart} className="block text-center text-sm text-[#08264f] font-medium hover:text-[#F26522] transition-colors">
                 View full cart →
               </Link>
             </div>

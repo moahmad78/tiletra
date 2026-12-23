@@ -90,14 +90,14 @@ export default function ForArchitectsPage() {
       <JsonLd data={breadcrumbsSchema} id="architects-breadcrumbs-schema" />
       <JsonLd data={faqSchema} id="architects-faq-schema" />
       <JsonLd data={serviceSchema} id="architects-service-schema" />
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Hero Section */}
-          <div className="bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#031D38] text-white rounded-3xl p-8 sm:p-12 md:p-16 mb-12 shadow-xl">
+          <div className="bg-gradient-to-br from-[#08264f] via-[#093A6D] to-[#031D38] text-white rounded-3xl p-8 sm:p-12 md:p-16 mb-12 shadow-xl">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold uppercase tracking-wider mb-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold   mb-6">
                 <Compass size={15} />
                 Architectural Specification & Material Sourcing
               </div>
@@ -130,7 +130,7 @@ export default function ForArchitectsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#052A51] flex items-center justify-center mb-5">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#08264f] flex items-center justify-center mb-5">
                   <FileText size={24} />
                 </div>
                 <h2 className="text-lg font-bold text-slate-900 mb-2">Technical Data & Compliance</h2>
@@ -138,7 +138,7 @@ export default function ForArchitectsPage() {
                   Full access to DIN 51130 slip resistance ratings (R9 through R11), ISO 10545 water absorption certificates (&lt;0.05% for vitrified stoneware), Modulus of Rupture (MOR &gt;35 N/mm²), and IS:15622 / IS:2202 compliance certifications for every surface specification.
                 </p>
               </div>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#052A51]">
+              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#08264f]">
                 <Check size={14} className="text-emerald-600" />
                 <span>Certified Lab Test Reports</span>
               </div>
@@ -154,7 +154,7 @@ export default function ForArchitectsPage() {
                   Receive curated physical material kits with full-body vitrified tile cutouts, leathered and flamed granite samples, pre-laminated wood veneers, and hardware finishes shipped directly to your architectural studio within 24 to 48 hours across Bengaluru and pan-India.
                 </p>
               </div>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#052A51]">
+              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#08264f]">
                 <Check size={14} className="text-emerald-600" />
                 <span>Delivered Within 48 Hours</span>
               </div>
@@ -170,7 +170,7 @@ export default function ForArchitectsPage() {
                   Commercial allocations are locked to single-kiln and single-press production batches directly at source factories. We eliminate tonal shade variation, caliber mismatch, and dimensional discrepancies across multi-floor commercial and residential developments.
                 </p>
               </div>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#052A51]">
+              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#08264f]">
                 <Check size={14} className="text-emerald-600" />
                 <span>Zero Caliber Variance</span>
               </div>
@@ -180,7 +180,7 @@ export default function ForArchitectsPage() {
           {/* Architectural Procurement Workflow */}
           <div className="bg-white p-8 sm:p-12 rounded-3xl border border-slate-200 shadow-sm mb-12">
             <div className="max-w-3xl mb-10">
-              <span className="text-xs font-bold text-[#FF9900] uppercase tracking-wider block mb-2">
+              <span className="text-xs font-bold text-[#FF9900]   block mb-2">
                 Structured Process
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -216,7 +216,7 @@ export default function ForArchitectsPage() {
               ].map((item, idx) => (
                 <div key={idx} className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
                   <div>
-                    <span className="text-2xl font-black text-[#FF9900] block mb-3 font-mono">
+                    <span className="text-2xl font-extrabold text-[#FF9900] block mb-3 font-mono">
                       {item.step}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 mb-2">{item.title}</h3>
@@ -238,7 +238,7 @@ export default function ForArchitectsPage() {
               </div>
               <Link
                 href="/shop"
-                className="text-xs font-bold text-[#052A51] hover:text-[#FF9900] flex items-center gap-1 underline underline-offset-4"
+                className="text-xs font-bold text-[#08264f] hover:text-[#FF9900] flex items-center gap-1 underline underline-offset-4"
               >
                 <span>Browse Full Catalog</span>
                 <ArrowRight size={13} />
@@ -263,10 +263,10 @@ export default function ForArchitectsPage() {
                 <Link
                   key={i}
                   href={cat.href}
-                  className="p-4 rounded-xl bg-slate-50 hover:bg-blue-50/50 border border-slate-100 hover:border-[#052A51]/30 transition-all font-semibold text-slate-800 text-xs sm:text-sm flex items-center justify-between group"
+                  className="p-4 rounded-xl bg-slate-50 hover:bg-blue-50/50 border border-slate-100 hover:border-[#08264f]/30 transition-all font-semibold text-slate-800 text-xs sm:text-sm flex items-center justify-between group"
                 >
                   <span className="truncate pr-2">{cat.name}</span>
-                  <ArrowRight size={14} className="text-[#052A51] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  <ArrowRight size={14} className="text-[#08264f] group-hover:translate-x-0.5 transition-transform shrink-0" />
                 </Link>
               ))}
             </div>
@@ -274,7 +274,7 @@ export default function ForArchitectsPage() {
 
           {/* Architect FAQ Section */}
           <div className="bg-white p-8 sm:p-10 rounded-2xl border border-slate-200 shadow-sm mb-12">
-            <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#FF9900] uppercase tracking-wider">
+            <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#FF9900]  ">
               <HelpCircle size={15} />
               <span>Frequently Asked Questions</span>
             </div>
@@ -285,7 +285,7 @@ export default function ForArchitectsPage() {
                   key={index}
                   className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2"
                 >
-                  <h3 className="text-sm sm:text-base font-bold text-[#052A51]">
+                  <h3 className="text-sm sm:text-base font-bold text-[#08264f]">
                     {faq.question}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -297,7 +297,7 @@ export default function ForArchitectsPage() {
           </div>
 
           {/* Dedicated Trade Help Banner */}
-          <div className="bg-[#052A51] text-white p-8 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+          <div className="bg-[#08264f] text-white p-8 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
             <div>
               <h3 className="text-lg sm:text-xl font-bold">Have an Active Project or Tender BOQ?</h3>
               <p className="text-white/75 text-xs sm:text-sm mt-1 max-w-xl">

@@ -40,14 +40,14 @@ export default function ForContractorsPage() {
     <>
       <JsonLd data={breadcrumbsSchema} id="contractors-breadcrumbs-schema" />
       <JsonLd data={serviceSchema} id="contractors-service-schema" />
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Hero Banner */}
-          <div className="bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#052A51] text-white rounded-3xl p-8 sm:p-12 md:p-16 mb-12 shadow-xl">
+          <div className="bg-gradient-to-br from-[#08264f] via-[#093A6D] to-[#08264f] text-white rounded-3xl p-8 sm:p-12 md:p-16 mb-12 shadow-xl">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold uppercase tracking-wider mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-[#FF9900] text-xs font-bold   mb-6">
                 <HardHat size={15} />
                 Contractor Direct Supply Desk
               </div>
@@ -89,7 +89,7 @@ export default function ForContractorsPage() {
             </div>
 
             <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#052A51] flex items-center justify-center mb-5">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#08264f] flex items-center justify-center mb-5">
                 <FileCheck size={24} />
               </div>
               <h2 className="text-lg font-bold text-slate-900 mb-2">100% GST Tax Invoices</h2>

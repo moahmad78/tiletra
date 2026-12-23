@@ -5,7 +5,7 @@ import { ArrowLeft, Search, X } from "lucide-react";
 import { ago, api, C, fmtPhone, inr, Spinner, statusTone, Tag } from "./kit";
 import OrderView, { reasonLabel } from "./OrderView";
 
-type Row = { key: string; orderId: string | null; name: string; line: string; tag: string; when: string };
+type Row = { key: string; orderId: string | null; name: string; line: string; tag: string; when: string; phone?: string | null };
 type Tab = "returns" | "complaints" | "orders";
 
 /** Notes the system writes next to a return or refund; the return or refund itself is already listed. */
@@ -20,13 +20,13 @@ const orderRow = (o: any): Row => ({
   when: o.createdAt,
 });
 
-function List({ rows, active, onOpen, empty }: { rows: Row[]; active: string | null; onOpen: (id: string) => void; empty: string }) {
+function List({ rows, active, onOpen, onDone, empty }: { rows: Row[]; active: string | null; onOpen: (id: string) => void; onDone?: () => void; empty: string }) {
   if (rows.length === 0) return <p className="py-10 text-center text-[16px] text-[#5b6b82]">{empty}</p>;
   return (
     <ul className="space-y-2">
       {rows.map((r) => (
         <li key={r.key}>
-          <button
+          {!r.orderId && onDone ? <Message row={r} onDone={onDone} /> : <button
             type="button"
             disabled={!r.orderId}
             onClick={() => r.orderId && onOpen(r.orderId)}
@@ -43,10 +43,37 @@ function List({ rows, active, onOpen, empty }: { rows: Row[]; active: string | n
               <span className="truncate">{r.line}</span>
               <span className="shrink-0">{ago(r.when)}</span>
             </span>
-          </button>
+          </button>}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A message from the website that is not about a known order: read it, answer it, tick it off. */
+function Message({ row, onDone }: { row: Row; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const phone = (row.phone || "").replace(/\D/g, "").slice(-10);
+  const done = async () => {
+    setBusy(true);
+    const r = await api("/api/help/complaints", "PATCH", { id: row.key, status: "Resolved" });
+    setBusy(false);
+    if (r.success) onDone();
+  };
+  const act = "text-[15px] font-bold text-[#c2410c] hover:underline underline-offset-4 cursor-pointer disabled:opacity-50";
+  return (
+    <div className="rounded-2xl bg-white border border-[#e3e9f2] px-5 py-4">
+      <p className="flex items-center justify-between gap-3">
+        <span className="font-bold text-[17px] text-[#0b2447] truncate">{row.name || "Customer"}</span>
+        <span className="shrink-0 text-[15px] text-[#5b6b82]">{ago(row.when)}</span>
+      </p>
+      <p className="mt-1 text-[15px] text-[#0b2447] whitespace-pre-line break-words">{row.line}</p>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        {phone ? <a className={act} href={`tel:+91${phone}`}>Call {fmtPhone(phone)}</a> : null}
+        {phone ? <a className={act} href={`https://wa.me/91${phone}`} target="_blank" rel="noopener noreferrer">WhatsApp</a> : null}
+        <button type="button" className={act} disabled={busy} onClick={done}>Done</button>
+      </p>
+    </div>
   );
 }
 
@@ -81,7 +108,7 @@ export default function HelpDesk({ staffName }: { staffName: string }) {
       })),
       complaints: comp.complaints
         .filter((c: any) => !isAutoNote(c.note) || c.note.startsWith("[Refund FAILED]"))
-        .map((c: any) => ({ key: c.id, orderId: c.orderId, name: c.customerName, line: c.note, tag: c.status, when: c.createdAt })),
+        .map((c: any) => ({ key: c.id, orderId: c.orderId, name: c.customerName, line: c.note, tag: c.status, when: c.createdAt, phone: c.customerPhone })),
       orders: over.recentOrders.map(orderRow),
     });
   }, []);
@@ -178,7 +205,7 @@ export default function HelpDesk({ staffName }: { staffName: string }) {
           ) : results && query.trim().length >= 2 ? (
             <List rows={results} active={openId} onOpen={setOpenId} empty="No order found" />
           ) : queues && query.trim().length < 2 ? (
-            <List rows={queues[tab]} active={openId} onOpen={setOpenId} empty="All clear" />
+            <List rows={queues[tab]} active={openId} onOpen={setOpenId} onDone={loadQueues} empty="All clear" />
           ) : (
             <div className="py-10 grid place-items-center"><Spinner dark /></div>
           )}

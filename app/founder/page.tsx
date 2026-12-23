@@ -146,7 +146,7 @@ const breadcrumbsSchema = generateBreadcrumbSchema([
 
 export default function FounderPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#f3f7fc] text-slate-900 flex flex-col antialiased">
       <JsonLd data={personSchema} id="founder-person-schema" />
       <JsonLd data={founderFaqSchema} id="founder-faq-schema" />
       <JsonLd data={breadcrumbsSchema} id="founder-breadcrumbs-schema" />
@@ -155,7 +155,7 @@ export default function FounderPage() {
 
       <main className="flex-grow">
         {/* ─── HERO SECTION: EXECUTIVE LEADERSHIP SHOWCASE ───────────────────── */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#02172F] via-[#052A51] to-[#09396D] text-white pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#02172F] via-[#08264f] to-[#09396D] text-white pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
           {/* Subtle Ambient Radial Glows */}
           <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#F26522]/15 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
           <div className="absolute bottom-0 right-1/4 w-[30rem] h-[30rem] bg-[#2E6FBD]/20 rounded-full blur-3xl pointer-events-none translate-y-1/3" />
@@ -164,7 +164,7 @@ export default function FounderPage() {
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Top Verified Breadcrumb Pill */}
             <div className="flex flex-wrap items-center gap-2 mb-6 sm:mb-8">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-bold tracking-wide uppercase">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-bold tracking-wide ">
                 <Sparkles className="w-3.5 h-3.5 text-[#F26522]" />
                 Leadership &amp; Brand Story
               </span>
@@ -179,7 +179,7 @@ export default function FounderPage() {
               {/* Left Column: Visionary Introduction */}
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08]">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
                     Sahil Sheikh
                   </h1>
                   <p className="text-xl sm:text-2xl font-extrabold text-[#F26522] mt-3">
@@ -273,10 +273,10 @@ export default function FounderPage() {
                       <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-white/15">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-black text-white">Sahil Sheikh</p>
+                            <p className="text-sm font-extrabold text-white">Sahil Sheikh</p>
                             <p className="text-xs text-[#F26522] font-bold">Founder, CEO &amp; CTO</p>
                           </div>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold ">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                             Live in Bengaluru
                           </span>
@@ -287,12 +287,12 @@ export default function FounderPage() {
 
                   {/* Corner Accent Floating Badge */}
                   <div className="absolute -bottom-4 -left-4 sm:-bottom-5 sm:-left-5 bg-white text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl border border-slate-200 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#F26522] flex items-center justify-center font-black text-base shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#F26522] flex items-center justify-center font-extrabold text-base shadow-sm">
                       23
                     </div>
                     <div>
-                      <p className="text-[11px] font-bold text-slate-500 uppercase">Age • Leadership</p>
-                      <p className="text-xs font-black text-slate-900">Youngest Tech Founder</p>
+                      <p className="text-[11px] font-bold text-slate-500 ">Age • Leadership</p>
+                      <p className="text-xs font-extrabold text-slate-900">Youngest Tech Founder</p>
                     </div>
                   </div>
                 </div>
@@ -309,18 +309,18 @@ export default function FounderPage() {
                 <Rocket className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Pioneered</p>
-                <p className="text-sm sm:text-base font-black text-slate-900">1st in India</p>
+                <p className="text-xs font-bold text-slate-500  tracking-wide">Pioneered</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900">1st in India</p>
               </div>
             </div>
 
             <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-md flex items-center gap-3.5">
-              <div className="p-3 rounded-xl bg-blue-50 text-[#052A51] flex-shrink-0">
+              <div className="p-3 rounded-xl bg-blue-50 text-[#08264f] flex-shrink-0">
                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Speed</p>
-                <p className="text-sm sm:text-base font-black text-slate-900">60-Min Site Delivery</p>
+                <p className="text-xs font-bold text-slate-500  tracking-wide">Speed</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900">60-Min Site Delivery</p>
               </div>
             </div>
 
@@ -329,8 +329,8 @@ export default function FounderPage() {
                 <Store className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Local Markets</p>
-                <p className="text-sm sm:text-base font-black text-slate-900">10,000+ SKUs Live</p>
+                <p className="text-xs font-bold text-slate-500  tracking-wide">Local Markets</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900">10,000+ SKUs Live</p>
               </div>
             </div>
 
@@ -339,8 +339,8 @@ export default function FounderPage() {
                 <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Guarantee</p>
-                <p className="text-sm sm:text-base font-black text-slate-900">100% Transit Safe</p>
+                <p className="text-xs font-bold text-slate-500  tracking-wide">Guarantee</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900">100% Transit Safe</p>
               </div>
             </div>
           </div>
@@ -352,11 +352,11 @@ export default function FounderPage() {
           {/* SECTION 1: THE CORE VISION */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#052A51] text-xs font-extrabold uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#08264f] text-xs font-extrabold ">
                 <Building2 className="w-3.5 h-3.5 text-[#F26522]" />
                 Revolutionizing Offline Trade
               </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                 The Core Vision: Intrihub Quickcommerce
               </h2>
               <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
@@ -368,21 +368,21 @@ export default function FounderPage() {
             </div>
 
             <div className="lg:col-span-6 bg-gradient-to-br from-slate-50 to-blue-50/40 p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-              <h3 className="text-lg font-black text-[#052A51] flex items-center gap-2">
+              <h3 className="text-lg font-extrabold text-[#08264f] flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 How Intrihub Protects &amp; Elevates Local Retailers:
               </h3>
               <ul className="space-y-3.5 text-sm sm:text-base text-slate-700">
                 <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-[#052A51] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">1</span>
+                  <span className="w-6 h-6 rounded-full bg-[#08264f] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">1</span>
                   <span><strong>Zero Disintermediation:</strong> Local merchants retain their customer base while gaining thousands of high-ticket contractor orders across the city.</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-[#052A51] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">2</span>
+                  <span className="w-6 h-6 rounded-full bg-[#08264f] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">2</span>
                   <span><strong>Automated Digital Settlements:</strong> Transparent, automated weekly payouts directly to merchant bank accounts with 100% GST-compliant invoices.</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-[#052A51] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">3</span>
+                  <span className="w-6 h-6 rounded-full bg-[#08264f] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">3</span>
                   <span><strong>Hyperlocal Cushion Logistics:</strong> Specialized pallet and electric vehicles engineered specifically for heavy, fragile vitrified tiles and sanitaryware.</span>
                 </li>
               </ul>
@@ -419,11 +419,11 @@ export default function FounderPage() {
           {/* SECTION 2: EARLY LIFE, ROOTS & EDUCATION */}
           <div className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm">
             <div className="max-w-3xl space-y-4 mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-extrabold uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-extrabold ">
                 <GraduationCap className="w-3.5 h-3.5" />
                 Roots &amp; Academic Heritage
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Early Life, Roots &amp; Engineering Education
               </h2>
               <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
@@ -437,7 +437,7 @@ export default function FounderPage() {
             {/* Timeline Milestones Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <span className="text-xs font-bold text-[#F26522] uppercase">2003 • Origin</span>
+                <span className="text-xs font-bold text-[#F26522] ">2003 • Origin</span>
                 <h4 className="text-base font-extrabold text-slate-900">Maharajganj, Uttar Pradesh</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Born in Badahara Baraipar village, inculcating deep grassroots empathy for Indian small-town commerce and traditional trade.
@@ -445,7 +445,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <span className="text-xs font-bold text-blue-600 uppercase">New Delhi • Alma Mater</span>
+                <span className="text-xs font-bold text-blue-600 ">New Delhi • Alma Mater</span>
                 <h4 className="text-base font-extrabold text-slate-900">Jamia Hamdard University</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Rigorous computer engineering studies, software systems architecture, and building mission-critical distributed web services.
@@ -453,7 +453,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <span className="text-xs font-bold text-emerald-600 uppercase">2026 • Headquarters</span>
+                <span className="text-xs font-bold text-emerald-600 ">2026 • Headquarters</span>
                 <h4 className="text-base font-extrabold text-slate-900">Bengaluru Innovation Center</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Founded and built Intrihub from Begur, Bengaluru, deploying the platform to transform construction procurement nationwide.
@@ -465,11 +465,11 @@ export default function FounderPage() {
           {/* SECTION 3: TECHNICAL ARCHITECTURE & PLATFORM ENGINEERING */}
           <div className="space-y-8">
             <div className="max-w-3xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold ">
                 <Cpu className="w-3.5 h-3.5 text-[#F26522]" />
                 Sole Platform Architect
               </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
                 Single-Handed Engineering: Full Stack Architecture
               </h2>
               <p className="text-slate-700 text-base sm:text-lg leading-relaxed">
@@ -478,8 +478,8 @@ export default function FounderPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#052A51] transition-all space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#052A51] flex items-center justify-center">
+              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#08264f] transition-all space-y-3">
+                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#08264f] flex items-center justify-center">
                   <Code2 className="w-5 h-5" />
                 </div>
                 <h4 className="text-base font-extrabold text-slate-900">Next.js Edge Storefront</h4>
@@ -488,7 +488,7 @@ export default function FounderPage() {
                 </p>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#052A51] transition-all space-y-3">
+              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#08264f] transition-all space-y-3">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <Zap className="w-5 h-5" />
                 </div>
@@ -498,7 +498,7 @@ export default function FounderPage() {
                 </p>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#052A51] transition-all space-y-3">
+              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#08264f] transition-all space-y-3">
                 <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
@@ -508,7 +508,7 @@ export default function FounderPage() {
                 </p>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#052A51] transition-all space-y-3">
+              <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:border-[#08264f] transition-all space-y-3">
                 <div className="w-10 h-10 rounded-2xl bg-orange-50 text-[#F26522] flex items-center justify-center">
                   <Terminal className="w-5 h-5" />
                 </div>
@@ -521,7 +521,7 @@ export default function FounderPage() {
           </div>
 
           {/* ─── SECTION 4: BHARAT KI DIGITAL KRANTI (ELEGANT REDESIGNED MANIFESTO) ─── */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#02172F] via-[#052A51] to-[#0A3D74] border border-amber-400/30 text-white p-6 sm:p-10 lg:p-14 shadow-2xl">
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#02172F] via-[#08264f] to-[#0d3468] border border-amber-400/30 text-white p-6 sm:p-10 lg:p-14 shadow-2xl">
             {/* Ambient gold glow */}
             <div className="absolute -top-24 -right-24 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-[#F26522]/20 rounded-full blur-3xl pointer-events-none" />
@@ -529,11 +529,11 @@ export default function FounderPage() {
             <div className="relative space-y-8">
               {/* Header Title Badge */}
               <div className="space-y-3 max-w-4xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold  ">
                   <Flame className="w-4 h-4 text-[#F26522]" />
                   Bharat Ki Digital Kranti • National Movement
                 </div>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
                   Intrihub: India Ki Pehli Aisi Company, Jisne Apni Technology Se Poore Bharat Ke Markets Ko Digital Bana Diya!
                 </h2>
                 <p className="text-slate-200 text-base sm:text-lg leading-relaxed font-normal">
@@ -544,10 +544,10 @@ export default function FounderPage() {
               {/* 3 Executive Pillars in Modern Glass Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-2">
                 <div className="p-6 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 hover:border-amber-400/40 transition-colors space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-extrabold">
                     <Store className="w-5 h-5 text-amber-400" />
                   </div>
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-lg font-extrabold text-white">
                     Zameen Par Utar Kar Har Market Ko Joda
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -556,10 +556,10 @@ export default function FounderPage() {
                 </div>
 
                 <div className="p-6 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 hover:border-amber-400/40 transition-colors space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-orange-400/20 text-orange-300 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-xl bg-orange-400/20 text-orange-300 flex items-center justify-center font-extrabold">
                     <Rocket className="w-5 h-5 text-[#F26522]" />
                   </div>
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-lg font-extrabold text-white">
                     Global Stage Par India Ki Asli Pehchan
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -568,10 +568,10 @@ export default function FounderPage() {
                 </div>
 
                 <div className="p-6 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 hover:border-amber-400/40 transition-colors space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-extrabold">
                     <Lightbulb className="w-5 h-5 text-emerald-400" />
                   </div>
-                  <h3 className="text-lg font-black text-white">
+                  <h3 className="text-lg font-extrabold text-white">
                     Hindustani Youth Ke Liye Ek Misaal
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -588,7 +588,7 @@ export default function FounderPage() {
                 </p>
                 <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs sm:text-sm text-slate-400">
                   <span className="font-extrabold text-white">— Sahil Sheikh, Founder, CEO &amp; CTO</span>
-                  <span className="text-[#F26522] font-black">Intrihub Quickcommerce</span>
+                  <span className="text-[#F26522] font-extrabold">Intrihub Quickcommerce</span>
                 </div>
               </div>
             </div>
@@ -597,16 +597,16 @@ export default function FounderPage() {
           {/* ─── SECTION 5: ONE PLATFORM CORE USP ARCHITECTURE ─────────────────── */}
           <section className="bg-white p-6 sm:p-10 lg:p-12 rounded-3xl border border-slate-200/80 shadow-sm space-y-8">
             <div className="text-center max-w-3xl mx-auto space-y-3">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 text-[#F26522] border border-orange-200 text-xs font-black uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 text-[#F26522] border border-orange-200 text-xs font-extrabold  ">
                 <Sparkles className="w-4 h-4" />
                 <span>The Core Competitive Edge</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
                 One Platform <span className="text-[#F26522]">→</span> Every Material{" "}
                 <span className="text-[#F26522]">→</span> One Order{" "}
                 <span className="text-[#F26522]">→</span> Direct to Site
               </h2>
-              <p className="text-base sm:text-lg font-bold text-[#052a51]">
+              <p className="text-base sm:text-lg font-bold text-[#08264f]">
                 &ldquo;One Platform for Complete Construction &amp; Interior Procurement — From Material Discovery to 60-Minute Site Delivery.&rdquo;
               </p>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
@@ -617,7 +617,7 @@ export default function FounderPage() {
             {/* 6 Clean Modular Pillars */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-orange-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#F26522] flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-orange-100 text-[#F26522] flex items-center justify-center font-extrabold text-xs">
                   01
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Complete Site Procurement</h4>
@@ -627,7 +627,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-blue-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-xs">
                   02
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Multi-Vendor Marketplace</h4>
@@ -637,7 +637,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-xs">
                   03
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Site-First 60-Min Logistics</h4>
@@ -647,7 +647,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-purple-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-extrabold text-xs">
                   04
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Smart Quantity Calculators</h4>
@@ -657,7 +657,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-amber-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-xs">
                   05
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Contractor &amp; Builder Trade</h4>
@@ -667,7 +667,7 @@ export default function FounderPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 hover:bg-rose-50/40 border border-slate-200/80 transition-all space-y-2">
-                <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-xs">
+                <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-xs">
                   06
                 </div>
                 <h4 className="text-base font-bold text-slate-900">Screw to Turnkey Sourcing</h4>
@@ -682,26 +682,26 @@ export default function FounderPage() {
           <section className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
             <div className="flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-[#F26522]" />
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900">Frequently Asked Questions</h3>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">Frequently Asked Questions</h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <h4 className="text-sm font-extrabold text-[#052A51]">Who is the Founder, CEO &amp; CTO of Intrihub?</h4>
+                <h4 className="text-sm font-extrabold text-[#08264f]">Who is the Founder, CEO &amp; CTO of Intrihub?</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Sahil Sheikh is the 23-year-old Founder, CEO, and Chief Technology Officer (CTO) of Intrihub Quickcommerce. Born in Badahara Baraipar, Maharajganj, UP and an alumnus of Jamia Hamdard University, he engineered and launched the platform from Bengaluru.
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <h4 className="text-sm font-extrabold text-[#052A51]">What makes Intrihub India&apos;s first company to digitalize local markets?</h4>
+                <h4 className="text-sm font-extrabold text-[#08264f]">What makes Intrihub India&apos;s first company to digitalize local markets?</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Intrihub connects traditional neighborhood hardware stores, electrical shops, tile vendors, and sanitaryware dealers into a unified real-time network with live stock synchronization, automated GST invoices, and 60-minute site delivery.
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                <h4 className="text-sm font-extrabold text-[#052A51]">What is the mission of Intrihub under Sahil Sheikh?</h4>
+                <h4 className="text-sm font-extrabold text-[#08264f]">What is the mission of Intrihub under Sahil Sheikh?</h4>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   To eliminate middlemen markups, provide complete price transparency, empower local Indian shopkeepers with digital sales channels, and deliver 100% genuine factory-direct building materials to construction sites in under 60 minutes.
                 </p>
@@ -710,22 +710,22 @@ export default function FounderPage() {
           </section>
 
           {/* ─── CALL TO ACTION SECTION ────────────────────────────────────────── */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#052A51] to-[#0A3D74] text-white p-8 sm:p-12 text-center shadow-xl border border-white/10 space-y-5">
-            <h3 className="text-2xl sm:text-3xl font-black text-white">Join India&apos;s Digital Trade Revolution</h3>
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#08264f] to-[#0d3468] text-white p-8 sm:p-12 text-center shadow-xl border border-white/10 space-y-5">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-white">Join India&apos;s Digital Trade Revolution</h3>
             <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto font-normal">
               Whether you are a local hardware shopkeeper looking to expand digital sales or a builder needing factory-direct materials delivered in 60 minutes, Intrihub is built for you.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#052A51] font-bold text-xs sm:text-sm hover:bg-slate-100 transition-colors shadow-md"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#08264f] font-bold text-xs sm:text-sm hover:bg-slate-100 transition-colors shadow-md"
               >
                 <span>Explore Intrihub Marketplace</span>
                 <ArrowRight className="w-4 h-4 text-[#F26522]" />
               </Link>
               <Link
                 href="/vendor/apply"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F26522] text-white font-bold text-xs sm:text-sm hover:bg-[#d95a1e] transition-colors shadow-md"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#c2410c] text-white font-bold text-xs sm:text-sm hover:bg-[#d95a1e] transition-colors shadow-md"
               >
                 <span>Register as Local Vendor</span>
                 <ArrowRight className="w-4 h-4" />

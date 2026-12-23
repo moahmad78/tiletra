@@ -263,7 +263,7 @@ export default function LoginFlow({
             )}
             {error ? <p className="mt-3 text-[15px] font-bold" style={{ color: AUTH_COLORS.error }}>{error}</p> : null}
           </div>
-          <PrimaryButton loading={loading} disabled={(method === "phone" ? !phoneValid : !emailValid) || resendLeft > 0}>
+          <PrimaryButton whatsapp={method === "phone"} loading={loading} disabled={(method === "phone" ? !phoneValid : !emailValid) || resendLeft > 0}>
             {method === "phone" ? "Get code on WhatsApp" : "Get code"}
             {resendLeft > 0 ? ` (${resendLeft}s)` : ""}
           </PrimaryButton>

@@ -61,14 +61,14 @@ export default function NotFoundClient() {
   )}`;
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1 flex flex-col items-center text-center">
+    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1 flex flex-col items-center text-center">
       {/* 404 Badge & Graphic */}
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-[#F26522]/20 text-[#F26522] text-xs font-black uppercase tracking-wider mb-4">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-[#F26522]/20 text-[#F26522] text-xs font-extrabold   mb-4">
         <Compass size={14} className="animate-spin" style={{ animationDuration: "10s" }} />
         <span>404 Error: Page Missing</span>
       </div>
 
-      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#052A51] tracking-tight leading-tight">
+      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#08264f] tracking-tight leading-tight">
         Oops! We Couldn't Find That Page
       </h1>
 
@@ -89,7 +89,7 @@ export default function NotFoundClient() {
           <Search size={18} className="absolute left-4 text-slate-400" />
           <button
             type="submit"
-            className="absolute right-1.5 h-10 px-5 bg-[#F26522] hover:bg-[#d95a1e] text-white font-black text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+            className="absolute right-1.5 h-10 px-5 bg-[#c2410c] hover:bg-[#d95a1e] text-white font-extrabold text-xs rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
           >
             <span>Search</span>
             <ArrowRight size={14} />
@@ -101,7 +101,7 @@ export default function NotFoundClient() {
       <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
         <Link
           href="/"
-          className="px-6 py-3 bg-[#052A51] hover:bg-[#093A6D] text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 active:scale-95"
+          className="px-6 py-3 bg-[#08264f] hover:bg-[#093A6D] text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 active:scale-95"
         >
           <Home size={16} />
           <span>Back to Homepage</span>
@@ -109,7 +109,7 @@ export default function NotFoundClient() {
 
         <Link
           href="/shop"
-          className="px-6 py-3 bg-white hover:bg-slate-50 text-[#052A51] border border-slate-200 font-bold rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-2 hover:-translate-y-0.5 active:scale-95"
+          className="px-6 py-3 bg-white hover:bg-slate-50 text-[#08264f] border border-slate-200 font-bold rounded-xl text-xs sm:text-sm shadow-xs transition-all flex items-center gap-2 hover:-translate-y-0.5 active:scale-95"
         >
           <ShoppingBag size={16} className="text-[#F26522]" />
           <span>Explore All 20+ Categories</span>
@@ -120,7 +120,7 @@ export default function NotFoundClient() {
       <div className="w-full mt-12 pt-8 border-t border-slate-200">
         <div className="flex items-center justify-between mb-5">
           <div className="text-left">
-            <h2 className="text-sm font-black uppercase tracking-wider text-slate-400">
+            <h2 className="text-sm font-extrabold   text-slate-400">
               Browse Popular Categories
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -145,11 +145,11 @@ export default function NotFoundClient() {
                 href={`/shop/${resolveCanonicalCategorySlug(cat.slug)}`}
                 className="p-3 bg-white hover:bg-orange-50/50 border border-slate-200 hover:border-[#F26522]/40 rounded-2xl text-left transition-all group flex flex-col justify-between shadow-2xs hover:shadow-xs hover:-translate-y-0.5"
               >
-                <div className="w-8 h-8 rounded-xl bg-slate-50 group-hover:bg-[#F26522]/10 text-[#052A51] group-hover:text-[#F26522] flex items-center justify-center transition-colors mb-2">
+                <div className="w-8 h-8 rounded-xl bg-slate-50 group-hover:bg-[#F26522]/10 text-[#08264f] group-hover:text-[#F26522] flex items-center justify-center transition-colors mb-2">
                   <IconComponent size={16} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[#052A51] group-hover:text-[#F26522] transition-colors line-clamp-1">
+                  <h3 className="text-xs font-bold text-[#08264f] group-hover:text-[#F26522] transition-colors line-clamp-1">
                     {cat.name}
                   </h3>
                   <span className="text-[10px] text-slate-400 font-medium">{cat.count}</span>
@@ -161,13 +161,13 @@ export default function NotFoundClient() {
       </div>
 
       {/* Emergency Assistance & Report Broken Link Strip */}
-      <div className="w-full max-w-2xl mt-10 p-4 rounded-2xl bg-gradient-to-r from-[#052A51]/5 via-[#F26522]/5 to-[#052A51]/5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+      <div className="w-full max-w-2xl mt-10 p-4 rounded-2xl bg-gradient-to-r from-[#08264f]/5 via-[#F26522]/5 to-[#08264f]/5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
             <MessageCircle size={20} />
           </div>
           <div>
-            <h4 className="text-xs font-black text-[#052A51]">
+            <h4 className="text-xs font-extrabold text-[#08264f]">
               Need Urgent Materials for Your Construction Site?
             </h4>
             <p className="text-[11px] text-slate-500">
@@ -181,7 +181,7 @@ export default function NotFoundClient() {
             href={whatsappReportUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto px-4 py-2 bg-[#1E9E6B] hover:bg-[#188056] text-white text-xs font-black rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2 bg-[#1E9E6B] hover:bg-[#188056] text-white text-xs font-extrabold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
           >
             <MessageCircle size={14} />
             <span>WhatsApp Quick Help</span>

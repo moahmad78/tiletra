@@ -38,13 +38,11 @@ export default function GoogleSessionHydrator() {
   const searchParams = useSearchParams();
   const { googleSignIn, user, isAuthenticated, syncUserWithDb } = useAuthStore();
   const processedSessionRef = useRef<string | null>(null);
+  const cookieRead = useRef(false);
 
-  // Defense-in-depth: if user is logged in but lacks avatar, sync from DB immediately
-  useEffect(() => {
-    if (isAuthenticated && user && !user.avatar) {
-      syncUserWithDb();
-    }
-  }, [isAuthenticated, user, syncUserWithDb]);
+  // Once per visit. (Looking at the whole user here would call the server again after every answer.)
+  const userId = isAuthenticated ? user?.id : undefined;
+  useEffect(() => { if (userId) void syncUserWithDb(); }, [userId, syncUserWithDb]);
 
   useEffect(() => {
     // Check both Next.js searchParams and raw window.location.search for instant sync
@@ -109,7 +107,8 @@ export default function GoogleSessionHydrator() {
     }
 
     // Cookie fallback: If no URL param, but intrihub_session cookie exists and user lacks avatar
-    if (!urlSession && typeof document !== "undefined" && (!isAuthenticated || !user?.avatar)) {
+    if (!urlSession && typeof document !== "undefined" && !cookieRead.current && (!isAuthenticated || !user?.avatar)) {
+      cookieRead.current = true; // one try per visit
       const match = document.cookie.match(/(?:^|;\s*)intrihub_session=([^;]+)/);
       if (match && match[1]) {
         try {

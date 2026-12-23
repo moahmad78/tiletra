@@ -65,9 +65,9 @@ export default function PrivacyPolicyPage() {
     >
       {/* Highlight Box */}
       <div className="p-5 sm:p-6 bg-blue-50/80 border border-blue-200/70 rounded-2xl flex items-start gap-3.5">
-        <ShieldCheck className="text-[#052a51] shrink-0 mt-0.5" size={22} />
+        <ShieldCheck className="text-[#08264f] shrink-0 mt-0.5" size={22} />
         <div>
-          <h3 className="font-extrabold text-[#052a51] text-base">Your Privacy Matters</h3>
+          <h3 className="font-extrabold text-[#08264f] text-base">Your Privacy Matters</h3>
           <p className="text-xs sm:text-sm text-neutral-700 mt-1 leading-relaxed">
             <strong>{COMPANY_NAME}</strong> (&quot;IntriHub&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates <strong>www.intrihub.com</strong> and the IntriHub mobile application. We adhere to strict data privacy principles under India&apos;s Digital Personal Data Protection Act (DPDPA). We never sell, rent, or trade your personal information to third-party marketing companies.
           </p>
@@ -75,8 +75,8 @@ export default function PrivacyPolicyPage() {
       </div>
 
       <section id="corporate-ownership" className="space-y-2.5 pt-2 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">1</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">1</span>
           Corporate Identity &amp; Operating Entity
         </h2>
         <p className="text-neutral-700">
@@ -87,13 +87,13 @@ export default function PrivacyPolicyPage() {
           <p><strong>Corporate Identification Number (CIN):</strong> <span className="font-mono font-semibold">{CIN}</span></p>
           <p><strong>Official Registered Office:</strong> {REGISTERED_OFFICE_STRING}</p>
           <p><strong>Official Support &amp; Privacy Email:</strong> <a href={`mailto:${EMAIL}`} className="text-[#F26522] font-semibold hover:underline">{EMAIL}</a></p>
-          <p><strong>Official Support Helpline:</strong> <a href={PHONE_TEL} className="text-[#052a51] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
+          <p><strong>Official Support Helpline:</strong> <a href={PHONE_TEL} className="text-[#08264f] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
         </div>
       </section>
 
       <section id="collection" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">2</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">2</span>
           Information We Collect
         </h2>
         <p className="text-neutral-700">
@@ -107,8 +107,8 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="usage" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">3</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">3</span>
           How We Use Your Data
         </h2>
         <p className="text-neutral-700">
@@ -123,8 +123,8 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="sharing" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">4</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">4</span>
           Data Sharing with Vendor Partners &amp; Logistics Carriers
         </h2>
         <p className="text-neutral-700">
@@ -138,8 +138,8 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="security" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">5</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">5</span>
           Data Security &amp; Localization
         </h2>
         <p className="text-neutral-700">
@@ -148,21 +148,21 @@ export default function PrivacyPolicyPage() {
       </section>
 
       <section id="rights" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">6</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">6</span>
           Data Access &amp; Privacy Rights
         </h2>
         <p className="text-neutral-700">
           Under Indian Digital Personal Data Protection guidelines, you may request access, correction, or deletion of your personal data at any time by contacting our dedicated data privacy desk at{" "}
-          <a href={`mailto:${EMAIL}`} className="font-bold text-[#052a51] hover:underline">
+          <a href={`mailto:${EMAIL}`} className="font-bold text-[#08264f] hover:underline">
             {EMAIL}
           </a>.
         </p>
       </section>
 
       <section id="grievance" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">7</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">7</span>
           Grievance Redressal Officer
         </h2>
         <p className="text-neutral-700">
@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
           <p><strong>CIN:</strong> <span className="font-mono">{CIN}</span></p>
           <p><strong>Office:</strong> {REGISTERED_OFFICE_STRING}</p>
           <p><strong>Grievance Officer Email:</strong> <a href={`mailto:${EMAIL}`} className="text-[#F26522] font-semibold hover:underline">{EMAIL}</a></p>
-          <p><strong>Support Phone:</strong> <a href={PHONE_TEL} className="text-[#052a51] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
+          <p><strong>Support Phone:</strong> <a href={PHONE_TEL} className="text-[#08264f] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
           <p className="text-xs text-neutral-500 pt-1">Response Timeline: All grievances are acknowledged within 24 hours and resolved within the statutory timelines prescribed under Indian law.</p>
         </div>
       </section>

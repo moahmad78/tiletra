@@ -130,7 +130,7 @@ export default function VendorApplyForm() {
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-100/80 text-emerald-800 text-xs font-bold rounded-full mb-3">
             <CheckCircle2 size={14} /> Inquiry Received
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#052a51] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#08264f] tracking-tight">
             Thanks! Our team will contact you soon.
           </h2>
           <p className="text-sm text-gray-600 mt-3 leading-relaxed">
@@ -138,21 +138,21 @@ export default function VendorApplyForm() {
           </p>
 
           <div className="mt-8 p-5 bg-blue-50/60 rounded-2xl border border-blue-100/80 text-left space-y-3">
-            <h3 className="text-xs font-black uppercase text-[#052a51] tracking-wider">What happens next?</h3>
+            <h3 className="text-xs font-extrabold  text-[#08264f] ">What happens next?</h3>
             <div className="flex items-start gap-3 text-xs text-gray-700">
-              <span className="w-5 h-5 rounded-full bg-[#052a51] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">1</span>
+              <span className="w-5 h-5 rounded-full bg-[#08264f] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">1</span>
               <span>Verification of business documents & premises by our regional category manager.</span>
             </div>
             <div className="flex items-start gap-3 text-xs text-gray-700">
-              <span className="w-5 h-5 rounded-full bg-[#052a51] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">2</span>
+              <span className="w-5 h-5 rounded-full bg-[#08264f] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">2</span>
               <span>Vendor portal credentials & temporary password sent via SMS & Email.</span>
             </div>
             <div className="flex items-start gap-3 text-xs text-gray-700">
-              <span className="w-5 h-5 rounded-full bg-[#052a51] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
+              <span className="w-5 h-5 rounded-full bg-[#08264f] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
               <span>Upload inventory products, set custom pricing, and start fulfilling orders!</span>
             </div>
             <div className="flex items-start gap-3 text-xs text-gray-700">
-              <span className="w-5 h-5 rounded-full bg-[#052a51] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">4</span>
+              <span className="w-5 h-5 rounded-full bg-[#08264f] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">4</span>
               <span>
                 For expedited verification or sending GST certificates, email our onboarding desk at{" "}
                 <a href="mailto:vendor@intrihub.com" className="font-bold text-[#F26522] hover:underline">
@@ -165,13 +165,13 @@ export default function VendorApplyForm() {
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/"
-              className="px-6 py-3 bg-[#052a51] hover:bg-[#083a70] text-white text-sm font-bold rounded-xl shadow-md transition-all active:scale-95 text-center"
+              className="px-6 py-3 bg-[#08264f] hover:bg-[#083a70] text-white text-sm font-bold rounded-xl shadow-md transition-all active:scale-95 text-center"
             >
               Back to Homepage
             </Link>
             <Link
               href="/vendor/login"
-              className="px-6 py-3 bg-white hover:bg-gray-50 text-[#052a51] text-sm font-bold rounded-xl border border-gray-200 shadow-xs transition-all active:scale-95 text-center"
+              className="px-6 py-3 bg-white hover:bg-gray-50 text-[#08264f] text-sm font-bold rounded-xl border border-gray-200 shadow-xs transition-all active:scale-95 text-center"
             >
               Already have credentials? Log In
             </Link>
@@ -182,17 +182,17 @@ export default function VendorApplyForm() {
   }
 
   return (
-    <main className="flex-1 pt-[76px] sm:pt-[84px] md:pt-[168px] lg:pt-[175px] pb-16 px-4 sm:px-6 lg:px-8 max-w-[1340px] mx-auto w-full">
+    <main className="flex-1 pt-[76px] sm:pt-[72px] md:pt-[190px] pb-16 px-4 sm:px-6 lg:px-8 max-w-[1340px] mx-auto w-full">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* LEFT COLUMN: Hero & Benefit Cards */}
         <div className="md:col-span-5 lg:col-span-5 space-y-4 md:sticky md:top-[160px]">
-          <div className="bg-gradient-to-br from-[#031d38] via-[#052a51] to-[#0a3e74] text-white p-6 sm:p-8 rounded-3xl shadow-lg border border-[#0a3e74]/50 space-y-5">
+          <div className="bg-gradient-to-br from-[#031d38] via-[#08264f] to-[#0a3e74] text-white p-6 sm:p-8 rounded-3xl shadow-lg border border-[#0a3e74]/50 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-blue-200">
               <Zap size={13} className="text-[#F26522]" /> Quick-Commerce Marketplace
             </div>
 
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
                 Grow Your Shop on <span className="text-[#F26522]">Intrihub</span>
               </h1>
               <p className="text-xs sm:text-sm text-blue-100/90 mt-2 leading-relaxed">
@@ -205,7 +205,7 @@ export default function VendorApplyForm() {
               <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15">
                 <div className="flex items-center gap-2.5 mb-1">
                   <TrendingUp className="text-[#F26522]" size={18} />
-                  <h4 className="text-xs font-black uppercase tracking-wider text-white">Massive Customer Reach</h4>
+                  <h4 className="text-xs font-extrabold   text-white">Massive Customer Reach</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed">
                   Direct orders from homeowners, architects & contractors in your city.
@@ -215,7 +215,7 @@ export default function VendorApplyForm() {
               <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15">
                 <div className="flex items-center gap-2.5 mb-1">
                   <CreditCard className="text-emerald-400" size={18} />
-                  <h4 className="text-xs font-black uppercase tracking-wider text-white">Weekly Assured Payouts</h4>
+                  <h4 className="text-xs font-extrabold   text-white">Weekly Assured Payouts</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed">
                   Assured rate payouts with prompt weekly settlements.
@@ -225,7 +225,7 @@ export default function VendorApplyForm() {
               <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15">
                 <div className="flex items-center gap-2.5 mb-1">
                   <ShieldCheck className="text-blue-300" size={18} />
-                  <h4 className="text-xs font-black uppercase tracking-wider text-white">Full Inventory Control</h4>
+                  <h4 className="text-xs font-extrabold   text-white">Full Inventory Control</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed">
                   Real-time stock management, price updates, and instant pause toggles.
@@ -235,14 +235,14 @@ export default function VendorApplyForm() {
               <div className="bg-gradient-to-r from-orange-500/20 to-amber-500/10 backdrop-blur-md p-4 rounded-2xl border border-orange-400/30">
                 <div className="flex items-center gap-2 mb-1">
                   <Mail className="text-[#F26522]" size={16} />
-                  <h4 className="text-xs font-black uppercase tracking-wider text-white">Vendor Onboarding Desk</h4>
+                  <h4 className="text-xs font-extrabold   text-white">Vendor Onboarding Desk</h4>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed mb-2.5">
                   Have questions about seller payouts, logistics coverage, or catalog onboarding?
                 </p>
                 <a
                   href="mailto:vendor@intrihub.com?subject=New%20Vendor%20Application%20Inquiry"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/15 hover:bg-[#F26522] px-3 py-1.5 rounded-xl transition-all shadow-xs"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-white/15 hover:bg-[#c2410c] px-3 py-1.5 rounded-xl transition-all shadow-xs"
                 >
                   <Mail size={13} />
                   <span>vendor@intrihub.com</span>
@@ -295,7 +295,7 @@ export default function VendorApplyForm() {
         <div className="md:col-span-7 lg:col-span-7">
           <div className="bg-white rounded-3xl shadow-xl border border-gray-200/90 p-6 sm:p-8 lg:p-9">
             <div className="border-b border-gray-100 pb-4 mb-6">
-              <h2 className="text-xl sm:text-2xl font-black text-[#052a51]">Vendor Application Form</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f]">Vendor Application Form</h2>
               <p className="text-xs text-gray-500 mt-1">
                 Please provide your shop details and verification documents. Our team will review and contact you.
               </p>
@@ -304,7 +304,7 @@ export default function VendorApplyForm() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Basic Business Info */}
               <div className="space-y-4">
-                <h3 className="text-xs font-black uppercase text-[#052a51] tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-extrabold  text-[#08264f]  flex items-center gap-2">
                   <Building size={16} className="text-[#F26522]" /> 1. Business & Owner Details
                 </h3>
 
@@ -319,7 +319,7 @@ export default function VendorApplyForm() {
                       placeholder="Enter store name"
                       value={formData.businessName}
                       onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all"
                     />
                   </div>
 
@@ -333,7 +333,7 @@ export default function VendorApplyForm() {
                       placeholder="Enter partner name"
                       value={formData.ownerName}
                       onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -352,7 +352,7 @@ export default function VendorApplyForm() {
                         placeholder="Enter 10-digit mobile number"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, "") })}
-                        className="w-full pl-12 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all"
+                        className="w-full pl-12 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -367,7 +367,7 @@ export default function VendorApplyForm() {
                       placeholder="Enter business email address"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -379,7 +379,7 @@ export default function VendorApplyForm() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all cursor-pointer"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -399,7 +399,7 @@ export default function VendorApplyForm() {
                     placeholder="Enter complete address with pincode"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all resize-none"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all resize-none"
                   />
                 </div>
 
@@ -412,7 +412,7 @@ export default function VendorApplyForm() {
                     placeholder="Enter detailed description of products and authorized brands..."
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#052a51] focus:ring-2 focus:ring-[#052a51]/20 outline-none transition-all resize-none"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:border-[#08264f] focus:ring-2 focus:ring-[#08264f]/20 outline-none transition-all resize-none"
                   />
                 </div>
               </div>
@@ -420,7 +420,7 @@ export default function VendorApplyForm() {
               {/* Document Uploads */}
               <div className="pt-4 border-t border-gray-100 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase text-[#052a51] tracking-wider flex items-center gap-2">
+                  <h3 className="text-xs font-extrabold  text-[#08264f]  flex items-center gap-2">
                     <FileText size={16} className="text-[#F26522]" /> 2. Verification Documents & Shop Photo
                   </h3>
                   <span className="text-[11px] text-gray-400 font-medium">(Image / PDF &lt; 10MB)</span>
@@ -462,7 +462,7 @@ export default function VendorApplyForm() {
                           type="button"
                           disabled={uploadingDoc === "aadharDocUrl"}
                           onClick={() => aadharInputRef.current?.click()}
-                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#052a51] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#08264f] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           {uploadingDoc === "aadharDocUrl" ? (
                             <Loader2 size={13} className="animate-spin text-[#F26522]" />
@@ -510,7 +510,7 @@ export default function VendorApplyForm() {
                           type="button"
                           disabled={uploadingDoc === "panDocUrl"}
                           onClick={() => panInputRef.current?.click()}
-                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#052a51] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#08264f] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           {uploadingDoc === "panDocUrl" ? (
                             <Loader2 size={13} className="animate-spin text-[#F26522]" />
@@ -558,7 +558,7 @@ export default function VendorApplyForm() {
                           type="button"
                           disabled={uploadingDoc === "shopPhotoUrl"}
                           onClick={() => shopPhotoInputRef.current?.click()}
-                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#052a51] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="w-full py-2 px-2.5 bg-white hover:bg-gray-100 text-[#08264f] text-xs font-bold rounded-xl border border-gray-300 shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           {uploadingDoc === "shopPhotoUrl" ? (
                             <Loader2 size={13} className="animate-spin text-[#F26522]" />
@@ -595,7 +595,7 @@ export default function VendorApplyForm() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full sm:w-auto px-8 py-3.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-sm font-black rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto px-8 py-3.5 bg-[#c2410c] hover:bg-[#d95a1e] text-white text-sm font-extrabold rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

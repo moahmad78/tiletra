@@ -99,13 +99,13 @@ export default function AccountSidebar() {
                 name={isAuthenticated ? user?.name : null}
                 email={isAuthenticated ? user?.email : null}
                 size={56}
-                className="border-2 border-[#052a51]/20 shadow-xs"
-                fallbackClassName="bg-[#052a51] text-xl"
+                className="border-2 border-[#08264f]/20 shadow-xs"
+                fallbackClassName="bg-[#08264f] text-xl"
               />
               {isAuthenticated && (
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#F26522] text-white flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                  className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#c2410c] text-white flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
                   title="Change Avatar"
                 >
                   <Camera size={12} />
@@ -114,8 +114,8 @@ export default function AccountSidebar() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <span className="text-[11px] text-gray-400 font-semibold uppercase">Hello,</span>
-              <h2 className="text-base font-black text-[#052a51] truncate notranslate" translate="no">
+              <span className="text-[11px] text-gray-400 font-semibold ">Hello,</span>
+              <h2 className="text-base font-extrabold text-[#08264f] truncate notranslate" translate="no">
                 {isAuthenticated && user ? user.name || "Customer" : "Guest Customer"}
               </h2>
               <p className="text-xs text-gray-500 font-medium truncate notranslate" translate="no">
@@ -127,7 +127,7 @@ export default function AccountSidebar() {
             {!isAuthenticated && (
               <button
                 onClick={() => openLoginModal()}
-                className="px-3 py-1.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-black rounded-xl shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
+                className="px-3 py-1.5 bg-[#c2410c] hover:bg-[#d95a1e] text-white text-xs font-extrabold rounded-xl shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
               >
                 Log In
               </button>
@@ -144,18 +144,18 @@ export default function AccountSidebar() {
             href="/account/orders"
             className={`flex items-center justify-between p-2.5 rounded-xl transition-colors group ${
               isOrdersPage
-                ? "bg-[#052a51] text-white shadow-2xs"
-                : "hover:bg-gray-50 text-[#052a51]"
+                ? "bg-[#08264f] text-white shadow-2xs"
+                : "hover:bg-gray-50 text-[#08264f]"
             }`}
           >
             <div className="flex items-center gap-3">
               <Package
                 size={18}
-                className={isOrdersPage ? "text-[#F26522]" : "text-[#052a51] group-hover:text-[#F26522] transition-colors"}
+                className={isOrdersPage ? "text-[#F26522]" : "text-[#08264f] group-hover:text-[#F26522] transition-colors"}
               />
               <span
-                className={`text-xs font-black uppercase tracking-wider ${
-                  isOrdersPage ? "text-white" : "text-[#052a51] group-hover:text-[#F26522] transition-colors"
+                className={`text-xs font-extrabold   ${
+                  isOrdersPage ? "text-white" : "text-[#08264f] group-hover:text-[#F26522] transition-colors"
                 }`}
               >
                 My Orders
@@ -170,7 +170,7 @@ export default function AccountSidebar() {
 
         {/* ACCOUNT SETTINGS */}
         <div className="p-3 space-y-1">
-          <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-[11px] font-black text-gray-400 uppercase tracking-wider">
+          <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-[11px] font-extrabold text-gray-400  ">
             <User size={14} className="text-[#F26522]" />
             <span>Account Settings</span>
           </div>
@@ -179,7 +179,7 @@ export default function AccountSidebar() {
             href="/account?tab=profile"
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
               isAccountRoot && currentTab === "profile"
-                ? "bg-[#052a51] text-white shadow-2xs"
+                ? "bg-[#08264f] text-white shadow-2xs"
                 : "text-gray-700 hover:bg-gray-50"
             }`}
           >
@@ -194,7 +194,7 @@ export default function AccountSidebar() {
             href="/account?tab=addresses"
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
               isAccountRoot && currentTab === "addresses"
-                ? "bg-[#052a51] text-white shadow-2xs"
+                ? "bg-[#08264f] text-white shadow-2xs"
                 : "text-gray-700 hover:bg-gray-50"
             }`}
           >
@@ -209,7 +209,7 @@ export default function AccountSidebar() {
             href="/account?tab=gst"
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
               isAccountRoot && currentTab === "gst"
-                ? "bg-[#052a51] text-white shadow-2xs"
+                ? "bg-[#08264f] text-white shadow-2xs"
                 : "text-gray-700 hover:bg-gray-50"
             }`}
           >
@@ -223,7 +223,7 @@ export default function AccountSidebar() {
 
         {/* MY STUFF */}
         <div className="p-3 space-y-1">
-          <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-[11px] font-black text-gray-400 uppercase tracking-wider">
+          <div className="flex items-center gap-2.5 px-2.5 py-1.5 text-[11px] font-extrabold text-gray-400  ">
             <Package size={14} className="text-[#F26522]" />
             <span>My Stuff</span>
           </div>
@@ -233,7 +233,7 @@ export default function AccountSidebar() {
             className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors group"
           >
             <span className="group-hover:text-[#F26522] transition-colors">My Wishlist</span>
-            <span className="text-[10px] font-black bg-red-50 text-red-600 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-extrabold bg-red-50 text-red-600 px-2 py-0.5 rounded-full">
               {mounted ? wishlistCount : 0}
             </span>
           </Link>
@@ -242,11 +242,11 @@ export default function AccountSidebar() {
             href="/account/reviews"
             className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors group ${
               isReviewsPage
-                ? "bg-[#052a51] text-white shadow-2xs"
+                ? "bg-[#08264f] text-white shadow-2xs"
                 : "text-gray-700 hover:bg-gray-50"
             }`}
           >
-            <span className={isReviewsPage ? "text-white font-black" : "group-hover:text-[#F26522] transition-colors"}>
+            <span className={isReviewsPage ? "text-white font-extrabold" : "group-hover:text-[#F26522] transition-colors"}>
               My Reviews & Ratings
             </span>
             <ChevronRight size={14} className={isReviewsPage ? "text-white" : "text-gray-400"} />
@@ -256,11 +256,11 @@ export default function AccountSidebar() {
             href="/account/notifications"
             className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors group ${
               isNotificationsPage
-                ? "bg-[#052a51] text-white shadow-2xs"
+                ? "bg-[#08264f] text-white shadow-2xs"
                 : "text-gray-700 hover:bg-gray-50"
             }`}
           >
-            <span className={isNotificationsPage ? "text-white font-black" : "group-hover:text-[#F26522] transition-colors"}>
+            <span className={isNotificationsPage ? "text-white font-extrabold" : "group-hover:text-[#F26522] transition-colors"}>
               Notifications
             </span>
             <ChevronRight size={14} className={isNotificationsPage ? "text-white" : "text-gray-400"} />
@@ -278,7 +278,7 @@ export default function AccountSidebar() {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-black text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-extrabold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <LogOut size={16} />
@@ -289,7 +289,7 @@ export default function AccountSidebar() {
             <button
               type="button"
               onClick={() => openLoginModal()}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-black bg-[#F26522] hover:bg-[#d95a1e] text-white shadow-2xs transition-all active:scale-95 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-extrabold bg-[#c2410c] hover:bg-[#d95a1e] text-white shadow-2xs transition-all active:scale-95 cursor-pointer"
             >
               <LogIn size={15} />
               <span>Log In to Account</span>
@@ -300,7 +300,7 @@ export default function AccountSidebar() {
 
       {/* Quick Helpline Widget */}
       <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-200/80 shadow-2xs space-y-2">
-        <div className="flex items-center gap-2 text-emerald-900 font-black text-xs">
+        <div className="flex items-center gap-2 text-emerald-900 font-extrabold text-xs">
           <MessageCircle size={16} className="text-[#25D366]" />
           <span>Dedicated Expert Helpline</span>
         </div>
@@ -311,7 +311,7 @@ export default function AccountSidebar() {
           href="https://wa.me/917090120211?text=Hi%20Customer%20Support,%20I%20need%20assistance%20with%20my%20Intrihub%20account"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-black text-[#25D366] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#25D366] hover:underline"
         >
           Chat with Customer Support →
         </a>

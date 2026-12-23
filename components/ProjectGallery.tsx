@@ -70,8 +70,8 @@ export default function ProjectGallery() {
                 className="object-cover transition-transform duration-1000 group-hover:scale-110"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#02152b]/95 via-[#02152b]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 lg:p-10">
-                <span className="text-white/80 font-medium text-xs mb-2 uppercase tracking-[0.15em]">{project.category}</span>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08264f]/95 via-[#08264f]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 lg:p-10">
+                <span className="text-white/80 font-medium text-xs mb-2  tracking-[0.15em]">{project.category}</span>
                 <h3 className="text-white text-2xl font-bold tracking-tight">{project.title}</h3>
               </div>
             </motion.div>

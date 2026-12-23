@@ -45,7 +45,7 @@ export default function ServiceAreas() {
               transition={{ delay: idx * 0.03 }}
               className="flex items-center gap-3 h-[60px] px-4 rounded-[16px] bg-white border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:border-[#F26522] hover:shadow-[0_8px_20px_rgba(242,101,34,0.1)] transition-all duration-300 cursor-pointer group"
             >
-              <MapPin size={18} className="text-[#052a51] group-hover:text-[#F26522] transition-colors shrink-0" />
+              <MapPin size={18} className="text-[#08264f] group-hover:text-[#F26522] transition-colors shrink-0" />
               <span className="font-[700] text-[14px] lg:text-[15px] text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis">
                 {area}
               </span>
@@ -63,7 +63,7 @@ export default function ServiceAreas() {
         >
           <a 
             href="#contact" 
-            className="inline-flex items-center justify-center px-8 h-[44px] bg-[#F26522] hover:bg-[#d95a1e] text-white rounded-full font-bold text-[14px] shadow-[0_6px_15px_rgba(242,101,34,0.25)] hover:-translate-y-0.5 transition-all"
+            className="inline-flex items-center justify-center px-8 h-[44px] bg-[#c2410c] hover:bg-[#d95a1e] text-white rounded-full font-bold text-[14px] shadow-[0_6px_15px_rgba(242,101,34,0.25)] hover:-translate-y-0.5 transition-all"
           >
             View All Service Areas
           </a>

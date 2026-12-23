@@ -6,14 +6,15 @@ function performLogout(req: NextRequest) {
     message: "Logged out successfully.",
   });
 
+  // The shop signs out the customer only: a vendor or admin login in another tab stays.
+  const shopOnly = req.nextUrl.searchParams.get("scope") === "customer";
   const cookiesToClear = [
     "intrihub_token",
     "next-auth.session-token",
     "__Secure-next-auth.session-token",
     "intrihub_session",
-    "intrihub_admin_token",
-    "intrihub_vendor_token",
     "oauth_state",
+    ...(shopOnly ? [] : ["intrihub_admin_token", "intrihub_vendor_token"]),
   ];
 
   cookiesToClear.forEach((name) => {

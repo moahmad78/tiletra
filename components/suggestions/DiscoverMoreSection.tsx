@@ -84,7 +84,7 @@ export default function DiscoverMoreSection({
     <section className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200/80 shadow-2xs space-y-4">
       {/* ── Minimalist Clean Header ── */}
       <div className="flex items-center justify-between">
-        <h3 className="text-base sm:text-lg font-black text-[#052a51] tracking-tight">
+        <h3 className="text-base sm:text-lg font-extrabold text-[#08264f] tracking-tight">
           {title}
         </h3>
 
@@ -112,7 +112,7 @@ export default function DiscoverMoreSection({
           <div className="w-full border-t border-gray-100" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-[10px] font-black uppercase text-gray-400 tracking-wider">
+          <span className="bg-white px-3 text-[10px] font-extrabold  text-gray-400 ">
             More to Explore
           </span>
         </div>

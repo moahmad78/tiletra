@@ -267,24 +267,24 @@ export default function USPSection() {
         {/* ========================================================================= */}
         {/* 1. HERO TAGLINE BANNER — CENTRAL VALUE PROPOSITION                        */}
         {/* ========================================================================= */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#031b34] via-[#052a51] to-[#0a3f78] p-6 sm:p-10 text-white shadow-xl border border-white/15 mb-12 md:mb-16">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#031b34] via-[#08264f] to-[#0a3f78] p-6 sm:p-10 text-white shadow-xl border border-white/15 mb-12 md:mb-16">
           {/* Ambient Glows */}
           <div className="absolute -top-20 -right-20 w-72 h-72 bg-[#F26522]/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col items-center text-center max-w-4xl mx-auto space-y-4">
             {/* Slogan Pill */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F26522]/20 border border-[#F26522]/50 text-orange-300 text-xs sm:text-sm font-black tracking-wider uppercase shadow-xs">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F26522]/20 border border-[#F26522]/50 text-orange-300 text-xs sm:text-sm font-extrabold   shadow-xs">
               <Sparkles className="w-4 h-4 text-[#F26522]" />
               <span>IntriHub Core Positioning</span>
             </div>
 
             {/* Central Master Tagline */}
             <div className="space-y-2">
-              <p className="text-sm sm:text-base font-bold text-orange-400 tracking-wide uppercase">
+              <p className="text-sm sm:text-base font-bold text-orange-400 tracking-wide ">
                 The Master Workflow
               </p>
-              <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
                 One Platform <span className="text-[#F26522]">→</span> Every Material{" "}
                 <span className="text-[#F26522]">→</span> One Order{" "}
                 <span className="text-[#F26522]">→</span> Direct to Site
@@ -312,7 +312,7 @@ export default function USPSection() {
                   key={idx}
                   className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex flex-col justify-between"
                 >
-                  <div className="flex items-center gap-1.5 text-orange-400 text-xs font-black">
+                  <div className="flex items-center gap-1.5 text-orange-400 text-xs font-extrabold">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>0{idx + 1}</span>
                   </div>
@@ -329,10 +329,10 @@ export default function USPSection() {
         {/* ========================================================================= */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <span className="px-3.5 py-1 bg-orange-100 text-[#F26522] border border-orange-200 rounded-full text-xs font-black uppercase tracking-wider inline-block mb-2">
+            <span className="px-3.5 py-1 bg-orange-100 text-[#F26522] border border-orange-200 rounded-full text-xs font-extrabold   inline-block mb-2">
               Top 20 Platform Advantages
             </span>
-            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#052a51] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#08264f] tracking-tight">
               Why Bengaluru Chooses <span className="text-[#F26522]">IntriHub</span>
             </h3>
             <p className="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
@@ -342,7 +342,7 @@ export default function USPSection() {
 
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#052a51] hover:bg-[#F26522] text-white text-xs font-bold transition-all shadow-md shrink-0 self-start md:self-auto"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#08264f] hover:bg-[#c2410c] text-white text-xs font-bold transition-all shadow-md shrink-0 self-start md:self-auto"
           >
             <span>Explore Full Catalog</span>
             <ArrowRight className="w-4 h-4" />
@@ -357,7 +357,7 @@ export default function USPSection() {
               onClick={() => setActiveFilter(f.key)}
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeFilter === f.key
-                  ? "bg-[#052a51] text-white shadow-md scale-105"
+                  ? "bg-[#08264f] text-white shadow-md scale-105"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
@@ -380,23 +380,23 @@ export default function USPSection() {
                 <div>
                   {/* Top Row: Index Badge & Feature Pill */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#052a51]/5 text-[#052a51] group-hover:bg-[#F26522]/10 group-hover:text-[#F26522] flex items-center justify-center shrink-0 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#08264f]/5 text-[#08264f] group-hover:bg-[#F26522]/10 group-hover:text-[#F26522] flex items-center justify-center shrink-0 transition-colors">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex items-center gap-1.5">
                       {usp.badge && (
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-100 group-hover:bg-orange-100 text-slate-700 group-hover:text-orange-700 transition-colors">
+                        <span className="text-[10px] font-extrabold  px-2 py-0.5 rounded-md bg-slate-100 group-hover:bg-orange-100 text-slate-700 group-hover:text-orange-700 transition-colors">
                           {usp.badge}
                         </span>
                       )}
-                      <span className="text-xs font-black text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-extrabold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
                         #{usp.number}
                       </span>
                     </div>
                   </div>
 
                   {/* Title & Hindi Subtitle */}
-                  <h4 className="text-base font-black text-slate-900 group-hover:text-[#052a51] transition-colors leading-snug">
+                  <h4 className="text-base font-extrabold text-slate-900 group-hover:text-[#08264f] transition-colors leading-snug">
                     {usp.title}
                   </h4>
                   <p className="text-[11px] font-bold text-[#F26522] mt-0.5">
@@ -428,7 +428,7 @@ export default function USPSection() {
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h5 className="text-sm font-black text-slate-900">
+              <h5 className="text-sm font-extrabold text-slate-900">
                 Are you a contractor, builder, or dealer in Bengaluru?
               </h5>
               <p className="text-xs text-slate-600">
@@ -440,13 +440,13 @@ export default function USPSection() {
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <Link
               href="/bulk-orders"
-              className="w-full sm:w-auto px-4 py-2.5 bg-[#052a51] hover:bg-[#08386a] text-white text-xs font-bold rounded-xl text-center transition-all"
+              className="w-full sm:w-auto px-4 py-2.5 bg-[#08264f] hover:bg-[#08386a] text-white text-xs font-bold rounded-xl text-center transition-all"
             >
               Bulk Procurement Desk
             </Link>
             <Link
               href="/vendor/apply"
-              className="w-full sm:w-auto px-4 py-2.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl text-center transition-all"
+              className="w-full sm:w-auto px-4 py-2.5 bg-[#c2410c] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl text-center transition-all"
             >
               Join as Vendor
             </Link>

@@ -43,11 +43,11 @@ export default function DeleteAccountPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f3f7fc] py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-[#052a51] mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-[#08264f] mb-8 transition-colors"
         >
           <ArrowLeft size={16} /> Back to IntriHub Home
         </Link>
@@ -58,7 +58,7 @@ export default function DeleteAccountPage() {
               <Trash2 size={28} />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
                 Request Account & Data Deletion
               </h1>
               <p className="text-sm text-neutral-500 mt-1">
@@ -89,7 +89,7 @@ export default function DeleteAccountPage() {
               </p>
               {ticketId && (
                 <div className="pt-2">
-                  <span className="text-xs uppercase font-bold text-emerald-700 block mb-1">Your Tracking Reference Ticket:</span>
+                  <span className="text-xs  font-bold text-emerald-700 block mb-1">Your Tracking Reference Ticket:</span>
                   <code className="text-sm font-mono font-bold bg-white text-emerald-950 py-1.5 px-4 rounded-xl border border-emerald-300 inline-block shadow-sm">
                     {ticketId}
                   </code>
@@ -118,7 +118,7 @@ export default function DeleteAccountPage() {
                 </div>
               )}
               <div>
-                <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-neutral-700   mb-2">
                   Account Type
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -127,7 +127,7 @@ export default function DeleteAccountPage() {
                     onClick={() => setAccountType("user")}
                     className={`py-3 px-4 rounded-xl text-sm font-semibold border text-center transition-all ${
                       accountType === "user"
-                        ? "border-[#052a51] bg-[#052a51] text-white shadow-sm"
+                        ? "border-[#08264f] bg-[#08264f] text-white shadow-sm"
                         : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
                     }`}
                   >
@@ -138,7 +138,7 @@ export default function DeleteAccountPage() {
                     onClick={() => setAccountType("business")}
                     className={`py-3 px-4 rounded-xl text-sm font-semibold border text-center transition-all ${
                       accountType === "business"
-                        ? "border-[#052a51] bg-[#052a51] text-white shadow-sm"
+                        ? "border-[#08264f] bg-[#08264f] text-white shadow-sm"
                         : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
                     }`}
                   >
@@ -148,7 +148,7 @@ export default function DeleteAccountPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-neutral-700   mb-2">
                   Registered Email Address or Phone Number
                 </label>
                 <input
@@ -157,12 +157,12 @@ export default function DeleteAccountPage() {
                   value={emailOrPhone}
                   onChange={(e) => setEmailOrPhone(e.target.value)}
                   placeholder="Enter email or mobile number"
-                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#052a51] focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#08264f] focus:border-transparent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wider mb-2">
+                <label className="block text-xs font-bold text-neutral-700   mb-2">
                   Reason for Deletion (Optional)
                 </label>
                 <textarea
@@ -170,7 +170,7 @@ export default function DeleteAccountPage() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Help us understand how we can improve (optional)..."
-                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#052a51] focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#08264f] focus:border-transparent"
                 />
               </div>
 
@@ -197,14 +197,14 @@ export default function DeleteAccountPage() {
           <div className="pt-6 border-t border-neutral-100 text-xs text-neutral-500 space-y-2">
             <h4 className="font-bold text-neutral-700 text-sm">Need direct assistance?</h4>
             <p className="flex items-center gap-2">
-              <Mail size={14} className="text-[#052a51]" />
-              Support Email: <a href="mailto:support@intrihub.com" className="text-[#052a51] font-semibold underline">support@intrihub.com</a>
+              <Mail size={14} className="text-[#08264f]" />
+              Support Email: <a href="mailto:support@intrihub.com" className="text-[#08264f] font-semibold underline">support@intrihub.com</a>
             </p>
             <p className="flex items-center gap-2">
-              <Phone size={14} className="text-[#052a51]" />
+              <Phone size={14} className="text-[#08264f]" />
               <span>
-                Call: <a href={PHONE_TEL} className="text-[#052a51] font-semibold underline">{PHONE_DISPLAY}</a> or{" "}
-                <a href={PHONE2_TEL} className="text-[#052a51] font-semibold underline">{PHONE2_DISPLAY}</a>
+                Call: <a href={PHONE_TEL} className="text-[#08264f] font-semibold underline">{PHONE_DISPLAY}</a> or{" "}
+                <a href={PHONE2_TEL} className="text-[#08264f] font-semibold underline">{PHONE2_DISPLAY}</a>
               </span>
             </p>
           </div>

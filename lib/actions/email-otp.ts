@@ -624,8 +624,6 @@ export async function verifyEmailOtp(
     },
   });
 
-  const autoEmailAvatar = cleanEmail ? `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=false` : null;
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let user: any;
   if (existingUser) {
@@ -634,7 +632,7 @@ export async function verifyEmailOtp(
       data: {
         emailVerified: true,
         email: cleanEmail,
-        avatar: existingUser.avatar || autoEmailAvatar,
+        avatar: existingUser.avatar,
       },
       include: {
         addresses: {
@@ -652,7 +650,7 @@ export async function verifyEmailOtp(
         authProvider: "email",
         role: "customer",
         name: cleanEmail.split("@")[0],
-        avatar: autoEmailAvatar,
+        avatar: null,
       },
       include: {
         addresses: {
@@ -665,7 +663,7 @@ export async function verifyEmailOtp(
   console.log(`[OTP_VERIFY_SUCCESS] role=customer userId=${user.id}`);
 
   // Set persistent session cookies on server response for instant hydration & auth
-  const cleanAvatar = user.avatar || autoEmailAvatar || undefined;
+  const cleanAvatar = user.avatar || undefined;
   await setWebAuthCookies({
     id: user.id,
     name: user.name,

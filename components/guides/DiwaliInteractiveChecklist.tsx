@@ -91,11 +91,11 @@ export default function DiwaliInteractiveChecklist() {
     <div className="bg-gradient-to-br from-amber-500/10 via-slate-50 to-orange-500/10 rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-md">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-amber-200/60">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-bold   mb-2">
             <Sparkles size={13} className="text-amber-600" />
             Interactive Tool
           </div>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
             Quick Diwali Renovation Checklist
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
@@ -105,10 +105,10 @@ export default function DiwaliInteractiveChecklist() {
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="text-xs font-semibold text-slate-500  ">
               Progress
             </div>
-            <div className="text-lg font-black text-slate-900">
+            <div className="text-lg font-extrabold text-slate-900">
               {completedCount} of {CHECKLIST_ITEMS.length}
             </div>
           </div>

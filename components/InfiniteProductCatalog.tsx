@@ -1,221 +1,104 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { Loader2, Layers } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import CompactProductCard from "@/components/CompactProductCard";
 import type { Product } from "@/lib/data/products";
 import type { Category } from "@/lib/data/categories";
+import { cn } from "@/lib/utils";
 
-interface InfiniteProductCatalogProps {
+const PER_PAGE = 12;
+/** On "All", a small catalogue starts over until this many are on the page, so the row of items does not end early. */
+const FULL = 104;
+
+interface Props {
   initialProducts?: Product[];
   categories?: Category[];
   excludeIds?: string[];
+  /** Called when nothing more will load, so the footer can follow. */
+  onEnd?: (ended: boolean) => void;
 }
 
-export default function InfiniteProductCatalog({
-  initialProducts = [],
-  categories = [],
-  excludeIds = [],
-}: InfiniteProductCatalogProps) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [initialLoaded, setInitialLoaded] = useState<boolean>(initialProducts.length > 0);
+const unique = (list: Product[]) => [...new Map(list.map((p) => [p.id, p])).values()];
 
-  const seenIdsRef = useRef<Set<string>>(
-    new Set([...excludeIds, ...initialProducts.map((p) => p.id)])
-  );
-  const observerTargetRef = useRef<HTMLDivElement | null>(null);
+export default function InfiniteProductCatalog({ initialProducts = [], categories = [], excludeIds = [], onEnd }: Props) {
+  const [category, setCategory] = useState("all");
+  const [items, setItems] = useState<Product[]>(() => unique(initialProducts));
+  const [shown, setShown] = useState(() => Math.max(PER_PAGE, items.length));
+  const [more, setMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const eye = useRef<HTMLDivElement>(null);
+  const request = useRef(0);
+  const page = useRef(0);
 
-  // Fetch a page of products
-  const fetchProducts = useCallback(
-    async (pageToFetch: number, categorySlug: string, isReset = false) => {
-      if (isLoading) return;
-      setIsLoading(true);
+  const repeats = category === "all" && !more && items.length > 0;
+  const total = repeats ? Math.max(FULL, items.length) : items.length;
+  const ended = !more && shown >= total;
 
-      try {
-        const excludeList = Array.from(seenIdsRef.current).slice(0, 100).join(",");
-        const params = new URLSearchParams({
-          page: pageToFetch.toString(),
-          limit: "12",
-          category: categorySlug,
-          exclude: isReset ? "" : excludeList,
-        });
-
-        const res = await fetch(`/api/products?${params.toString()}`);
-        if (!res.ok) throw new Error("Failed to fetch products");
-
-        const data: { products: Product[]; hasMore: boolean } = await res.json();
-        const incomingProducts = data.products || [];
-
-        // Deduplicate
-        const uniqueIncoming: Product[] = [];
-        for (const p of incomingProducts) {
-          if (!seenIdsRef.current.has(p.id)) {
-            seenIdsRef.current.add(p.id);
-            uniqueIncoming.push(p);
-          }
-        }
-
-        setProducts((prev) => (isReset ? uniqueIncoming : [...prev, ...uniqueIncoming]));
-        setHasMore(data.hasMore && incomingProducts.length > 0);
-        setPage(pageToFetch);
-        setInitialLoaded(true);
-      } catch (error) {
-        console.error("Error loading products:", error);
-        setHasMore(false);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [isLoading]
-  );
-
-  // Initial fetch if no initialProducts were provided
-  useEffect(() => {
-    if (!initialLoaded && initialProducts.length === 0) {
-      fetchProducts(1, selectedCategory, true);
+  const load = async (cat: string, list: Product[]) => {
+    const mine = ++request.current;
+    setLoading(true);
+    try {
+      const q = new URLSearchParams({ page: String(++page.current), limit: String(PER_PAGE), category: cat });
+      const res = await fetch(`/api/products?${q}`);
+      if (!res.ok) throw new Error(`products ${res.status}`);
+      const data: { products?: Product[]; hasMore?: boolean } = await res.json();
+      if (mine !== request.current) return;
+      const got = data.products || [];
+      const next = unique([...list, ...got.filter((p) => !excludeIds.includes(p.id))]);
+      setItems(next);
+      setShown(next.length);
+      setMore(Boolean(data.hasMore) && got.length > 0);
+    } catch (e) {
+      if (mine !== request.current) return;
+      console.error("Error loading products:", e);
+      setMore(false);
+    } finally {
+      if (mine === request.current) setLoading(false);
     }
-  }, [initialLoaded, initialProducts.length, selectedCategory, fetchProducts]);
-
-  // Handle category change
-  const handleCategoryChange = (categorySlug: string) => {
-    if (selectedCategory === categorySlug || isLoading) return;
-    setSelectedCategory(categorySlug);
-    seenIdsRef.current = new Set(excludeIds);
-    setProducts([]);
-    setPage(1);
-    setHasMore(true);
-    fetchProducts(1, categorySlug, true);
   };
 
-  // Setup Intersection Observer for infinite scrolling
+  const pick = (cat: string) => {
+    if (cat === category) return;
+    page.current = 0;
+    setCategory(cat);
+    setItems([]);
+    setShown(0);
+    setMore(true);
+    void load(cat, []);
+  };
+
+  useEffect(() => { onEnd?.(ended); }, [ended, onEnd]);
+
   useEffect(() => {
-    const target = observerTargetRef.current;
-    if (!target) return;
+    const el = eye.current;
+    if (!el || loading || ended) return;
+    const watch = new IntersectionObserver((e) => {
+      if (!e.some((x) => x.isIntersecting)) return;
+      if (more) void load(category, items);
+      else setShown((n) => Math.min(total, n + PER_PAGE));
+    }, { rootMargin: "900px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting && hasMore && !isLoading) {
-          fetchProducts(page + 1, selectedCategory, false);
-        }
-      },
-      {
-        root: null,
-        rootMargin: "350px",
-        threshold: 0.05,
-      }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasMore, isLoading, page, selectedCategory, fetchProducts]);
+  const list = repeats ? Array.from({ length: Math.min(shown, total) }, (_, i) => items[i % items.length]) : items;
 
   return (
-    <section className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-8 md:py-12 space-y-6">
-      {/* ── Section Header ── */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-200/80 pb-3 sm:pb-4">
-        <div>
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#052a51] tracking-tight">
-            Explore Standard Tiles, Hardware &amp; Construction Items
-          </h2>
-        </div>
-
-        {/* Total Product Count Counter */}
-        {products.length > 0 && (
-          <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-gray-500 shrink-0">
-            <Layers size={15} className="text-[#F26522]" />
-            <span>Showing {products.length} In-Stock Products</span>
-          </div>
-        )}
-      </div>
-
-      {/* ── Quick Category Filter Pills (if categories available) ── */}
+    <section className="f-sec">
+      <div className="f-head"><h2>All products</h2></div>
       {categories.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none -mx-3 px-3 sm:mx-0 sm:px-0">
-          <button
-            type="button"
-            onClick={() => handleCategoryChange("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shadow-2xs shrink-0 ${
-              selectedCategory === "all"
-                ? "bg-[#052a51] text-white shadow-xs"
-                : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
-            }`}
-          >
-            All Categories
-          </button>
-          {categories.slice(0, 10).map((cat) => (
-            <button
-              key={cat.id || cat.slug}
-              type="button"
-              onClick={() => handleCategoryChange(cat.slug)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shadow-2xs shrink-0 ${
-                selectedCategory === cat.slug
-                  ? "bg-[#052a51] text-white shadow-xs"
-                  : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
-              }`}
-            >
-              {cat.name}
-            </button>
+        <div className="f-chips" role="radiogroup" aria-label="Category">
+          {[{ slug: "all", name: "All" }, ...categories.filter((c) => !c.parentId)].map((c) => (
+            <button key={c.slug} type="button" className="f-chip" role="radio" aria-checked={category === c.slug} onClick={() => pick(c.slug)}>{c.name}</button>
           ))}
         </div>
       )}
-
-      {/* ── Responsive Product Grid ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 md:gap-4.5">
-        {products.map((product) => (
-          <CompactProductCard key={product.id} product={product} className="w-full" />
-        ))}
-
-        {/* Skeleton Cards when Loading */}
-        {isLoading &&
-          Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={`skeleton-${idx}`}
-              className="bg-white rounded-2xl border border-gray-100 p-3 space-y-3 animate-pulse flex flex-col justify-between"
-            >
-              <div className="w-full aspect-square bg-gray-200 rounded-xl" />
-              <div className="space-y-1.5">
-                <div className="w-1/3 h-2.5 bg-gray-200 rounded-full" />
-                <div className="w-full h-3 bg-gray-200 rounded-full" />
-                <div className="w-2/3 h-3 bg-gray-200 rounded-full" />
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                <div className="w-12 h-3.5 bg-gray-200 rounded-full" />
-                <div className="w-7 h-7 bg-gray-200 rounded-lg" />
-              </div>
-            </div>
-          ))}
+      <div className="f-prods f-gapt">
+        {list.map((p, i) => <CompactProductCard key={`${p.id}-${Math.floor(i / Math.max(items.length, 1))}`} product={p} />)}
+        {loading && Array.from({ length: 8 }, (_, i) => <div key={i} className="f-skel" aria-hidden="true" />)}
       </div>
-
-      {/* ── Sentinel Observer Element ── */}
-      {hasMore && (
-        <div ref={observerTargetRef} className="w-full flex items-center justify-center pointer-events-none">
-          {isLoading && (
-            <div className="flex items-center gap-2 text-xs font-bold text-gray-500 py-4">
-              <Loader2 size={16} className="animate-spin text-[#F26522]" />
-              <span>Loading more products...</span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ── Empty State ── */}
-      {!isLoading && products.length === 0 && (
-        <div className="text-center py-12 bg-white rounded-3xl border border-gray-200 p-8 space-y-3">
-          <p className="text-sm font-bold text-[#052a51]">No products found in this category</p>
-          <button
-            type="button"
-            onClick={() => handleCategoryChange("all")}
-            className="px-4 py-2 bg-[#052a51] text-white text-xs font-bold rounded-xl cursor-pointer"
-          >
-            Show All Categories
-          </button>
-        </div>
-      )}
+      {!loading && !more && items.length === 0 && <p className="f-mut f-mid" role="status">Nothing here yet.</p>}
+      <div ref={eye} className={cn("f-eye", ended && "hidden")} aria-hidden="true" />
     </section>
   );
 }

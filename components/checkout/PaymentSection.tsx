@@ -63,10 +63,10 @@ export default function PaymentSection({
       {/* Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51] text-white flex items-center justify-center text-xs font-black">
+          <span className="w-6 h-6 rounded-full bg-[#08264f] text-white flex items-center justify-center text-xs font-extrabold">
             3
           </span>
-          <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight">
+          <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">
             Payment Method
           </h2>
         </div>
@@ -84,12 +84,12 @@ export default function PaymentSection({
           onClick={handleSelectOnline}
           className={`relative rounded-2xl border-2 transition-all cursor-pointer overflow-hidden ${
             isOnline
-              ? "border-[#052a51] bg-[#052a51]/[0.02] shadow-xs ring-1 ring-[#052a51]/15"
+              ? "border-[#08264f] bg-[#08264f]/[0.02] shadow-xs ring-1 ring-[#08264f]/15"
               : "border-gray-200 hover:border-gray-300 bg-white"
           }`}
         >
           <div className="absolute top-0 right-0">
-            <span className="inline-flex items-center gap-1 bg-gradient-to-r from-[#052a51] to-[#0A3D6B] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-bl-xl shadow-2xs">
+            <span className="inline-flex items-center gap-1 bg-gradient-to-r from-[#08264f] to-[#0A3D6B] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-bl-xl shadow-2xs">
               <ShieldCheck size={11} className="text-emerald-400" /> Recommended
             </span>
           </div>
@@ -99,7 +99,7 @@ export default function PaymentSection({
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
                   isOnline
-                    ? "border-[#052a51] bg-[#052a51]"
+                    ? "border-[#08264f] bg-[#08264f]"
                     : "border-gray-300 bg-white"
                 }`}
               >
@@ -108,7 +108,7 @@ export default function PaymentSection({
 
               <div className="flex-1 pr-16 sm:pr-20">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-black text-gray-900">
+                  <h3 className="text-base font-extrabold text-gray-900">
                     Online Payment
                   </h3>
                   <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.2 rounded-full">
@@ -128,7 +128,7 @@ export default function PaymentSection({
           onClick={handleSelectCod}
           className={`relative rounded-2xl border-2 transition-all cursor-pointer overflow-hidden ${
             !isOnline
-              ? "border-[#052a51] bg-[#052a51]/[0.02] shadow-xs ring-1 ring-[#052a51]/15"
+              ? "border-[#08264f] bg-[#08264f]/[0.02] shadow-xs ring-1 ring-[#08264f]/15"
               : "border-gray-200 hover:border-gray-300 bg-white"
           }`}
         >
@@ -138,7 +138,7 @@ export default function PaymentSection({
                 <div
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ${
                     !isOnline
-                      ? "border-[#052a51] bg-[#052a51]"
+                      ? "border-[#08264f] bg-[#08264f]"
                       : "border-gray-300 bg-white"
                   }`}
                 >
@@ -148,7 +148,7 @@ export default function PaymentSection({
 
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-black text-gray-900">
+                  <h3 className="text-base font-extrabold text-gray-900">
                     Cash on Delivery (COD)
                   </h3>
                 </div>
@@ -177,10 +177,10 @@ export default function PaymentSection({
           type="button"
           onClick={onPaySubmit}
           disabled={isProcessing}
-          className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-black text-white shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+          className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl text-sm sm:text-base font-extrabold text-white shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
             isOnline
-              ? "bg-[#052a51] hover:bg-[#0A3D6B] active:scale-[0.99]"
-              : "bg-[#F26522] hover:bg-[#d95315] active:scale-[0.99]"
+              ? "bg-[#08264f] hover:bg-[#0A3D6B] active:scale-[0.99]"
+              : "bg-[#c2410c] hover:bg-[#d95315] active:scale-[0.99]"
           }`}
         >
           {isProcessing ? (

@@ -30,7 +30,7 @@ export function TierPriceTable({
 
   return (
     <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2" data-testid="tier-price-table">
-      <p className="text-xs font-black text-emerald-800 flex items-center gap-1.5 uppercase tracking-wide">
+      <p className="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5  tracking-wide">
         <Layers size={14} /> Buy more, save more
       </p>
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(rows.length, 4)}, minmax(0, 1fr))` }}>
@@ -51,7 +51,7 @@ export function TierPriceTable({
               <span className="block text-[10px] font-bold text-gray-500">
                 {fmtQty(r.minQuantity)}+ {pluralUnit(unitLabel, r.minQuantity)}
               </span>
-              <span className="block text-sm font-black text-[#052a51]">{formatPrice(r.unitPrice)}</span>
+              <span className="block text-sm font-extrabold text-[#08264f]">{formatPrice(r.unitPrice)}</span>
               <span className="block text-[10px] font-bold text-emerald-700 h-3.5">
                 {off > 0 ? `${off}% off` : "Base price"}
               </span>

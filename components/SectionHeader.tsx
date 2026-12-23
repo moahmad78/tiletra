@@ -20,7 +20,7 @@ export default function SectionHeader({ label, heading, caption, className = "",
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="uppercase tracking-[0.3em] text-[13px] md:text-[14px] font-[600] text-[#F26522] mb-[12px] block"
+          className=" tracking-[0.3em] text-[13px] md:text-[14px] font-[600] text-[#F26522] mb-[12px] block"
         >
           {label}
         </motion.span>
@@ -30,7 +30,7 @@ export default function SectionHeader({ label, heading, caption, className = "",
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className={`text-[32px] md:text-[42px] lg:text-[56px] font-[800] tracking-tight leading-[1.1] ${light ? "text-white" : "text-[#052a51]"}`}
+          className={`text-[32px] md:text-[42px] lg:text-[56px] font-[800] tracking-tight leading-[1.1] ${light ? "text-white" : "text-[#08264f]"}`}
         >
           {heading}
         </motion.h2>

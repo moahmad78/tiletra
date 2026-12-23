@@ -30,6 +30,8 @@ type CartState = {
   toggleCart: () => void;
   setItems: (items: CartItem[]) => void;
   syncWithDatabase: (userId?: string) => Promise<void>;
+  /** Puts today's price, photo and stock on saved lines, so the shopper sees what the server will charge. */
+  refreshLines: () => Promise<void>;
 
   // Computed helpers (called as functions)
   getTotalItems: () => number;
@@ -151,6 +153,21 @@ export const useCartStore = create<CartState>()(
             quantity: i.quantity,
           }))
         );
+      },
+
+      refreshLines: async () => {
+        const { items, buyNowItem } = get();
+        const ids = [...new Set([...items, ...(buyNowItem ? [buyNowItem] : [])].map((i) => i.product.id))];
+        if (!ids.length) return;
+        const { getProductById } = await import("@/lib/actions/products");
+        const found = await Promise.all(ids.map((id) => getProductById(id).catch(() => null)));
+        const fresh = new Map(found.filter((p) => p !== null).map((p) => [p.id, p]));
+        const renew = (i: CartItem): CartItem => {
+          const product = fresh.get(i.product.id);
+          const variant = product?.variants.find((v) => v.id === i.variant.id);
+          return product && variant ? { ...i, product, variant } : i;
+        };
+        set((s) => ({ items: s.items.map(renew), buyNowItem: s.buyNowItem && renew(s.buyNowItem) }));
       },
 
       openCart: () => set({ isOpen: true }),

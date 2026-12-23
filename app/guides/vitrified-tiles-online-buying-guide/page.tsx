@@ -168,20 +168,20 @@ export default function VitrifiedTilesBuyingGuidePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(unifiedSchema) }}
       />
 
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap"
           >
-            <Link href="/" className="hover:text-[#052A51] transition-colors">
+            <Link href="/" className="hover:text-[#08264f] transition-colors">
               Home
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
-            <Link href="/guides" className="hover:text-[#052A51] transition-colors">
+            <Link href="/guides" className="hover:text-[#08264f] transition-colors">
               Guides
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
@@ -192,7 +192,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
 
           {/* Article Header Card */}
           <header className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/80 shadow-xs mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#052A51]/10 text-[#052A51] text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#08264f]/10 text-[#08264f] text-xs font-bold   mb-4">
               <Layers size={13} />
               Tiles &amp; Flooring Technical Guide
             </div>
@@ -204,7 +204,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
             {/* Author & Meta Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-100 text-xs sm:text-sm text-slate-600">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#052A51] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-[#08264f] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                   I
                 </div>
                 <div>
@@ -220,7 +220,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1.5">
-                  <Clock size={14} className="text-[#052A51]" />
+                  <Clock size={14} className="text-[#08264f]" />
                   9 min read
                 </span>
               </div>
@@ -239,7 +239,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
             </div>
 
             {/* Excerpt */}
-            <div className="mt-8 p-5 bg-gradient-to-r from-[#052A51]/5 to-transparent border-l-4 border-[#052A51] rounded-r-2xl">
+            <div className="mt-8 p-5 bg-gradient-to-r from-[#08264f]/5 to-transparent border-l-4 border-[#08264f] rounded-r-2xl">
               <p className="text-base sm:text-lg text-slate-700 font-medium italic leading-relaxed">
                 GVT, PGVT, double charge or full body? Learn how to pick size, finish and thickness, and order vitrified tiles online from IntriHub in Bengaluru.
               </p>
@@ -261,7 +261,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 According to the Bureau of Indian Standards (BIS IS 15622) and international standard ISO 13006 (Group BIa), a tile is technically classified as vitrified only when its water absorption rate is strictly below <strong>0.5%</strong>. In practice, premium vitrified tiles manufactured in India achieve water absorption rates lower than 0.08%, rendering them almost completely impervious to moisture, oil stains, acidic detergents, and structural debonding.
               </p>
               <p className="text-base sm:text-lg leading-relaxed text-slate-700">
-                When compared to natural marble or granite, vitrified tiles provide consistent dimensional precision, uniform thickness, zero natural fissures, and require no periodic polishing or chemical sealing. For builders ordering <Link href="/building-materials-online" className="text-[#052A51] font-semibold underline hover:text-[#F26522]">building materials online</Link>, vitrified tiles represent the most reliable, durable, and architecturally versatile floor covering for modern Indian living spaces.
+                When compared to natural marble or granite, vitrified tiles provide consistent dimensional precision, uniform thickness, zero natural fissures, and require no periodic polishing or chemical sealing. For builders ordering <Link href="/building-materials-online" className="text-[#08264f] font-semibold underline hover:text-[#F26522]">building materials online</Link>, vitrified tiles represent the most reliable, durable, and architecturally versatile floor covering for modern Indian living spaces.
               </p>
             </section>
 
@@ -338,7 +338,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-6">
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-2 font-bold text-slate-900 mb-2">
-                    <Ruler size={18} className="text-[#052A51]" />
+                    <Ruler size={18} className="text-[#08264f]" />
                     <span>600x600mm (2x2 ft)</span>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -356,7 +356,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 </div>
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-2 font-bold text-slate-900 mb-2">
-                    <Ruler size={18} className="text-[#052A51]" />
+                    <Ruler size={18} className="text-[#08264f]" />
                     <span>1200x1800mm / 4x4 ft+ Slabs</span>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -418,7 +418,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                   <strong>Compatible Polymer Tile Adhesive:</strong> Vitrified tiles cannot bond with traditional sand-cement slurry because they do not absorb water. Always pair with Type 2 polymer-modified adhesive (C2TE standard).
                 </li>
                 <li>
-                  <strong>Plumbing and Electrical Coordination:</strong> Confirm that concealed piping and electrical conduits are completed before tile installation. Consult our <Link href="/guides/interior-material-checklist-contractors" className="text-[#052A51] font-semibold underline hover:text-[#F26522]">electrical &amp; plumbing material checklist</Link> and stage-wise <Link href="/guides/building-material-list-for-house-construction-bengaluru" className="text-[#052A51] font-semibold underline hover:text-[#F26522]">construction materials guide</Link>.
+                  <strong>Plumbing and Electrical Coordination:</strong> Confirm that concealed piping and electrical conduits are completed before tile installation. Consult our <Link href="/guides/interior-material-checklist-contractors" className="text-[#08264f] font-semibold underline hover:text-[#F26522]">electrical &amp; plumbing material checklist</Link> and stage-wise <Link href="/guides/building-material-list-for-house-construction-bengaluru" className="text-[#08264f] font-semibold underline hover:text-[#F26522]">construction materials guide</Link>.
                 </li>
                 <li>
                   <strong>Unboxing Inspection &amp; Transit Insurance:</strong> Verify that the logistics provider guarantees damage replacement. IntriHub offers 100% free zero-breakage transit replacement for broken tiles reported upon delivery.
@@ -527,9 +527,9 @@ export default function VitrifiedTilesBuyingGuidePage() {
                     sizes="(max-width: 1024px) 100vw, 900px"
                   />
                 </div>
-                <div className="p-4 sm:p-5 bg-gradient-to-r from-[#052A51] to-[#093A6D] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 sm:p-5 bg-gradient-to-r from-[#08264f] to-[#093A6D] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="text-[11px] font-black uppercase text-[#F26522] tracking-wider block">
+                    <span className="text-[11px] font-extrabold  text-[#F26522]  block">
                       Rapid Logistics Grid
                     </span>
                     <h4 className="text-base sm:text-lg font-bold">
@@ -538,7 +538,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                   </div>
                   <Link
                     href="/shop/tiles-flooring"
-                    className="shrink-0 px-4 py-2 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5"
+                    className="shrink-0 px-4 py-2 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5"
                   >
                     <span>Order Tiles Online</span>
                     <ArrowRight size={14} />
@@ -550,7 +550,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
                 <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-200">
                   <div className="flex items-center gap-2 font-bold text-blue-950 mb-2">
-                    <Truck size={18} className="text-[#052A51]" />
+                    <Truck size={18} className="text-[#08264f]" />
                     <span>Guaranteed Rapid Delivery</span>
                   </div>
                   <p className="text-sm text-slate-700 leading-relaxed">
@@ -568,7 +568,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 </div>
                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center gap-2 font-bold text-slate-900 mb-2">
-                    <CheckCircle2 size={18} className="text-[#052A51]" />
+                    <CheckCircle2 size={18} className="text-[#08264f]" />
                     <span>Input Tax Credit (ITC)</span>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -578,9 +578,9 @@ export default function VitrifiedTilesBuyingGuidePage() {
               </div>
 
               {/* Master CTA Box */}
-              <div className="p-8 rounded-3xl bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#021830] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="p-8 rounded-3xl bg-gradient-to-br from-[#08264f] via-[#093A6D] to-[#021830] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 text-center md:text-left">
-                  <h3 className="text-xl sm:text-2xl font-black">Ready to choose your vitrified tiles?</h3>
+                  <h3 className="text-xl sm:text-2xl font-extrabold">Ready to choose your vitrified tiles?</h3>
                   <p className="text-slate-200 text-sm max-w-xl">
                     Explore 500+ verified vitrified designs, calculate box requirements with built-in wastage calculators, and get direct site dispatch.
                   </p>
@@ -588,7 +588,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
                   <Link
                     href="/shop/tiles-flooring"
-                    className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#F26522] hover:bg-[#d95a1e] text-white font-bold text-sm transition-all shadow-md text-center flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#c2410c] hover:bg-[#d95a1e] text-white font-bold text-sm transition-all shadow-md text-center flex items-center justify-center gap-2"
                   >
                     <span>Browse vitrified tiles</span>
                     <ArrowRight size={16} />
@@ -607,23 +607,23 @@ export default function VitrifiedTilesBuyingGuidePage() {
                 <h3 className="font-bold text-slate-900 text-base">Related Technical Guides &amp; Project Resources</h3>
                 <p className="text-sm text-slate-700 leading-relaxed">
                   Planning a complete residential or commercial build? Explore our comprehensive directory of{" "}
-                  <Link href="/building-materials-online" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/building-materials-online" className="text-[#08264f] underline font-semibold hover:text-[#F26522]">
                     building materials online
                   </Link>
                   , review our contractor{" "}
-                  <Link href="/guides/interior-material-checklist-contractors" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/guides/interior-material-checklist-contractors" className="text-[#08264f] underline font-semibold hover:text-[#F26522]">
                     building material checklist
                   </Link>
                   , shop{" "}
-                  <Link href="/shop/electricals-wires" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/shop/electricals-wires" className="text-[#08264f] underline font-semibold hover:text-[#F26522]">
                     electrical wires and fittings
                   </Link>
                   , browse our complete{" "}
-                  <Link href="/shop/tiles-flooring" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/shop/tiles-flooring" className="text-[#08264f] underline font-semibold hover:text-[#F26522]">
                     tiles category catalog
                   </Link>
                   , or access the full{" "}
-                  <Link href="/guides" className="text-[#052A51] underline font-semibold hover:text-[#F26522]">
+                  <Link href="/guides" className="text-[#08264f] underline font-semibold hover:text-[#F26522]">
                     material guides knowledge base
                   </Link>
                   .
@@ -634,7 +634,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
             {/* Section 9: FAQs */}
             <section className="space-y-6 pt-4">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <HelpCircle size={24} className="text-[#052A51]" />
+                <HelpCircle size={24} className="text-[#08264f]" />
                 <span>9. FAQs (Frequently Asked Questions)</span>
               </h2>
               <div className="space-y-5">
@@ -660,7 +660,7 @@ export default function VitrifiedTilesBuyingGuidePage() {
           <div className="flex items-center justify-between py-6 border-t border-slate-200">
             <Link
               href="/guides"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#052A51] hover:text-[#F26522] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#08264f] hover:text-[#F26522] transition-colors"
             >
               <ChevronRight size={16} className="rotate-180" />
               <span>Back to all Buying Guides</span>

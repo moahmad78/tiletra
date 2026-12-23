@@ -90,7 +90,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
       <JsonLd data={breadcrumbsSchema} id="area-breadcrumbs-schema" />
       {faqSchema && <JsonLd data={faqSchema} id="area-faq-schema" />}
 
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC] pt-[56px] md:pt-[175px] lg:pt-[180px]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc] pt-[56px] md:pt-[190px]">
         <Header />
 
         <div className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
@@ -107,11 +107,11 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
               Areas We Serve
             </Link>
             <ChevronRight size={13} className="text-gray-400 shrink-0" />
-            <span className="text-[#052a51] font-bold">{location.name}</span>
+            <span className="text-[#08264f] font-bold">{location.name}</span>
           </nav>
 
           <header className="mb-8">
-            <h1 className="text-3xl sm:text-4xl font-black text-[#052A51] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#08264f] tracking-tight">
               Building Materials in {placeName}
             </h1>
             <p className="text-sm text-gray-600 mt-3 leading-relaxed max-w-3xl">{location.localContext}</p>
@@ -127,7 +127,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
 
           {hubCategories.length > 0 && (
             <section className="mb-10">
-              <h2 className="text-xl sm:text-2xl font-black text-[#052A51] mb-4">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-4">
                 Shop materials for {location.name}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -137,7 +137,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
                     href={`/shop/${cat.slug}/${location.slug}`}
                     className="flex items-center justify-between bg-white rounded-2xl p-4 border border-gray-200 hover:border-[#F26522]/50 hover:shadow-sm transition-all"
                   >
-                    <span className="font-bold text-[#052A51]">
+                    <span className="font-bold text-[#08264f]">
                       {cat.name} in {location.name}
                     </span>
                     <ArrowRight size={16} className="text-[#F26522]" />
@@ -148,7 +148,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
           )}
 
           <section className="mb-10 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200">
-            <h2 className="text-xl sm:text-2xl font-black text-[#052A51] mb-4">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-4">
               Supplying sites across {location.name}
             </h2>
             <div className="space-y-3 text-sm text-gray-700 leading-relaxed">
@@ -157,7 +157,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
               ))}
             </div>
 
-            <h3 className="text-base font-black text-[#052A51] mt-6 mb-2">Localities we deliver to</h3>
+            <h3 className="text-base font-extrabold text-[#08264f] mt-6 mb-2">Localities we deliver to</h3>
             <ul className="flex flex-wrap gap-2">
               {location.serviceableSubAreas.map((sub) => (
                 <li key={sub} className="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md">
@@ -166,14 +166,14 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
               ))}
             </ul>
 
-            <h3 className="text-base font-black text-[#052A51] mt-6 mb-2">Delivery and billing</h3>
+            <h3 className="text-base font-extrabold text-[#08264f] mt-6 mb-2">Delivery and billing</h3>
             <p className="text-sm text-gray-700 leading-relaxed">
               {location.deliveryPolicyNote} Route: {location.logisticsCorridor}.
             </p>
 
             {location.popularCategories.length > 0 && (
               <>
-                <h3 className="text-base font-black text-[#052A51] mt-6 mb-2">
+                <h3 className="text-base font-extrabold text-[#08264f] mt-6 mb-2">
                   Often ordered in {location.name}
                 </h3>
                 <p className="text-sm text-gray-700">{location.popularCategories.join(" · ")}</p>
@@ -183,7 +183,7 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
 
           {location.localFaqs.length > 0 && (
             <section className="mb-10 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200">
-              <h2 className="text-xl sm:text-2xl font-black text-[#052A51] mb-5">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-5">
                 Questions about delivery in {location.name}
               </h2>
               <div className="space-y-3">
@@ -204,13 +204,13 @@ export default async function AreaHubPage({ params }: { params: Promise<{ locati
 
           {nearbyAreas.length > 0 && (
             <section className="mb-4">
-              <h2 className="text-lg font-black text-[#052A51] mb-3">Nearby areas in {location.city}</h2>
+              <h2 className="text-lg font-extrabold text-[#08264f] mb-3">Nearby areas in {location.city}</h2>
               <div className="flex flex-wrap gap-2">
                 {nearbyAreas.map((l) => (
                   <Link
                     key={l.slug}
                     href={`/areas/${l.slug}`}
-                    className="text-xs font-bold text-[#052A51] hover:text-[#F26522] bg-white px-3 py-1.5 rounded-lg border border-gray-200"
+                    className="text-xs font-bold text-[#08264f] hover:text-[#F26522] bg-white px-3 py-1.5 rounded-lg border border-gray-200"
                   >
                     {l.name}
                   </Link>

@@ -50,16 +50,16 @@ export default function AreasWeServePage() {
   return (
     <>
       <JsonLd data={breadcrumbsSchema} id="areas-breadcrumbs-schema" />
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Hero Header */}
           <div className="text-center max-w-3xl mx-auto mb-12">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F26522]/10 text-[#F26522] text-xs font-bold mb-4">
               <Truck size={14} /> Quick-Commerce Supply Coverage
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#052A51] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#08264f] tracking-tight">
               Areas We Serve Across Karnataka &amp; Pan-India
             </h1>
             <p className="text-sm sm:text-base text-gray-600 mt-4 leading-relaxed">
@@ -69,19 +69,19 @@ export default function AreasWeServePage() {
             {/* Quick Metrics Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8">
               <div className="bg-white p-3.5 rounded-2xl border border-gray-200/80 shadow-2xs">
-                <p className="text-xl font-black text-[#052A51]">Same-Day</p>
+                <p className="text-xl font-extrabold text-[#08264f]">Same-Day</p>
                 <p className="text-xs text-gray-500">Bengaluru Dispatch</p>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-gray-200/80 shadow-2xs">
-                <p className="text-xl font-black text-[#F26522]">100%</p>
+                <p className="text-xl font-extrabold text-[#F26522]">100%</p>
                 <p className="text-xs text-gray-500">GST ITC Compliant</p>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-gray-200/80 shadow-2xs">
-                <p className="text-xl font-black text-[#052A51]">Zero</p>
+                <p className="text-xl font-extrabold text-[#08264f]">Zero</p>
                 <p className="text-xs text-gray-500">Local Dealer Markups</p>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-gray-200/80 shadow-2xs">
-                <p className="text-xl font-black text-emerald-600">22 Hubs</p>
+                <p className="text-xl font-extrabold text-emerald-600">22 Hubs</p>
                 <p className="text-xs text-gray-500">Pan-Karnataka Freight</p>
               </div>
             </div>
@@ -91,7 +91,7 @@ export default function AreasWeServePage() {
           <section className="mb-14">
             <div className="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3">
               <MapPin size={22} className="text-[#F26522]" />
-              <h2 className="text-xl sm:text-2xl font-black text-[#052A51]">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f]">
                 Bengaluru Quick-Commerce Delivery Zones
               </h2>
             </div>
@@ -104,7 +104,7 @@ export default function AreasWeServePage() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-lg font-black text-[#052A51]">
+                      <h3 className="text-lg font-extrabold text-[#08264f]">
                         <Link href={`/areas/${loc.slug}`} className="hover:text-[#F26522]">{loc.name}</Link>
                       </h3>
                       <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -128,7 +128,7 @@ export default function AreasWeServePage() {
 
                   {/* Category Quick Links */}
                   <div className="pt-3 border-t border-gray-100">
-                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    <p className="text-[11px] font-bold text-gray-400   mb-2">
                       Browse Supplies in {loc.name}:
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -136,7 +136,7 @@ export default function AreasWeServePage() {
                         <Link
                           key={cat.slug}
                           href={`/shop/${cat.slug}/${loc.slug}`}
-                          className="text-xs font-bold text-[#052A51] hover:text-[#F26522] bg-gray-50 hover:bg-[#F26522]/5 px-2.5 py-1 rounded-lg border border-gray-200/60 transition-colors"
+                          className="text-xs font-bold text-[#08264f] hover:text-[#F26522] bg-gray-50 hover:bg-[#F26522]/5 px-2.5 py-1 rounded-lg border border-gray-200/60 transition-colors"
                         >
                           {cat.name}
                         </Link>
@@ -158,8 +158,8 @@ export default function AreasWeServePage() {
           {karnatakaCities.length > 0 && (
             <section className="mb-14">
               <div className="flex items-center gap-2 mb-6 border-b border-gray-200 pb-3">
-                <Building size={22} className="text-[#052A51]" />
-                <h2 className="text-xl sm:text-2xl font-black text-[#052A51]">
+                <Building size={22} className="text-[#08264f]" />
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f]">
                   Karnataka Regional Hubs &amp; Major Cities
                 </h2>
               </div>
@@ -168,10 +168,10 @@ export default function AreasWeServePage() {
                 {karnatakaCities.map((city) => (
                   <div
                     key={city.slug}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs hover:border-[#052A51]/40 transition-all flex flex-col justify-between"
+                    className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-2xs hover:border-[#08264f]/40 transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <h3 className="text-base font-black text-[#052A51] mb-1">
+                      <h3 className="text-base font-extrabold text-[#08264f] mb-1">
                         <Link href={`/areas/${city.slug}`} className="hover:text-[#F26522]">{city.name}</Link>
                       </h3>
                       <p className="text-xs text-gray-400 mb-2">{city.area} • {city.pincodes[0]}</p>
@@ -194,7 +194,7 @@ export default function AreasWeServePage() {
 
           {/* FAQ Section */}
           <section className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200/90 shadow-xs max-w-4xl mx-auto">
-            <h2 className="text-xl sm:text-2xl font-black text-[#052A51] mb-6 text-center">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#08264f] mb-6 text-center">
               Frequently Asked Questions About Delivery &amp; Coverage
             </h2>
             <div className="space-y-3">

@@ -66,9 +66,9 @@ export default function TermsPage() {
     >
       {/* Highlight Box */}
       <div className="p-5 sm:p-6 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-start gap-3.5">
-        <Scale className="text-[#052a51] shrink-0 mt-0.5" size={22} />
+        <Scale className="text-[#08264f] shrink-0 mt-0.5" size={22} />
         <div>
-          <h3 className="font-extrabold text-[#052a51] text-base">User Agreement &amp; Commercial Terms</h3>
+          <h3 className="font-extrabold text-[#08264f] text-base">User Agreement &amp; Commercial Terms</h3>
           <p className="text-xs sm:text-sm text-neutral-700 mt-1 leading-relaxed">
             By browsing, requesting quotes, or purchasing from IntriHub (www.intrihub.com) or the IntriHub mobile application, you enter into a legally binding agreement with <strong>{COMPANY_NAME}</strong> (CIN: {CIN}), governing both hyperlocal Bengaluru deliveries and Pan-India dispatches.
           </p>
@@ -76,8 +76,8 @@ export default function TermsPage() {
       </div>
 
       <section id="corporate-entity" className="space-y-2.5 pt-2 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">1</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">1</span>
           Corporate Entity &amp; Ownership
         </h2>
         <p className="text-neutral-700">
@@ -88,13 +88,13 @@ export default function TermsPage() {
           <p><strong>Corporate Identification Number (CIN):</strong> <span className="font-mono font-semibold">{CIN}</span></p>
           <p><strong>Official Registered Office:</strong> {REGISTERED_OFFICE_STRING}</p>
           <p><strong>Official Support Email:</strong> <a href={`mailto:${EMAIL}`} className="text-[#F26522] font-semibold hover:underline">{EMAIL}</a></p>
-          <p><strong>Official Support Phone:</strong> <a href={PHONE_TEL} className="text-[#052a51] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
+          <p><strong>Official Support Phone:</strong> <a href={PHONE_TEL} className="text-[#08264f] font-semibold hover:underline">{PHONE_DISPLAY}</a></p>
         </div>
       </section>
 
       <section id="agreement" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">2</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">2</span>
           Agreement to Terms
         </h2>
         <p className="text-neutral-700">
@@ -103,8 +103,8 @@ export default function TermsPage() {
       </section>
 
       <section id="service-area" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">3</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">3</span>
           Pan-India Service Area &amp; Delivery Timelines
         </h2>
         <p className="text-neutral-700">
@@ -124,8 +124,8 @@ export default function TermsPage() {
       </section>
 
       <section id="marketplace" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">4</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">4</span>
           Marketplace &amp; Vendor Partner Fulfillment
         </h2>
         <p className="text-neutral-700">
@@ -145,8 +145,8 @@ export default function TermsPage() {
       </section>
 
       <section id="products" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">5</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">5</span>
           Products, Specifications &amp; Pricing
         </h2>
         <p className="text-neutral-700">
@@ -160,15 +160,15 @@ export default function TermsPage() {
       </section>
 
       <section id="orders" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">6</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">6</span>
           Order Acceptance &amp; Cancellation Windows
         </h2>
         <p className="text-neutral-700">
           Receipt of an electronic order confirmation does not constitute final order acceptance. IntriHub Private Limited reserves the right to cancel or adjust quantities due to stock non-availability, area non-serviceability, or inadvertent pricing errors, in which case a 100% full refund is immediately issued.
         </p>
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs sm:text-sm space-y-2 text-neutral-700 mt-2">
-          <p className="font-bold text-[#052a51]">Order Cancellation Windows:</p>
+          <p className="font-bold text-[#08264f]">Order Cancellation Windows:</p>
           <ul className="list-disc list-inside space-y-1 pl-1">
             <li><strong>Bengaluru 60-Minute Instant Orders</strong>: Can be cancelled without fee within 10 minutes of placement, prior to dark-store vehicle dispatch.</li>
             <li><strong>Pan-India (3–7 Day) Orders</strong>: Can be cancelled without penalty within 12 hours of order placement, prior to factory crate packaging and 3PL carrier pickup. Once a heavy freight consignment is in transit, standard return procedures apply.</li>
@@ -177,8 +177,8 @@ export default function TermsPage() {
       </section>
 
       <section id="jurisdiction" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">7</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">7</span>
           Governing Law &amp; Legal Jurisdiction
         </h2>
         <p className="text-neutral-700">
@@ -187,8 +187,8 @@ export default function TermsPage() {
       </section>
 
       <section id="communication" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">8</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">8</span>
           Corporate Communications &amp; Official Notices
         </h2>
         <p className="text-neutral-700">
@@ -199,7 +199,7 @@ export default function TermsPage() {
           <p><strong>CIN:</strong> <span className="font-mono">{CIN}</span></p>
           <p><strong>Registered Address:</strong> {REGISTERED_OFFICE_STRING}</p>
           <p><strong>Support &amp; Legal Email:</strong> <a href={`mailto:${EMAIL}`} className="font-bold text-[#F26522] hover:underline">{EMAIL}</a></p>
-          <p><strong>Support Helpline:</strong> <a href={PHONE_TEL} className="font-bold text-[#052a51] hover:underline">{PHONE_DISPLAY}</a></p>
+          <p><strong>Support Helpline:</strong> <a href={PHONE_TEL} className="font-bold text-[#08264f] hover:underline">{PHONE_DISPLAY}</a></p>
         </div>
       </section>
     </PolicyLayout>

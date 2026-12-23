@@ -48,11 +48,11 @@ export default function DesktopProductRow({
         <div className="flex items-center justify-between mb-4">
           <div>
             {badge && (
-              <span className="text-[10px] font-black text-[#8E2C03] uppercase tracking-[2.5px] bg-[#F26522]/15 px-2.5 py-0.5 rounded-md inline-block mb-1">
+              <span className="text-[10px] font-extrabold text-[#8E2C03]  tracking-[2.5px] bg-[#F26522]/15 px-2.5 py-0.5 rounded-md inline-block mb-1">
                 {badge}
               </span>
             )}
-            <h2 className="text-xl lg:text-2xl font-black text-[#052a51] tracking-tight">
+            <h2 className="text-xl lg:text-2xl font-extrabold text-[#08264f] tracking-tight">
               {title}
             </h2>
             {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
@@ -65,7 +65,7 @@ export default function DesktopProductRow({
                 onClick={() => scroll("left")}
                 disabled={!canScrollLeft}
                 aria-label="Scroll left"
-                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:border-[#F26522] hover:text-[#F26522] flex items-center justify-center text-[#052a51] disabled:opacity-30 disabled:hover:border-gray-200 disabled:hover:text-[#052a51] shadow-2xs transition-colors cursor-pointer active:scale-95"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:border-[#F26522] hover:text-[#F26522] flex items-center justify-center text-[#08264f] disabled:opacity-30 disabled:hover:border-gray-200 disabled:hover:text-[#08264f] shadow-2xs transition-colors cursor-pointer active:scale-95"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -73,7 +73,7 @@ export default function DesktopProductRow({
                 onClick={() => scroll("right")}
                 disabled={!canScrollRight}
                 aria-label="Scroll right"
-                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:border-[#F26522] hover:text-[#F26522] flex items-center justify-center text-[#052a51] disabled:opacity-30 disabled:hover:border-gray-200 disabled:hover:text-[#052a51] shadow-2xs transition-colors cursor-pointer active:scale-95"
+                className="w-8 h-8 rounded-full border border-gray-200 bg-white hover:border-[#F26522] hover:text-[#F26522] flex items-center justify-center text-[#08264f] disabled:opacity-30 disabled:hover:border-gray-200 disabled:hover:text-[#08264f] shadow-2xs transition-colors cursor-pointer active:scale-95"
               >
                 <ChevronRight size={16} />
               </button>
@@ -81,7 +81,7 @@ export default function DesktopProductRow({
 
             <Link
               href={viewAllHref}
-              className="text-xs font-black text-[#C84607] hover:underline flex items-center gap-1 ml-1"
+              className="text-xs font-extrabold text-[#C84607] hover:underline flex items-center gap-1 ml-1"
             >
               View All <ArrowRight size={14} />
             </Link>
@@ -103,7 +103,7 @@ export default function DesktopProductRow({
                   : "w-[240px] lg:w-[270px] xl:w-[290px] shrink-0"
               }
             >
-              <ProductCard product={prod} compact={compact} />
+              <ProductCard product={prod} />
             </div>
           ))}
         </div>

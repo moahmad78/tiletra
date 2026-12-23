@@ -211,20 +211,20 @@ export default function DiwaliHomeRenovationGuidePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(unifiedSchema) }}
       />
 
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#f3f7fc]">
         <Header />
 
-        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[84px] md:pt-[175px] lg:pt-[180px] pb-16 flex-1">
+        <article className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 pt-[72px] md:pt-[190px] pb-16 flex-1">
           {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-6 flex-wrap"
           >
-            <Link href="/" className="hover:text-[#052A51] transition-colors">
+            <Link href="/" className="hover:text-[#08264f] transition-colors">
               Home
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
-            <Link href="/guides" className="hover:text-[#052A51] transition-colors">
+            <Link href="/guides" className="hover:text-[#08264f] transition-colors">
               Guides
             </Link>
             <ChevronRight size={14} className="text-slate-400" />
@@ -236,11 +236,11 @@ export default function DiwaliHomeRenovationGuidePage() {
           {/* Article Header Card */}
           <header className="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/80 shadow-xs mb-8">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#052A51]/10 text-[#052A51] text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#08264f]/10 text-[#08264f] text-xs font-bold  ">
                 <Tag size={13} />
                 Guides / Interior and Renovation
               </span>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs font-bold  ">
                 <Sparkles size={13} className="text-amber-600" />
                 Festive Home Edition 2026
               </span>
@@ -253,7 +253,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Author & Meta Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-100 text-xs sm:text-sm text-slate-600">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#052A51] to-[#093A6D] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#08264f] to-[#093A6D] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                   I
                 </div>
                 <div>
@@ -269,7 +269,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1.5 font-medium">
-                  <Clock size={14} className="text-[#052A51]" />
+                  <Clock size={14} className="text-[#08264f]" />
                   6 min read
                 </span>
               </div>
@@ -299,41 +299,41 @@ export default function DiwaliHomeRenovationGuidePage() {
 
             {/* Table of Contents */}
             <div className="mt-8 p-6 rounded-2xl bg-slate-50 border border-slate-200">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-3 flex items-center gap-2">
-                <Layers size={16} className="text-[#052A51]" />
+              <h2 className="text-sm font-extrabold   text-slate-900 mb-3 flex items-center gap-2">
+                <Layers size={16} className="text-[#08264f]" />
                 In this guide
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-semibold text-[#052A51]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-semibold text-[#08264f]">
                 <a href="#why-start-this-week" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   1. Why start this week
                 </a>
                 <a href="#4-week-timeline" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   2. Your 4-week timeline
                 </a>
                 <a href="#room-by-room-checklist" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   3. Room-by-room materials checklist
                 </a>
                 <a href="#small-upgrades" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   4. Small upgrades that make a big difference
                 </a>
                 <a href="#mistakes-to-avoid" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   5. Mistakes to avoid
                 </a>
                 <a href="#how-intrihub-helps" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   6. How IntriHub helps
                 </a>
                 <a href="#interactive-checklist" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   Quick Diwali renovation checklist
                 </a>
                 <a href="#faqs" className="hover:text-[#FF9900] hover:underline flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#052A51]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#08264f]" />
                   Frequently asked questions
                 </a>
               </div>
@@ -346,7 +346,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Section 1: Why start this week */}
             <section id="why-start-this-week" className="space-y-6 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#052A51] text-white flex items-center justify-center text-sm font-bold">1</span>
+                <span className="w-8 h-8 rounded-xl bg-[#08264f] text-white flex items-center justify-center text-sm font-bold">1</span>
                 Why start this week
               </h2>
 
@@ -355,9 +355,9 @@ export default function DiwaliHomeRenovationGuidePage() {
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#052A51]/30 transition-colors space-y-2">
+                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#08264f]/30 transition-colors space-y-2">
                   <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
-                    <Wrench size={18} className="text-[#052A51]" />
+                    <Wrench size={18} className="text-[#08264f]" />
                     <h3>Contractors get busy</h3>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -365,7 +365,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                   </p>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#052A51]/30 transition-colors space-y-2">
+                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#08264f]/30 transition-colors space-y-2">
                   <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
                     <Truck size={18} className="text-[#FF9900]" />
                     <h3>Delivery gets crowded</h3>
@@ -375,9 +375,9 @@ export default function DiwaliHomeRenovationGuidePage() {
                   </p>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#052A51]/30 transition-colors space-y-2">
+                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#08264f]/30 transition-colors space-y-2">
                   <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
-                    <Paintbrush size={18} className="text-[#052A51]" />
+                    <Paintbrush size={18} className="text-[#08264f]" />
                     <h3>Paint and finishing need time</h3>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -385,7 +385,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                   </p>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#052A51]/30 transition-colors space-y-2">
+                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#08264f]/30 transition-colors space-y-2">
                   <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
                     <ShieldCheck size={18} className="text-emerald-600" />
                     <h3>You get a buffer</h3>
@@ -400,7 +400,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Section 2: Your 4-week timeline */}
             <section id="4-week-timeline" className="space-y-6 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#052A51] text-white flex items-center justify-center text-sm font-bold">2</span>
+                <span className="w-8 h-8 rounded-xl bg-[#08264f] text-white flex items-center justify-center text-sm font-bold">2</span>
                 Your 4-week timeline
               </h2>
 
@@ -464,7 +464,7 @@ export default function DiwaliHomeRenovationGuidePage() {
 
               {/* Crucial Construction Cutoff Notice */}
               <div className="p-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold flex items-center gap-3">
-                <CheckCircle2 size={18} className="text-[#052A51] shrink-0" />
+                <CheckCircle2 size={18} className="text-[#08264f] shrink-0" />
                 <span>
                   Leave Diwali week for decoration and cleaning only, not for construction work.
                 </span>
@@ -483,7 +483,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Section 3: Room-by-room materials checklist */}
             <section id="room-by-room-checklist" className="space-y-6 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#052A51] text-white flex items-center justify-center text-sm font-bold">3</span>
+                <span className="w-8 h-8 rounded-xl bg-[#08264f] text-white flex items-center justify-center text-sm font-bold">3</span>
                 Room-by-room materials checklist
               </h2>
 
@@ -507,7 +507,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 {/* Living Room */}
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
-                    <Home size={18} className="text-[#052A51]" />
+                    <Home size={18} className="text-[#08264f]" />
                     Living room
                   </h3>
                   <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
@@ -535,7 +535,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 {/* Bathrooms */}
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
-                    <Layers size={18} className="text-[#052A51]" />
+                    <Layers size={18} className="text-[#08264f]" />
                     Bathrooms
                   </h3>
                   <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
@@ -549,7 +549,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 {/* Bedrooms */}
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-2">
-                    <Paintbrush size={18} className="text-[#052A51]" />
+                    <Paintbrush size={18} className="text-[#08264f]" />
                     Bedrooms
                   </h3>
                   <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
@@ -586,7 +586,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Section 4: Small upgrades that make a big difference */}
             <section id="small-upgrades" className="space-y-6 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#052A51] text-white flex items-center justify-center text-sm font-bold">4</span>
+                <span className="w-8 h-8 rounded-xl bg-[#08264f] text-white flex items-center justify-center text-sm font-bold">4</span>
                 Small upgrades that make a big difference
               </h2>
 
@@ -606,7 +606,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="w-8 h-8 rounded-lg bg-[#052A51]/15 text-[#052A51] flex items-center justify-center font-bold mb-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#08264f]/15 text-[#08264f] flex items-center justify-center font-bold mb-3">
                     2
                   </div>
                   <h3 className="font-bold text-slate-900 text-base mb-1">Switches &amp; Plates</h3>
@@ -616,7 +616,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="w-8 h-8 rounded-lg bg-[#052A51]/15 text-[#052A51] flex items-center justify-center font-bold mb-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#08264f]/15 text-[#08264f] flex items-center justify-center font-bold mb-3">
                     3
                   </div>
                   <h3 className="font-bold text-slate-900 text-base mb-1">Hardware Upgrades</h3>
@@ -626,7 +626,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="w-8 h-8 rounded-lg bg-[#052A51]/15 text-[#052A51] flex items-center justify-center font-bold mb-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#08264f]/15 text-[#08264f] flex items-center justify-center font-bold mb-3">
                     4
                   </div>
                   <h3 className="font-bold text-slate-900 text-base mb-1">Repairing Surfaces</h3>
@@ -652,7 +652,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                   For ideas, see our{" "}
                   <Link
                     href="/shop"
-                    className="text-[#052A51] font-bold underline hover:text-[#FF9900] transition-colors"
+                    className="text-[#08264f] font-bold underline hover:text-[#FF9900] transition-colors"
                   >
                     Interior Inspiration gallery
                   </Link>
@@ -660,7 +660,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 </span>
                 <Link
                   href="/shop"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#052A51] hover:text-[#FF9900]"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#08264f] hover:text-[#FF9900]"
                 >
                   Explore gallery <ArrowRight size={14} />
                 </Link>
@@ -740,14 +740,14 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* Section 6: How IntriHub helps */}
             <section id="how-intrihub-helps" className="space-y-6 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[#052A51] text-white flex items-center justify-center text-sm font-bold">6</span>
+                <span className="w-8 h-8 rounded-xl bg-[#08264f] text-white flex items-center justify-center text-sm font-bold">6</span>
                 How IntriHub helps
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 my-6">
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <CheckCircle2 size={18} className="text-[#052A51]" />
+                    <CheckCircle2 size={18} className="text-[#08264f]" />
                     Everything in one place
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -757,14 +757,14 @@ export default function DiwaliHomeRenovationGuidePage() {
 
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <CheckCircle2 size={18} className="text-[#052A51]" />
+                    <CheckCircle2 size={18} className="text-[#08264f]" />
                     Browse and compare online
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Explore{" "}
                     <Link
                       href="/building-materials-online"
-                      className="text-[#052A51] font-bold underline hover:text-[#FF9900]"
+                      className="text-[#08264f] font-bold underline hover:text-[#FF9900]"
                     >
                       building materials online
                     </Link>{" "}
@@ -784,7 +784,7 @@ export default function DiwaliHomeRenovationGuidePage() {
 
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <CheckCircle2 size={18} className="text-[#052A51]" />
+                    <CheckCircle2 size={18} className="text-[#08264f]" />
                     Pan-India delivery
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
@@ -794,9 +794,9 @@ export default function DiwaliHomeRenovationGuidePage() {
               </div>
 
               {/* Master Procurement CTA Box */}
-              <div className="p-8 rounded-3xl bg-gradient-to-br from-[#052A51] via-[#093A6D] to-[#021830] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 my-8">
+              <div className="p-8 rounded-3xl bg-gradient-to-br from-[#08264f] via-[#093A6D] to-[#021830] text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 my-8">
                 <div className="space-y-2 text-center md:text-left">
-                  <h3 className="text-xl sm:text-2xl font-black">
+                  <h3 className="text-xl sm:text-2xl font-extrabold">
                     Ready to refresh your home for Diwali?
                   </h3>
                   <p className="text-slate-200 text-sm max-w-xl">
@@ -806,7 +806,7 @@ export default function DiwaliHomeRenovationGuidePage() {
 
                 <Link
                   href="/building-materials-online"
-                  className="w-full md:w-auto px-7 py-3.5 rounded-xl bg-[#FF9900] hover:bg-[#FF8800] text-[#052A51] font-extrabold text-sm transition-all shadow-md text-center flex items-center justify-center gap-2 shrink-0 active:scale-95"
+                  className="w-full md:w-auto px-7 py-3.5 rounded-xl bg-[#FF9900] hover:bg-[#FF8800] text-[#08264f] font-extrabold text-sm transition-all shadow-md text-center flex items-center justify-center gap-2 shrink-0 active:scale-95"
                 >
                   <span>Shop building and interior materials on IntriHub</span>
                   <ArrowRight size={16} />
@@ -822,7 +822,7 @@ export default function DiwaliHomeRenovationGuidePage() {
             {/* FAQs Section */}
             <section id="faqs" className="space-y-6 pt-4 scroll-mt-28">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                <HelpCircle size={24} className="text-[#052A51]" />
+                <HelpCircle size={24} className="text-[#08264f]" />
                 Frequently asked questions
               </h2>
 
@@ -830,7 +830,7 @@ export default function DiwaliHomeRenovationGuidePage() {
                 {guideFaqs.map((faq, idx) => (
                   <div
                     key={idx}
-                    className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2 hover:border-[#052A51]/30 transition-colors"
+                    className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2 hover:border-[#08264f]/30 transition-colors"
                   >
                     <h3 className="text-base sm:text-lg font-bold text-slate-900">
                       {faq.question}
@@ -854,14 +854,14 @@ export default function DiwaliHomeRenovationGuidePage() {
           <div className="flex items-center justify-between py-6 border-t border-slate-200">
             <Link
               href="/guides"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#052A51] hover:text-[#FF9900] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#08264f] hover:text-[#FF9900] transition-colors"
             >
               <ChevronRight size={16} className="rotate-180" />
               <span>Back to all Guides</span>
             </Link>
             <Link
               href="/building-materials-online"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#052A51] hover:text-[#FF9900] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#08264f] hover:text-[#FF9900] transition-colors"
             >
               <span>Explore Building Materials Online</span>
               <ArrowRight size={16} />

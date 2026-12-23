@@ -35,7 +35,7 @@ const DEFAULT_SLIDES: MobileBannerSlide[] = [
     subtitle: "Grow your shop, reach more customers across Bangalore",
     cta: "Apply as Seller",
     href: "/vendor/apply",
-    bgGradient: "from-[#031d38]/95 via-[#052a51]/85 to-transparent",
+    bgGradient: "from-[#031d38]/95 via-[#08264f]/85 to-transparent",
     image: "/images/banners/banner-slide-1.jpg",
   },
 ];
@@ -72,16 +72,16 @@ function MobileBannerSlideItem({
         )}
 
         {/* Gradient overlay */}
-        <div className={`absolute inset-0 bg-gradient-to-r ${slide.bgGradient || "from-[#052a51]/95 via-[#052a51]/80 to-transparent"}`} />
+        <div className={`absolute inset-0 bg-gradient-to-r ${slide.bgGradient || "from-[#08264f]/95 via-[#08264f]/80 to-transparent"}`} />
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col justify-center px-4 max-w-[75%]">
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#F26522] text-white text-[9px] font-extrabold rounded-full w-fit mb-1 shadow-xs">
+          <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#c2410c] text-white text-[9px] font-extrabold rounded-full w-fit mb-1 shadow-xs">
             <Tag size={10} />
             <span>{slide.badge || "Special Offer"}</span>
           </div>
 
-          <h2 className="text-[15px] font-black text-white leading-tight tracking-tight drop-shadow-xs">
+          <h2 className="text-[15px] font-extrabold text-white leading-tight tracking-tight drop-shadow-xs">
             {slide.title}
           </h2>
 
@@ -173,7 +173,7 @@ export default function OfferBanner({ slides }: { slides?: MobileBannerSlide[] }
             >
               <span
                 className={`h-1.5 rounded-full block transition-transform duration-300 ${
-                  i === current ? "w-4 bg-[#F26522]" : "w-1.5 bg-white/60 group-hover:bg-white"
+                  i === current ? "w-4 bg-[#c2410c]" : "w-1.5 bg-white/60 group-hover:bg-white"
                 }`}
               />
             </button>

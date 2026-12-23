@@ -96,7 +96,7 @@ export default function FAQ() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                   isSelected
-                    ? "bg-[#052a51] text-white shadow-xs"
+                    ? "bg-[#08264f] text-white shadow-xs"
                     : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
                 }`}
               >
@@ -124,7 +124,7 @@ export default function FAQ() {
               <div className="w-12 h-12 rounded-2xl bg-neutral-100 text-neutral-400 flex items-center justify-center mx-auto">
                 <Search size={22} />
               </div>
-              <h4 className="text-base font-bold text-[#052a51]">No matching questions found</h4>
+              <h4 className="text-base font-bold text-[#08264f]">No matching questions found</h4>
               <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                 We couldn't find an exact answer for "{searchQuery}". You can chat with our team on WhatsApp for immediate guidance.
               </p>
@@ -153,7 +153,7 @@ export default function FAQ() {
                     onClick={() => setOpenIdx(isOpen ? null : faq.id)}
                     className="w-full flex items-center justify-between p-4 sm:p-5 text-left focus:outline-none bg-white cursor-pointer gap-4"
                   >
-                    <span className="font-bold text-xs sm:text-sm text-[#052a51] tracking-tight leading-snug">
+                    <span className="font-bold text-xs sm:text-sm text-[#08264f] tracking-tight leading-snug">
                       {faq.question}
                     </span>
                     <ChevronDown
@@ -186,13 +186,13 @@ export default function FAQ() {
 
         {/* Right Sticky Help & Consultation Card */}
         <div className="w-full lg:w-80 shrink-0 lg:sticky lg:top-28 space-y-4">
-          <div className="bg-gradient-to-br from-[#052a51] to-[#0a3e74] text-white rounded-3xl p-6 shadow-sm space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#F26522] text-[11px] font-black uppercase tracking-wider border border-white/10">
+          <div className="bg-gradient-to-br from-[#08264f] to-[#0a3e74] text-white rounded-3xl p-6 shadow-sm space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#F26522] text-[11px] font-extrabold   border border-white/10">
               <Headphones size={12} />
               <span>Direct Support</span>
             </div>
 
-            <h3 className="text-lg font-black leading-tight text-white">
+            <h3 className="text-lg font-extrabold leading-tight text-white">
               Still Have Questions on Materials or Delivery?
             </h3>
 
@@ -205,7 +205,7 @@ export default function FAQ() {
                 href="https://wa.me/917090120211?text=Hi%20Intrihub,%20I%20need%20assistance%20with%20an%20order."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full h-11 bg-[#1E9E6B] hover:bg-emerald-600 text-white text-xs font-black rounded-xl flex items-center justify-center gap-2 shadow-xs transition-transform active:scale-95"
+                className="w-full h-11 bg-[#1E9E6B] hover:bg-emerald-600 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-2 shadow-xs transition-transform active:scale-95"
               >
                 <MessageCircle size={15} />
                 <span>Chat on WhatsApp</span>

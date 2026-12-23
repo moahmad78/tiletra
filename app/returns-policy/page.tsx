@@ -58,7 +58,7 @@ export default function ReturnsPolicyPage() {
       <div className="p-5 sm:p-6 bg-emerald-50/80 border border-emerald-200/70 rounded-2xl flex items-start gap-3.5">
         <CheckCircle className="text-[#1E9E6B] shrink-0 mt-0.5" size={22} />
         <div>
-          <h3 className="font-extrabold text-[#052a51] text-base">Damage Protection & Returns Guarantee</h3>
+          <h3 className="font-extrabold text-[#08264f] text-base">Damage Protection & Returns Guarantee</h3>
           <p className="text-xs sm:text-sm text-emerald-950 mt-1 leading-relaxed font-medium">
             Any building materials or tiles damaged during transit across India are replaced 100% free of charge or refunded immediately upon photo/video verification within 48 hours.
           </p>
@@ -67,8 +67,8 @@ export default function ReturnsPolicyPage() {
 
       {/* Sections */}
       <section id="window" className="space-y-2.5 pt-2 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">1</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">1</span>
           7-Day Return Window &amp; Regional Logistics
         </h2>
         <p className="text-neutral-700">
@@ -85,26 +85,26 @@ export default function ReturnsPolicyPage() {
       </section>
 
       <section id="breakage" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">2</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">2</span>
           Transit Breakage &amp; Long-Distance Freight Claims
         </h2>
         <p className="text-neutral-700">
           Because long-distance shipments travel via inter-state freight carriers, we implement a strict zero-breakage protection protocol:
         </p>
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs sm:text-sm space-y-2 text-neutral-700">
-          <p className="font-bold text-[#052a51]">Damage Claim Procedure:</p>
+          <p className="font-bold text-[#08264f]">Damage Claim Procedure:</p>
           <ul className="list-disc list-inside space-y-1 pl-1">
             <li>Record clear photos or an unboxing video showing the damaged cartons/slabs and shipping label.</li>
-            <li>Submit evidence via WhatsApp (<a href={PHONE_WA} className="font-bold text-[#1E9E6B] hover:underline">{PHONE_DISPLAY}</a>) or email (<a href={`mailto:${EMAIL}`} className="font-bold text-[#052a51] hover:underline">{EMAIL}</a>) within <strong>48 hours</strong> of delivery receipt.</li>
+            <li>Submit evidence via WhatsApp (<a href={PHONE_WA} className="font-bold text-[#1E9E6B] hover:underline">{PHONE_DISPLAY}</a>) or email (<a href={`mailto:${EMAIL}`} className="font-bold text-[#08264f] hover:underline">{EMAIL}</a>) within <strong>48 hours</strong> of delivery receipt.</li>
             <li>IntriHub will immediately dispatch a priority replacement consignment at zero additional cost to the buyer, or issue a 100% refund for the damaged units.</li>
           </ul>
         </div>
       </section>
 
       <section id="bulky-exceptions" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">3</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">3</span>
           Heavy &amp; Bulky Material Exceptions
         </h2>
         <p className="text-neutral-700">
@@ -118,8 +118,8 @@ export default function ReturnsPolicyPage() {
       </section>
 
       <section id="variations" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">4</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">4</span>
           Batch &amp; Tone Variations
         </h2>
         <p className="text-neutral-700">
@@ -128,8 +128,8 @@ export default function ReturnsPolicyPage() {
       </section>
 
       <section id="refunds" className="space-y-2.5 pt-6 border-t border-neutral-200 scroll-mt-32">
-        <h2 className="text-lg sm:text-xl font-black text-[#052a51] flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-[#052a51]/10 text-[#052a51] flex items-center justify-center text-xs font-black">5</span>
+        <h2 className="text-lg sm:text-xl font-extrabold text-[#08264f] flex items-center gap-2">
+          <span className="w-6 h-6 rounded-full bg-[#08264f]/10 text-[#08264f] flex items-center justify-center text-xs font-extrabold">5</span>
           Refund Processing &amp; Timelines
         </h2>
         <p className="text-neutral-700">

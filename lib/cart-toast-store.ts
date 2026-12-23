@@ -7,9 +7,12 @@ type CartToastState = {
   productName: string;
   quantity: number;
   message?: string;
+  image?: string;
+  /** Whether the toast offers a way to the cart. */
+  cartLink: boolean;
   toastKey: number;
   timerId: any;
-  showToast: (params: { productName: string; quantity?: number; message?: string }) => void;
+  showToast: (params: { productName: string; quantity?: number; message?: string; image?: string; cartLink?: boolean }) => void;
   hideToast: () => void;
 };
 
@@ -18,10 +21,12 @@ export const useCartToastStore = create<CartToastState>((set, get) => ({
   productName: "",
   quantity: 1,
   message: undefined,
+  image: undefined,
+  cartLink: true,
   toastKey: 0,
   timerId: null,
 
-  showToast: ({ productName, quantity = 1, message }) => {
+  showToast: ({ productName, quantity = 1, message, image, cartLink = true }) => {
     const { timerId, toastKey } = get();
     if (timerId) {
       clearTimeout(timerId);
@@ -29,13 +34,15 @@ export const useCartToastStore = create<CartToastState>((set, get) => ({
 
     const newTimerId = setTimeout(() => {
       set({ isOpen: false, timerId: null });
-    }, 1800);
+    }, 3000);
 
     set({
       isOpen: true,
       productName,
       quantity,
       message,
+      image,
+      cartLink,
       toastKey: toastKey + 1,
       timerId: newTimerId,
     });
@@ -50,6 +57,6 @@ export const useCartToastStore = create<CartToastState>((set, get) => ({
   },
 }));
 
-export function showCartToast(productName: string, quantity = 1, message?: string) {
-  useCartToastStore.getState().showToast({ productName, quantity, message });
+export function showCartToast(productName: string, quantity = 1, message?: string, image?: string | null) {
+  useCartToastStore.getState().showToast({ productName, quantity, message, image: image || undefined });
 }

@@ -32,9 +32,7 @@ export default function UserAvatar({
   const imgRef = useRef<HTMLImageElement>(null);
 
   const cleanEmail = email?.trim().toLowerCase();
-  const directSrc = src && typeof src === "string" && src.trim().length > 0 ? src.trim() : null;
-  // If no direct avatar src, automatically resolve avatar from email (e.g. Google profile / Gravatar via unavatar)
-  const effectiveSrc = directSrc || (cleanEmail ? `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=false` : null);
+  const effectiveSrc = src?.trim() && !src.includes("unavatar.io") ? src.trim() : null;
 
   // Reset error & loaded states whenever effectiveSrc changes
   useEffect(() => {
@@ -64,7 +62,7 @@ export default function UserAvatar({
     return (
       <div
         className={cn(
-          "rounded-full bg-[#052a51] text-white flex items-center justify-center font-black select-none shrink-0",
+          "rounded-full bg-[#08264f] text-white flex items-center justify-center font-extrabold select-none shrink-0",
           fallbackClassName || className
         )}
         style={{ width: size, height: size, fontSize }}
@@ -78,7 +76,7 @@ export default function UserAvatar({
   return (
     <div
       className={cn(
-        "relative shrink-0 rounded-full overflow-hidden select-none bg-[#052a51] text-white flex items-center justify-center font-black",
+        "relative shrink-0 rounded-full overflow-hidden select-none bg-[#08264f] text-white flex items-center justify-center font-extrabold",
         className
       )}
       style={{ width: size, height: size, fontSize }}
@@ -88,7 +86,7 @@ export default function UserAvatar({
       {!isLoaded && (
         <span
           className={cn(
-            "absolute inset-0 flex items-center justify-center select-none bg-[#052a51] text-white font-black",
+            "absolute inset-0 flex items-center justify-center select-none bg-[#08264f] text-white font-extrabold",
             fallbackClassName
           )}
           style={{ fontSize }}

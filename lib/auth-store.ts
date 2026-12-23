@@ -30,6 +30,63 @@ export interface CustomerAddress {
   isDefault?: boolean;
 }
 
+/** An address row from the database, in the shape the shop uses. */
+function toAddress(a: any, name?: string | null, phone?: string): CustomerAddress {
+  const place = [a.houseNumber, a.buildingName].filter((x: string | null) => x && !String(a.street || "").startsWith(x));
+  return {
+    id: a.id,
+    name: a.fullName || name || "Customer",
+    phone: a.phone || phone || "",
+    pincode: a.pincode || "",
+    line1: [...place, a.street].filter(Boolean).join(", "),
+    line2: a.area || "",
+    houseNumber: a.houseNumber || undefined,
+    buildingName: a.buildingName || undefined,
+    street: a.street || undefined,
+    area: a.area || undefined,
+    city: a.city || "Bangalore",
+    state: a.state || "Karnataka",
+    landmark: a.landmark || "",
+    label: a.label || "Home",
+    latitude: a.latitude ?? undefined,
+    longitude: a.longitude ?? undefined,
+    isDefault: Boolean(a.isDefault),
+  };
+}
+
+/** The same address as the database stores it. */
+const toRow = (a: CustomerAddress) => ({
+  label: a.label,
+  fullName: a.name,
+  phone: a.phone,
+  houseNumber: a.houseNumber && a.street ? a.houseNumber : null,
+  buildingName: a.street ? a.buildingName : null,
+  street: a.street || a.line1,
+  area: a.area || a.line2 || null,
+  landmark: a.landmark,
+  city: a.city,
+  state: a.state,
+  pincode: a.pincode,
+  latitude: a.latitude,
+  longitude: a.longitude,
+  accuracy: a.accuracy,
+  source: a.source,
+  deliveryInstructions: a.deliveryInstructions,
+  isDefault: a.isDefault,
+});
+
+/** Older accounts hold a guessed photo link from another site; those are not used. */
+const ownPhoto = (src?: string | null) => (src && !src.includes("unavatar.io") ? src : undefined);
+
+/** Addresses the server has not given an id yet are local only. */
+const isSaved = (id: string) => !id.startsWith("addr-");
+const placeKey = (a: CustomerAddress) => `${[a.line1, a.line2].filter(Boolean).join(", ")}|${a.pincode}`.toLowerCase();
+/** The server's list, plus any address this browser holds that never reached the server. */
+function withUnsaved(server: CustomerAddress[], local: CustomerAddress[] = []) {
+  const known = new Set(server.map(placeKey));
+  return [...server, ...local.filter((a) => !isSaved(a.id) && !known.has(placeKey(a)))];
+}
+
 export interface CustomerUser {
   id: string;
   phone: string;
@@ -37,6 +94,9 @@ export interface CustomerUser {
   email?: string;
   avatar?: string;
   birthday?: string | null;
+  gstNumber?: string | null;
+  businessName?: string | null;
+  panNumber?: string | null;
   addresses: CustomerAddress[];
   defaultAddressId?: string;
   phoneVerified: boolean;
@@ -198,8 +258,7 @@ export const useAuthStore = create<AuthState>()(
         const userId = userData.userId || "";
         const realPhone = userData.phone && !userData.phone.startsWith("google_") && !userData.phone.startsWith("email_") ? userData.phone.replace(/\D/g, "").slice(-10) : "";
         const cleanEmail = userData.email?.trim().toLowerCase();
-        const autoEmailAvatar = cleanEmail ? `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=false` : undefined;
-        const resolvedImmediateAvatar = userData.avatar || autoEmailAvatar || undefined;
+        const resolvedImmediateAvatar = ownPhoto(userData.avatar);
 
         // 1. Explicit clean session start: populate user state immediately
         const immediateUser: CustomerUser = {
@@ -253,25 +312,10 @@ export const useAuthStore = create<AuthState>()(
             const dbPhone = dbUser.phone && !dbUser.phone.startsWith("google_") && !dbUser.phone.startsWith("email_") ? dbUser.phone.replace(/\D/g, "").slice(-10) : "";
             const resolvedPhone = dbPhone || realPhone;
 
-            const addresses: CustomerAddress[] = (dbUser.addresses || []).map((a: any) => ({
-              id: a.id,
-              name: dbUser.name || userData.name || "Customer",
-              phone: resolvedPhone,
-              pincode: a.pincode || "",
-              line1: a.street || "",
-              line2: "",
-              city: a.city || "Bangalore",
-              state: a.state || "Karnataka",
-              landmark: a.landmark || "",
-              label: (a.label as any) || "Home",
-              isDefault: Boolean(a.isDefault),
-            }));
+            const addresses: CustomerAddress[] = (dbUser.addresses || []).map((a: any) => toAddress(a, dbUser.name || userData.name, resolvedPhone));
 
             const resolvedAvatar =
-              userData.avatar ||
-              dbUser.avatar ||
-              autoEmailAvatar ||
-              undefined;
+              resolvedImmediateAvatar || ownPhoto(dbUser.avatar);
 
             set((state) => {
               // Safety: only update if state is still this same email/user
@@ -312,19 +356,7 @@ export const useAuthStore = create<AuthState>()(
       completePhoneLogin: (rawUser: any) => {
         if (!rawUser?.id) return;
         const realPhone = String(rawUser.phone || "").replace(/\D/g, "").slice(-10);
-        const addresses: CustomerAddress[] = (rawUser.addresses || []).map((a: any) => ({
-          id: a.id,
-          name: rawUser.name || "Customer",
-          phone: realPhone,
-          pincode: a.pincode || "",
-          line1: a.street || "",
-          line2: "",
-          city: a.city || "Bangalore",
-          state: a.state || "Karnataka",
-          landmark: a.landmark || "",
-          label: (a.label as any) || "Home",
-          isDefault: Boolean(a.isDefault),
-        }));
+        const addresses: CustomerAddress[] = (rawUser.addresses || []).map((a: any) => toAddress(a, rawUser.name, realPhone));
         const loggedUser: CustomerUser = {
           id: rawUser.id,
           phone: realPhone,
@@ -350,22 +382,9 @@ export const useAuthStore = create<AuthState>()(
             const realPhone = (userPhone && !userPhone.startsWith("email_") && !userPhone.startsWith("google_"))
               ? userPhone.replace(/\D/g, "").slice(-10)
               : "";
-            const addresses: CustomerAddress[] = (rawUser.addresses || []).map((a: any) => ({
-              id: a.id,
-              name: rawUser.name || "Customer",
-              phone: realPhone,
-              pincode: a.pincode || "",
-              line1: a.street || "",
-              line2: "",
-              city: a.city || "Bangalore",
-              state: a.state || "Karnataka",
-              landmark: a.landmark || "",
-              label: (a.label as any) || "Home",
-              isDefault: Boolean(a.isDefault),
-            }));
+            const addresses: CustomerAddress[] = (rawUser.addresses || []).map((a: any) => toAddress(a, rawUser.name, realPhone));
 
-            const autoAvatar = `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=false`;
-            const resolvedAvatar = rawUser.avatar || autoAvatar;
+            const resolvedAvatar = ownPhoto(rawUser.avatar);
 
             const loggedUser: CustomerUser = {
               id: rawUser.id,
@@ -412,7 +431,7 @@ export const useAuthStore = create<AuthState>()(
                   if (dbUser) {
                     set((state) => {
                       if (!state.user || state.user.id !== dbUser.id) return state;
-                      const finalAvatar = dbUser.avatar || state.user.avatar || autoAvatar;
+                      const finalAvatar = ownPhoto(dbUser.avatar) || ownPhoto(state.user.avatar);
                       return {
                         user: {
                           ...state.user,
@@ -469,24 +488,11 @@ export const useAuthStore = create<AuthState>()(
             }));
             return { success: true, message: "Profile updated successfully!" };
           }
+          return { success: false, message: res.error || "Could not save your profile" };
         } catch (e: any) {
           console.error("Failed to update profile on backend:", e);
+          return { success: false, message: "Could not save your profile. Please try again." };
         }
-
-        // Local state update fallback
-        set((state) => ({
-          user: state.user
-            ? {
-                ...state.user,
-                name: targetName,
-                email: targetEmail,
-                avatar: targetAvatar,
-                birthday: targetBirthday,
-              }
-            : null,
-        }));
-
-        return { success: true, message: "Profile updated!" };
       },
 
       updateUserPhone: async (phone: string) => {
@@ -536,8 +542,7 @@ export const useAuthStore = create<AuthState>()(
                   ? dbUser.phone.replace(/\D/g, "").slice(-10)
                   : state.user.phone;
               const cleanEmail = (dbUser.email || state.user.email)?.trim().toLowerCase();
-              const autoAvatar = cleanEmail ? `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=false` : undefined;
-              const resolvedAvatar = dbUser.avatar || state.user.avatar || autoAvatar;
+              const resolvedAvatar = ownPhoto(dbUser.avatar) || ownPhoto(state.user.avatar);
               return {
                 user: {
                   ...state.user,
@@ -545,6 +550,10 @@ export const useAuthStore = create<AuthState>()(
                   name: dbUser.name || state.user.name,
                   avatar: resolvedAvatar,
                   phone: dbPhone,
+                  addresses: withUnsaved((dbUser.addresses || []).map((a: any) => toAddress(a, dbUser.name, dbPhone)), state.user.addresses),
+                  gstNumber: dbUser.gstNumber,
+                  businessName: dbUser.businessName,
+                  panNumber: dbUser.panNumber,
                   phoneVerified: dbUser.phoneVerified,
                   birthday: dbUser.birthday ? new Date(dbUser.birthday).toISOString().slice(0, 10) : (state.user.birthday || null),
                 },
@@ -559,6 +568,8 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({ user: null, isAuthenticated: false, pendingIntent: null, activeOtpCode: null });
         if (typeof window !== "undefined") {
+          // The login cookie is readable by the server only, so the server has to clear it.
+          fetch("/api/auth/logout?scope=customer", { method: "POST", keepalive: true }).catch(() => {});
           try {
             const { useNotificationsStore } = require("@/lib/notifications-store");
             useNotificationsStore.getState().reset();
@@ -589,25 +600,35 @@ export const useAuthStore = create<AuthState>()(
 
         set((state) => {
           if (!state.user) return state;
-          const addresses = [...state.user.addresses, newAddress];
-          const isFirst = addresses.length === 1;
+          const first = state.user.addresses.length === 0;
+          if (first) newAddress.isDefault = true;
+          const others = newAddress.isDefault ? state.user.addresses.map((a) => ({ ...a, isDefault: false })) : state.user.addresses;
           return {
             user: {
               ...state.user,
-              addresses,
-              defaultAddressId: isFirst || newAddress.isDefault ? newAddress.id : state.user.defaultAddressId,
+              addresses: [...others, newAddress],
+              defaultAddressId: newAddress.isDefault ? newAddress.id : state.user.defaultAddressId,
             },
           };
         });
 
-        // Persist to DB in background if user is authenticated
+        // Save on the server too, then use the id it gives, so later edits and deletes reach the same row.
         const currentUser = get().user;
-        if (currentUser?.id) {
-          import("@/lib/actions/auth").then(({ saveUserAddress }) => {
-            saveUserAddress(currentUser.id, newAddress).catch((e) =>
-              console.error("Failed to save address to DB:", e)
-            );
-          });
+        if (currentUser?.id && !currentUser.id.startsWith("usr-")) {
+          import("@/lib/actions/addresses")
+            .then(({ saveAddress }) => saveAddress(currentUser.id, toRow(newAddress)))
+            .then((res) => {
+              const id = res.success ? res.address?.id : undefined;
+              if (!id) return void console.error("Address not saved on the server:", res.error);
+              set((state) => state.user ? {
+                user: {
+                  ...state.user,
+                  addresses: state.user.addresses.map((a) => (a.id === newAddress.id ? { ...a, id } : a)),
+                  defaultAddressId: state.user.defaultAddressId === newAddress.id ? id : state.user.defaultAddressId,
+                },
+              } : state);
+            })
+            .catch((e) => console.error("Failed to save address to DB:", e));
         }
 
         return newAddress;
@@ -617,13 +638,16 @@ export const useAuthStore = create<AuthState>()(
         set((state) => {
           if (!state.user) return state;
           const addresses = state.user.addresses.map((a) => (a.id === id ? { ...a, ...updates } : a));
-          return {
-            user: {
-              ...state.user,
-              addresses,
-            },
-          };
+          return { user: { ...state.user, addresses } };
         });
+        const user = get().user;
+        const changed = user?.addresses.find((a) => a.id === id);
+        if (user && changed && isSaved(id)) {
+          import("@/lib/actions/addresses")
+            .then(({ saveAddress }) => saveAddress(user.id, { id, ...toRow(changed) }))
+            .then((res) => { if (!res.success) console.error("Address change not saved:", res.error); })
+            .catch((e) => console.error("Address change not saved:", e));
+        }
       },
 
       deleteAddress: (id) => {
@@ -638,23 +662,22 @@ export const useAuthStore = create<AuthState>()(
             },
           };
         });
+        const user = get().user;
+        if (user && isSaved(id)) {
+          import("@/lib/actions/addresses").then(({ deleteAddress }) => deleteAddress(user.id, id)).catch((e) => console.error("Address not deleted on the server:", e));
+        }
       },
 
       setDefaultAddress: (id) => {
         set((state) => {
           if (!state.user) return state;
-          const addresses = state.user.addresses.map((a) => ({
-            ...a,
-            isDefault: a.id === id,
-          }));
-          return {
-            user: {
-              ...state.user,
-              addresses,
-              defaultAddressId: id,
-            },
-          };
+          const addresses = state.user.addresses.map((a) => ({ ...a, isDefault: a.id === id }));
+          return { user: { ...state.user, addresses, defaultAddressId: id } };
         });
+        const user = get().user;
+        if (user && isSaved(id)) {
+          import("@/lib/actions/addresses").then(({ setDefaultAddress }) => setDefaultAddress(user.id, id)).catch((e) => console.error("Main address not saved:", e));
+        }
       },
     }),
     {

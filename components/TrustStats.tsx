@@ -46,7 +46,7 @@ export default function TrustStats() {
       <div className="w-full max-w-[1400px] mx-auto px-[20px] md:px-[24px] lg:px-[32px]">
         
         <div className="max-w-3xl mx-auto text-center mb-20">
-          <span className="uppercase tracking-[0.2em] text-sm font-bold text-primary mb-4 block">Proven Track Record</span>
+          <span className=" tracking-[0.2em] text-sm font-bold text-primary mb-4 block">Proven Track Record</span>
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

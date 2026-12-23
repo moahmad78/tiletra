@@ -145,7 +145,7 @@ export function CodCashBadge({ className = "" }: { className?: string }) {
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-lg border border-emerald-200 font-bold text-xs shadow-2xs ${className}`}
       title="Cash on Delivery Available"
     >
-      <div className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+      <div className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">
         ₹
       </div>
       <span className="font-extrabold">Pay Cash on Delivery</span>

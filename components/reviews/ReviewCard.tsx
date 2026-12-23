@@ -55,17 +55,17 @@ export default function ReviewCard({ review }: { review: ReviewCardItem }) {
     : review.date || "Verified Purchase";
 
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-2xs space-y-3.5 hover:shadow-xs transition-shadow">
+    <div className="bg-white rounded-2xl p-5 sm:p-6 space-y-3.5">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#052a51] text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#08264f] text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
             {authorInitial}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-bold text-[#052a51] text-sm">{review.author}</h4>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <h4 className="font-bold text-[#0b2447] text-sm">{review.author}</h4>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <ShieldCheck size={12} className="text-emerald-600" />
                 Verified Purchase
               </span>
@@ -79,14 +79,14 @@ export default function ReviewCard({ review }: { review: ReviewCardItem }) {
         {/* Rating Stars */}
         <div className="flex items-center gap-0.5 text-amber-500 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200/60 shrink-0">
           <Star size={13} className="fill-amber-500 text-amber-500" />
-          <span className="text-xs font-black text-[#052a51] ml-1">{review.rating}.0</span>
+          <span className="text-xs font-extrabold text-[#0b2447] ml-1">{review.rating}.0</span>
         </div>
       </div>
 
       {/* Review Content */}
       <div className="space-y-1.5">
         {review.title && (
-          <h5 className="text-sm font-black text-[#052a51]">{review.title}</h5>
+          <h5 className="text-sm font-extrabold text-[#0b2447]">{review.title}</h5>
         )}
         {reviewText && (
           <p className="text-xs text-gray-700 leading-relaxed font-medium">
@@ -97,10 +97,7 @@ export default function ReviewCard({ review }: { review: ReviewCardItem }) {
 
       {/* Media Gallery (Photos & Videos) */}
       {mediaItems.length > 0 && (
-        <div className="space-y-1.5 pt-1">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-            Customer Media ({mediaItems.length})
-          </span>
+        <div className="pt-1">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
             {mediaItems.map((item, idx) => (
               <button
@@ -113,7 +110,7 @@ export default function ReviewCard({ review }: { review: ReviewCardItem }) {
                   <div className="w-full h-full relative flex items-center justify-center bg-gray-950">
                     <Film size={20} className="text-gray-400" />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover/img:bg-black/60 transition-colors">
-                      <div className="w-7 h-7 rounded-full bg-[#F26522] text-white flex items-center justify-center shadow-md">
+                      <div className="w-7 h-7 rounded-full bg-[#c2410c] text-white flex items-center justify-center shadow-md">
                         <Play size={12} className="fill-white translate-x-0.5" />
                       </div>
                     </div>

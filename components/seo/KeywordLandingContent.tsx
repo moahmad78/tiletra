@@ -15,7 +15,7 @@ export function KeywordLandingIntro({ content }: { content: KeywordLandingConten
   return (
     <section className="bg-white border-b border-neutral-200">
       <div className="max-w-7xl mx-auto px-4 py-5 md:py-7">
-        <h1 className="text-xl md:text-3xl font-bold text-[#052a51] leading-tight">{content.h1}</h1>
+        <h1 className="text-xl md:text-3xl font-bold text-[#08264f] leading-tight">{content.h1}</h1>
         <p className="mt-3 text-sm md:text-base text-neutral-700 max-w-4xl">{content.answer}</p>
         <p className="mt-2 text-sm md:text-base text-neutral-600 max-w-4xl" lang="hi-Latn">
           {content.hinglish}
@@ -25,7 +25,7 @@ export function KeywordLandingIntro({ content }: { content: KeywordLandingConten
             <Link
               key={l.href}
               href={l.href}
-              className="text-xs md:text-sm px-3 py-1.5 rounded-full border border-[#052a51]/20 text-[#052a51] hover:bg-[#052a51] hover:text-white transition-colors"
+              className="text-xs md:text-sm px-3 py-1.5 rounded-full border border-[#08264f]/20 text-[#08264f] hover:bg-[#08264f] hover:text-white transition-colors"
             >
               {l.label}
             </Link>
@@ -43,7 +43,7 @@ export function KeywordLandingDetails({ content }: { content: KeywordLandingCont
       <div className="max-w-5xl mx-auto px-4 py-8 md:py-10 space-y-8">
         {content.table && (
           <div>
-            <h2 className="text-lg md:text-2xl font-bold text-[#052a51]">{content.table.caption}</h2>
+            <h2 className="text-lg md:text-2xl font-bold text-[#08264f]">{content.table.caption}</h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm border border-neutral-200">
                 <thead className="bg-neutral-50">
@@ -78,7 +78,7 @@ export function KeywordLandingDetails({ content }: { content: KeywordLandingCont
         )}
 
         <div>
-          <h2 className="text-lg md:text-2xl font-bold text-[#052a51]">Aksar poochhe jaane wale sawaal (FAQ)</h2>
+          <h2 className="text-lg md:text-2xl font-bold text-[#08264f]">Aksar poochhe jaane wale sawaal (FAQ)</h2>
           <div className="mt-3 divide-y divide-neutral-200 border border-neutral-200 rounded-lg">
             {content.faqs.map((f) => (
               <details key={f.q} className="p-3 group" open>
@@ -90,11 +90,11 @@ export function KeywordLandingDetails({ content }: { content: KeywordLandingCont
         </div>
 
         <div>
-          <h2 className="text-lg md:text-2xl font-bold text-[#052a51]">Aage padhein</h2>
+          <h2 className="text-lg md:text-2xl font-bold text-[#08264f]">Aage padhein</h2>
           <ul className="mt-3 grid sm:grid-cols-2 gap-2 text-sm">
             {content.related.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-[#052a51] underline underline-offset-2 hover:no-underline">
+                <Link href={l.href} className="text-[#08264f] underline underline-offset-2 hover:no-underline">
                   {l.label}
                 </Link>
               </li>

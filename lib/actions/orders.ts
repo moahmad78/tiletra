@@ -1,5 +1,5 @@
 "use server";
-import { denyUnlessStaff } from "@/lib/action-guard";
+import { denyUnlessStaff, isBrowserActionCall } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { safeRevalidate } from "@/lib/formatters";
@@ -419,7 +419,8 @@ export async function createOrder(input: CreateOrderInput) {
             });
           }
         }
-      } else if (input.discount && input.discount > 0) {
+      } else if (input.discount && input.discount > 0 && !(await isBrowserActionCall())) {
+        // From a browser only a coupon code counts: a bare amount could be anything the page was made to send.
         calculatedDiscount = Math.min(input.discount, calculatedSubtotal);
       }
 
@@ -951,13 +952,12 @@ export async function createOrder(input: CreateOrderInput) {
         try {
           const effectiveStreet = addrStreet || addrArea || "Main Road";
           const effectivePincode = addrPostalCode || "560001";
-          const existingAddr = await tx.address.findFirst({
-            where: {
-              userId: validUserId,
-              street: effectiveStreet,
-              pincode: effectivePincode,
-            },
-          });
+          // The website sends the address as one line, the app in parts: compare the whole line, or the same place is saved twice.
+          const line = (a: { houseNumber?: string | null; buildingName?: string | null; street?: string | null; area?: string | null }) =>
+            [a.houseNumber, a.buildingName, a.street, a.area].filter(Boolean).join(", ").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+          const mine = await tx.address.findMany({ where: { userId: validUserId } });
+          const thisLine = line({ houseNumber: addrHouseNumber, buildingName: addrBuildingName, street: effectiveStreet, area: addrArea });
+          const existingAddr = mine.some((a) => a.pincode === effectivePincode && (a.street === effectiveStreet || line(a) === thisLine));
           if (!existingAddr) {
             await tx.address.create({
               data: {
@@ -984,7 +984,7 @@ export async function createOrder(input: CreateOrderInput) {
                   : null,
                 source: (input.shippingAddress as any)?.source || "ORDER",
                 deliveryInstructions: (input.shippingAddress as any)?.deliveryInstructions || null,
-                isDefault: true,
+                isDefault: mine.length === 0,
               },
             });
           }
@@ -1286,6 +1286,8 @@ export async function createOrder(input: CreateOrderInput) {
     safeRevalidate("/account/orders");
     safeRevalidate("/vendor/orders");
 
+    // The browser only needs the order itself, not what the vendor is paid.
+    if (await isBrowserActionCall()) return { success: true, order: { id: order.id, total: order.total, orderStatus: order.orderStatus } as typeof order };
     return { success: true, order };
   } catch (error: any) {
     console.error("Error creating order:", error);
@@ -1327,8 +1329,9 @@ export async function getOrders(options?: {
 export async function getOrderById(id: string) {
   if (await denyUnlessStaff()) return null as never;
   try {
-    const order = await prisma.order.findUnique({
-      where: { id },
+    // The site turns addresses into small letters, order ids are in capitals.
+    const order = await prisma.order.findFirst({
+      where: { id: { equals: id, mode: "insensitive" } },
       include: {
         items: true,
       },
@@ -1343,12 +1346,14 @@ export async function getOrderById(id: string) {
 
 export async function getCustomerOrders(params: { userId?: string; phone?: string; email?: string }) {
   try {
+    let forCustomer = false;
     // From a browser, a customer only ever sees their own orders: the phone/email/id the page sends
     // is replaced by the signed-in account's own details (staff may look anyone up).
-    const { isBrowserActionCall, sessionUserId } = await import("@/lib/action-guard");
+    const { sessionUserId } = await import("@/lib/action-guard");
     if (await isBrowserActionCall()) {
       const { isAdminCaller } = await import("@/lib/vendor-acting");
       if (!(await isAdminCaller())) {
+        forCustomer = true;
         const me = await sessionUserId();
         if (!me) return [];
         const self = await prisma.user.findUnique({ where: { id: me }, select: { phone: true, email: true } });
@@ -1388,7 +1393,13 @@ export async function getCustomerOrders(params: { userId?: string; phone?: strin
       orderBy: { createdAt: "desc" },
     });
 
-    return orders;
+    if (!forCustomer) return orders;
+    // What the vendor is paid and what staff note stays with staff.
+    return orders.map((o) => ({
+      ...o,
+      internalNotes: null,
+      items: o.items.map((i) => ({ ...i, vendorRate: null, commissionAmount: null, marginPctApplied: null, sellingPrice: null, mrp: null })),
+    }));
   } catch (error) {
     console.error("Error fetching customer orders:", error);
     return [];

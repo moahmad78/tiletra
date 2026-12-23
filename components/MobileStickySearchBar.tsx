@@ -9,7 +9,7 @@ export default function MobileStickySearchBar() {
 
   return (
     <>
-      <div className="sticky top-0 z-30 w-full bg-[#052a51] px-3 py-2 shadow-sm">
+      <div className="sticky top-0 z-30 w-full bg-[#08264f] px-3 py-2 shadow-sm">
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
