@@ -99,7 +99,7 @@ export default function CartScreen() {
             };
 
             return (
-              <View key={item.id} style={[styles.itemCard, SHADOWS.sm]}>
+              <View key={item.id} style={[styles.itemCard]}>
                 <TouchableOpacity
                   onPress={handleNavigate}
                   activeOpacity={0.8}
@@ -234,15 +234,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 16,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontSize: 22,
+    fontWeight: "600",
+    color: COLORS.primary,
   },
   scroll: {
     flex: 1,
@@ -254,11 +254,9 @@ const styles = StyleSheet.create({
   itemCard: {
     flexDirection: "row",
     backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    padding: 10,
+    borderRadius: RADIUS.lg,
+    padding: 12,
     marginBottom: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   itemImage: {
     width: 76,
@@ -278,7 +276,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     flex: 1,
     marginRight: 6,
@@ -299,7 +297,7 @@ const styles = StyleSheet.create({
   },
   itemPrice: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   unitPrice: {
@@ -309,18 +307,18 @@ const styles = StyleSheet.create({
   stepper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.surfaceSecondary,
-    borderRadius: RADIUS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+    borderRadius: RADIUS.full,
   },
   stepBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
   },
   stepQty: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     paddingHorizontal: 6,
   },
@@ -330,12 +328,10 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   summaryTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -350,12 +346,12 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   greenText: {
     color: COLORS.accentGreen,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   divider: {
     height: 1,
@@ -364,12 +360,12 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   totalValue: {
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   trustRow: {
@@ -406,12 +402,12 @@ const styles = StyleSheet.create({
   },
   barTotalValue: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   checkoutBtn: {
-    backgroundColor: COLORS.accentOrange,
-    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.button,
+    borderRadius: RADIUS.full,
     paddingVertical: 12,
     paddingHorizontal: 20,
     flexDirection: "row",
@@ -420,7 +416,7 @@ const styles = StyleSheet.create({
   checkoutText: {
     color: COLORS.textWhite,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     marginRight: 6,
   },
   emptyContainer: {
@@ -434,14 +430,14 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   emptySubtitle: {
@@ -453,13 +449,13 @@ const styles = StyleSheet.create({
   },
   shopNowBtn: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.full,
     paddingVertical: 14,
     paddingHorizontal: 28,
   },
   shopNowText: {
     color: COLORS.textWhite,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

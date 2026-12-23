@@ -66,7 +66,7 @@ export default function AppUpdateModal() {
               activeOpacity={0.7}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             >
-              <X size={20} color="#64748B" />
+              <X size={20} color="#5b6b82" />
             </TouchableOpacity>
           )}
 
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     alignSelf: "center",
     marginBottom: 16,
   },
@@ -212,17 +212,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontFamily: "PlusJakartaSans_700Bold",
-    color: "#0F172A",
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#0b2447",
     textAlign: "center",
     width: "100%",
     marginBottom: 6,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   message: {
     fontSize: 13,
     fontFamily: "PlusJakartaSans_400Regular",
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
     lineHeight: 18,
     marginBottom: 24,
@@ -245,24 +245,24 @@ const styles = StyleSheet.create({
   laterBtnText: {
     fontSize: 15,
     fontFamily: "PlusJakartaSans_600SemiBold",
-    color: "#0066FF",
+    color: "#0d3468",
     fontWeight: "600",
   },
   divider: {
     width: 1,
     height: 24,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   updateBtn: {
     flex: 1,
     height: 48,
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
     borderRadius: 24,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#0066FF",
+    shadowColor: "#0d3468",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
   },
   updateBtnText: {
     fontSize: 15,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

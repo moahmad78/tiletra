@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import { useState, useEffect } from "react";
 import {
   View,
@@ -293,7 +294,7 @@ export default function VendorOrdersScreen() {
             style={{ padding: 8, backgroundColor: "#FFF7ED", borderWidth: 1, borderColor: "#FFEDD5", borderRadius: 8, justifyContent: "center", alignItems: "center" }}
             onPress={() => printOrderInvoice(item)}
           >
-            <Printer size={16} color="#EA580C" />
+            <Printer size={16} color="#c2410c" />
           </TouchableOpacity>
 
           {isNewOrderForVendor(item.fulfillmentStatus) ? (
@@ -303,7 +304,7 @@ export default function VendorOrdersScreen() {
                 <TouchableOpacity
                   style={[
                     styles.updateStatusBtn,
-                    { backgroundColor: badge.needsAcceptance ? "#EA580C" : COLORS.accentBlue },
+                    { backgroundColor: badge.needsAcceptance ? "#c2410c" : COLORS.primary },
                   ]}
                   onPress={() =>
                     updateStatusMutation.mutate({
@@ -348,12 +349,12 @@ export default function VendorOrdersScreen() {
           ]}
         >
           {isTogglingAutoAccept ? (
-            <ActivityIndicator size="small" color={isVendorAutoAccept ? "#166534" : "#FFFFFF"} />
+            <ActivityIndicator size="small" color={isVendorAutoAccept ? "#166534" : "#08264f"} />
           ) : (
             <>
               <Zap
                 size={13}
-                color={isVendorAutoAccept ? "#166534" : "#FFFFFF"}
+                color={isVendorAutoAccept ? "#166534" : "#08264f"}
                 fill={isVendorAutoAccept ? "#166534" : "none"}
               />
               <Text
@@ -388,7 +389,7 @@ export default function VendorOrdersScreen() {
                 statusFilter === tab && styles.tabChipTextActive,
               ]}
             >
-              {tab === "new" && newOrdersCount > 0 ? `NEW (${newOrdersCount})` : tab.toUpperCase()}
+              {tab === "new" && newOrdersCount > 0 ? `New (${newOrdersCount})` : sentence(tab)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -517,7 +518,7 @@ export default function VendorOrdersScreen() {
                   <TextInput
                     style={styles.modalInput}
                     placeholder={tText("e.g. VRL Logistics, Delhivery, Own Truck")}
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor="#74829a"
                     value={courierName}
                     onChangeText={setCourierName}
                   />
@@ -525,8 +526,8 @@ export default function VendorOrdersScreen() {
                   <Text style={styles.label}>{tText("Tracking / LR / Bilty Number")}</Text>
                   <TextInput
                     style={styles.modalInput}
-                    placeholder={tText("e.g. VRL-98726354 / KA-01-AB-1234")}
-                    placeholderTextColor="#94A3B8"
+                    placeholder={tText("Tracking ID or vehicle number")}
+                    placeholderTextColor="#74829a"
                     value={trackingNumber}
                     onChangeText={setTrackingNumber}
                   />
@@ -578,9 +579,9 @@ function getFulfillmentStatusInfo(status?: string) {
   if (s.includes("pending") || s.includes("awaiting")) {
     return {
       label: "PENDING",
-      bg: "#EFF6FF",
+      bg: "#eef3f9",
       textColor: "#1D4ED8",
-      border: "#BFDBFE",
+      border: "#cfd8e5",
     };
   }
 
@@ -628,9 +629,9 @@ function getFulfillmentStatusInfo(status?: string) {
   const cleanWord = (s.split("_")[0] || "PENDING").slice(0, 10).toUpperCase();
   return {
     label: cleanWord,
-    bg: "#F1F5F9",
-    textColor: "#475569",
-    border: "#E2E8F0",
+    bg: "#eef3f9",
+    textColor: "#5b6b82",
+    border: "#e3e9f2",
   };
 }
 
@@ -645,7 +646,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
@@ -667,27 +668,27 @@ const styles = StyleSheet.create({
     borderColor: "#86EFAC",
   },
   autoAcceptPillInactive: {
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-    borderColor: "rgba(255, 255, 255, 0.3)",
+    backgroundColor: "#ffffff",
+    borderColor: "#cfd8e5",
   },
   autoAcceptPillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autoAcceptPillTextActive: {
     color: "#166534",
   },
   autoAcceptPillTextInactive: {
-    color: "#FFFFFF",
+    color: "#08264f",
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   tabsWrapper: {
@@ -709,7 +710,7 @@ const styles = StyleSheet.create({
   },
   tabChipText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   tabChipTextActive: {
@@ -745,7 +746,7 @@ const styles = StyleSheet.create({
   },
   orderId: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   customerName: {
@@ -769,8 +770,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.3,
+    fontWeight: "700",
   },
   detailsRow: {
     flexDirection: "row",
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
   },
   payoutValue: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentGreen,
   },
   trackingInfo: {
@@ -826,11 +826,11 @@ const styles = StyleSheet.create({
   },
   viewDetailBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   updateStatusBtn: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.md,
@@ -838,7 +838,7 @@ const styles = StyleSheet.create({
   updateStatusBtnText: {
     color: "#fff",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   emptyState: {
     alignItems: "center",
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginTop: SPACING.md,
   },
@@ -870,12 +870,12 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   label: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: 6,
     marginTop: SPACING.sm,
@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
   },
   statusOptionText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   statusOptionTextActive: {
@@ -922,26 +922,26 @@ const styles = StyleSheet.create({
   courierChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
     gap: 8,
   },
   courierChipSelected: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   courierChipText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   courierChipTextSelected: {
     color: "#FFFFFF",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   courierTagBadge: {
     paddingHorizontal: 6,
@@ -950,8 +950,8 @@ const styles = StyleSheet.create({
   },
   courierTagText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#64748B",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   modalInput: {
     backgroundColor: COLORS.surfaceSecondary,
@@ -965,7 +965,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   modalSaveBtn: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.lg,
     paddingVertical: 14,
     alignItems: "center",
@@ -974,6 +974,6 @@ const styles = StyleSheet.create({
   modalSaveBtnText: {
     color: "#fff",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

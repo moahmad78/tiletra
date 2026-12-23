@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, Animated, Easing } from "react-native";
 import Svg, { Path, Rect, Circle } from "react-native-svg";
+import { WhatsAppLogo } from "./ContactCard";
 
 export const LC = {
   navy: "#08264F",
@@ -93,7 +94,7 @@ export function PhoneInput({ value, onChange, autoFocus, onSubmit }: { value: st
           const d = t.replace(/\D/g, "").slice(-10);
           onChange(d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d);
         }}
-        placeholder="98765 43210"
+        placeholder="Enter mobile number"
         placeholderTextColor="#7D8AA0"
         keyboardType="phone-pad"
         textContentType="telephoneNumber"
@@ -159,25 +160,29 @@ export function PrimaryButton({
   onPress,
   loading,
   disabled,
+  whatsapp,
 }: {
   title: string;
   onPress: () => void;
+  /** Green, with the WhatsApp logo. */
+  whatsapp?: boolean;
   loading?: boolean;
   disabled?: boolean;
 }) {
   return (
     <TouchableOpacity
-      style={[s.button, { backgroundColor: LC.navy }, (disabled || loading) && s.dim]}
+      style={[s.button, { backgroundColor: whatsapp ? "#25D366" : LC.navy }, (disabled || loading) && s.dim]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.88}
       accessibilityRole="button"
     >
       {loading ? (
-        <ActivityIndicator color="#fff" size="small" />
+        <ActivityIndicator color={whatsapp ? "#06251a" : "#fff"} size="small" />
       ) : (
         <View style={s.buttonRow}>
-          <Text style={s.buttonText}>{title}</Text>
+          {whatsapp ? <WhatsAppLogo size={22} color="#06251a" /> : null}
+          <Text style={[s.buttonText, whatsapp && { color: "#06251a" }]}>{title}</Text>
         </View>
       )}
     </TouchableOpacity>

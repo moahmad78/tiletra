@@ -319,7 +319,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
           * { box-sizing: border-box; }
-          html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e5e7eb; }
+          html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e3e9f2; }
           .center-pin-container {
             position: absolute;
             top: 50%;
@@ -332,7 +332,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             align-items: center;
           }
           .pin-bubble {
-            background: #052a51;
+            background: #08264f;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 11px;
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   headerSub: {
@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   searchFloatingContainer: {
@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
   },
   predictionMainText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   predictionSubText: {
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
   },
   areaTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   fullAddressText: {
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   },
   coordsText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     fontFamily: "monospace",
     color: COLORS.accentOrange,
     marginTop: 4,
@@ -780,7 +780,7 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
 });

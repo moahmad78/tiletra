@@ -139,9 +139,9 @@ export default function TermsOfUseScreen() {
           </View>
           <Text style={styles.sectionBody}>
             {tText("For questions regarding these Terms of Use, reach out to our support team:")} </Text>
-          <Text style={styles.contactLine}>{tText("📞 Support:")} {SUPPORT_PHONE_FORMATTED}</Text>
-          <Text style={styles.contactLine}>{tText("📧 Customer Support:")} {SUPPORT_EMAIL}</Text>
-          <Text style={styles.contactLine}>{tText("🏢 Official Desk:")} {SUPPORT_EMAIL}</Text>
+          <Text style={styles.contactLine}>{tText("Support:")} {SUPPORT_PHONE_FORMATTED}</Text>
+          <Text style={styles.contactLine}>{tText("Customer Support:")} {SUPPORT_EMAIL}</Text>
+          <Text style={styles.contactLine}>{tText("Official Desk:")} {SUPPORT_EMAIL}</Text>
           <Text style={[styles.noteBox as any]}>
             {tText("Intrihub reserves the right to modify these Terms at any time. Continued use of the application after changes constitutes acceptance of the revised terms.")} </Text>
         </View>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   headerSubtitle: {
@@ -240,20 +240,20 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
   bannerHeading: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: 4,
   },
   bannerSub: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentOrange,
     marginBottom: 10,
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   sectionBody: {
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     padding: SPACING.lg,
     borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.15)",
+    borderColor: "rgba(8, 38, 79, 0.15)",
     marginBottom: SPACING.md,
     marginTop: 4,
   },
@@ -328,10 +328,8 @@ const styles = StyleSheet.create({
   },
   corporateTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   corporateBody: {
     fontSize: 12.5,
@@ -340,7 +338,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   corporateHighlight: {
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   corporateDivider: {
@@ -353,9 +351,8 @@ const styles = StyleSheet.create({
   },
   corporateLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
-    textTransform: "uppercase",
   },
   corporateValue: {
     fontSize: 12.5,

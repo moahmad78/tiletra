@@ -34,6 +34,7 @@ import {
 } from "lucide-react-native";
 import { useAuthStore } from "../src/store/authStore";
 import { getStoredAccessToken } from "../src/api/client";
+import { ContactCard, WhatsAppLogo, openWhatsApp } from "../src/components/ContactCard";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../src/constants/theme";
 import { useTranslation } from "../src/store/i18nStore";
 
@@ -76,7 +77,7 @@ const FAQ_DATA: FAQItem[] = [
     icon: RotateCcw,
     question: "What is the return or replacement policy for damaged tiles?",
     answer:
-      "If you receive any damaged, defective, or incorrect material, report it within 48 hours of delivery via WhatsApp support (+91 70901 20211) with photos of the damaged items. Our team will arrange free replacement or immediate refund.",
+      "If you receive any damaged, defective, or incorrect material, report it within 48 hours of delivery via WhatsApp support (+91 70901 20211) with photos of the damaged items. Our team will arrange a replacement or refund.",
   },
   {
     id: "5",
@@ -101,24 +102,11 @@ export default function CustomerSupportScreen() {
   const canSignOut = isAuthenticated || Boolean(user) || hasSession;
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>("1");
   const [queryText, setQueryText] = useState("");
-  const [sendingQuery, setSendingQuery] = useState(false);
 
   const topPadding = Math.max(
     insets.top + (Platform.OS === "android" ? 6 : 8),
     Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 48
   );
-
-  const handleWhatsApp = () => {
-    Linking.openURL("https://wa.me/917090120211?text=Hello%20Intrihub%20Support,%20I%20need%20assistance%20with%20my%20order/product.");
-  };
-
-  const handleCall = () => {
-    Linking.openURL("tel:7090120211");
-  };
-
-  const handleEmail = () => {
-    Linking.openURL("mailto:support@intrihub.com?subject=Customer%20Support%20Inquiry");
-  };
 
   const handleLogout = () => {
     Alert.alert(tText("Sign Out"), tText("Are you sure you want to sign out of IntriHub?"), [
@@ -151,21 +139,15 @@ export default function CustomerSupportScreen() {
     );
   };
 
+  // Opens WhatsApp with the message typed in: it really reaches the team.
   const handleSendQuery = () => {
-    if (!queryText.trim()) {
+    const text = queryText.trim();
+    if (!text) {
       Alert.alert(tText("Message Required"), tText("Please describe your question or issue."));
       return;
     }
-    setSendingQuery(true);
-    setTimeout(() => {
-      setSendingQuery(false);
-      setQueryText("");
-      Alert.alert(
-        tText("Query Received"),
-        tText("Thank you! Our customer support team has received your message and will respond via WhatsApp / Phone shortly."),
-        [{ text: "OK" }]
-      );
-    }, 800);
+    openWhatsApp(text);
+    setQueryText("");
   };
 
   const toggleFaq = (id: string) => {
@@ -177,101 +159,21 @@ export default function CustomerSupportScreen() {
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color={COLORS.textWhite} />
+          <ArrowLeft size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={styles.headerTitleCol}>
-          <Text style={styles.headerTitle}>{tText("24/7 Customer Support")}</Text>
-          <Text style={styles.headerSub}>{tText("Help center, quick contacts & FAQs")}</Text>
+          <Text style={styles.headerTitle}>{tText("Help")}</Text>
         </View>
         <View style={{ width: 40 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Support Hero Banner */}
-        <View style={styles.heroBanner}>
-          <View style={styles.heroLeft}>
-            <View style={styles.badge247}>
-              <Headphones size={12} color={COLORS.accent} />
-              <Text style={styles.badge247Text}>{tText("24/7 LIVE ASSISTANCE")}</Text>
-            </View>
-            <Text style={styles.heroHeading}>{tText("How can we assist you today?")}</Text>
-            <Text style={styles.heroSub}>
-              {tText("Connect with our construction material experts via WhatsApp, phone call, or explore quick solutions below.")} </Text>
-          </View>
-        </View>
-
-        {/* Contact Channels Grid */}
-        <Text style={styles.sectionHeading}>{tText("Contact Us Directly")}</Text>
-        <View style={styles.contactGrid}>
-          {/* WhatsApp Card */}
-          <TouchableOpacity
-            style={[styles.contactCard, styles.contactCardWhatsApp]}
-            onPress={handleWhatsApp}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.channelIconWrapper, { backgroundColor: "#dcfce7" }]}>
-              <MessageCircle size={24} color="#16a34a" />
-            </View>
-            <Text style={styles.contactCardTitle}>{tText("Chat on WhatsApp")}</Text>
-            <Text style={styles.contactCardSub}>{tText("Instant reply in &lt;5 mins")}</Text>
-            <View style={styles.contactActionBadge}>
-              <Text style={styles.contactActionTextGreen}>+91 70901 20211</Text>
-            </View>
-          </TouchableOpacity>
-
-          {/* Call Card */}
-          <TouchableOpacity
-            style={[styles.contactCard, styles.contactCardCall]}
-            onPress={handleCall}
-            activeOpacity={0.85}
-          >
-            <View style={[styles.channelIconWrapper, { backgroundColor: "#eff6ff" }]}>
-              <PhoneCall size={24} color={COLORS.accentBlue} />
-            </View>
-            <Text style={styles.contactCardTitle}>{tText("Call Helpline")}</Text>
-            <Text style={styles.contactCardSub}>{tText("Speak with an expert")}</Text>
-            <View style={styles.contactActionBadge}>
-              <Text style={styles.contactActionTextBlue}>{tText("10 AM - 7 PM")}</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Email Card (Full Width) */}
-        <TouchableOpacity
-          style={styles.emailCard}
-          onPress={handleEmail}
-          activeOpacity={0.85}
-        >
-          <View style={[styles.channelIconWrapper, { backgroundColor: "#fff7ed" }]}>
-            <Mail size={22} color={COLORS.accentOrange} />
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.emailCardTitle}>{tText("Email Support Desk")}</Text>
-            <Text style={styles.emailCardSub}>support@intrihub.com</Text>
-          </View>
-          <Text style={styles.emailActionText}>{tText("Send Email")}</Text>
-        </TouchableOpacity>
-
-        {/* Vendor Partner Onboarding Desk */}
-        <TouchableOpacity
-          style={[styles.emailCard, { backgroundColor: "#f0fdf4", borderColor: "#bbf7d0", marginTop: 8 }]}
-          onPress={() => Linking.openURL("mailto:vendor@intrihub.com?subject=New%20Vendor%20Partner%20Application%20Inquiry")}
-          activeOpacity={0.85}
-        >
-          <View style={[styles.channelIconWrapper, { backgroundColor: "#dcfce7" }]}>
-            <Building2 size={22} color="#16a34a" />
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.emailCardTitle}>{tText("Sell on Intrihub (Vendor Desk)")}</Text>
-            <Text style={[styles.emailCardSub, { color: "#16a34a" }]}>vendor@intrihub.com</Text>
-          </View>
-          <Text style={[styles.emailActionText, { color: "#16a34a" }]}>{tText("Apply")}</Text>
-        </TouchableOpacity>
+        <ContactCard hello="Hello IntriHub, I need help with my order." />
 
         {/* FAQ / Q&A Section */}
         <View style={styles.faqSectionHeader}>
           <HelpCircle size={18} color={COLORS.primary} />
-          <Text style={styles.sectionHeadingNoMargin}>{tText("Frequently Asked Questions (FAQ)")}</Text>
+          <Text style={styles.sectionHeadingNoMargin}>{tText("Common questions")}</Text>
         </View>
 
         <View style={styles.faqList}>
@@ -309,12 +211,10 @@ export default function CustomerSupportScreen() {
 
         {/* Quick Message Submission Box */}
         <View style={styles.queryCard}>
-          <Text style={styles.queryCardTitle}>{tText("Have another question?")}</Text>
-          <Text style={styles.queryCardSub}>
-            {tText("Type your message and our team will get back to you immediately.")} </Text>
+          <Text style={styles.queryCardTitle}>{tText("Write to us")}</Text>
           <TextInput
             style={styles.queryInput}
-            placeholder={tText("Type your question or delivery requirement here...")}
+            placeholder={tText("Type your message")}
             placeholderTextColor={COLORS.textMuted}
             multiline
             numberOfLines={3}
@@ -325,17 +225,16 @@ export default function CustomerSupportScreen() {
           <TouchableOpacity
             style={styles.querySubmitBtn}
             onPress={handleSendQuery}
-            disabled={sendingQuery}
             activeOpacity={0.85}
           >
-            <Send size={15} color={COLORS.textWhite} />
-            <Text style={styles.querySubmitText}>{tText("Submit Inquiry")}</Text>
+            <WhatsAppLogo size={18} color="#06251a" />
+            <Text style={styles.querySubmitText}>{tText("Send on WhatsApp")}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Account & Data Management (Logout & Delete Account) */}
         <View style={styles.accountActionSection}>
-          <Text style={styles.accountSectionTitle}>{tText("ACCOUNT & DATA PRIVACY")}</Text>
+          <Text style={styles.accountSectionTitle}>{tText("Your account")}</Text>
 
           {canSignOut && (
             <TouchableOpacity
@@ -388,7 +287,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingHorizontal: SPACING.md,
     paddingBottom: 14,
     flexDirection: "row",
@@ -408,12 +307,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSub: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.75)",
+    color: COLORS.textSecondary,
     marginTop: 1,
   },
   scrollContent: {
@@ -443,13 +342,12 @@ const styles = StyleSheet.create({
   },
   badge247Text: {
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#c2410c",
-    letterSpacing: 0.5,
   },
   heroHeading: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.textWhite,
     marginBottom: 6,
   },
@@ -460,19 +358,15 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginBottom: SPACING.sm,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   sectionHeadingNoMargin: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginLeft: 6,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   contactGrid: {
     flexDirection: "row",
@@ -493,7 +387,7 @@ const styles = StyleSheet.create({
     borderColor: "#bbf7d0",
   },
   contactCardCall: {
-    borderColor: "#bfdbfe",
+    borderColor: "#cfd8e5",
   },
   channelIconWrapper: {
     width: 46,
@@ -505,7 +399,7 @@ const styles = StyleSheet.create({
   },
   contactCardTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     textAlign: "center",
   },
@@ -524,12 +418,12 @@ const styles = StyleSheet.create({
   },
   contactActionTextGreen: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#16a34a",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   contactActionTextBlue: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentBlue,
   },
   emailCard: {
@@ -545,7 +439,7 @@ const styles = StyleSheet.create({
   },
   emailCardTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   emailCardSub: {
@@ -555,7 +449,7 @@ const styles = StyleSheet.create({
   },
   emailActionText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
   faqSectionHeader: {
@@ -592,7 +486,7 @@ const styles = StyleSheet.create({
   faqQuestionText: {
     flex: 1,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     lineHeight: 18,
     paddingRight: 6,
@@ -619,7 +513,7 @@ const styles = StyleSheet.create({
   },
   queryCardTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   queryCardSub: {
@@ -643,15 +537,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.whatsapp,
     paddingVertical: 12,
     borderRadius: RADIUS.md,
     gap: 6,
   },
   querySubmitText: {
-    color: COLORS.textWhite,
+    color: "#06251a",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   accountActionSection: {
     marginTop: SPACING.xl,
@@ -659,9 +553,8 @@ const styles = StyleSheet.create({
   },
   accountSectionTitle: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textMuted,
-    letterSpacing: 0.8,
     marginBottom: SPACING.sm,
     marginLeft: 4,
   },
@@ -691,7 +584,7 @@ const styles = StyleSheet.create({
   },
   actionRowTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   actionRowSub: {
@@ -701,12 +594,12 @@ const styles = StyleSheet.create({
   },
   actionLogoutText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.error,
   },
   actionDeleteText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#dc2626",
   },
   appFooterInfo: {

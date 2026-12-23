@@ -356,7 +356,7 @@ export default function AdminContentScreen() {
 
           <View style={styles.ctaRow}>
             <Text style={styles.ctaText}>
-              {tText("CTA:")} <Text style={{ fontWeight: "700" }}>{item.cta || "Shop Now"}</Text> → {item.href}
+              {tText("CTA:")} <Text style={{ fontWeight: "600" }}>{item.cta || "Shop Now"}</Text> → {item.href}
             </Text>
           </View>
 
@@ -368,14 +368,14 @@ export default function AdminContentScreen() {
                 disabled={index === 0}
                 onPress={() => handleReorderBanner(index, "up")}
               >
-                <ArrowUp size={14} color="#052A51" />
+                <ArrowUp size={14} color="#08264f" />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.reorderBtn, index === banners.length - 1 && { opacity: 0.3 }]}
                 disabled={index === banners.length - 1}
                 onPress={() => handleReorderBanner(index, "down")}
               >
-                <ArrowDown size={14} color="#052A51" />
+                <ArrowDown size={14} color="#08264f" />
               </TouchableOpacity>
             </View>
 
@@ -384,7 +384,7 @@ export default function AdminContentScreen() {
               <Switch
                 value={item.isActive}
                 onValueChange={() => handleToggleBannerActive(item)}
-                trackColor={{ false: "#CBD5E1", true: "#10B981" }}
+                trackColor={{ false: "#cfd8e5", true: "#0b7a4b" }}
                 thumbColor="#FFFFFF"
               />
             </View>
@@ -409,7 +409,7 @@ export default function AdminContentScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Homepage CMS")}</Text>
@@ -417,7 +417,7 @@ export default function AdminContentScreen() {
         </View>
         {activeSection === "banners" && (
           <TouchableOpacity style={styles.addHeaderBtn} onPress={handleOpenAddBanner}>
-            <Plus size={18} color="#052A51" />
+            <Plus size={18} color="#08264f" />
             <Text style={styles.addHeaderBtnText}>{tText("Add")}</Text>
           </TouchableOpacity>
         )}
@@ -545,7 +545,7 @@ export default function AdminContentScreen() {
               <Switch
                 value={announcements.enabled}
                 onValueChange={(v) => setAnnouncements({ ...announcements, enabled: v })}
-                trackColor={{ false: "#CBD5E1", true: "#10B981" }}
+                trackColor={{ false: "#cfd8e5", true: "#0b7a4b" }}
                 thumbColor="#FFFFFF"
               />
             </View>
@@ -556,7 +556,7 @@ export default function AdminContentScreen() {
               multiline
               value={announcements.text}
               onChangeText={(t) => setAnnouncements({ ...announcements, text: t })}
-              placeholder={tText("e.g. 🚚 Free Doorstep Pallet Freight on Orders Above ₹15,000")}
+              placeholder={tText("e.g. Free Doorstep Pallet Freight on Orders Above ₹15,000")}
               placeholderTextColor={COLORS.textTertiary}
             />
 
@@ -636,9 +636,9 @@ export default function AdminContentScreen() {
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    backgroundColor: "#EFF6FF",
+                    backgroundColor: "#eef3f9",
                     borderWidth: 1,
-                    borderColor: "#BFDBFE",
+                    borderColor: "#cfd8e5",
                     borderRadius: 10,
                     paddingHorizontal: 12,
                     height: 44,
@@ -647,8 +647,8 @@ export default function AdminContentScreen() {
                   onPress={handlePickImage}
                   disabled={uploadingImage}
                 >
-                  <Upload size={14} color="#052A51" />
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#052A51" }}>{tText("Upload")}</Text>
+                  <Upload size={14} color="#08264f" />
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#08264f" }}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -660,16 +660,16 @@ export default function AdminContentScreen() {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#16A34A",
+                        backgroundColor: "#0b7a4b",
                         paddingHorizontal: 12,
                         paddingVertical: 6,
                         borderRadius: 8,
                         gap: 4,
                       }}
-                      onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Banner image confirmed & ready!"))}
+                      onPress={() => Alert.alert(tText("Confirmed"), tText("Banner image confirmed & ready!"))}
                     >
                       <CheckCircle2 size={13} color="#FFFFFF" />
-                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>{tText("Done")}</Text>
+                      <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{tText("Done")}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.changeImgBtn} onPress={handlePickImage}>
                       <Upload size={14} color="#FFFFFF" />
@@ -778,12 +778,12 @@ export default function AdminContentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -791,17 +791,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   addHeaderBtn: {
@@ -814,15 +814,15 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   addHeaderBtnText: {
-    color: "#052A51",
+    color: "#08264f",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   tabsRow: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingHorizontal: 12,
   },
   sectionTab: {
@@ -832,7 +832,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   sectionTabActive: {
-    borderBottomColor: "#052A51",
+    borderBottomColor: "#08264f",
   },
   sectionTabText: {
     fontSize: 13,
@@ -840,8 +840,8 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   sectionTabTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   listContent: {
     padding: 16,
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -867,12 +867,12 @@ const styles = StyleSheet.create({
   bannerThumbnail: {
     width: "100%",
     height: 140,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   bannerPlaceholder: {
     width: "100%",
     height: 140,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -893,19 +893,18 @@ const styles = StyleSheet.create({
   },
   badgePillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
-    textTransform: "uppercase",
   },
   orderLabel: {
     fontSize: 11,
     color: COLORS.textTertiary,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   bannerTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   bannerSub: {
     fontSize: 13,
@@ -916,7 +915,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F8FAFC",
+    borderTopColor: "#f3f7fc",
   },
   ctaText: {
     fontSize: 12,
@@ -929,7 +928,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   reorderGroup: {
     flexDirection: "row",
@@ -939,7 +938,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -964,13 +963,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     gap: 4,
   },
   editBtnText: {
     color: COLORS.accentBlue,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   delBtn: {
     padding: 6,
@@ -985,12 +984,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   formHeading: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   formSub: {
     fontSize: 12,
@@ -1010,9 +1009,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -1024,7 +1023,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   saveSectionBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 48,
     borderRadius: 14,
     flexDirection: "row",
@@ -1036,7 +1035,7 @@ const styles = StyleSheet.create({
   saveSectionBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   emptyState: {
     alignItems: "center",
@@ -1045,7 +1044,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -1056,7 +1055,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -1066,12 +1065,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSub: {
     fontSize: 12,
@@ -1084,7 +1083,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   modalContent: {
@@ -1096,15 +1095,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   sectionHeading: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   previewImageContainer: {
     borderRadius: 12,
@@ -1114,7 +1111,7 @@ const styles = StyleSheet.create({
   previewImage: {
     width: "100%",
     height: 160,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   changeImgBtn: {
     position: "absolute",
@@ -1131,15 +1128,15 @@ const styles = StyleSheet.create({
   changeImgBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   uploadPlaceholder: {
     height: 120,
     borderRadius: 12,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: "#CBD5E1",
-    backgroundColor: "#F8FAFC",
+    borderColor: "#cfd8e5",
+    backgroundColor: "#f3f7fc",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
@@ -1147,6 +1144,6 @@ const styles = StyleSheet.create({
   uploadPlaceholderText: {
     fontSize: 13,
     color: COLORS.accentBlue,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

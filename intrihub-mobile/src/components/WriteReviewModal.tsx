@@ -228,7 +228,7 @@ export function WriteReviewModal({
                 >
                   <Star
                     size={36}
-                    color={star <= rating ? "#F59E0B" : "#CBD5E1"}
+                    color={star <= rating ? "#F59E0B" : "#cfd8e5"}
                     fill={star <= rating ? "#F59E0B" : "none"}
                   />
                 </TouchableOpacity>
@@ -249,7 +249,7 @@ export function WriteReviewModal({
 
           {/* Title Input */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{tText("REVIEW TITLE (OPTIONAL)")}</Text>
+            <Text style={styles.sectionLabel}>{tText("Review title (optional)")}</Text>
             <TextInput
               style={styles.textInput}
               placeholder={tText("e.g. Excellent tile finish & quick delivery!")}
@@ -276,7 +276,7 @@ export function WriteReviewModal({
           {/* Media Attachments */}
           <View style={styles.section}>
             <View style={styles.mediaLabelRow}>
-              <Text style={styles.sectionLabel}>{tText("ADD PHOTOS & VIDEOS (MAX 5)")}</Text>
+              <Text style={styles.sectionLabel}>{tText("Add photos & videos (max 5)")}</Text>
               <Text style={styles.mediaCountText}>{mediaFiles.length} / 5</Text>
             </View>
 
@@ -326,7 +326,7 @@ export function WriteReviewModal({
 
           {/* Verified Badge Info */}
           <View style={styles.verifiedBanner}>
-            <ShieldCheck size={18} color="#059669" />
+            <ShieldCheck size={18} color="#0b7a4b" />
             <Text style={styles.verifiedBannerText}>
               {tText("Verified Purchase: This review is verified through your delivered order.")} </Text>
           </View>
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   productName: {
@@ -397,10 +397,9 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: 8,
-    letterSpacing: 0.5,
   },
   starsRow: {
     flexDirection: "row",
@@ -413,7 +412,7 @@ const styles = StyleSheet.create({
   },
   ratingDescriptor: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginTop: 4,
   },
@@ -439,7 +438,7 @@ const styles = StyleSheet.create({
   mediaCountText: {
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   mediaRow: {
     marginTop: 8,
@@ -451,7 +450,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginRight: 8,
     position: "relative",
-    backgroundColor: "#0F172A",
+    backgroundColor: "#0b2447",
     borderWidth: 1,
     borderColor: COLORS.border,
   },
@@ -467,7 +466,7 @@ const styles = StyleSheet.create({
   videoLabel: {
     color: "#fff",
     fontSize: 9,
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 2,
   },
   mediaRemoveBtn: {
@@ -495,7 +494,7 @@ const styles = StyleSheet.create({
   },
   addMediaBtnText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginTop: 4,
   },
@@ -530,7 +529,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   submittingRow: {
     flexDirection: "row",

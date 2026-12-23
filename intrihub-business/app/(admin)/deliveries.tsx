@@ -193,19 +193,19 @@ export default function AdminDeliveriesScreen() {
     const s = status?.toLowerCase();
     switch (s) {
       case "ready_for_pickup":
-        return { label: "Ready for Pickup", bg: "#EFF6FF", text: "#2563EB" };
+        return { label: "Ready for Pickup", bg: "#eef3f9", text: "#2563EB" };
       case "picked_up":
         return { label: "Picked Up", bg: "#FEF3C7", text: "#D97706" };
       case "dispatched":
-        return { label: "In Transit", bg: "#FFF7ED", text: "#EA580C" };
+        return { label: "In Transit", bg: "#FFF7ED", text: "#c2410c" };
       case "out_for_delivery":
         return { label: "Out for Delivery", bg: "#F3E8FF", text: "#7E22CE" };
       case "delivered":
-        return { label: "Delivered", bg: "#ECFDF5", text: "#059669" };
+        return { label: "Delivered", bg: "#ECFDF5", text: "#0b7a4b" };
       case "cancelled":
         return { label: "Cancelled", bg: "#FEF2F2", text: "#DC2626" };
       default:
-        return { label: status || "Processing", bg: "#F1F5F9", text: "#64748B" };
+        return { label: status || "Processing", bg: "#eef3f9", text: "#5b6b82" };
     }
   };
 
@@ -219,7 +219,7 @@ export default function AdminDeliveriesScreen() {
         {/* Card Header: Order ID & Subtotal */}
         <View style={styles.cardHeader}>
           <View style={styles.orderIdBox}>
-            <Truck size={16} color="#052A51" />
+            <Truck size={16} color="#08264f" />
             <Text style={styles.orderIdText}>{tText("Order #")}{item.orderId?.slice(-8).toUpperCase()}</Text>
           </View>
           <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
@@ -234,10 +234,10 @@ export default function AdminDeliveriesScreen() {
           {/* Pickup from Vendor */}
           <View style={styles.locRow}>
             <View style={[styles.locIconCircle, { backgroundColor: "#FFF7ED" }]}>
-              <Store size={14} color="#EA580C" />
+              <Store size={14} color="#c2410c" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.locLabel}>{tText("PICKUP FROM SELLER")}</Text>
+              <Text style={styles.locLabel}>{tText("Pickup from seller")}</Text>
               <Text style={styles.locName} numberOfLines={1}>
                 {item.vendor?.businessName || "Vendor"}
               </Text>
@@ -252,18 +252,18 @@ export default function AdminDeliveriesScreen() {
                 style={styles.callBtn}
                 onPress={() => openPhone(item.vendor.contactPhone)}
               >
-                <Phone size={13} color="#052A51" />
+                <Phone size={13} color="#08264f" />
               </TouchableOpacity>
             ) : null}
           </View>
 
           {/* Delivery to Customer */}
           <View style={styles.locRow}>
-            <View style={[styles.locIconCircle, { backgroundColor: "#EFF6FF" }]}>
+            <View style={[styles.locIconCircle, { backgroundColor: "#eef3f9" }]}>
               <User size={14} color="#2563EB" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.locLabel}>{tText("DELIVER TO CUSTOMER")}</Text>
+              <Text style={styles.locLabel}>{tText("Deliver to customer")}</Text>
               <Text style={styles.locName} numberOfLines={1}>
                 {parent?.customerName || "Customer"}
               </Text>
@@ -278,7 +278,7 @@ export default function AdminDeliveriesScreen() {
                 style={styles.callBtn}
                 onPress={() => openPhone(getCleanPhone(parent.customerPhone))}
               >
-                <Phone size={13} color="#052A51" />
+                <Phone size={13} color="#08264f" />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -297,16 +297,16 @@ export default function AdminDeliveriesScreen() {
               <Text
                 style={[
                   styles.metaVal,
-                  { color: item.paymentCollected ? "#059669" : "#EA580C" },
+                  { color: item.paymentCollected ? "#0b7a4b" : "#c2410c" },
                 ]}
               >
-                {item.paymentCollected ? tText("✅ Cash Collected") : tText("⚠️ Cash Pending")}
+                {item.paymentCollected ? tText("Cash Collected") : tText("Cash Pending")}
               </Text>
             </View>
           ) : (
             <View>
               <Text style={styles.metaLabel}>{tText("Payment")}</Text>
-              <Text style={[styles.metaVal, { color: "#059669" }]}>{tText("Prepaid Online")}</Text>
+              <Text style={[styles.metaVal, { color: "#0b7a4b" }]}>{tText("Prepaid Online")}</Text>
             </View>
           )}
 
@@ -333,7 +333,7 @@ export default function AdminDeliveriesScreen() {
               style={styles.actionBtnCod}
               onPress={() => handleQuickCodConfirm(item.id)}
             >
-              <CheckCircle2 size={14} color="#059669" />
+              <CheckCircle2 size={14} color="#0b7a4b" />
               <Text style={styles.actionBtnCodText}>{tText("Collect COD")}</Text>
             </TouchableOpacity>
           )}
@@ -347,7 +347,7 @@ export default function AdminDeliveriesScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Centralized Logistics")}</Text>
@@ -491,7 +491,7 @@ export default function AdminDeliveriesScreen() {
                 <Text style={styles.sectionHeading}>{tText("Tracking / Docket Number")}</Text>
                 <TextInput
                   style={styles.inputBox}
-                  placeholder={tText("e.g. TRK987654321IN or Driver Mobile No.")}
+                  placeholder={tText("Tracking ID or driver number")}
                   placeholderTextColor={COLORS.textTertiary}
                   value={trackingNumber}
                   onChangeText={setTrackingNumber}
@@ -505,13 +505,13 @@ export default function AdminDeliveriesScreen() {
                   <TouchableOpacity
                     style={[
                       styles.codToggleBtn,
-                      paymentCollected && { backgroundColor: "#ECFDF5", borderColor: "#10B981" },
+                      paymentCollected && { backgroundColor: "#ECFDF5", borderColor: "#0b7a4b" },
                     ]}
                     onPress={() => setPaymentCollected(!paymentCollected)}
                   >
                     <CheckCircle2
                       size={20}
-                      color={paymentCollected ? "#10B981" : COLORS.textTertiary}
+                      color={paymentCollected ? "#0b7a4b" : COLORS.textTertiary}
                     />
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       <Text style={styles.codToggleTitle}>
@@ -551,12 +551,12 @@ export default function AdminDeliveriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -564,17 +564,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   badgeCount: {
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   badgeCountText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   searchContainer: {
     paddingHorizontal: 16,
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
   tabsContainer: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 8,
   },
   tabsScroll: {
@@ -622,10 +622,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   tabButtonActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   tabButtonText: {
     fontSize: 13,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   listContent: {
     padding: 16,
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -669,8 +669,8 @@ const styles = StyleSheet.create({
   },
   orderIdText: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   statusBadge: {
     paddingHorizontal: 10,
@@ -679,12 +679,11 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   divider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     marginVertical: 12,
   },
   locationsBox: {
@@ -704,13 +703,12 @@ const styles = StyleSheet.create({
   },
   locLabel: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textTertiary,
-    letterSpacing: 0.5,
   },
   locName: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   locSub: {
@@ -722,14 +720,14 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   metaRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     padding: 10,
     marginTop: 12,
@@ -741,8 +739,8 @@ const styles = StyleSheet.create({
   },
   metaVal: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 1,
   },
   cardActions: {
@@ -752,7 +750,7 @@ const styles = StyleSheet.create({
   },
   actionBtnPrimary: {
     flex: 1,
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 42,
     borderRadius: 12,
     flexDirection: "row",
@@ -763,7 +761,7 @@ const styles = StyleSheet.create({
   actionBtnPrimaryText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   actionBtnCod: {
     paddingHorizontal: 14,
@@ -778,9 +776,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionBtnCodText: {
-    color: "#059669",
+    color: "#0b7a4b",
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   emptyState: {
     alignItems: "center",
@@ -789,7 +787,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -800,7 +798,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -810,12 +808,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSub: {
     fontSize: 13,
@@ -828,7 +826,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   modalContent: {
@@ -840,15 +838,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   sectionHeading: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   statusChipsGrid: {
     flexDirection: "row",
@@ -859,26 +855,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   statusChipBtnActive: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   statusChipBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   statusChipBtnTextActive: {
     color: "#FFFFFF",
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 46,
@@ -887,7 +883,7 @@ const styles = StyleSheet.create({
   },
   subLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
@@ -897,7 +893,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   presetChip: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -905,20 +901,20 @@ const styles = StyleSheet.create({
   presetChipText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#052A51",
+    color: "#08264f",
   },
   codToggleBtn: {
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 12,
   },
   codToggleTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   codToggleSub: {
@@ -927,7 +923,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   saveBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 52,
     borderRadius: 16,
     flexDirection: "row",
@@ -939,6 +935,6 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

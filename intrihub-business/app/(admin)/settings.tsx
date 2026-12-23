@@ -173,7 +173,7 @@ export default function AdminSettingsScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Global Store Settings")}</Text>
@@ -190,9 +190,9 @@ export default function AdminSettingsScreen() {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            backgroundColor: "#EFF6FF",
+            backgroundColor: "#eef3f9",
             borderWidth: 1,
-            borderColor: "#BFDBFE",
+            borderColor: "#cfd8e5",
             borderRadius: RADIUS.md,
             padding: 12,
             marginBottom: 16,
@@ -203,7 +203,7 @@ export default function AdminSettingsScreen() {
         >
           <Smartphone size={20} color="#1D4ED8" />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 13, fontWeight: "700", color: "#1E40AF" }}>
+            <Text style={{ fontSize: 13, fontWeight: "600", color: "#1E40AF" }}>
               {tText("App Release & Versions")} </Text>
             <Text style={{ fontSize: 11, color: "#3B82F6", marginTop: 2 }}>
               {tText("Update live Play Store version codes & trigger in-app updates")} </Text>
@@ -234,7 +234,7 @@ export default function AdminSettingsScreen() {
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
-                placeholder="support@intrihub.com"
+                placeholder="Enter email"
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -242,10 +242,10 @@ export default function AdminSettingsScreen() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.inputLabel, { marginTop: 10 }]}>{tText("Platform GSTIN:")}</Text>
               <TextInput
-                style={[styles.inputBox, { fontWeight: "800", textTransform: "uppercase" }]}
+                style={[styles.inputBox, { fontWeight: "700", textTransform: "uppercase" }]}
                 value={gstNumber}
                 onChangeText={(t) => setGstNumber(t.toUpperCase())}
-                placeholder={tText("29AABCT1234F1Z8")}
+                placeholder={tText("29aabct1234f1z8")}
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -259,7 +259,7 @@ export default function AdminSettingsScreen() {
                 value={contactPhone}
                 onChangeText={setContactPhone}
                 keyboardType="phone-pad"
-                placeholder="+91 70901 20211"
+                placeholder="Enter mobile number"
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -271,7 +271,7 @@ export default function AdminSettingsScreen() {
                 value={whatsappNumber}
                 onChangeText={setWhatsappNumber}
                 keyboardType="phone-pad"
-                placeholder="+91 70901 20211"
+                placeholder="Enter mobile number"
                 placeholderTextColor={COLORS.textTertiary}
               />
             </View>
@@ -301,7 +301,7 @@ export default function AdminSettingsScreen() {
             <Switch
               value={deliveryFeeEnabled}
               onValueChange={setDeliveryFeeEnabled}
-              trackColor={{ false: "#CBD5E1", true: "#F26522" }}
+              trackColor={{ false: "#cfd8e5", true: "#F26522" }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -311,7 +311,7 @@ export default function AdminSettingsScreen() {
             style={[
               styles.statusBanner,
               deliveryFeeEnabled
-                ? { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" }
+                ? { backgroundColor: "#eef3f9", borderColor: "#cfd8e5" }
                 : { backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" },
             ]}
           >
@@ -328,7 +328,7 @@ export default function AdminSettingsScreen() {
             <Text
               style={[
                 styles.statusBannerSub,
-                { color: deliveryFeeEnabled ? "#3B82F6" : "#059669" },
+                { color: deliveryFeeEnabled ? "#3B82F6" : "#0b7a4b" },
               ]}
             >
               {deliveryFeeEnabled
@@ -365,7 +365,7 @@ export default function AdminSettingsScreen() {
           <Text style={[styles.subHeading, { marginTop: 14 }]}>{tText("Vehicle Weight Slabs (Auto Selected):")}</Text>
           <View style={styles.grid3}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("🛵 Bike Rate (₹):")}</Text>
+              <Text style={styles.inputLabel}>{tText("Bike Rate (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -375,7 +375,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("🚚 Truck Rate (₹):")}</Text>
+              <Text style={styles.inputLabel}>{tText("Truck Rate (₹):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -385,7 +385,7 @@ export default function AdminSettingsScreen() {
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.inputLabel}>{tText("⚖️ Max Weight (kg):")}</Text>
+              <Text style={styles.inputLabel}>{tText("Max Weight (kg):")}</Text>
               <TextInput
                 style={styles.inputBox}
                 keyboardType="numeric"
@@ -430,7 +430,7 @@ export default function AdminSettingsScreen() {
             <Switch
               value={codEnabled}
               onValueChange={setCodEnabled}
-              trackColor={{ false: "#CBD5E1", true: "#F26522" }}
+              trackColor={{ false: "#cfd8e5", true: "#F26522" }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -513,12 +513,12 @@ export default function AdminSettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -526,17 +526,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   scrollContent: {
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -566,7 +566,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     marginBottom: 12,
   },
   toggleHeaderRow: {
@@ -575,13 +575,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     marginBottom: 12,
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   sectionSub: {
     fontSize: 11,
@@ -590,10 +590,8 @@ const styles = StyleSheet.create({
   },
   subHeading: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#08264f",
   },
   inputLabel: {
     fontSize: 12,
@@ -602,9 +600,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 42,
@@ -628,7 +626,7 @@ const styles = StyleSheet.create({
   },
   statusBannerTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   statusBannerSub: {
     fontSize: 11,
@@ -656,7 +654,7 @@ const styles = StyleSheet.create({
   addPinBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   pincodesTagsContainer: {
     flexDirection: "row",
@@ -677,7 +675,7 @@ const styles = StyleSheet.create({
   },
   pincodeTagText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#DC2626",
   },
   removePinBtn: {
@@ -706,6 +704,6 @@ const styles = StyleSheet.create({
   globalSaveBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

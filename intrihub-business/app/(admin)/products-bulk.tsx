@@ -211,7 +211,7 @@ export default function AdminProductsBulkScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Bulk Product Import")}</Text>
@@ -278,7 +278,7 @@ export default function AdminProductsBulkScreen() {
             </ScrollView>
 
             <TouchableOpacity style={styles.downloadBtn} onPress={handleDownloadTemplate}>
-              <Download size={16} color="#052A51" />
+              <Download size={16} color="#08264f" />
               <Text style={styles.downloadBtnText}>{tText("Download / Share CSV Template")}</Text>
             </TouchableOpacity>
           </View>
@@ -301,7 +301,7 @@ export default function AdminProductsBulkScreen() {
 
             <View style={styles.dividerRow}>
               <View style={styles.line} />
-              <Text style={styles.orText}>{tText("OR TEST SAMPLE")}</Text>
+              <Text style={styles.orText}>{tText("Or test sample")}</Text>
               <View style={styles.line} />
             </View>
 
@@ -356,7 +356,7 @@ export default function AdminProductsBulkScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               {validationResult.invalidRows === 0 ? (
-                <CheckCircle2 size={22} color="#059669" />
+                <CheckCircle2 size={22} color="#0b7a4b" />
               ) : (
                 <AlertCircle size={22} color="#D97706" />
               )}
@@ -479,7 +479,7 @@ export default function AdminProductsBulkScreen() {
       {currentStep === "success" && (
         <View style={styles.successContainer}>
           <View style={styles.successIconCircle}>
-            <CheckCircle2 size={54} color="#10B981" />
+            <CheckCircle2 size={54} color="#0b7a4b" />
           </View>
 
           <Text style={styles.successHeading}>{tText("Bulk Import Complete!")}</Text>
@@ -513,12 +513,12 @@ export default function AdminProductsBulkScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -526,17 +526,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   stepsBar: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   stepItem: {
     flexDirection: "row",
@@ -561,30 +561,30 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     textAlign: "center",
     lineHeight: 22,
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   stepNumberActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     color: "#FFFFFF",
   },
   stepLabel: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   stepLabelActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   stepDivider: {
     width: 30,
     height: 1,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     marginHorizontal: 10,
   },
   scrollContent: {
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -612,8 +612,8 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   cardSub: {
     fontSize: 11,
@@ -628,12 +628,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   templateChipActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderColor: "#3B82F6",
   },
   templateChipText: {
@@ -643,15 +643,15 @@ const styles = StyleSheet.create({
   },
   templateChipTextActive: {
     color: "#1D4ED8",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   downloadBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     paddingVertical: 10,
     borderRadius: 12,
     gap: 6,
@@ -659,8 +659,8 @@ const styles = StyleSheet.create({
   },
   downloadBtnText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   uploadDropzone: {
     backgroundColor: "#F0F9FF",
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   dropzoneTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#0369A1",
     marginTop: 4,
   },
@@ -692,11 +692,11 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   orText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textTertiary,
   },
   sampleBtn: {
@@ -712,13 +712,13 @@ const styles = StyleSheet.create({
   },
   sampleBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#D97706",
   },
   csvTextInput: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     padding: 10,
     height: 90,
@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   validateBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   validateBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   validationBanner: {
     padding: 14,
@@ -750,8 +750,8 @@ const styles = StyleSheet.create({
   },
   valBannerTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   valBannerSub: {
     fontSize: 11,
@@ -767,7 +767,7 @@ const styles = StyleSheet.create({
   },
   errorsTitle: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
     marginBottom: 4,
   },
@@ -778,10 +778,8 @@ const styles = StyleSheet.create({
   },
   previewHeading: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 4,
   },
   productCard: {
@@ -789,7 +787,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   productCardTop: {
     flexDirection: "row",
@@ -799,13 +797,13 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   productThumbPlaceholder: {
     width: 50,
     height: 50,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -816,22 +814,22 @@ const styles = StyleSheet.create({
   },
   catBadgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
   },
   brandBadgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   productTitle: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   priceRow: {
     flexDirection: "row",
@@ -841,7 +839,7 @@ const styles = StyleSheet.create({
   },
   sellingPrice: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
   mrpPrice: {
@@ -861,10 +859,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F8FAFC",
+    borderTopColor: "#f3f7fc",
   },
   specChip: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -885,7 +883,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     paddingHorizontal: 16,
     height: 50,
     borderRadius: 14,
@@ -893,7 +891,7 @@ const styles = StyleSheet.create({
   },
   reUploadBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   commitBtn: {
@@ -909,7 +907,7 @@ const styles = StyleSheet.create({
   commitBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   successContainer: {
     flex: 1,
@@ -928,8 +926,8 @@ const styles = StyleSheet.create({
   },
   successHeading: {
     fontSize: 22,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   successSub: {
     fontSize: 13,
@@ -939,7 +937,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   viewCatalogBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -952,7 +950,7 @@ const styles = StyleSheet.create({
   viewCatalogBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   importMoreBtn: {
     paddingVertical: 14,
@@ -961,6 +959,6 @@ const styles = StyleSheet.create({
   importMoreBtnText: {
     color: COLORS.accentBlue,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

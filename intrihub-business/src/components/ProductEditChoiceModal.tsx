@@ -152,7 +152,7 @@ export default function ProductEditChoiceModal({
 
       const res = await quickUpdateVendorProductRatesAndStock(payload);
       if (res.success) {
-        Alert.alert(tText("Success 🎉"), tText("Rates and stock updated instantly!"));
+        Alert.alert(tText("Success"), tText("Rates and stock updated instantly!"));
         onSuccess();
         onClose();
       } else {
@@ -179,7 +179,7 @@ export default function ProductEditChoiceModal({
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text style={styles.modalTitle} numberOfLines={1}>
-                  {mode === "choice" ? tText("Choose Edit Action") : tText("⚡ Instant Rate & Stock")}
+                  {mode === "choice" ? tText("Choose Edit Action") : tText("Instant Rate & Stock")}
                 </Text>
               </View>
               <Text style={styles.productSubtitle} numberOfLines={1}>
@@ -187,7 +187,7 @@ export default function ProductEditChoiceModal({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <X size={18} color="#64748B" />
+              <X size={18} color="#5b6b82" />
             </TouchableOpacity>
           </View>
 
@@ -229,14 +229,14 @@ export default function ProductEditChoiceModal({
                 }}
               >
                 <View style={styles.choiceIconWrapFull}>
-                  <Sliders size={22} color="#052A51" />
+                  <Sliders size={22} color="#08264f" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.choiceTitleFull}>{tText("Full Product Details & Customization")}</Text>
                   <Text style={styles.choiceDesc}>
                     {tText("Edit images, specifications, materials, finishes, delivery rules, return policies, and dimensions.")} </Text>
                 </View>
-                <ArrowRight size={18} color="#052A51" />
+                <ArrowRight size={18} color="#08264f" />
               </TouchableOpacity>
             </View>
           ) : (
@@ -246,16 +246,16 @@ export default function ProductEditChoiceModal({
                 style={styles.backToChoiceBtn}
                 onPress={() => setMode("choice")}
               >
-                <ArrowLeft size={14} color="#64748B" />
+                <ArrowLeft size={14} color="#5b6b82" />
                 <Text style={styles.backToChoiceText}>{tText("Back to options")}</Text>
               </TouchableOpacity>
 
               {/* Live Profit Margin Banner */}
               {marginPct !== null && (
                 <View style={[styles.marginBanner, marginPct >= 15 ? styles.marginBannerGood : styles.marginBannerLow]}>
-                  <TrendingUp size={16} color={marginPct >= 15 ? "#16A34A" : "#D97706"} />
+                  <TrendingUp size={16} color={marginPct >= 15 ? "#0b7a4b" : "#D97706"} />
                   <Text style={[styles.marginBannerText, { color: marginPct >= 15 ? "#166534" : "#92400E" }]}>
-                    {tText("Estimated Margin:")} <Text style={{ fontWeight: "900" }}>₹{marginAmt.toFixed(1)} {tText("/ Box (")}{marginPct}%)</Text>
+                    {tText("Estimated Margin:")} <Text style={{ fontWeight: "700" }}>₹{marginAmt.toFixed(1)} {tText("/ Box (")}{marginPct}%)</Text>
                   </Text>
                 </View>
               )}
@@ -266,14 +266,14 @@ export default function ProductEditChoiceModal({
                 <View style={styles.fieldCol}>
                   <Text style={styles.fieldLabel}>{tText("Selling Rate (₹/Box) *")}</Text>
                   <View style={styles.inputContainer}>
-                    <IndianRupee size={14} color="#052A51" />
+                    <IndianRupee size={14} color="#08264f" />
                     <TextInput
                       style={styles.inputField}
                       keyboardType="numeric"
                       value={masterSaleRate}
                       onChangeText={setMasterSaleRate}
                       placeholder="e.g. 750"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#74829a"
                     />
                   </View>
                 </View>
@@ -282,14 +282,14 @@ export default function ProductEditChoiceModal({
                 <View style={styles.fieldCol}>
                   <Text style={styles.fieldLabel}>{tText("MRP (Print Price)")}</Text>
                   <View style={styles.inputContainer}>
-                    <IndianRupee size={14} color="#64748B" />
+                    <IndianRupee size={14} color="#5b6b82" />
                     <TextInput
                       style={styles.inputField}
                       keyboardType="numeric"
                       value={masterMrp}
                       onChangeText={setMasterMrp}
                       placeholder="e.g. 950"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#74829a"
                     />
                   </View>
                 </View>
@@ -298,14 +298,14 @@ export default function ProductEditChoiceModal({
                 <View style={styles.fieldCol}>
                   <Text style={styles.fieldLabel}>{tText("Buy Rate (Cost Price)")}</Text>
                   <View style={styles.inputContainer}>
-                    <IndianRupee size={14} color="#64748B" />
+                    <IndianRupee size={14} color="#5b6b82" />
                     <TextInput
                       style={styles.inputField}
                       keyboardType="numeric"
                       value={masterBuyRate}
                       onChangeText={setMasterBuyRate}
                       placeholder="e.g. 520"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#74829a"
                     />
                   </View>
                 </View>
@@ -314,14 +314,14 @@ export default function ProductEditChoiceModal({
                 <View style={styles.fieldCol}>
                   <Text style={styles.fieldLabel}>{tText("Stock (Boxes) *")}</Text>
                   <View style={styles.inputContainer}>
-                    <Boxes size={14} color="#052A51" />
+                    <Boxes size={14} color="#08264f" />
                     <TextInput
                       style={styles.inputField}
                       keyboardType="numeric"
                       value={masterStock}
                       onChangeText={setMasterStock}
                       placeholder="e.g. 100"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#74829a"
                     />
                   </View>
                 </View>
@@ -451,24 +451,24 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-    backgroundColor: "#F8FAFC",
+    borderBottomColor: "#eef3f9",
+    backgroundColor: "#f3f7fc",
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   productSubtitle: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
     padding: 6,
     borderRadius: 12,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   choiceBody: {
     padding: 20,
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   },
   choiceInstructions: {
     fontSize: 13,
-    color: "#475569",
+    color: "#5b6b82",
     fontWeight: "500",
     marginBottom: 4,
   },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   },
   choiceTitleInstant: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#9A3412",
   },
   recommendedBadge: {
@@ -512,15 +512,15 @@ const styles = StyleSheet.create({
   recommendedBadgeText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   choiceCardFull: {
     flexDirection: "row",
     alignItems: "center",
     padding: 16,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 18,
     gap: 14,
   },
@@ -528,18 +528,18 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
   choiceTitleFull: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   choiceDesc: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     lineHeight: 16,
     marginTop: 3,
   },
@@ -554,8 +554,8 @@ const styles = StyleSheet.create({
   },
   backToChoiceText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   marginBanner: {
     flexDirection: "row",
@@ -586,16 +586,16 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#334155",
+    fontWeight: "700",
+    color: "#33435c",
     marginBottom: 5,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 10,
     gap: 6,
@@ -604,12 +604,12 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   variantsSection: {
     borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
+    borderTopColor: "#e3e9f2",
     paddingTop: 14,
     marginBottom: 16,
   },
@@ -621,28 +621,28 @@ const styles = StyleSheet.create({
   },
   variantsSectionTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   variantsSectionSub: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   applyAllBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   applyAllText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   variantCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 12,
     padding: 10,
     marginBottom: 8,
@@ -661,12 +661,12 @@ const styles = StyleSheet.create({
   },
   variantName: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   variantSku: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
   },
   variantInputsRow: {
@@ -675,20 +675,20 @@ const styles = StyleSheet.create({
   },
   variantMiniLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
     marginBottom: 3,
   },
   variantMiniInput: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 8,
     height: 32,
     fontSize: 12,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   saveBtn: {
     flexDirection: "row",
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
 });
 

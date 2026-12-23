@@ -1,3 +1,4 @@
+import { sentence } from "../../../src/utils/sentence";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -607,14 +608,14 @@ export default function EditProductScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color="#fff" />
+          <ArrowLeft size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{tText("Edit Product Listing")}</Text>
           <Text style={styles.headerSubtitle}>{tText("Complete CPO-grade specifications")}</Text>
         </View>
         <View style={[styles.statusBadge, status === "active" ? styles.badgeActive : styles.badgePaused]}>
-          <Text style={styles.statusBadgeText}>{status.toUpperCase()}</Text>
+          <Text style={styles.statusBadgeText}>{sentence(status)}</Text>
         </View>
       </View>
 
@@ -641,7 +642,7 @@ export default function EditProductScreen() {
           </View>
         ) : (
           <View style={styles.liveBanner}>
-            <CheckCircle2 size={18} color="#16A34A" />
+            <CheckCircle2 size={18} color="#0b7a4b" />
             <View style={{ flex: 1 }}>
               <Text style={styles.liveTitle}>{tText("Live on Storefront")}</Text>
               <Text style={styles.liveSubtitle}>
@@ -708,7 +709,7 @@ export default function EditProductScreen() {
               value={primaryImageUrlInput}
               onChangeText={setPrimaryImageUrlInput}
               placeholder={tText("Or paste external image URL...")}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
             />
             <TouchableOpacity style={styles.urlAddBtn} onPress={handleAddImageUrl}>
               <Plus size={16} color="#fff" />
@@ -730,7 +731,7 @@ export default function EditProductScreen() {
             value={name}
             onChangeText={setName}
             placeholder={tText("e.g. Royal Statuario Glazed Vitrified Tile")}
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#74829a"
           />
 
           <View style={styles.gridRow}>
@@ -741,7 +742,7 @@ export default function EditProductScreen() {
                 value={brand}
                 onChangeText={setBrand}
                 placeholder={tText("e.g. Roff, Somany, Kajaria")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -754,7 +755,7 @@ export default function EditProductScreen() {
                   setSku(val);
                 }}
                 placeholder={tText("e.g. ROFF-T16-1L")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -773,7 +774,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {categoryName}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
@@ -788,7 +789,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {unitOfSale.toUpperCase()}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
           </View>
@@ -807,7 +808,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {material}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
@@ -822,7 +823,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {finish}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
           </View>
@@ -841,7 +842,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {size}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
             <View style={styles.gridCol}>
@@ -856,7 +857,7 @@ export default function EditProductScreen() {
                 <Text style={styles.selectorBtnText} numberOfLines={1}>
                   {thickness}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
           </View>
@@ -878,7 +879,7 @@ export default function EditProductScreen() {
                 onChangeText={setPricePerBox}
                 keyboardType="numeric"
                 placeholder="750"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -889,7 +890,7 @@ export default function EditProductScreen() {
                 onChangeText={setPricePerSqft}
                 keyboardType="numeric"
                 placeholder="45"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -903,7 +904,7 @@ export default function EditProductScreen() {
                 onChangeText={setMrp}
                 keyboardType="numeric"
                 placeholder="950"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -913,7 +914,7 @@ export default function EditProductScreen() {
                 value={hsnCode}
                 onChangeText={setHsnCode}
                 placeholder="6907"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -953,7 +954,7 @@ export default function EditProductScreen() {
                 onChangeText={setWeightKg}
                 keyboardType="numeric"
                 placeholder="2.5"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -964,7 +965,7 @@ export default function EditProductScreen() {
                 onChangeText={setSqftPerBox}
                 keyboardType="numeric"
                 placeholder="16"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -978,7 +979,7 @@ export default function EditProductScreen() {
                 onChangeText={setPiecesPerBox}
                 keyboardType="numeric"
                 placeholder="4"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -989,7 +990,7 @@ export default function EditProductScreen() {
                 onChangeText={setWastagePercent}
                 keyboardType="numeric"
                 placeholder="10"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -1004,7 +1005,7 @@ export default function EditProductScreen() {
             <Switch
               value={isBulky}
               onValueChange={setIsBulky}
-              trackColor={{ false: "#CBD5E1", true: "#F26522" }}
+              trackColor={{ false: "#cfd8e5", true: "#F26522" }}
             />
           </View>
         </View>
@@ -1025,7 +1026,7 @@ export default function EditProductScreen() {
                 onChangeText={setStockBoxes}
                 keyboardType="numeric"
                 placeholder="50"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -1036,7 +1037,7 @@ export default function EditProductScreen() {
                 onChangeText={setLowStockAlert}
                 keyboardType="numeric"
                 placeholder="10"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -1049,7 +1050,7 @@ export default function EditProductScreen() {
                 value={warrantyDuration}
                 onChangeText={setWarrantyDuration}
                 placeholder={tText("e.g. 1 Year, 10 Years")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
             <View style={styles.gridCol}>
@@ -1060,7 +1061,7 @@ export default function EditProductScreen() {
                 onChangeText={setReturnPolicyDays}
                 keyboardType="numeric"
                 placeholder="7"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
           </View>
@@ -1080,7 +1081,7 @@ export default function EditProductScreen() {
             <Switch
               value={hasVariants}
               onValueChange={setHasVariants}
-              trackColor={{ false: "#CBD5E1", true: "#F26522" }}
+              trackColor={{ false: "#cfd8e5", true: "#F26522" }}
             />
           </View>
 
@@ -1098,14 +1099,14 @@ export default function EditProductScreen() {
                     >
                       <View style={[styles.colorDot, { backgroundColor: v.colorHex || "#ccc" }]} />
                       <Text style={styles.colorPillText}>{v.color || "Pick Color"}</Text>
-                      <Palette size={14} color="#64748B" />
+                      <Palette size={14} color="#5b6b82" />
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={styles.variantRemoveBtn}
                       onPress={() => handleRemoveVariant(idx)}
                     >
-                      <Trash2 size={15} color="#EF4444" />
+                      <Trash2 size={15} color="#dc2626" />
                     </TouchableOpacity>
                   </View>
 
@@ -1166,25 +1167,25 @@ export default function EditProductScreen() {
                   </View>
 
                   {/* Variant Specific Photo Attachment (CPO Parity) */}
-                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
+                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#eef3f9" }}>
                     {v.image ? (
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                        <Image source={{ uri: v.image }} style={{ width: 34, height: 34, borderRadius: 6, borderWidth: 1, borderColor: "#10B981" }} contentFit="cover" />
+                        <Image source={{ uri: v.image }} style={{ width: 34, height: 34, borderRadius: 6, borderWidth: 1, borderColor: "#0b7a4b" }} contentFit="cover" />
                         <View style={{ flex: 1 }}>
-                          <Text style={{ fontSize: 10, fontWeight: "800", color: "#10B981" }}>{tText("✓ Color / Variant Photo Attached")}</Text>
-                          <Text style={{ fontSize: 9, color: "#64748B" }} numberOfLines={1}>{v.image}</Text>
+                          <Text style={{ fontSize: 10, fontWeight: "700", color: "#0b7a4b" }}>{tText("Color / Variant Photo Attached")}</Text>
+                          <Text style={{ fontSize: 9, color: "#5b6b82" }} numberOfLines={1}>{v.image}</Text>
                         </View>
                         <TouchableOpacity
-                          style={{ paddingVertical: 4, paddingHorizontal: 7, borderRadius: 6, backgroundColor: "#F1F5F9" }}
+                          style={{ paddingVertical: 4, paddingHorizontal: 7, borderRadius: 6, backgroundColor: "#eef3f9" }}
                           onPress={() => handlePickVariantImage(idx)}
                         >
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={{ padding: 4 }}
                           onPress={() => handleUpdateVariant(idx, "image", "")}
                         >
-                          <Trash2 size={13} color="#EF4444" />
+                          <Trash2 size={13} color="#dc2626" />
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -1196,15 +1197,15 @@ export default function EditProductScreen() {
                           paddingVertical: 5,
                           paddingHorizontal: 10,
                           borderRadius: 8,
-                          backgroundColor: "#EFF6FF",
+                          backgroundColor: "#eef3f9",
                           borderWidth: 1,
-                          borderColor: "#BFDBFE",
+                          borderColor: "#cfd8e5",
                           alignSelf: "flex-start",
                         }}
                         onPress={() => handlePickVariantImage(idx)}
                       >
                         <Camera size={12} color="#1D4ED8" />
-                        <Text style={{ fontSize: 10.5, fontWeight: "800", color: "#1D4ED8" }}>{tText("+ Attach Variant Photo")}</Text>
+                        <Text style={{ fontSize: 10.5, fontWeight: "700", color: "#1D4ED8" }}>{tText("+ Attach Variant Photo")}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1235,26 +1236,26 @@ export default function EditProductScreen() {
                 value={attr.key}
                 onChangeText={(val) => handleUpdateAttribute(idx, "key", val)}
                 placeholder={tText("Spec (e.g. Grade)")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
               <TextInput
                 style={[styles.inputBoxSmall, { flex: 1.2 }]}
                 value={attr.value}
                 onChangeText={(val) => handleUpdateAttribute(idx, "value", val)}
                 placeholder={tText("Value (e.g. Grade A)")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
               <TouchableOpacity
                 style={styles.attrRemoveBtn}
                 onPress={() => handleRemoveAttribute(idx)}
               >
-                <Trash2 size={16} color="#EF4444" />
+                <Trash2 size={16} color="#dc2626" />
               </TouchableOpacity>
             </View>
           ))}
 
           <TouchableOpacity style={styles.addAttrBtn} onPress={handleAddAttribute}>
-            <Plus size={15} color="#052A51" />
+            <Plus size={15} color="#08264f" />
             <Text style={styles.addAttrBtnText}>{tText("Add Specification Attribute")}</Text>
           </TouchableOpacity>
         </View>
@@ -1267,7 +1268,7 @@ export default function EditProductScreen() {
             value={description}
             onChangeText={setDescription}
             placeholder={tText("Describe product highlights, application instructions, and key features...")}
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#74829a"
             multiline
           />
         </View>
@@ -1280,7 +1281,7 @@ export default function EditProductScreen() {
               style={[styles.statusToggleBtn, status === "active" && styles.statusActive]}
               onPress={() => setStatus("active")}
             >
-              <CheckCircle2 size={16} color={status === "active" ? "#fff" : "#16A34A"} />
+              <CheckCircle2 size={16} color={status === "active" ? "#fff" : "#0b7a4b"} />
               <Text style={[styles.statusToggleText, status === "active" && styles.textWhite]}>
                 {tText("Active Listing")} </Text>
             </TouchableOpacity>
@@ -1350,19 +1351,19 @@ export default function EditProductScreen() {
                   : "Select Dimension / Size"}
               </Text>
               <TouchableOpacity onPress={() => setDropdownType(null)}>
-                <X size={20} color="#052A51" />
+                <X size={20} color="#08264f" />
               </TouchableOpacity>
             </View>
 
             {/* Search Input */}
             <View style={styles.searchBar}>
-              <Search size={16} color="#64748B" />
+              <Search size={16} color="#5b6b82" />
               <TextInput
                 style={styles.searchInput}
                 value={dropdownSearch}
                 onChangeText={setDropdownSearch}
                 placeholder={tText("Search options...")}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
               />
             </View>
 
@@ -1519,7 +1520,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
@@ -1528,16 +1529,16 @@ const styles = StyleSheet.create({
   backBtn: {
     padding: 6,
     borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "#ffffff",
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: "800",
-    color: "#fff",
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: COLORS.textSecondary,
     fontWeight: "500",
   },
   statusBadge: {
@@ -1546,14 +1547,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   badgeActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
   },
   badgePaused: {
     backgroundColor: "#D97706",
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#fff",
   },
   content: {
@@ -1572,7 +1573,7 @@ const styles = StyleSheet.create({
   },
   rejectionTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   rejectionReason: {
@@ -1592,7 +1593,7 @@ const styles = StyleSheet.create({
   },
   pendingTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#D97706",
   },
   pendingSubtitle: {
@@ -1612,8 +1613,8 @@ const styles = StyleSheet.create({
   },
   liveTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#16A34A",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   liveSubtitle: {
     fontSize: 11,
@@ -1637,7 +1638,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   cardSubtitle: {
@@ -1647,30 +1648,30 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
     marginBottom: 4,
     marginTop: 8,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     paddingVertical: Platform.OS === "ios" ? 10 : 8,
     fontSize: 13,
-    color: "#0F172A",
+    color: "#0b2447",
   },
   inputBoxSmall: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.sm,
     paddingHorizontal: 8,
     paddingVertical: 6,
     fontSize: 12,
-    color: "#0F172A",
+    color: "#0b2447",
   },
   gridRow: {
     flexDirection: "row",
@@ -1683,9 +1684,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1693,13 +1694,13 @@ const styles = StyleSheet.create({
   selectorBtnText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#0F172A",
+    color: "#0b2447",
     flex: 1,
   },
   selectorBtnSmall: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.sm,
     paddingHorizontal: 8,
     paddingVertical: 8,
@@ -1707,7 +1708,7 @@ const styles = StyleSheet.create({
   selectorSmallText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#0F172A",
+    color: "#0b2447",
   },
   imageScroll: {
     flexDirection: "row",
@@ -1721,7 +1722,7 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: RADIUS.md,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   coverBadge: {
     position: "absolute",
@@ -1730,14 +1731,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     borderRadius: 4,
     paddingHorizontal: 5,
     paddingVertical: 2,
   },
   coverBadgeText: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#fff",
   },
   setCoverBtn: {
@@ -1751,7 +1752,7 @@ const styles = StyleSheet.create({
   },
   setCoverText: {
     fontSize: 9,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#fff",
   },
   removeImageBtn: {
@@ -1779,7 +1780,7 @@ const styles = StyleSheet.create({
   },
   addImageBtnText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#F26522",
   },
   urlInputRow: {
@@ -1789,9 +1790,9 @@ const styles = StyleSheet.create({
   },
   urlInput: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: RADIUS.md,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -1807,7 +1808,7 @@ const styles = StyleSheet.create({
   },
   urlAddBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#fff",
   },
   gstPillsRow: {
@@ -1820,18 +1821,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     alignItems: "center",
     borderRadius: RADIUS.md,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   gstPillSelected: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   gstPillText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   gstPillTextSelected: {
     color: "#fff",
@@ -1849,7 +1850,7 @@ const styles = StyleSheet.create({
   },
   bulkyTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#C2410C",
   },
   bulkySub: {
@@ -1863,9 +1864,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   variantCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: RADIUS.md,
     padding: 10,
     marginBottom: 8,
@@ -1882,7 +1883,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -1896,16 +1897,16 @@ const styles = StyleSheet.create({
   },
   colorPillText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   variantRemoveBtn: {
     padding: 6,
   },
   variantSmallLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
     marginBottom: 2,
   },
   addVariantBtn: {
@@ -1923,7 +1924,7 @@ const styles = StyleSheet.create({
   },
   addVariantBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#F26522",
   },
   attributeRow: {
@@ -1941,16 +1942,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 8,
     borderRadius: RADIUS.md,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     gap: 6,
     marginTop: 6,
   },
   addAttrBtnText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   statusToggleRow: {
     flexDirection: "row",
@@ -1964,14 +1965,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 12,
     borderRadius: RADIUS.md,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     gap: 6,
   },
   statusActive: {
-    backgroundColor: "#16A34A",
-    borderColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
+    borderColor: "#0b7a4b",
   },
   statusPaused: {
     backgroundColor: "#D97706",
@@ -1979,8 +1980,8 @@ const styles = StyleSheet.create({
   },
   statusToggleText: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#475569",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   textWhite: {
     color: "#fff",
@@ -2006,7 +2007,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.lg,
     paddingVertical: 16,
     marginTop: SPACING.md,
@@ -2016,7 +2017,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   deleteBtn: {
     flexDirection: "row",
@@ -2029,7 +2030,7 @@ const styles = StyleSheet.create({
   deleteBtnText: {
     color: COLORS.error,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   modalOverlay: {
     flex: 1,
@@ -2051,13 +2052,13 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: RADIUS.md,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -2067,7 +2068,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: "#0F172A",
+    color: "#0b2447",
   },
   modalItem: {
     flexDirection: "row",
@@ -2075,7 +2076,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
   },
   modalItemSelected: {
     backgroundColor: "#FFF7ED",
@@ -2084,24 +2085,24 @@ const styles = StyleSheet.create({
   },
   modalItemText: {
     fontSize: 13,
-    color: "#334155",
+    color: "#33435c",
     fontWeight: "600",
   },
   modalItemTextSelected: {
     color: "#F26522",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   chip: {
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   chipText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
 });

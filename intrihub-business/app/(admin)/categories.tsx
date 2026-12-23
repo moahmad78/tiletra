@@ -81,7 +81,7 @@ export default function AdminCategoriesScreen() {
 
         if (res.success && res.url) {
           setImage(res.url);
-          Alert.alert(tText("Uploaded 🎉"), tText("Category image uploaded successfully!"));
+          Alert.alert(tText("Uploaded"), tText("Category image uploaded successfully!"));
         } else {
           Alert.alert(tText("Upload Error"), res.error || "Failed to upload image.");
         }
@@ -384,7 +384,7 @@ export default function AdminCategoriesScreen() {
                   onPress={handlePickAndUploadImage}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -398,7 +398,7 @@ export default function AdminCategoriesScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Category image confirmed & ready!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("Category image confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
@@ -483,12 +483,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   addCategoryBtn: {
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   addCategoryBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   searchContainer: {
     padding: SPACING.md,
@@ -548,11 +548,11 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   categoryName: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   categorySlug: {
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   productCountBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.full,
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   },
   productCountText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentBlue,
   },
   calculatorBadge: {
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
   },
   calculatorText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#D97706",
   },
   cardActions: {
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   editBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: RADIUS.sm,
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentBlue,
   },
   deleteBtn: {
@@ -635,12 +635,12 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -650,12 +650,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   closeBtn: {
     padding: 6,
@@ -669,18 +669,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -696,24 +696,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   calculatorOptionChipActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderColor: "#3B82F6",
   },
   calculatorOptionText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   calculatorOptionTextActive: {
     color: "#1D4ED8",
   },
   saveBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 50,
     borderRadius: 14,
     flexDirection: "row",
@@ -724,14 +724,14 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   uploadMiniBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
@@ -739,8 +739,8 @@ const styles = StyleSheet.create({
   },
   uploadMiniBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   attachedImageRow: {
     flexDirection: "row",
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
   },
   attachedImageLabel: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#166534",
   },
   attachedImageSub: {
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
   doneImageBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
@@ -781,7 +781,7 @@ const styles = StyleSheet.create({
   doneImageBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   removeImageBtn: {
     padding: 6,

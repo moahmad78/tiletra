@@ -327,14 +327,14 @@ export default function IncomingOrderAlertModal() {
             activeOpacity={0.7}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <X size={20} color="#64748B" />
+            <X size={20} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* Concentric Sound-Wave Glowing Bell Icon */}
           <View style={styles.bellOuterGlow}>
             <View style={styles.bellInnerGlow}>
               <Animated.View style={[styles.bellBadge, { transform: [{ scale: pulseAnim }] }]}>
-                <Bell size={28} color="#EA580C" fill="#F97316" />
+                <Bell size={28} color="#c2410c" fill="#F97316" />
               </Animated.View>
             </View>
           </View>
@@ -355,7 +355,7 @@ export default function IncomingOrderAlertModal() {
 
           {/* 10-Minute SLA Expiry Countdown Badge */}
           <View style={[styles.timerBadge, isUrgentTimer && styles.timerBadgeUrgent]}>
-            <Clock size={15} color={isUrgentTimer ? "#DC2626" : "#EA580C"} />
+            <Clock size={15} color={isUrgentTimer ? "#DC2626" : "#c2410c"} />
             <Text style={[styles.timerText, isUrgentTimer && styles.timerTextUrgent]}>
               {countdownSeconds <= 0 && alert.requiresManualApproval
                 ? tText("Customer is waiting. Please accept or reject")
@@ -393,7 +393,7 @@ export default function IncomingOrderAlertModal() {
 
           {/* Action Buttons: Reject & Accept Order */}
           {isSubmitting ? (
-            <ActivityIndicator size="large" color="#0066FF" style={{ marginVertical: 14 }} />
+            <ActivityIndicator size="large" color="#0d3468" style={{ marginVertical: 14 }} />
           ) : (
             <View style={styles.buttonRow}>
               <TouchableOpacity
@@ -426,12 +426,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "#052a51",
+    backgroundColor: "#08264f",
   },
   queueBadgeText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   overlay: {
     flex: 1,
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     alignSelf: "center",
     marginBottom: 16,
   },
@@ -502,14 +502,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 21,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
     textAlign: "center",
     marginBottom: 4,
   },
   orderIdSubtitle: {
     fontSize: 14,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "500",
     textAlign: "center",
     marginBottom: 8,
@@ -532,8 +532,8 @@ const styles = StyleSheet.create({
   },
   timerText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#EA580C",
+    fontWeight: "600",
+    color: "#c2410c",
   },
   timerTextUrgent: {
     color: "#DC2626",
@@ -564,17 +564,17 @@ const styles = StyleSheet.create({
   },
   boxItemsPrice: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   boxCustomerName: {
     fontSize: 13,
-    color: "#334155",
+    color: "#33435c",
     fontWeight: "500",
   },
   boxCustomerAddress: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "400",
   },
   buttonRow: {
@@ -595,17 +595,17 @@ const styles = StyleSheet.create({
   },
   rejectBtnText: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#EF4444",
+    fontWeight: "600",
+    color: "#dc2626",
   },
   acceptBtn: {
     flex: 1.5,
     height: 48,
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
     borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0066FF",
+    shadowColor: "#0d3468",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   },
   acceptBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
 });

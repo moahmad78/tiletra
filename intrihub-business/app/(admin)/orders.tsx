@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import React, { useState } from "react";
 import {
   View,
@@ -369,7 +370,7 @@ export default function AdminOrdersHubScreen() {
               queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
               queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
               queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
-              Alert.alert(tText("Bulk Delete 🎉"), `${selectedOrderIds.length} orders moved to Recycle Bin.`);
+              Alert.alert(tText("Bulk Delete"), `${selectedOrderIds.length} orders moved to Recycle Bin.`);
             } catch (e: any) {
               setBulkProcessing(false);
               Alert.alert(tText("Error"), e?.message || "Failed bulk order delete");
@@ -393,7 +394,7 @@ export default function AdminOrdersHubScreen() {
       refetchOrders();
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       Alert.alert(
-        tText("Bulk Status Update 🎉"),
+        tText("Bulk Status Update"),
         `Marked ${selectedOrderIds.length} orders as ${targetStatus.toUpperCase()}.`
       );
     } catch (e: any) {
@@ -457,7 +458,7 @@ export default function AdminOrdersHubScreen() {
       if (res.success) {
         setAssignModalOpen(false);
         refetchDeliveries();
-        Alert.alert(tText("Assigned 🎉"), tText("Courier details updated successfully!"));
+        Alert.alert(tText("Assigned"), tText("Courier details updated successfully!"));
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to assign courier");
       }
@@ -482,7 +483,7 @@ export default function AdminOrdersHubScreen() {
               if (res.success) {
                 refetchDeliveries();
                 queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
-                Alert.alert(tText("Success 🎉"), tText("COD payment marked as Collected!"));
+                Alert.alert(tText("Success"), tText("COD payment marked as Collected!"));
               } else {
                 Alert.alert(tText("Error"), res.error || "Failed to confirm COD");
               }
@@ -511,7 +512,7 @@ export default function AdminOrdersHubScreen() {
 
       if (res.success) {
         refetchSettings();
-        Alert.alert(tText("Saved 🎉"), tText("Platform shipping rate rules updated!"));
+        Alert.alert(tText("Saved"), tText("Platform shipping rate rules updated!"));
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to save shipping rates");
       }
@@ -547,7 +548,7 @@ export default function AdminOrdersHubScreen() {
               {isSelected ? (
                 <CheckSquare2 size={20} color="#2563EB" />
               ) : (
-                <Square size={20} color="#CBD5E1" />
+                <Square size={20} color="#cfd8e5" />
               )}
             </TouchableOpacity>
           ) : null}
@@ -570,7 +571,7 @@ export default function AdminOrdersHubScreen() {
               <Text style={styles.statusBadgeText}>{item.orderStatus?.toUpperCase() || "PROCESSING"}</Text>
             </View>
             <TouchableOpacity
-              style={{ padding: 5, backgroundColor: "#EFF6FF", borderRadius: 6 }}
+              style={{ padding: 5, backgroundColor: "#eef3f9", borderRadius: 6 }}
               onPress={() => printOrderInvoice(item, settingsData?.settings)}
             >
               <Printer size={13} color="#2563EB" />
@@ -618,7 +619,7 @@ export default function AdminOrdersHubScreen() {
           <View style={styles.metricDivider} />
           <View style={styles.metricItem}>
             <Text style={styles.metricLabel}>{tText("Pay Status")}</Text>
-            <Text style={[styles.metricVal, { color: item.paymentStatus === "paid" ? "#16A34A" : "#F59E0B" }]}>
+            <Text style={[styles.metricVal, { color: item.paymentStatus === "paid" ? "#0b7a4b" : "#F59E0B" }]}>
               {item.paymentStatus?.toUpperCase() || "PENDING"}
             </Text>
           </View>
@@ -653,7 +654,7 @@ export default function AdminOrdersHubScreen() {
           onPress={() => handleOpenAssign(item)}
           activeOpacity={0.85}
         >
-          <Navigation size={13} color="#052A51" />
+          <Navigation size={13} color="#08264f" />
           <Text style={styles.assignBtnText}>{tText("Assign Courier / Tracking")}</Text>
         </TouchableOpacity>
 
@@ -663,7 +664,7 @@ export default function AdminOrdersHubScreen() {
             onPress={() => handleConfirmCod(item.id)}
             activeOpacity={0.85}
           >
-            <DollarSign size={13} color="#16A34A" />
+            <DollarSign size={13} color="#0b7a4b" />
             <Text style={styles.codBtnText}>{tText("Confirm COD")}</Text>
           </TouchableOpacity>
         )}
@@ -692,12 +693,12 @@ export default function AdminOrdersHubScreen() {
           ]}
         >
           {isTogglingAutoAccept ? (
-            <ActivityIndicator size="small" color={isAdminAutoAccept ? "#166534" : "#FFFFFF"} />
+            <ActivityIndicator size="small" color={isAdminAutoAccept ? "#166534" : "#08264f"} />
           ) : (
             <>
               <Zap
                 size={13}
-                color={isAdminAutoAccept ? "#166534" : "#FFFFFF"}
+                color={isAdminAutoAccept ? "#166534" : "#08264f"}
                 fill={isAdminAutoAccept ? "#166534" : "none"}
               />
               <Text
@@ -725,7 +726,7 @@ export default function AdminOrdersHubScreen() {
           style={[styles.segmentBtn, activeSection === "orders" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("orders")}
         >
-          <ShoppingCart size={15} color={activeSection === "orders" ? "#052A51" : "#64748B"} />
+          <ShoppingCart size={15} color={activeSection === "orders" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "orders" && styles.segmentBtnTextActive]}>
             {tText("Orders (")}{orders.length})
           </Text>
@@ -735,7 +736,7 @@ export default function AdminOrdersHubScreen() {
           style={[styles.segmentBtn, activeSection === "deliveries" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("deliveries")}
         >
-          <Truck size={15} color={activeSection === "deliveries" ? "#052A51" : "#64748B"} />
+          <Truck size={15} color={activeSection === "deliveries" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "deliveries" && styles.segmentBtnTextActive]}>
             {tText("Splits (")}{splits.length})
           </Text>
@@ -745,7 +746,7 @@ export default function AdminOrdersHubScreen() {
           style={[styles.segmentBtn, activeSection === "shipping" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("shipping")}
         >
-          <Sliders size={15} color={activeSection === "shipping" ? "#052A51" : "#64748B"} />
+          <Sliders size={15} color={activeSection === "shipping" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "shipping" && styles.segmentBtnTextActive]}>
             {tText("Shipping Rates")} </Text>
         </TouchableOpacity>
@@ -768,7 +769,7 @@ export default function AdminOrdersHubScreen() {
                 </View>
 
                 <TouchableOpacity onPress={handleCancelSelectMode} style={styles.cancelBatchBtn}>
-                  <X size={16} color="#64748B" />
+                  <X size={16} color="#5b6b82" />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -792,7 +793,7 @@ export default function AdminOrdersHubScreen() {
                   onPress={() => setStatusFilter(st)}
                 >
                   <Text style={[styles.filterChipText, statusFilter === st && styles.filterChipTextActive]}>
-                    {st === "all" ? tText("All Orders") : st.toUpperCase()}
+                    {st === "all" ? tText("All Orders") : sentence(st)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -875,8 +876,8 @@ export default function AdminOrdersHubScreen() {
                 onPress={() => handleBulkUpdateOrderStatus("delivered")}
                 disabled={bulkProcessing}
               >
-                <CheckCircle2 size={15} color="#16A34A" />
-                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>{tText("Deliver (")}{selectedOrderIds.length})</Text>
+                <CheckCircle2 size={15} color="#0b7a4b" />
+                <Text style={[styles.batchActionBtnText, { color: "#0b7a4b" }]}>{tText("Deliver (")}{selectedOrderIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -908,7 +909,7 @@ export default function AdminOrdersHubScreen() {
         <ScrollView contentContainerStyle={styles.shippingContent} keyboardShouldPersistTaps="handled">
           <View style={styles.shippingCard}>
             <View style={styles.cardHeaderRow}>
-              <Truck size={18} color="#052A51" />
+              <Truck size={18} color="#08264f" />
               <Text style={styles.shippingCardTitle}>{tText("Tiered Delivery Fees Engine")}</Text>
             </View>
             <Text style={styles.shippingCardSub}>
@@ -1014,7 +1015,7 @@ export default function AdminOrdersHubScreen() {
                     <Text style={styles.highlightAmount}>₹{(selectedOrder.total || 0).toLocaleString("en-IN")}</Text>
                   </View>
                   <View style={styles.orderStatusBadge}>
-                    <Text style={styles.orderStatusBadgeText}>{selectedOrder.orderStatus?.toUpperCase()}</Text>
+                    <Text style={styles.orderStatusBadgeText}>{sentence(selectedOrder.orderStatus)}</Text>
                   </View>
                 </View>
 
@@ -1027,7 +1028,7 @@ export default function AdminOrdersHubScreen() {
 
                   <View style={styles.auditDetailRow}>
                     <Text style={styles.auditLabel}>{tText("Contact Phone:")}</Text>
-                    <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "800" }]}>
+                    <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "700" }]}>
                       {getCleanPhone(selectedOrder.customerPhone)
                         ? `+91 ${getCleanPhone(selectedOrder.customerPhone)}`
                         : tText("Not Provided")}
@@ -1041,9 +1042,9 @@ export default function AdminOrdersHubScreen() {
                     </View>
                   ) : null}
 
-                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
-                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51", lineHeight: 17 }}>
+                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#eef3f9" }}>
+                    <Text style={{ fontSize: 11, fontWeight: "600", color: "#5b6b82", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: "#08264f", lineHeight: 17 }}>
                       {getFormattedAddress(selectedOrder)}
                     </Text>
                   </View>
@@ -1052,7 +1053,7 @@ export default function AdminOrdersHubScreen() {
                 {/* Allocated Vendors */}
                 <View style={styles.auditSectionBox}>
                   <View style={styles.auditSectionHeader}>
-                    <Store size={15} color="#16A34A" />
+                    <Store size={15} color="#0b7a4b" />
                     <Text style={styles.auditSectionTitle}>
                       {tText("Vendor Partner Allocation (")}{selectedOrder.vendors?.length || 1})
                     </Text>
@@ -1067,10 +1068,10 @@ export default function AdminOrdersHubScreen() {
                       <Text style={styles.allocVendorPhone}>{tText("Phone: +91")} {v.contactPhone || "Direct"}</Text>
                       <View style={styles.allocFinanceRow}>
                         <Text style={styles.allocFinanceText}>
-                          {tText("Subtotal:")} <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Subtotal:")} <Text style={{ fontWeight: "700", color: "#08264f" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                         <Text style={styles.allocFinanceText}>
-                          {tText("Payout:")} <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Payout:")} <Text style={{ fontWeight: "700", color: "#0b7a4b" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                       </View>
                     </View>
@@ -1110,7 +1111,7 @@ export default function AdminOrdersHubScreen() {
 
             <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
               <TouchableOpacity
-                style={[styles.closeOrderModalBtn, { flex: 1, backgroundColor: "#052A51", flexDirection: "row", gap: 6, justifyContent: "center" }]}
+                style={[styles.closeOrderModalBtn, { flex: 1, backgroundColor: "#08264f", flexDirection: "row", gap: 6, justifyContent: "center" }]}
                 onPress={() => printOrderInvoice(selectedOrder, settingsData?.settings)}
               >
                 <Printer size={15} color="#FFFFFF" />
@@ -1118,7 +1119,7 @@ export default function AdminOrdersHubScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.closeOrderModalBtn, { flex: 1, backgroundColor: "#2563EB", flexDirection: "row", gap: 6, justifyContent: "center" }]}
+                style={[styles.closeOrderModalBtn, { flex: 1, backgroundColor: COLORS.primary, flexDirection: "row", gap: 6, justifyContent: "center" }]}
                 onPress={() => shareOrderInvoice(selectedOrder, settingsData?.settings)}
               >
                 <Share2 size={15} color="#FFFFFF" />
@@ -1127,10 +1128,10 @@ export default function AdminOrdersHubScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.closeOrderModalBtn, { backgroundColor: "#F1F5F9", marginTop: 8 }]}
+              style={[styles.closeOrderModalBtn, { backgroundColor: "#eef3f9", marginTop: 8 }]}
               onPress={() => setOrderModalOpen(false)}
             >
-              <Text style={[styles.closeOrderModalBtnText, { color: "#64748B" }]}>{tText("Close")}</Text>
+              <Text style={[styles.closeOrderModalBtnText, { color: "#5b6b82" }]}>{tText("Close")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1222,7 +1223,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 42,
     paddingBottom: 12,
     paddingHorizontal: SPACING.lg,
@@ -1232,12 +1233,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   headerBrandLogo: {
@@ -1261,25 +1262,25 @@ const styles = StyleSheet.create({
     borderColor: "#86EFAC",
   },
   autoAcceptPillInactive: {
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-    borderColor: "rgba(255, 255, 255, 0.3)",
+    backgroundColor: "#ffffff",
+    borderColor: "#cfd8e5",
   },
   autoAcceptPillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autoAcceptPillTextActive: {
     color: "#166534",
   },
   autoAcceptPillTextInactive: {
-    color: "#FFFFFF",
+    color: "#08264f",
   },
   segmentContainer: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
     padding: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     gap: 8,
   },
   segmentBtn: {
@@ -1289,22 +1290,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     gap: 6,
   },
   segmentBtnActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   segmentBtnText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   segmentBtnTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   filterSection: {
     padding: SPACING.md,
@@ -1339,11 +1340,11 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   filterChipActive: {
-    backgroundColor: COLORS.accentBlue,
+    backgroundColor: COLORS.primary,
   },
   filterChipText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   filterChipTextActive: {
@@ -1369,7 +1370,7 @@ const styles = StyleSheet.create({
   },
   orderId: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   dateText: {
@@ -1389,7 +1390,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   customerRow: {
@@ -1400,7 +1401,7 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   customerPhone: {
@@ -1411,7 +1412,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: 4,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1420,17 +1421,17 @@ const styles = StyleSheet.create({
   },
   orderVendorLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#1E40AF",
   },
   orderVendorVal: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#1D4ED8",
   },
   addressPreviewText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 4,
   },
   metricsRow: {
@@ -1452,13 +1453,12 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 9,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textTertiary,
-    textTransform: "uppercase",
   },
   metricVal: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 2,
   },
@@ -1475,17 +1475,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     paddingVertical: 8,
     borderRadius: RADIUS.sm,
     gap: 6,
   },
   assignBtnText: {
-    color: "#052A51",
+    color: "#08264f",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   codBtn: {
     flexDirection: "row",
@@ -1498,9 +1498,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   codBtnText: {
-    color: "#16A34A",
+    color: "#0b7a4b",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   shippingContent: {
     padding: SPACING.md,
@@ -1520,7 +1520,7 @@ const styles = StyleSheet.create({
   },
   shippingCardTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   shippingCardSub: {
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 4,
   },
@@ -1551,7 +1551,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   saveRatesBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 46,
     borderRadius: RADIUS.md,
     alignItems: "center",
@@ -1561,11 +1561,11 @@ const styles = StyleSheet.create({
   saveRatesBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -1575,16 +1575,16 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
@@ -1602,7 +1602,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   saveAssignBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1613,7 +1613,7 @@ const styles = StyleSheet.create({
   saveAssignBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalOverlay: {
     flex: 1,
@@ -1635,42 +1635,42 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 10,
   },
   orderModalTitle: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   orderModalSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   orderHighlightCard: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   highlightLabel: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#1E40AF",
   },
   highlightAmount: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#1D4ED8",
     marginTop: 2,
   },
   orderStatusBadge: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -1678,14 +1678,14 @@ const styles = StyleSheet.create({
   orderStatusBadgeText: {
     color: "#FFFFFF",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   auditSectionBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 6,
   },
   auditSectionHeader: {
@@ -1693,14 +1693,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 6,
     marginBottom: 4,
   },
   auditSectionTitle: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   auditDetailRow: {
     flexDirection: "row",
@@ -1710,36 +1710,36 @@ const styles = StyleSheet.create({
   },
   auditLabel: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
   },
   auditVal: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   vendorAllocCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 2,
     marginBottom: 4,
   },
   allocVendorName: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   allocVendorCat: {
     fontSize: 10,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   allocVendorPhone: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   allocFinanceRow: {
     flexDirection: "row",
@@ -1748,11 +1748,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 4,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   allocFinanceText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   orderItemRow: {
     flexDirection: "row",
@@ -1761,44 +1761,44 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 4,
   },
   itemThumb: {
     width: 44,
     height: 44,
     borderRadius: 6,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   itemTitleText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   itemVariantText: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   itemVendorText: {
     fontSize: 10,
     color: "#2563EB",
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 1,
   },
   itemQtyText: {
     fontSize: 11,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   itemPriceText: {
     fontSize: 12,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   closeOrderModalBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: "center",
@@ -1807,15 +1807,15 @@ const styles = StyleSheet.create({
   closeOrderModalBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   batchHeaderBar: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     height: 44,
@@ -1823,7 +1823,7 @@ const styles = StyleSheet.create({
   selectAllBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
@@ -1832,11 +1832,11 @@ const styles = StyleSheet.create({
   selectAllBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   batchCountText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#1E40AF",
   },
   cancelBatchBtn: {
@@ -1847,7 +1847,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     left: 16,
     right: 16,
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 16,
     padding: 10,
     flexDirection: "row",
@@ -1861,7 +1861,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingVertical: 10,
     borderRadius: 10,
     gap: 4,
@@ -1888,6 +1888,6 @@ const styles = StyleSheet.create({
   },
   batchActionBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

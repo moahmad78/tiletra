@@ -44,6 +44,7 @@ import LanguageModal from "../../src/components/LanguageModal";
 import { useTranslation } from "../../src/store/i18nStore";
 import { openPlayStoreRating } from "../../src/utils/inAppRating";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { APP_VERSION } from "../../src/constants/config";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -268,7 +269,7 @@ export default function ProfileScreen() {
 
         {/* Section: Account Actions */}
         <View style={styles.menuGroup}>
-          <Text style={styles.groupTitle}>{t("account.preferencesHeader") || "ACCOUNT & PREFERENCES"}</Text>
+          <Text style={styles.groupTitle}>{tText("Account")}</Text>
 
           {/* App Language */}
           <TouchableOpacity
@@ -278,7 +279,7 @@ export default function ProfileScreen() {
           >
             <View style={styles.menuLeft}>
               <Globe size={20} color={COLORS.primary} />
-              <View style={{ marginLeft: 12 }}>
+              <View style={{ flexShrink: 1 }}>
                 <Text style={styles.menuLabel}>{t("nav.language") || "Language"}</Text>
                 <Text style={styles.supportSubText}>
                   {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : tText("English")}
@@ -293,7 +294,7 @@ export default function ProfileScreen() {
             onPress={() => router.push("/wishlist" as any)}
           >
             <View style={styles.menuLeft}>
-              <Heart size={20} color={COLORS.accentOrange} />
+              <Heart size={20} color={COLORS.primary} />
               <Text style={styles.menuLabel}>{t("account.myWishlist") || "My Wishlist"}</Text>
             </View>
             <ChevronRight size={18} color={COLORS.textMuted} />
@@ -331,7 +332,7 @@ export default function ProfileScreen() {
 
         {/* Section: Help & Support */}
         <View style={styles.menuGroup}>
-          <Text style={styles.groupTitle}>{t("account.helpHeader") || "HELP & CUSTOMER SUPPORT"}</Text>
+          <Text style={styles.groupTitle}>{tText("Help")}</Text>
 
           {/* Help & Support */}
           <TouchableOpacity
@@ -340,12 +341,10 @@ export default function ProfileScreen() {
             activeOpacity={0.75}
           >
             <View style={styles.menuLeft}>
-              <View style={[styles.menuIconBox, { backgroundColor: "#EFF6FF" }]}>
-                <Headphones size={18} color="#2E6FBD" />
-              </View>
-              <View style={{ marginLeft: 12, flexShrink: 1 }}>
-                <Text style={[styles.menuLabel, { marginLeft: 0 }]}>{tText("Help & Support")}</Text>
-                <Text style={styles.supportSubText}>{tText("Helpline, WhatsApp chat, FAQs & tickets")}</Text>
+              <Headphones size={20} color={COLORS.primary} />
+              <View style={{ flexShrink: 1 }}>
+                <Text style={styles.menuLabel}>{tText("Help & Support")}</Text>
+                <Text style={styles.supportSubText}>{tText("Call, WhatsApp or write to us")}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={COLORS.textMuted} />
@@ -358,9 +357,9 @@ export default function ProfileScreen() {
           >
             <View style={styles.menuLeft}>
               <Star size={20} color="#F59E0B" fill="#F59E0B" />
-              <View style={{ marginLeft: 12 }}>
+              <View style={{ flexShrink: 1 }}>
                 <Text style={styles.menuLabel}>{t("common.rating") || "Rate Us on Google Play"}</Text>
-                <Text style={styles.supportSubText}>{tText("Share your 5-star rating & feedback")}</Text>
+                <Text style={styles.supportSubText}>{tText("Tell us how we did")}</Text>
               </View>
             </View>
             <ChevronRight size={18} color={COLORS.textMuted} />
@@ -384,7 +383,7 @@ export default function ProfileScreen() {
 
         <View style={styles.appInfo}>
           <Text style={styles.taglineText}>{tText("Every Material. Every Space.")}</Text>
-          <Text style={styles.versionText}>{tText("IntriHub Mobile v1.1.2 (Android)")}</Text>
+          <Text style={styles.versionText}>IntriHub {APP_VERSION}</Text>
           <Text style={styles.copyrightText}>{tText("© 2026 IntriHub Pvt Ltd. All Rights Reserved.")}</Text>
         </View>
       </ScrollView>
@@ -515,15 +514,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 16,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontSize: 22,
+    fontWeight: "600",
+    color: COLORS.primary,
   },
   scroll: {
     flex: 1,
@@ -558,7 +557,7 @@ const styles = StyleSheet.create({
   avatarInitial: {
     color: COLORS.textWhite,
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   userInfo: {
     marginLeft: 14,
@@ -566,7 +565,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   userPhone: {
@@ -582,17 +581,17 @@ const styles = StyleSheet.create({
   editProfileBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#eff6ff",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.full,
     gap: 4,
     borderWidth: 1,
-    borderColor: "#bfdbfe",
+    borderColor: "#cfd8e5",
   },
   editProfileBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   guestCard: {
@@ -607,7 +606,7 @@ const styles = StyleSheet.create({
   },
   guestTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   guestSub: {
@@ -626,29 +625,31 @@ const styles = StyleSheet.create({
   loginBtnText: {
     color: COLORS.textWhite,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   menuGroup: {
-    marginTop: SPACING.xl,
-    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    overflow: "hidden",
+    paddingBottom: 4,
   },
   groupTitle: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: COLORS.textMuted,
-    letterSpacing: 0.8,
-    marginBottom: 8,
+    fontSize: 15,
+    fontWeight: "600",
+    color: COLORS.primary,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 6,
   },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.surface,
-    padding: 14,
-    borderRadius: RADIUS.md,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    paddingHorizontal: 16,
+    minHeight: 54,
+    paddingVertical: 9,
   },
   menuIconBox: {
     width: 38,
@@ -662,15 +663,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   menuLabel: {
-    fontSize: 13,
-    fontWeight: "700",
+    fontSize: 14,
+    fontWeight: "500",
     color: COLORS.text,
-    marginLeft: 12,
+    marginLeft: 14,
   },
   supportSubText: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textMuted,
     marginTop: 1,
+    marginLeft: 14,
   },
   badge247: {
     flexDirection: "row",
@@ -683,8 +685,8 @@ const styles = StyleSheet.create({
   },
   badge247Text: {
     fontSize: 10,
-    fontWeight: "900",
-    color: "#16a34a",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   supportHint: {
     fontSize: 12,
@@ -706,7 +708,7 @@ const styles = StyleSheet.create({
   logoutText: {
     color: COLORS.error,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     marginLeft: 8,
   },
   appInfo: {
@@ -716,14 +718,13 @@ const styles = StyleSheet.create({
   },
   taglineText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#F26522",
     marginBottom: 4,
-    letterSpacing: 0.3,
   },
   versionText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
   },
   copyrightText: {
@@ -754,7 +755,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   modalCloseBtn: {
@@ -782,14 +783,14 @@ const styles = StyleSheet.create({
   },
   modalAvatarInitial: {
     fontSize: 32,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
   },
   cameraIconBadge: {
     position: "absolute",
     bottom: 0,
     right: 0,
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     width: 26,
     height: 26,
     borderRadius: RADIUS.full,
@@ -809,7 +810,7 @@ const styles = StyleSheet.create({
   },
   modalInputLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: 6,
   },
@@ -825,7 +826,7 @@ const styles = StyleSheet.create({
   },
   readOnlyInput: {
     color: COLORS.textMuted,
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#f3f7fc",
   },
   modalSaveBtn: {
     flexDirection: "row",
@@ -845,6 +846,6 @@ const styles = StyleSheet.create({
   modalSaveBtnText: {
     color: COLORS.textWhite,
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import React, { useState } from "react";
 import {
   View,
@@ -176,7 +177,7 @@ export default function AdminDashboardScreen() {
       setNotifyingVendorId(null);
       if (res.success) {
         Alert.alert(
-          tText("Notice Dispatched 🚀"),
+          tText("Notice Dispatched"),
           `Restock notification sent to "${product.vendor.businessName}". They will receive an in-app & push alert on their device!`
         );
       } else {
@@ -236,7 +237,7 @@ export default function AdminDashboardScreen() {
     <View style={styles.container}>
       <ExpoStatusBar style="dark" />
       <LinearGradient
-        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#DCE6F2"]}
+        colors={["#FFFFFF", "#FFFFFF", "#f3f7fc", "#DCE6F2"]}
         locations={[0, 0.55, 0.82, 1.0]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -246,7 +247,7 @@ export default function AdminDashboardScreen() {
           <Text style={styles.headerTitle}>{t("admin.platformOperations") || "Platform Operations"}</Text>
           <View style={styles.adminBadge}>
             <ShieldAlert size={10} color="#fff" />
-            <Text style={styles.adminBadgeText}>{tText("ADMIN")}</Text>
+            <Text style={styles.adminBadgeText}>{tText("Admin")}</Text>
           </View>
         </View>
         <View style={styles.webLogoBadge}>
@@ -270,7 +271,7 @@ export default function AdminDashboardScreen() {
           activeOpacity={0.9}
         >
           <View>
-            <Text style={styles.gmvLabel}>{t("admin.gmvLabel") || "GROSS MERCHANDISE VALUE (GMV)"}</Text>
+            <Text style={styles.gmvLabel}>{t("admin.gmvLabel") || "Total sales"}</Text>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
               <Text style={styles.gmvAmount}>₹{(stats?.totalGmv || 0).toLocaleString("en-IN")}</Text>
               <View style={styles.tapToViewBadge}>
@@ -283,7 +284,7 @@ export default function AdminDashboardScreen() {
           <View style={styles.gmvStatsRow}>
             <View style={styles.gmvStatCol}>
               <Text style={styles.gmvStatLabel}>{t("admin.todaysSales") || "Today's Platform Sales"}</Text>
-              <Text style={[styles.gmvStatVal, { color: "#10B981", fontWeight: "900" }]}>
+              <Text style={[styles.gmvStatVal, { color: "#6fdca9", fontWeight: "700" }]}>
                 ₹{(revSummary?.platformTodayGross || stats?.totalRevenue || 0).toLocaleString("en-IN")}
               </Text>
             </View>
@@ -349,7 +350,7 @@ export default function AdminDashboardScreen() {
         {/* Auto-Pricing & Margin Control Quick Link */}
         <TouchableOpacity
           style={{
-            backgroundColor: "#052A51",
+            backgroundColor: "#08264f",
             borderRadius: RADIUS.lg,
             paddingHorizontal: 16,
             paddingVertical: 15,
@@ -363,10 +364,10 @@ export default function AdminDashboardScreen() {
           activeOpacity={0.85}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "800" }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
               {t("admin.autoPricingTitle") || "Auto-Pricing & Margin Control"}
             </Text>
-            <Text style={{ color: "#CBD5E1", fontSize: 12, marginTop: 3, lineHeight: 17 }}>
+            <Text style={{ color: "#cfd8e5", fontSize: 12, marginTop: 3, lineHeight: 17 }}>
               {t("admin.autoPricingSub") || "Category margins (min 10%), review queue & price audit logs"}
             </Text>
           </View>
@@ -380,7 +381,7 @@ export default function AdminDashboardScreen() {
               borderRadius: 10,
             }}
           >
-            <Text style={{ color: "#F26522", fontSize: 12, fontWeight: "800" }}>
+            <Text style={{ color: "#F26522", fontSize: 12, fontWeight: "700" }}>
               {t("admin.open") || "Open →"}
             </Text>
           </View>
@@ -402,7 +403,7 @@ export default function AdminDashboardScreen() {
               <View key={`delay-${dv.vendorId}`} style={[styles.alertCard, { borderColor: "#FCD34D", backgroundColor: "#FFFBEB" }]}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 13, fontWeight: "800", color: "#92400E" }}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#92400E" }}>
                       ⏰ {dv.businessName} — {dv.count} {tText("Delayed Order(s)")} </Text>
                     <Text style={{ fontSize: 11, color: "#78350F", marginTop: 2 }}>
                       {tText("Latest Order: #")}{dv.latestOrderId}
@@ -413,7 +414,7 @@ export default function AdminDashboardScreen() {
                     disabled={notifyingVendorId === dv.vendorId}
                     onPress={() => handleSendRiskAlert(dv.vendorId, dv.businessName, "delay", dv.latestOrderId)}
                   >
-                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
+                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "700" }}>
                       {notifyingVendorId === dv.vendorId ? tText("Sending...") : tText("Alert Vendor")}
                     </Text>
                   </TouchableOpacity>
@@ -425,7 +426,7 @@ export default function AdminDashboardScreen() {
               <View key={`cancel-${cv.vendorId}`} style={[styles.alertCard, { borderColor: "#FCA5A5", backgroundColor: "#FEF2F2" }]}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 13, fontWeight: "800", color: "#991B1B" }}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: "#991B1B" }}>
                       🚨 {cv.businessName} — {cv.count} {tText("Cancelled Order(s)")} </Text>
                     <Text style={{ fontSize: 11, color: "#7F1D1D", marginTop: 2 }}>
                       {tText("Latest: #")}{cv.latestOrderId}{cv.latestReason ? ` · ${cv.latestReason}` : ""}
@@ -436,7 +437,7 @@ export default function AdminDashboardScreen() {
                     disabled={notifyingVendorId === cv.vendorId}
                     onPress={() => handleSendRiskAlert(cv.vendorId, cv.businessName, "cancellation", cv.latestOrderId)}
                   >
-                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "800" }}>
+                    <Text style={{ color: "#FFF", fontSize: 11, fontWeight: "700" }}>
                       {notifyingVendorId === cv.vendorId ? tText("Sending...") : tText("Alert Vendor")}
                     </Text>
                   </TouchableOpacity>
@@ -475,7 +476,7 @@ export default function AdminDashboardScreen() {
                   <View style={[styles.stockBadge, p.stockBoxes === 0 ? styles.stockBadgeOut : styles.stockBadgeLow]}>
                     <Boxes size={11} color={p.stockBoxes === 0 ? "#DC2626" : "#D97706"} />
                     <Text style={[styles.stockBadgeText, p.stockBoxes === 0 ? styles.stockTextOut : styles.stockTextLow]}>
-                      {p.stockBoxes === 0 ? tText("OUT OF STOCK") : `${p.stockBoxes} left`}
+                      {p.stockBoxes === 0 ? tText("Out of stock") : `${p.stockBoxes} left`}
                     </Text>
                   </View>
                 </View>
@@ -536,7 +537,7 @@ export default function AdminDashboardScreen() {
           <View style={styles.sectionHeaderRow}>
             <View>
               <Text style={styles.sectionTitle}>{tText("Recent Orders (")}{recentOrders.length})</Text>
-              <Text style={{ fontSize: 11, color: "#64748B" }}>{tText("Tap any order for full customer profile & vendor details")}</Text>
+              <Text style={{ fontSize: 11, color: "#5b6b82" }}>{tText("Tap any order for full customer profile & vendor details")}</Text>
             </View>
             <TouchableOpacity onPress={() => router.push("/(admin)/orders" as any)}>
               <Text style={styles.seeAllText}>{tText("See All Orders")}</Text>
@@ -554,11 +555,11 @@ export default function AdminDashboardScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Text style={styles.orderId}>#{o.orderNumber || o.id?.slice(-8).toUpperCase()}</Text>
                   <View style={styles.datePill}>
-                    <Clock size={10} color="#64748B" />
+                    <Clock size={10} color="#5b6b82" />
                     <Text style={styles.datePillText}>{o.formattedDate || new Date(o.createdAt).toLocaleDateString("en-IN")}</Text>
                   </View>
                 </View>
-                <Text style={styles.orderStatus}>{o.orderStatus?.toUpperCase()}</Text>
+                <Text style={styles.orderStatus}>{sentence(o.orderStatus)}</Text>
               </View>
 
               <View style={styles.orderBottom}>
@@ -607,7 +608,7 @@ export default function AdminDashboardScreen() {
                     <Text style={styles.highlightAmount}>₹{(selectedOrder.total || 0).toLocaleString("en-IN")}</Text>
                   </View>
                   <View style={styles.orderStatusBadge}>
-                    <Text style={styles.orderStatusBadgeText}>{selectedOrder.orderStatus?.toUpperCase()}</Text>
+                    <Text style={styles.orderStatusBadgeText}>{sentence(selectedOrder.orderStatus)}</Text>
                   </View>
                 </View>
 
@@ -625,7 +626,7 @@ export default function AdminDashboardScreen() {
 
                   <View style={styles.auditDetailRow}>
                     <Text style={styles.auditLabel}>{tText("Contact Phone:")}</Text>
-                    <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "800" }]}>
+                    <Text style={[styles.auditVal, { color: "#2563EB", fontWeight: "700" }]}>
                       {getCleanPhone(selectedOrder.customer?.phone)
                         ? `+91 ${getCleanPhone(selectedOrder.customer?.phone)}`
                         : tText("Not Provided")}
@@ -639,9 +640,9 @@ export default function AdminDashboardScreen() {
                     </View>
                   ) : null}
 
-                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
-                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51", lineHeight: 17 }}>
+                  <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "#eef3f9" }}>
+                    <Text style={{ fontSize: 11, fontWeight: "600", color: "#5b6b82", marginBottom: 2 }}>{tText("Delivery Address:")}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: "#08264f", lineHeight: 17 }}>
                       {getFormattedAddress(selectedOrder)}
                     </Text>
                   </View>
@@ -659,7 +660,7 @@ export default function AdminDashboardScreen() {
                 {/* Allocated Vendors */}
                 <View style={styles.auditSectionBox}>
                   <View style={styles.auditSectionHeader}>
-                    <Store size={15} color="#16A34A" />
+                    <Store size={15} color="#0b7a4b" />
                     <Text style={styles.auditSectionTitle}>
                       {tText("Vendor Partner Allocation (")}{selectedOrder.vendors?.length || 1})
                     </Text>
@@ -674,10 +675,10 @@ export default function AdminDashboardScreen() {
                       <Text style={styles.allocVendorPhone}>{tText("Phone: +91")} {v.contactPhone || "Direct"}</Text>
                       <View style={styles.allocFinanceRow}>
                         <Text style={styles.allocFinanceText}>
-                          {tText("Vendor Subtotal:")} <Text style={{ fontWeight: "800", color: "#052A51" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Vendor Subtotal:")} <Text style={{ fontWeight: "700", color: "#08264f" }}>₹{(v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                         <Text style={styles.allocFinanceText}>
-                          {tText("Payout:")} <Text style={{ fontWeight: "800", color: "#16A34A" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
+                          {tText("Payout:")} <Text style={{ fontWeight: "700", color: "#0b7a4b" }}>₹{(v.vendorPayoutAmount || v.subtotal || 0).toLocaleString("en-IN")}</Text>
                         </Text>
                       </View>
                     </View>
@@ -766,7 +767,7 @@ export default function AdminDashboardScreen() {
                 <Text style={styles.summaryLabel}>
                   {revenuePeriod === "today" ? tText("Today's Gross Sales") : tText("Period Gross Sales")}
                 </Text>
-                <Text style={[styles.summaryVal, { color: "#052A51" }]}>
+                <Text style={[styles.summaryVal, { color: "#08264f" }]}>
                   ₹{(revSummary?.platformTodayGross || revSummary?.platformTotalGross || 0).toLocaleString("en-IN")}
                 </Text>
               </View>
@@ -789,7 +790,7 @@ export default function AdminDashboardScreen() {
               </View>
             ) : revVendors.length === 0 ? (
               <View style={styles.centerContainer}>
-                <Text style={{ color: "#64748B", fontSize: 13 }}>{tText("No vendor sales recorded for this period.")}</Text>
+                <Text style={{ color: "#5b6b82", fontSize: 13 }}>{tText("No vendor sales recorded for this period.")}</Text>
               </View>
             ) : (
               revVendors.map((v: any) => (
@@ -806,7 +807,7 @@ export default function AdminDashboardScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.vendorRevName}>{v.businessName}</Text>
                       <Text style={styles.vendorRevCategory}>
-                        {v.category} {tText("• Commission:")} <Text style={{ fontWeight: "900", color: "#F26522" }}>{v.commissionRate}%</Text>
+                        {v.category} {tText("• Commission:")} <Text style={{ fontWeight: "700", color: "#F26522" }}>{v.commissionRate}%</Text>
                       </Text>
                     </View>
                     <View style={styles.vendorOrdersPill}>
@@ -817,7 +818,7 @@ export default function AdminDashboardScreen() {
                   <View style={styles.vendorRevGrid}>
                     <View style={styles.revGridCol}>
                       <Text style={styles.revGridLabel}>{tText("Today's Sales")}</Text>
-                      <Text style={[styles.revGridVal, { color: "#10B981" }]}>
+                      <Text style={[styles.revGridVal, { color: "#0b7a4b" }]}>
                         ₹{(v.todayRevenue || 0).toLocaleString("en-IN")}
                       </Text>
                     </View>
@@ -827,9 +828,9 @@ export default function AdminDashboardScreen() {
                       <Text style={styles.revGridVal}>₹{(v.totalRevenue || 0).toLocaleString("en-IN")}</Text>
                     </View>
 
-                    <View style={[styles.revGridCol, { backgroundColor: "#EFF6FF", borderRadius: 8, padding: 6 }]}>
+                    <View style={[styles.revGridCol, { backgroundColor: "#eef3f9", borderRadius: 8, padding: 6 }]}>
                       <Text style={[styles.revGridLabel, { color: "#1E40AF" }]}>{tText("Platform Cut (Earned)")}</Text>
-                      <Text style={[styles.revGridVal, { color: "#1D4ED8", fontWeight: "900" }]}>
+                      <Text style={[styles.revGridVal, { color: "#1D4ED8", fontWeight: "700" }]}>
                         ₹{(v.ourCommissionCut || 0).toLocaleString("en-IN")}
                       </Text>
                     </View>
@@ -870,7 +871,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   adminBadge: {
     flexDirection: "row",
@@ -884,12 +885,11 @@ const styles = StyleSheet.create({
   adminBadgeText: {
     color: "#fff",
     fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   webLogoBadge: {
@@ -930,18 +930,17 @@ const styles = StyleSheet.create({
   tapToViewText: {
     color: "#FFFFFF",
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   gmvLabel: {
-    color: "#94A3B8",
+    color: "#c3cfe0",
     fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   gmvAmount: {
     color: "#FFFFFF",
     fontSize: 26,
-    fontWeight: "900",
+    fontWeight: "700",
     marginTop: 4,
   },
   gmvStatsRow: {
@@ -962,14 +961,14 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   gmvStatLabel: {
-    color: "#94A3B8",
+    color: "#c3cfe0",
     fontSize: 10,
     fontWeight: "600",
   },
   gmvStatVal: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     marginTop: 2,
   },
   statsGrid: {
@@ -997,13 +996,13 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.text,
   },
   statTitle: {
     fontSize: 11,
     color: COLORS.textSecondary,
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 2,
   },
   section: {
@@ -1017,19 +1016,19 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.text,
   },
   seeAllText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentBlue,
   },
   alertBadge: {
     backgroundColor: "#FEE2E2",
     color: "#DC2626",
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.full,
@@ -1050,11 +1049,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   alertProductName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#991B1B",
   },
   alertVendorName: {
@@ -1072,7 +1071,7 @@ const styles = StyleSheet.create({
   },
   stockBadgeOut: { backgroundColor: "#FEE2E2" },
   stockBadgeLow: { backgroundColor: "#FEF3C7" },
-  stockBadgeText: { fontSize: 10, fontWeight: "800" },
+  stockBadgeText: { fontSize: 10, fontWeight: "700" },
   stockTextOut: { color: "#DC2626" },
   stockTextLow: { color: "#D97706" },
   alertActionRow: {
@@ -1099,7 +1098,7 @@ const styles = StyleSheet.create({
   notifyBtnText: {
     color: "#FFFFFF",
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   pendingVendorCard: {
     flexDirection: "row",
@@ -1112,7 +1111,7 @@ const styles = StyleSheet.create({
   },
   vendorName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   vendorCategory: {
@@ -1136,27 +1135,27 @@ const styles = StyleSheet.create({
   },
   orderId: {
     fontSize: 12,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   datePill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   datePillText: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
   },
   orderStatus: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#16A34A",
+    fontWeight: "700",
+    color: "#0b7a4b",
     backgroundColor: "#DCFCE7",
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -1167,28 +1166,28 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#F8FAFC",
+    borderTopColor: "#f3f7fc",
     paddingTop: 8,
   },
   orderCustomer: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   orderAddressPreview: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
     maxWidth: "90%",
   },
   orderAmount: {
     fontSize: 14,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   viewAuditLink: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#2563EB",
     marginTop: 2,
   },
@@ -1212,17 +1211,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 10,
   },
   orderModalTitle: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   orderModalSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
@@ -1232,25 +1231,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   highlightLabel: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#1E40AF",
   },
   highlightAmount: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#1D4ED8",
     marginTop: 2,
   },
   orderStatusBadge: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -1258,14 +1257,14 @@ const styles = StyleSheet.create({
   orderStatusBadgeText: {
     color: "#FFFFFF",
     fontSize: 10,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   auditSectionBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 6,
   },
   auditSectionHeader: {
@@ -1273,14 +1272,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 6,
     marginBottom: 4,
   },
   auditSectionTitle: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   auditDetailRow: {
     flexDirection: "row",
@@ -1290,36 +1289,36 @@ const styles = StyleSheet.create({
   },
   auditLabel: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
   },
   auditVal: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   vendorAllocCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 2,
     marginBottom: 4,
   },
   allocVendorName: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   allocVendorCat: {
     fontSize: 10,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   allocVendorPhone: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   allocFinanceRow: {
     flexDirection: "row",
@@ -1328,11 +1327,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 4,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   allocFinanceText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   orderItemRow: {
     flexDirection: "row",
@@ -1341,44 +1340,44 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 4,
   },
   itemThumb: {
     width: 44,
     height: 44,
     borderRadius: 6,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   itemTitleText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   itemVariantText: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   itemVendorText: {
     fontSize: 10,
     color: "#2563EB",
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 1,
   },
   itemQtyText: {
     fontSize: 11,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   itemPriceText: {
     fontSize: 12,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   closeOrderModalBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: "center",
@@ -1387,11 +1386,11 @@ const styles = StyleSheet.create({
   closeOrderModalBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -1402,16 +1401,16 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   periodScroll: {
@@ -1422,23 +1421,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   periodChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     marginRight: 8,
     alignSelf: "center",
   },
   periodChipActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   periodChipText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   periodChipTextActive: {
     color: "#FFFFFF",
@@ -1457,17 +1456,17 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   summaryLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   summaryVal: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     marginTop: 4,
   },
   vendorRevCard: {
@@ -1475,7 +1474,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 10,
     ...SHADOWS.sm,
     gap: 10,
@@ -1487,24 +1486,24 @@ const styles = StyleSheet.create({
   },
   vendorRevName: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   vendorRevCategory: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   vendorOrdersPill: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   vendorOrdersText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#475569",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   vendorRevGrid: {
     flexDirection: "row",
@@ -1512,19 +1511,19 @@ const styles = StyleSheet.create({
   },
   revGridCol: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 8,
     padding: 8,
   },
   revGridLabel: {
     fontSize: 9,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   revGridVal: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   vendorRevFooter: {
@@ -1532,20 +1531,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
     paddingTop: 8,
   },
   netPayoutText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   netPayoutBold: {
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   viewStoreLink: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#2563EB",
   },
 });

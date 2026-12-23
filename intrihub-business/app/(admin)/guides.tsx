@@ -794,7 +794,7 @@ export default function AdminGuidesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[900],
   },
   headerSubtitle: {
@@ -919,13 +919,12 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.emerald[700],
-    textTransform: "uppercase",
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[900],
     lineHeight: 18,
   },
@@ -965,7 +964,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   statusTextPublished: {
     color: "#166534",
@@ -1011,7 +1010,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[800],
     marginTop: SPACING.sm,
   },
@@ -1054,7 +1053,7 @@ const styles = StyleSheet.create({
   },
   modalHeaderTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[900],
   },
   previewToggleBtn: {
@@ -1089,9 +1088,8 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[700],
-    textTransform: "uppercase",
   },
   fieldHelper: {
     fontSize: 11,
@@ -1217,7 +1215,7 @@ const styles = StyleSheet.create({
   },
   formatBtnText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[700],
   },
   seoCard: {
@@ -1236,7 +1234,7 @@ const styles = StyleSheet.create({
   },
   seoTitle: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.slate[900],
   },
   labelCountRow: {
@@ -1250,14 +1248,14 @@ const styles = StyleSheet.create({
   },
   charCountWarning: {
     color: "#D97706",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   previewBox: {
     gap: SPACING.sm,
   },
   previewTitle: {
     fontSize: 20,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.slate[900],
   },
   previewAuthor: {
@@ -1314,7 +1312,7 @@ const styles = StyleSheet.create({
   },
   publishBtnText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
 });

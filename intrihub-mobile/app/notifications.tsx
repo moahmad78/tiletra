@@ -209,7 +209,7 @@ function ModernNotificationCard({
                     style={[
                       styles.timelineDot,
                       {
-                        backgroundColor: active ? theme.accentColor : "#CBD5E1",
+                        backgroundColor: active ? theme.accentColor : "#cfd8e5",
                         transform: [{ scale: active ? 1.15 : 1 }],
                       },
                     ]}
@@ -220,7 +220,7 @@ function ModernNotificationCard({
                         styles.timelineLine,
                         {
                           backgroundColor:
-                            (theme.progressStep || 2) > step ? theme.accentColor : "#E2E8F0",
+                            (theme.progressStep || 2) > step ? theme.accentColor : "#e3e9f2",
                         },
                       ]}
                     />
@@ -429,7 +429,7 @@ export default function NotificationsScreen() {
           onPress={() => router.back()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <ArrowLeft size={20} color="#0F172A" />
+          <ArrowLeft size={20} color="#0b2447" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleContainer}>
@@ -500,7 +500,7 @@ export default function NotificationsScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIconCircle}>
-                <Bell size={36} color="#64748B" />
+                <Bell size={36} color="#5b6b82" />
               </View>
               <Text style={styles.emptyTitle}>{tText("All caught up")}</Text>
               <Text style={styles.emptySubtitle}>
@@ -516,7 +516,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   header: {
     flexDirection: "row",
@@ -526,13 +526,13 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -551,8 +551,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: "PlusJakartaSans_800ExtraBold",
-    color: "#0F172A",
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#0b2447",
     letterSpacing: -0.4,
   },
   headerSubtitle: {
@@ -571,13 +571,13 @@ const styles = StyleSheet.create({
   },
   markAllText: {
     fontSize: 12,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
   },
   filterBarWrap: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   filterBarContent: {
     paddingHorizontal: SPACING.md,
@@ -588,18 +588,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   filterPillActive: {
-    backgroundColor: "#0F172A",
-    borderColor: "#0F172A",
+    backgroundColor: "#0b2447",
+    borderColor: "#0b2447",
   },
   filterPillText: {
     fontSize: 12,
     fontFamily: "PlusJakartaSans_600SemiBold",
-    color: "#475569",
+    color: "#5b6b82",
   },
   filterPillTextActive: {
     color: "#FFFFFF",
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   heroWatermark: {
     fontSize: 34,
     lineHeight: 36,
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontFamily: "PlusJakartaSans_700Bold",
     color: "rgba(255,255,255,0.16)",
     letterSpacing: -1.5,
   },
@@ -688,9 +688,8 @@ const styles = StyleSheet.create({
   },
   eyebrowText: {
     fontSize: 10,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
-    letterSpacing: 0.7,
   },
   unreadPulse: {
     marginLeft: "auto",
@@ -750,7 +749,7 @@ const styles = StyleSheet.create({
   },
   timeChipText: {
     fontSize: 11,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   ctaButton: {
     flexDirection: "row",
@@ -762,7 +761,7 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     fontSize: 12,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
   },
   swipeRowWrap: {
@@ -783,7 +782,7 @@ const styles = StyleSheet.create({
   },
   swipeDeleteText: {
     fontSize: 12,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
   },
   emptyState: {
@@ -796,20 +795,20 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 18,
-    fontFamily: "PlusJakartaSans_800ExtraBold",
-    color: "#0F172A",
+    fontFamily: "PlusJakartaSans_700Bold",
+    color: "#0b2447",
   },
   emptySubtitle: {
     fontSize: 13,
     fontFamily: "PlusJakartaSans_400Regular",
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
     marginTop: 6,
     lineHeight: 19,

@@ -475,14 +475,16 @@ export default function ProductDetailScreen() {
       <View style={styles.detailsCard}>
         <Text style={styles.productName}>{product.name}</Text>
 
-        {/* Rating */}
-        <View style={styles.ratingRow}>
-          <View style={styles.ratingBadge}>
-            <Star size={12} color="#f59e0b" fill="#f59e0b" />
-            <Text style={styles.ratingText}>{product.rating?.toFixed(1) || "4.8"}</Text>
+        {/* Rating: only when real customers have reviewed it */}
+        {reviewStats.reviewCount > 0 && reviewStats.avgRating > 0 ? (
+          <View style={styles.ratingRow}>
+            <View style={styles.ratingBadge}>
+              <Star size={12} color="#f59e0b" fill="#f59e0b" />
+              <Text style={styles.ratingText}>{Number(reviewStats.avgRating).toFixed(1)}</Text>
+            </View>
+            <Text style={styles.ratingCount}>({reviewStats.reviewCount})</Text>
           </View>
-          <Text style={styles.ratingCount}>({product.reviewCount || 12} {tText("Verified Reviews)")}</Text>
-        </View>
+        ) : null}
 
         {/* Pricing Row matching Home Page */}
         <View style={styles.pricingRow}>
@@ -500,7 +502,7 @@ export default function ProductDetailScreen() {
           )}
         </View>
 
-        <Text style={styles.taxNote}>{tText("Inclusive of all taxes • Factory Direct Pricing")}</Text>
+        <Text style={styles.taxNote}>{tText("Inclusive of all taxes")}</Text>
       </View>
 
 
@@ -602,22 +604,30 @@ export default function ProductDetailScreen() {
           <Text style={styles.specKey}>{tText("Category")}</Text>
           <Text style={styles.specValue}>{product.categoryName}</Text>
         </View>
-        <View style={styles.specRow}>
+        {product.material ? (
+          <View style={styles.specRow}>
           <Text style={styles.specKey}>{tText("Material")}</Text>
           <Text style={styles.specValue}>{product.material}</Text>
-        </View>
-        <View style={styles.specRow}>
+          </View>
+        ) : null}
+        {product.finish ? (
+          <View style={styles.specRow}>
           <Text style={styles.specKey}>{tText("Finish")}</Text>
           <Text style={styles.specValue}>{product.finish}</Text>
-        </View>
-        <View style={styles.specRow}>
+          </View>
+        ) : null}
+        {product.size ? (
+          <View style={styles.specRow}>
           <Text style={styles.specKey}>{tText("Dimensions")}</Text>
           <Text style={styles.specValue}>{product.size}</Text>
-        </View>
-        <View style={styles.specRow}>
+          </View>
+        ) : null}
+        {product.thickness ? (
+          <View style={styles.specRow}>
           <Text style={styles.specKey}>{tText("Thickness")}</Text>
           <Text style={styles.specValue}>{product.thickness}</Text>
-        </View>
+          </View>
+        ) : null}
         {product.grade ? (
           <View style={styles.specRow}>
             <Text style={styles.specKey}>{tText("Grade / Quality")}</Text>
@@ -701,7 +711,7 @@ export default function ProductDetailScreen() {
                     <Star
                       key={s}
                       size={14}
-                      color={s <= Math.round(reviewStats.avgRating) ? "#F59E0B" : "#CBD5E1"}
+                      color={s <= Math.round(reviewStats.avgRating) ? "#F59E0B" : "#cfd8e5"}
                       fill={s <= Math.round(reviewStats.avgRating) ? "#F59E0B" : "none"}
                     />
                   ))}
@@ -738,7 +748,7 @@ export default function ProductDetailScreen() {
                       <View style={styles.reviewerMetaRow}>
                         <Text style={styles.reviewerName}>{rev.author}</Text>
                         <View style={styles.verifiedBadgeMobile}>
-                          <ShieldCheck size={11} color="#059669" />
+                          <ShieldCheck size={11} color="#0b7a4b" />
                           <Text style={styles.verifiedBadgeTextMobile}>{tText("Verified")}</Text>
                         </View>
                       </View>
@@ -985,7 +995,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -997,7 +1007,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     color: COLORS.textWhite,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   navbar: {
     flexDirection: "row",
@@ -1028,7 +1038,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -2,
     right: -2,
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.full,
     minWidth: 16,
     height: 16,
@@ -1039,7 +1049,7 @@ const styles = StyleSheet.create({
   navBadgeText: {
     color: COLORS.textWhite,
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   listContent: {
     paddingBottom: 30,
@@ -1056,7 +1066,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 14,
     right: 14,
-    backgroundColor: "rgba(5, 42, 81, 0.72)",
+    backgroundColor: "rgba(8, 38, 79, 0.72)",
     paddingHorizontal: 9,
     paddingVertical: 3.5,
     borderRadius: RADIUS.full,
@@ -1065,7 +1075,7 @@ const styles = StyleSheet.create({
   galleryCounterText: {
     color: COLORS.textWhite,
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   tapToZoomBadge: {
     position: "absolute",
@@ -1074,7 +1084,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(5, 42, 81, 0.78)",
+    backgroundColor: "rgba(8, 38, 79, 0.78)",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: RADIUS.full,
@@ -1083,7 +1093,7 @@ const styles = StyleSheet.create({
   tapToZoomText: {
     color: "#FFFFFF",
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   galleryNavBtn: {
     position: "absolute",
@@ -1091,7 +1101,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.65)",
+    backgroundColor: "rgba(8, 38, 79, 0.65)",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
@@ -1130,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     lineHeight: 24,
   },
@@ -1150,7 +1160,7 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#b45309",
     marginLeft: 3,
   },
@@ -1165,7 +1175,7 @@ const styles = StyleSheet.create({
   },
   pricePerSqft: {
     fontSize: 24,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   unitText: {
@@ -1180,7 +1190,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   discountPill: {
-    backgroundColor: "#059669",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.sm,
@@ -1189,7 +1199,7 @@ const styles = StyleSheet.create({
   discountText: {
     color: COLORS.textWhite,
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   taxNote: {
     fontSize: 11,
@@ -1208,7 +1218,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: 8,
   },
@@ -1226,17 +1236,17 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
   },
   activeVariantChip: {
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     borderColor: COLORS.primary,
   },
   variantChipText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   activeVariantChipText: {
     color: COLORS.primary,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   variantPriceText: {
     fontSize: 10.5,
@@ -1245,7 +1255,7 @@ const styles = StyleSheet.create({
   },
   activeVariantPriceText: {
     color: COLORS.primary,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   specRow: {
     flexDirection: "row",
@@ -1264,7 +1274,7 @@ const styles = StyleSheet.create({
   },
   specValue: {
     fontSize: 12.5,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     flex: 1,
     textAlign: "right",
@@ -1280,7 +1290,7 @@ const styles = StyleSheet.create({
   },
   descHeading: {
     fontSize: 13.5,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginTop: 8,
     marginBottom: 4,
@@ -1303,7 +1313,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   descBold: {
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
 
@@ -1342,7 +1352,7 @@ const styles = StyleSheet.create({
   },
   exploreCatalogTitle: {
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   exploreCatalogSubtitle: {
@@ -1406,20 +1416,20 @@ const styles = StyleSheet.create({
   },
   cartActionText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   buyActionBtn: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingVertical: 12,
     borderRadius: RADIUS.md,
   },
   buyActionText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
   },
   toast: {
@@ -1438,7 +1448,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: COLORS.textWhite,
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 13,
   },
 
@@ -1457,7 +1467,7 @@ const styles = StyleSheet.create({
   writeReviewBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.sm,
@@ -1465,7 +1475,7 @@ const styles = StyleSheet.create({
   writeReviewBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   emptyReviewsBox: {
     alignItems: "center",
@@ -1475,7 +1485,7 @@ const styles = StyleSheet.create({
   },
   emptyReviewsTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginTop: 4,
   },
@@ -1496,7 +1506,7 @@ const styles = StyleSheet.create({
   firstReviewBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   ratingSummaryRow: {
     flexDirection: "row",
@@ -1513,7 +1523,7 @@ const styles = StyleSheet.create({
   },
   bigScoreText: {
     fontSize: 32,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
     lineHeight: 36,
   },
@@ -1538,7 +1548,7 @@ const styles = StyleSheet.create({
   },
   distStarText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     width: 18,
   },
@@ -1551,7 +1561,7 @@ const styles = StyleSheet.create({
   },
   distFill: {
     height: "100%",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: 3,
   },
   distCountText: {
@@ -1583,7 +1593,7 @@ const styles = StyleSheet.create({
   },
   reviewerName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   verifiedBadgeMobile: {
@@ -1597,8 +1607,8 @@ const styles = StyleSheet.create({
   },
   verifiedBadgeTextMobile: {
     fontSize: 9,
-    fontWeight: "700",
-    color: "#059669",
+    fontWeight: "600",
+    color: "#0b7a4b",
   },
   reviewDateMobile: {
     fontSize: 10,
@@ -1618,12 +1628,12 @@ const styles = StyleSheet.create({
   },
   ratingBadgeTextMobile: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#92400E",
   },
   reviewTitleMobile: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginTop: 2,
   },
@@ -1643,7 +1653,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: "#0F172A",
+    backgroundColor: "#0b2447",
   },
   reviewMediaImg: {
     width: "100%",

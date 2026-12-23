@@ -215,6 +215,7 @@ export default function WhatsAppPhoneLogin({
             <ErrorText>{error}</ErrorText>
           </View>
           <PrimaryButton
+            whatsapp
             title={resendLeft > 0 ? `${tText("Get code on WhatsApp")} (${resendLeft}s)` : tText("Get code on WhatsApp")}
             onPress={start}
             loading={loading}

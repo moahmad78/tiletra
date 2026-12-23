@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import React, { useState } from "react";
 import {
   View,
@@ -37,6 +38,7 @@ import {
 import { useAuthStore } from "../../src/store/authStore";
 import { apiClient } from "../../src/api/client";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { ContactCard, WhatsAppLogo, openWhatsApp } from "../../src/components/ContactCard";
 import { useTranslation } from "../../src/store/i18nStore";
 
 interface FAQItem {
@@ -105,7 +107,6 @@ export default function VendorPartnerSupportScreen() {
   const [expandedFaqId, setExpandedFaqId] = useState<string | null>("1");
   const [queryCategory, setQueryCategory] = useState("General Support");
   const [queryMessage, setQueryMessage] = useState("");
-  const [sendingQuery, setSendingQuery] = useState(false);
 
   const handleLogout = () => {
     Alert.alert(
@@ -149,43 +150,15 @@ export default function VendorPartnerSupportScreen() {
     );
   };
 
-  const handleWhatsApp = () => {
-    const text = encodeURIComponent(
-      "Hello Intrihub Partner Support Desk, I am an onboarded vendor partner and need operational assistance."
-    );
-    Linking.openURL(`https://wa.me/917090120211?text=${text}`).catch(() => {
-      Alert.alert(tText("WhatsApp Helpline"), tText("Message our Partner Support Desk at +91 7090120211"));
-    });
-  };
-
-  const handleCallExecutive = () => {
-    Linking.openURL("tel:+917090120211").catch(() => {
-      Alert.alert(tText("Call Support"), tText("Partner Hotline: +91 7090120211"));
-    });
-  };
-
-  const handleEmail = () => {
-    Linking.openURL("mailto:support@intrihub.com?subject=Vendor%20Partner%20Operational%20Inquiry").catch(() => {
-      Alert.alert(tText("Email Support"), tText("Email us at support@intrihub.com"));
-    });
-  };
-
+  // Opens WhatsApp with the message typed in: it really reaches the team.
   const handleSendTicket = () => {
-    if (!queryMessage.trim()) {
+    const text = queryMessage.trim();
+    if (!text) {
       Alert.alert(tText("Message Required"), tText("Please describe your query or operational issue."));
       return;
     }
-
-    setSendingQuery(true);
-    setTimeout(() => {
-      setSendingQuery(false);
-      setQueryMessage("");
-      Alert.alert(
-        tText("Ticket Submitted 🎉"),
-        tText("Your priority partner ticket has been logged. Our Key Account Executive will contact you via WhatsApp / Phone within 30 minutes."),
-        [{ text: "OK" }]
-      );
-    }, 700);
+    openWhatsApp(`${queryCategory}: ${text}`);
+    setQueryMessage("");
   };
 
   const toggleFaq = (id: string) => {
@@ -197,79 +170,22 @@ export default function VendorPartnerSupportScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.8}>
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.headerTitle}>{tText("24/7 Partner Support Desk")}</Text>
-          <Text style={styles.headerSub}>{tText("Dedicated executive helpline & operations center")}</Text>
+          <Text style={styles.headerTitle}>{tText("Help")}</Text>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Support Hero Banner */}
-        <View style={styles.heroBanner}>
-          <View style={styles.badge247}>
-            <Headphones size={12} color="#f97316" />
-            <Text style={styles.badge247Text}>{tText("PRIORITY PARTNER DESK")}</Text>
-          </View>
-          <Text style={styles.heroHeading}>{tText("How can our Operations Team assist you?")}</Text>
-          <Text style={styles.heroSubText}>
-            {tText("Dedicated Key Account Managers & Merchant Support Executives available 24/7 for order dispatch, inventory sync, and payout settlements.")} </Text>
-
-          <View style={styles.timingBadge}>
-            <Clock size={13} color="#10B981" />
-            <Text style={styles.timingBadgeText}>{tText("Executive Desk: Active 24/7 • Fast Response")}</Text>
-          </View>
-        </View>
-
-        {/* 3 Quick Contact Channel Cards */}
-        <Text style={styles.sectionTitle}>{tText("DIRECT EXECUTIVE CHANNELS")}</Text>
-        <View style={styles.channelGrid}>
-          {/* WhatsApp Direct */}
-          <TouchableOpacity style={styles.channelCard} onPress={handleWhatsApp} activeOpacity={0.85}>
-            <View style={[styles.channelIconBox, { backgroundColor: "#DCFCE7" }]}>
-              <MessageCircle size={22} color="#16A34A" />
-            </View>
-            <Text style={styles.channelName}>{tText("WhatsApp Chat")}</Text>
-            <Text style={styles.channelDesc}>{tText("Instant response for live order queries")}</Text>
-            <View style={[styles.channelActionBtn, { backgroundColor: "#16A34A" }]}>
-              <Text style={styles.channelActionBtnText}>{tText("Chat on WhatsApp")}</Text>
-            </View>
-          </TouchableOpacity>
-
-          {/* Priority Phone Call */}
-          <TouchableOpacity style={styles.channelCard} onPress={handleCallExecutive} activeOpacity={0.85}>
-            <View style={[styles.channelIconBox, { backgroundColor: "#EFF6FF" }]}>
-              <PhoneCall size={22} color="#1D4ED8" />
-            </View>
-            <Text style={styles.channelName}>{tText("Priority Hotline")}</Text>
-            <Text style={styles.channelDesc}>{tText("+91 7090120211 (Toll-Free Helpline)")}</Text>
-            <View style={[styles.channelActionBtn, { backgroundColor: "#052A51" }]}>
-              <Text style={styles.channelActionBtnText}>{tText("Call Executive")}</Text>
-            </View>
-          </TouchableOpacity>
-
-          {/* Official Email Desk */}
-          <TouchableOpacity style={styles.channelCard} onPress={handleEmail} activeOpacity={0.85}>
-            <View style={[styles.channelIconBox, { backgroundColor: "#FEF3C7" }]}>
-              <Mail size={22} color="#D97706" />
-            </View>
-            <Text style={styles.channelName}>{tText("Official Email")}</Text>
-            <Text style={styles.channelDesc}>{tText("support@intrihub.com for accounts & tax")}</Text>
-            <View style={[styles.channelActionBtn, { backgroundColor: "#D97706" }]}>
-              <Text style={styles.channelActionBtnText}>{tText("Send Email")}</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+        <ContactCard hello="Hello IntriHub, I am a vendor and need help." />
 
         {/* Direct Ticket Submission Form */}
         <View style={styles.ticketCard}>
           <View style={styles.ticketHeader}>
             <HelpCircle size={20} color={COLORS.accentOrange} />
-            <Text style={styles.ticketTitle}>{tText("Submit a Partner Support Ticket")}</Text>
+            <Text style={styles.ticketTitle}>{tText("Write to us")}</Text>
           </View>
-          <Text style={styles.ticketSub}>
-            {tText("Have an urgent issue with an order split, inventory listing, or payout? Leave a message below:")} </Text>
 
           {/* Category Chips */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
@@ -294,29 +210,22 @@ export default function VendorPartnerSupportScreen() {
             numberOfLines={4}
             value={queryMessage}
             onChangeText={setQueryMessage}
-            placeholder={tText("Type your message or order ID here (e.g. Need courier pickup for order #ORD-166009)...")}
+            placeholder={tText("Type your message")}
             placeholderTextColor={COLORS.textTertiary}
           />
 
           <TouchableOpacity
             style={styles.sendTicketBtn}
             onPress={handleSendTicket}
-            disabled={sendingQuery}
             activeOpacity={0.85}
           >
-            {sendingQuery ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
-            ) : (
-              <>
-                <Send size={16} color="#FFFFFF" />
-                <Text style={styles.sendTicketBtnText}>{tText("Submit Priority Ticket")}</Text>
-              </>
-            )}
+            <WhatsAppLogo size={18} color="#06251a" />
+                <Text style={styles.sendTicketBtnText}>{tText("Send on WhatsApp")}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Vendor Partner FAQs Accordion */}
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>{tText("FREQUENTLY ASKED QUESTIONS")}</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>{tText("Common questions")}</Text>
         <View style={styles.faqList}>
           {VENDOR_FAQS.map((faq) => {
             const isExpanded = expandedFaqId === faq.id;
@@ -332,7 +241,7 @@ export default function VendorPartnerSupportScreen() {
                     <IconComponent size={18} color={COLORS.accentOrange} />
                   </View>
                   <View style={{ flex: 1, marginRight: 8 }}>
-                    <Text style={styles.faqCategory}>{faq.category.toUpperCase()}</Text>
+                    <Text style={styles.faqCategory}>{sentence(faq.category)}</Text>
                     <Text style={styles.faqQuestion}>{faq.question}</Text>
                   </View>
                   {isExpanded ? (
@@ -355,14 +264,14 @@ export default function VendorPartnerSupportScreen() {
         {/* Headquarters & Escrow Guarantee Footer */}
         <View style={styles.footerCard}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 }}>
-            <Building2 size={18} color="#052A51" />
+            <Building2 size={18} color="#08264f" />
             <Text style={styles.footerTitle}>{tText("IntriHub Commercial Operations HQ")}</Text>
           </View>
           <Text style={styles.footerAddress}>
-            {tText("📍 Kumari Elite, Beguru, Landmark: Bommanahalli, Bengaluru, Karnataka - 560068")} </Text>
+            {tText("Kumari Elite, Beguru, Landmark: Bommanahalli, Bengaluru, Karnataka - 560068")} </Text>
           <View style={styles.footerDivider} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <ShieldCheck size={16} color="#16A34A" />
+            <ShieldCheck size={16} color="#0b7a4b" />
             <Text style={styles.footerShieldText}>
               {tText("Official 100% Verified Merchant Escrow & Transit Insurance Protected")} </Text>
           </View>
@@ -370,7 +279,7 @@ export default function VendorPartnerSupportScreen() {
 
         {/* Account & Data Management (Logout & Delete Account) at the very end */}
         <View style={styles.accountActionSection}>
-          <Text style={styles.accountSectionTitle}>{tText("ACCOUNT & DATA PRIVACY")}</Text>
+          <Text style={styles.accountSectionTitle}>{tText("Account & data privacy")}</Text>
 
           {/* Log Out Button */}
           <TouchableOpacity
@@ -416,10 +325,10 @@ export default function VendorPartnerSupportScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: "row",
@@ -429,19 +338,19 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#FFFFFF",
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontWeight: "700",
+    color: COLORS.primary,
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   headerSub: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.75)",
+    color: COLORS.textSecondary,
     marginTop: 1,
   },
   scrollContent: {
@@ -449,7 +358,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   heroBanner: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 16,
     padding: 18,
     marginBottom: 20,
@@ -471,19 +380,18 @@ const styles = StyleSheet.create({
   badge247Text: {
     color: "#F97316",
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   heroHeading: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#FFFFFF",
     lineHeight: 24,
     marginBottom: 8,
   },
   heroSubText: {
     fontSize: 12,
-    color: "#CBD5E1",
+    color: "#cfd8e5",
     lineHeight: 18,
     marginBottom: 14,
   },
@@ -500,13 +408,12 @@ const styles = StyleSheet.create({
   timingBadgeText: {
     fontSize: 11,
     color: "#A7F3D0",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   sectionTitle: {
     fontSize: 12,
-    fontWeight: "900",
-    color: "#64748B",
-    letterSpacing: 0.8,
+    fontWeight: "700",
+    color: "#5b6b82",
     marginBottom: 12,
   },
   channelGrid: {
@@ -518,7 +425,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   channelIconBox: {
@@ -531,13 +438,13 @@ const styles = StyleSheet.create({
   },
   channelName: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 4,
   },
   channelDesc: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginBottom: 12,
   },
   channelActionBtn: {
@@ -549,14 +456,14 @@ const styles = StyleSheet.create({
   channelActionBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   ticketCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   ticketHeader: {
@@ -567,12 +474,12 @@ const styles = StyleSheet.create({
   },
   ticketTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   ticketSub: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     lineHeight: 17,
     marginBottom: 12,
   },
@@ -584,9 +491,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     marginRight: 8,
   },
   categoryChipActive: {
@@ -595,27 +502,27 @@ const styles = StyleSheet.create({
   },
   categoryChipText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   categoryChipTextActive: {
     color: "#C2410C",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   queryInput: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     padding: 12,
     fontSize: 13,
-    color: "#0F172A",
+    color: "#0b2447",
     textAlignVertical: "top",
     minHeight: 80,
     marginBottom: 12,
   },
   sendTicketBtn: {
-    backgroundColor: "#F26522",
+    backgroundColor: "#25d366",
     borderRadius: 12,
     paddingVertical: 12,
     flexDirection: "row",
@@ -624,9 +531,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sendTicketBtnText: {
-    color: "#FFFFFF",
+    color: "#06251a",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   faqList: {
     gap: 10,
@@ -636,7 +543,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     overflow: "hidden",
     ...SHADOWS.sm,
   },
@@ -659,15 +566,14 @@ const styles = StyleSheet.create({
   },
   faqCategory: {
     fontSize: 9,
-    fontWeight: "800",
-    color: "#EA580C",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#c2410c",
     marginBottom: 2,
   },
   faqQuestion: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
     lineHeight: 18,
   },
   faqBody: {
@@ -675,40 +581,40 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     paddingTop: 0,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   faqAnswer: {
     fontSize: 12,
-    color: "#475569",
+    color: "#5b6b82",
     lineHeight: 18,
     marginTop: 8,
   },
   footerCard: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   footerTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   footerAddress: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     lineHeight: 16,
     marginBottom: 8,
   },
   footerDivider: {
     height: 1,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     marginVertical: 6,
   },
   footerShieldText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#166534",
     flex: 1,
   },
@@ -718,9 +624,8 @@ const styles = StyleSheet.create({
   },
   accountSectionTitle: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#94A3B8",
-    letterSpacing: 0.8,
+    fontWeight: "700",
+    color: "#74829a",
     marginBottom: 10,
     marginLeft: 4,
   },
@@ -732,7 +637,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   actionRowLeft: {
@@ -750,17 +655,17 @@ const styles = StyleSheet.create({
   },
   actionRowTitle: {
     fontSize: 13.5,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   actionRowSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   actionLogoutText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.error,
     backgroundColor: "#FEE2E2",
     paddingHorizontal: 12,
@@ -769,7 +674,7 @@ const styles = StyleSheet.create({
   },
   actionDeleteText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#DC2626",
     backgroundColor: "#FEF2F2",
     paddingHorizontal: 12,

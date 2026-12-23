@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import { useState } from "react";
 import {
   View,
@@ -116,7 +117,7 @@ export default function VendorProductsScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <View style={[styles.statusBadge, isActive ? styles.activeBadge : styles.pausedBadge]}>
                 <Text style={[styles.statusBadgeText, isActive ? styles.activeText : styles.pausedText]}>
-                  {item.status.toUpperCase()}
+                  {sentence(item.status)}
                 </Text>
               </View>
 
@@ -126,17 +127,17 @@ export default function VendorProductsScreen() {
                 </View>
               ) : item.approvalStatus === "rejected" ? (
                 <View style={[styles.statusBadge, { backgroundColor: "#FEE2E2" }]}>
-                  <Text style={[styles.statusBadgeText, { color: "#DC2626" }]}>{tText("✕ REJECTED")}</Text>
+                  <Text style={[styles.statusBadgeText, { color: "#DC2626" }]}>{tText("REJECTED")}</Text>
                 </View>
               ) : (
                 <View style={[styles.statusBadge, { backgroundColor: "#DCFCE7" }]}>
-                  <Text style={[styles.statusBadgeText, { color: "#16A34A" }]}>{tText("✓ LIVE")}</Text>
+                  <Text style={[styles.statusBadgeText, { color: "#0b7a4b" }]}>{tText("LIVE")}</Text>
                 </View>
               )}
             </View>
 
             <Text style={styles.stockCount}>
-              {tText("Stock:")} <Text style={{ fontWeight: "800", color: COLORS.text }}>{item.stockBoxes} {unitLabel(item, true)}</Text>
+              {tText("Stock:")} <Text style={{ fontWeight: "700", color: COLORS.text }}>{item.stockBoxes} {unitLabel(item, true)}</Text>
             </Text>
           </View>
 
@@ -161,7 +162,7 @@ export default function VendorProductsScreen() {
             <View style={styles.rejectionBox}>
               <AlertTriangle size={13} color="#DC2626" />
               <Text style={styles.rejectionText} numberOfLines={2}>
-                <Text style={{ fontWeight: "800", color: "#DC2626" }}>{tText("Admin Note:")} </Text>
+                <Text style={{ fontWeight: "700", color: "#DC2626" }}>{tText("Admin Note:")} </Text>
                 {item.rejectionReason || "Details require review. Please update specs/pricing."}
               </Text>
             </View>
@@ -254,7 +255,7 @@ export default function VendorProductsScreen() {
                   statusFilter === tab && styles.tabPillTextActive,
                 ]}
               >
-                {tab.toUpperCase()}
+                {sentence(tab)}
               </Text>
             </TouchableOpacity>
           ))}
@@ -322,25 +323,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: RADIUS.full,
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
   addBtnText: {
     color: "#fff",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   filterSection: {
     backgroundColor: COLORS.surface,
@@ -389,7 +390,7 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   tabPillTextActive: {
@@ -435,7 +436,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   activeText: {
     color: COLORS.accentGreen,
@@ -449,15 +450,14 @@ const styles = StyleSheet.create({
   },
   productName: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 4,
   },
   categoryTag: {
     fontSize: 11,
     color: COLORS.textTertiary,
-    textTransform: "uppercase",
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 2,
   },
   pricingRow: {
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   },
   pricePerBox: {
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   unitText: {
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   },
   actionBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   emptyState: {
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: SPACING.md,
   },
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
   emptyAddBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: RADIUS.full,
@@ -554,6 +554,6 @@ const styles = StyleSheet.create({
   emptyAddBtnText: {
     color: "#fff",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

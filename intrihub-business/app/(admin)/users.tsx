@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import { useState } from "react";
 import {
   View,
@@ -84,7 +85,7 @@ export default function AdminUsersScreen() {
             style={[styles.roleBadge, getRoleStyle(item.role)]}
             onPress={() => handleRoleChange(item.id, item.name || "", item.role)}
           >
-            <Text style={styles.roleBadgeText}>{item.role.toUpperCase()}</Text>
+            <Text style={styles.roleBadgeText}>{sentence(item.role)}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -123,7 +124,7 @@ export default function AdminUsersScreen() {
                   roleFilter === tab && styles.tabChipTextActive,
                 ]}
               >
-                {tab.toUpperCase()}
+                {sentence(tab)}
               </Text>
             </TouchableOpacity>
           ))}
@@ -170,19 +171,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   filterSection: {
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   },
   tabChipText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   tabChipTextActive: {
@@ -249,7 +250,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   userEmail: {
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
 });

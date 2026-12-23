@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: "center",
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   codeBox: {
     maxHeight: 140,
     width: "100%",
-    backgroundColor: "#f1f5f9",
+    backgroundColor: "#eef3f9",
     borderRadius: RADIUS.md,
     marginBottom: SPACING.lg,
   },
@@ -110,6 +110,6 @@ const styles = StyleSheet.create({
   btnText: {
     color: "#fff",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

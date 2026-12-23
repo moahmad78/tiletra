@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import React, { useState } from "react";
 import {
   View,
@@ -274,7 +275,7 @@ export default function AdminVendorsHubScreen() {
         queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
 
         Alert.alert(
-          tText("Vendor Created 🎉"),
+          tText("Vendor Created"),
           `Vendor account for ${businessName} onboarded!\n\nEmail: ${contactEmail}\nInitial Password: ${res.plainPassword || customPassword || "(auto-generated)"}`
         );
       } else {
@@ -296,7 +297,7 @@ export default function AdminVendorsHubScreen() {
             const res = await approveAdminVendorApplication(id);
             if (res.success) {
               Alert.alert(
-                tText("Vendor Approved 🎉"),
+                tText("Vendor Approved"),
                 `Application approved!\n\nGenerated Password: ${res.plainPassword || "(auto-generated)"}`
               );
               refetchApps();
@@ -347,12 +348,12 @@ export default function AdminVendorsHubScreen() {
           {item.logo ? (
             <Image
               source={{ uri: item.logo }}
-              style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#E2E8F0" }}
+              style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "#e3e9f2" }}
               contentFit="cover"
             />
           ) : (
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#EFF6FF", alignItems: "center", justifyContent: "center" }}>
-              <Store size={20} color="#052A51" />
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#eef3f9", alignItems: "center", justifyContent: "center" }}>
+              <Store size={20} color="#08264f" />
             </View>
           )}
           <View style={{ flex: 1 }}>
@@ -365,7 +366,7 @@ export default function AdminVendorsHubScreen() {
         </View>
 
         <View style={[styles.statusBadge, getStatusStyle(item.status)]}>
-          <Text style={styles.statusBadgeText}>{item.status.toUpperCase()}</Text>
+          <Text style={styles.statusBadgeText}>{sentence(item.status)}</Text>
         </View>
       </View>
 
@@ -404,7 +405,7 @@ export default function AdminVendorsHubScreen() {
       {/* Upload Mode Status Badge */}
       <View style={[styles.autoUploadStrip, item.autoPublishEnabled ? styles.autoUploadStripActive : styles.autoUploadStripInactive]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
-          <Zap size={14} color={item.autoPublishEnabled ? "#16A34A" : "#D97706"} />
+          <Zap size={14} color={item.autoPublishEnabled ? "#0b7a4b" : "#D97706"} />
           <Text style={[styles.autoUploadTitle, { color: item.autoPublishEnabled ? "#166534" : "#92400E" }]}>
             {tText("Upload Mode:")} {item.autoPublishEnabled ? tText("Direct Live (Auto-Upload)") : tText("Admin Approval Required")}
           </Text>
@@ -420,17 +421,17 @@ export default function AdminVendorsHubScreen() {
           <Text
             style={{
               fontSize: 10,
-              fontFamily: "PlusJakartaSans_700Bold",
+              fontFamily: "PlusJakartaSans_600SemiBold",
               color: item.autoPublishEnabled ? "#15803D" : "#B45309",
             }}
           >
-            {item.autoPublishEnabled ? tText("⚡ LIVE") : tText("⏳ APPROVAL")}
+            {item.autoPublishEnabled ? tText("LIVE") : tText("⏳ APPROVAL")}
           </Text>
         </View>
       </View>
 
       {/* Logistics & Delivery Mode Badge */}
-      <View style={[styles.autoUploadStrip, item.deliveryMethod === "platform" ? { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE", marginTop: 6 } : { backgroundColor: "#FFF7ED", borderColor: "#FFEDD5", marginTop: 6 }]}>
+      <View style={[styles.autoUploadStrip, item.deliveryMethod === "platform" ? { backgroundColor: "#eef3f9", borderColor: "#cfd8e5", marginTop: 6 } : { backgroundColor: "#FFF7ED", borderColor: "#FFEDD5", marginTop: 6 }]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
           <Truck size={14} color={item.deliveryMethod === "platform" ? "#1D4ED8" : "#C2410C"} />
           <Text style={[styles.autoUploadTitle, { color: item.deliveryMethod === "platform" ? "#1E40AF" : "#9A3412" }]}>
@@ -442,17 +443,17 @@ export default function AdminVendorsHubScreen() {
             paddingHorizontal: 8,
             paddingVertical: 3,
             borderRadius: 6,
-            backgroundColor: item.deliveryMethod === "platform" ? "#DBEAFE" : "#FFEDD5",
+            backgroundColor: item.deliveryMethod === "platform" ? "#e3e9f2" : "#FFEDD5",
           }}
         >
           <Text
             style={{
               fontSize: 10,
-              fontFamily: "PlusJakartaSans_700Bold",
+              fontFamily: "PlusJakartaSans_600SemiBold",
               color: item.deliveryMethod === "platform" ? "#1E40AF" : "#C2410C",
             }}
           >
-            {item.deliveryMethod === "platform" ? tText("⚡ AUTO FLEET") : tText("🚛 MANUAL")}
+            {item.deliveryMethod === "platform" ? tText("AUTO FLEET") : tText("MANUAL")}
           </Text>
         </View>
       </View>
@@ -464,9 +465,9 @@ export default function AdminVendorsHubScreen() {
           onPress={() => router.push(`/(admin)/vendor/${item.id}` as any)}
           activeOpacity={0.85}
         >
-          <Store size={13} color="#052A51" />
+          <Store size={13} color="#08264f" />
           <Text style={styles.viewStoreBtnText}>{tText("Store & Items (")}{item.productsCount || 0})</Text>
-          <ChevronRight size={13} color="#052A51" />
+          <ChevronRight size={13} color="#08264f" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -497,14 +498,14 @@ export default function AdminVendorsHubScreen() {
           <Text style={styles.categoryText}>{tText("Applicant:")} {item.ownerName || "Unknown"}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: "#FEF3C7" }]}>
-          <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>{tText("NEW REQUEST")}</Text>
+          <Text style={[styles.statusBadgeText, { color: "#D97706" }]}>{tText("New request")}</Text>
         </View>
       </View>
 
       <View style={styles.contactRow}>
         <View style={styles.contactItem}>
           <Tag size={13} color={COLORS.accentBlue} />
-          <Text style={[styles.contactText, { color: COLORS.accentBlue, fontWeight: "700" }]}>
+          <Text style={[styles.contactText, { color: COLORS.accentBlue, fontWeight: "600" }]}>
             {item.category || "General Materials"}
           </Text>
         </View>
@@ -536,7 +537,7 @@ export default function AdminVendorsHubScreen() {
           style={[styles.quickBtn, styles.approveBtn]}
           onPress={() => handleApproveApplication(item.id, item.businessName)}
         >
-          <CheckCircle2 size={14} color="#16A34A" />
+          <CheckCircle2 size={14} color="#0b7a4b" />
           <Text style={styles.approveBtnText}>{tText("Approve & Onboard")}</Text>
         </TouchableOpacity>
 
@@ -585,7 +586,7 @@ export default function AdminVendorsHubScreen() {
           style={[styles.segmentBtn, activeSection === "all" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("all")}
         >
-          <Store size={15} color={activeSection === "all" ? "#052A51" : "#64748B"} />
+          <Store size={15} color={activeSection === "all" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "all" && styles.segmentBtnTextActive]}>
             {tText("All Vendors (")}{vendors.length})
           </Text>
@@ -595,7 +596,7 @@ export default function AdminVendorsHubScreen() {
           style={[styles.segmentBtn, activeSection === "applications" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("applications")}
         >
-          <Clock size={15} color={activeSection === "applications" ? "#052A51" : "#64748B"} />
+          <Clock size={15} color={activeSection === "applications" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "applications" && styles.segmentBtnTextActive]}>
             {tText("Applications (")}{pendingAppsCount})
           </Text>
@@ -623,7 +624,7 @@ export default function AdminVendorsHubScreen() {
                 onPress={() => setStatusFilter(tab)}
               >
                 <Text style={[styles.tabChipText, statusFilter === tab && styles.tabChipTextActive]}>
-                  {tab.toUpperCase()}
+                  {sentence(tab)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -659,7 +660,7 @@ export default function AdminVendorsHubScreen() {
           refreshControl={<RefreshControl refreshing={appsRefetching} onRefresh={refetchApps} tintColor={COLORS.accentOrange} />}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <CheckCircle2 size={44} color="#16A34A" />
+              <CheckCircle2 size={44} color="#0b7a4b" />
               <Text style={styles.emptyTitle}>{tText("No New Inquiries")}</Text>
               <Text style={styles.emptySubtitle}>
                 {tText("All incoming vendor partner applications have been reviewed and processed.")} </Text>
@@ -755,7 +756,7 @@ export default function AdminVendorsHubScreen() {
                     onPress={() => setEditStatus(st)}
                   >
                     <Text style={[styles.statusOptionText, editStatus === st && styles.statusOptionTextActive]}>
-                      {st.toUpperCase()}
+                      {sentence(st)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -767,15 +768,15 @@ export default function AdminVendorsHubScreen() {
                   style={[styles.statusOptionChip, editDeliveryMethod === "self" && { backgroundColor: "#FFF7ED", borderColor: "#F97316" }]}
                   onPress={() => setEditDeliveryMethod("self")}
                 >
-                  <Text style={[styles.statusOptionText, editDeliveryMethod === "self" && { color: "#C2410C", fontWeight: "800" }]}>
-                    {tText("🚛 SELF-DELIVERY (MANUAL)")} </Text>
+                  <Text style={[styles.statusOptionText, editDeliveryMethod === "self" && { color: "#C2410C", fontWeight: "700" }]}>
+                    {tText("SELF-DELIVERY (MANUAL)")} </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.statusOptionChip, editDeliveryMethod === "platform" && { backgroundColor: "#EFF6FF", borderColor: "#3B82F6" }]}
+                  style={[styles.statusOptionChip, editDeliveryMethod === "platform" && { backgroundColor: "#eef3f9", borderColor: "#3B82F6" }]}
                   onPress={() => setEditDeliveryMethod("platform")}
                 >
-                  <Text style={[styles.statusOptionText, editDeliveryMethod === "platform" && { color: "#1D4ED8", fontWeight: "800" }]}>
-                    {tText("⚡ PLATFORM LOGISTICS (AUTO)")} </Text>
+                  <Text style={[styles.statusOptionText, editDeliveryMethod === "platform" && { color: "#1D4ED8", fontWeight: "700" }]}>
+                    {tText("PLATFORM LOGISTICS (AUTO)")} </Text>
                 </TouchableOpacity>
               </View>
 
@@ -795,13 +796,13 @@ export default function AdminVendorsHubScreen() {
                 onPress={() => setEditAutoPublish(!editAutoPublish)}
                 activeOpacity={0.85}
               >
-                <View style={[styles.checkbox, editAutoPublish && { backgroundColor: "#16A34A", borderColor: "#16A34A" }]}>
+                <View style={[styles.checkbox, editAutoPublish && { backgroundColor: "#0b7a4b", borderColor: "#0b7a4b" }]}>
                   {editAutoPublish && <Zap size={14} color="#FFFFFF" />}
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.verifyCheckboxLabel, { fontWeight: "800", color: editAutoPublish ? "#166534" : "#1E293B" }]}>
-                    {tText("⚡ Auto-Upload Mode (Direct Live)")} </Text>
-                  <Text style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                  <Text style={[styles.verifyCheckboxLabel, { fontWeight: "700", color: editAutoPublish ? "#166534" : "#0b2447" }]}>
+                    {tText("Auto-Upload Mode (Direct Live)")} </Text>
+                  <Text style={{ fontSize: 11, color: "#5b6b82", marginTop: 2 }}>
                     {tText("If ON, items added by this vendor become live instantly without Super Admin review.")} </Text>
                 </View>
               </TouchableOpacity>
@@ -866,7 +867,7 @@ export default function AdminVendorsHubScreen() {
                 value={contactEmail}
                 onChangeText={setContactEmail}
                 keyboardType="email-address"
-                placeholder="vendor@business.com"
+                placeholder="Enter email"
                 placeholderTextColor={COLORS.textTertiary}
               />
 
@@ -877,7 +878,7 @@ export default function AdminVendorsHubScreen() {
                 onChangeText={setContactPhone}
                 keyboardType="phone-pad"
                 maxLength={10}
-                placeholder="9876543210"
+                placeholder="Enter mobile number"
                 placeholderTextColor={COLORS.textTertiary}
               />
 
@@ -905,7 +906,7 @@ export default function AdminVendorsHubScreen() {
                 style={styles.inputBox}
                 value={gstNumber}
                 onChangeText={setGstNumber}
-                placeholder={tText("29AABCT1234F1Z8")}
+                placeholder={tText("29aabct1234f1z8")}
                 placeholderTextColor={COLORS.textTertiary}
               />
 
@@ -976,7 +977,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 42,
     paddingBottom: 12,
     paddingHorizontal: SPACING.lg,
@@ -986,12 +987,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   headerBrandLogo: {
@@ -1012,14 +1013,14 @@ const styles = StyleSheet.create({
   addVendorBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   segmentContainer: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
     padding: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     gap: 8,
   },
   segmentBtn: {
@@ -1029,22 +1030,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     gap: 6,
   },
   segmentBtnActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   segmentBtnText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   segmentBtnTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   filterSection: {
     padding: SPACING.md,
@@ -1080,11 +1081,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   tabChipActive: {
-    backgroundColor: COLORS.accentBlue,
+    backgroundColor: COLORS.primary,
   },
   tabChipText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   tabChipTextActive: {
@@ -1115,7 +1116,7 @@ const styles = StyleSheet.create({
   },
   businessName: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   categoryText: {
@@ -1130,7 +1131,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   contactRow: {
     marginTop: SPACING.sm,
@@ -1166,12 +1167,11 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: 10,
     color: COLORS.textTertiary,
-    textTransform: "uppercase",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   metricVal: {
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
     marginTop: 2,
   },
@@ -1193,7 +1193,7 @@ const styles = StyleSheet.create({
   viewStoreBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: RADIUS.sm,
@@ -1201,13 +1201,13 @@ const styles = StyleSheet.create({
   },
   viewStoreBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   editBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.sm,
@@ -1215,7 +1215,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentBlue,
   },
   deleteBtn: {
@@ -1229,7 +1229,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   quickBtn: {
@@ -1245,20 +1245,20 @@ const styles = StyleSheet.create({
   },
   approveBtnText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#16A34A",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   suspendBtn: {
     backgroundColor: "rgba(220, 38, 38, 0.1)",
   },
   suspendBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -1268,12 +1268,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   closeBtn: {
     padding: 6,
@@ -1287,18 +1287,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -1314,22 +1314,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   statusOptionChipActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderColor: "#3B82F6",
   },
   statusOptionText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   statusOptionTextActive: {
     color: "#1D4ED8",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   verifyCheckboxRow: {
     flexDirection: "row",
@@ -1342,21 +1342,21 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     alignItems: "center",
     justifyContent: "center",
   },
   checkboxActive: {
-    backgroundColor: "#16A34A",
-    borderColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
+    borderColor: "#0b7a4b",
   },
   verifyCheckboxLabel: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   submitCreateBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 50,
     borderRadius: 14,
     flexDirection: "row",
@@ -1367,7 +1367,7 @@ const styles = StyleSheet.create({
   submitCreateBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   emptyContainer: {
     alignItems: "center",
@@ -1378,13 +1378,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 4,
   },
   emptySubtitle: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
     lineHeight: 18,
   },
@@ -1407,7 +1407,7 @@ const styles = StyleSheet.create({
   },
   autoUploadTitle: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autoUploadSubtitle: {
     fontSize: 10,
@@ -1424,23 +1424,22 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modeSwitchBtnActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     borderColor: "#15803D",
   },
   modeSwitchBtnInactive: {
-    backgroundColor: "#F1F5F9",
-    borderColor: "#CBD5E1",
+    backgroundColor: "#eef3f9",
+    borderColor: "#cfd8e5",
   },
   modeSwitchText: {
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   modeSwitchTextActive: {
     color: "#FFFFFF",
   },
   modeSwitchTextInactive: {
-    color: "#475569",
+    color: "#5b6b82",
   },
   toggleThumb: {
     width: 12,
@@ -1451,6 +1450,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   toggleThumbInactive: {
-    backgroundColor: "#94A3B8",
+    backgroundColor: "#74829a",
   },
 });

@@ -524,7 +524,7 @@ export default function BusinessLoginScreen() {
                         setEmail(v);
                         if (error) setError("");
                       }}
-                      placeholder="name@company.com"
+                      placeholder="Enter email"
                       keyboardType="email-address"
                       onSubmit={handleSendOtp}
                     />

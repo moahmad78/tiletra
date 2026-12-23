@@ -179,7 +179,7 @@ export default function AdminAppVersionsScreen() {
         setFullConfig(res.config);
         loadTargetIntoForm(res.config, selectedApp, selectedPlatform);
         Alert.alert(
-          tText("Update Published! 🎉"),
+          tText("Update Published!"),
           `${selectedApp === "customer" ? "Customer App" : "Business App"} (${selectedPlatform}) version set to ${trimmedLatest} (code ${parsedCode ?? "N/A"}). Live users below this version will now receive the update prompt.`
         );
       } else {
@@ -195,7 +195,7 @@ export default function AdminAppVersionsScreen() {
   if (loading) {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color="#052A51" />
+        <ActivityIndicator size="large" color="#08264f" />
         <Text style={styles.loadingText}>{tText("Loading App Version Policies...")}</Text>
       </View>
     );
@@ -210,7 +210,7 @@ export default function AdminAppVersionsScreen() {
           onPress={() => router.back()}
           accessibilityLabel="Go back"
         >
-          <ArrowLeft size={22} color="#0F172A" />
+          <ArrowLeft size={22} color="#0b2447" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{tText("App Versions & Releases")}</Text>
@@ -223,7 +223,7 @@ export default function AdminAppVersionsScreen() {
             loadData();
           }}
         >
-          <RefreshCw size={18} color="#052A51" />
+          <RefreshCw size={18} color="#08264f" />
         </TouchableOpacity>
       </View>
 
@@ -246,8 +246,8 @@ export default function AdminAppVersionsScreen() {
             <Text style={styles.instructionsTitle}>{tText("How to release an update")}</Text>
             <Text style={styles.instructionsBody}>
               {tText("1. Build & submit release to Google Play Console.")}{"\n"}
-              {tText("2. When Play Store approves & makes it")} <Text style={{ fontWeight: "700" }}>{tText("Live")}</Text>{tText(", enter the new version & versionCode below.")}{"\n"}
-              {tText("3. Tap")} <Text style={{ fontWeight: "700" }}>{tText("Save Policy")}</Text>{tText(". Users with older versions will see the in-app update prompt automatically!")} </Text>
+              {tText("2. When Play Store approves & makes it")} <Text style={{ fontWeight: "600" }}>{tText("Live")}</Text>{tText(", enter the new version & versionCode below.")}{"\n"}
+              {tText("3. Tap")} <Text style={{ fontWeight: "600" }}>{tText("Save Policy")}</Text>{tText(". Users with older versions will see the in-app update prompt automatically!")} </Text>
           </View>
         </View>
 
@@ -262,7 +262,7 @@ export default function AdminAppVersionsScreen() {
           >
             <Smartphone
               size={18}
-              color={selectedApp === "customer" ? "#FFFFFF" : "#64748B"}
+              color={selectedApp === "customer" ? "#FFFFFF" : "#5b6b82"}
             />
             <Text
               style={[
@@ -282,7 +282,7 @@ export default function AdminAppVersionsScreen() {
           >
             <Layers
               size={18}
-              color={selectedApp === "business" ? "#FFFFFF" : "#64748B"}
+              color={selectedApp === "business" ? "#FFFFFF" : "#5b6b82"}
             />
             <Text
               style={[
@@ -359,7 +359,7 @@ export default function AdminAppVersionsScreen() {
                 value={latestVersion}
                 onChangeText={setLatestVersion}
                 placeholder="1.2.17"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
                 autoCapitalize="none"
               />
               <Text style={styles.hint}>{tText("e.g. 1.2.17 (Semver)")}</Text>
@@ -376,7 +376,7 @@ export default function AdminAppVersionsScreen() {
                 value={latestVersionCode}
                 onChangeText={setLatestVersionCode}
                 placeholder="36"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
                 keyboardType="numeric"
               />
               <Text style={styles.hint}>{tText("e.g. 36 (Integer)")}</Text>
@@ -392,7 +392,7 @@ export default function AdminAppVersionsScreen() {
                 value={minSupportedVersion}
                 onChangeText={setMinSupportedVersion}
                 placeholder="1.2.0"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
                 autoCapitalize="none"
               />
               <Text style={styles.hint}>{tText("Older than this triggers Force Update")}</Text>
@@ -407,7 +407,7 @@ export default function AdminAppVersionsScreen() {
                 value={minSupportedVersionCode}
                 onChangeText={setMinSupportedVersionCode}
                 placeholder="30"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#74829a"
                 keyboardType="numeric"
               />
               <Text style={styles.hint}>{tText("Min build code allowed")}</Text>
@@ -418,7 +418,7 @@ export default function AdminAppVersionsScreen() {
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <ShieldAlert size={18} color={forceUpdate ? "#DC2626" : "#64748B"} />
+                <ShieldAlert size={18} color={forceUpdate ? "#DC2626" : "#5b6b82"} />
                 <Text style={styles.switchLabel}>{tText("Force Update (Block App Access)")}</Text>
               </View>
               <Text style={styles.switchSub}>
@@ -427,7 +427,7 @@ export default function AdminAppVersionsScreen() {
             <Switch
               value={forceUpdate}
               onValueChange={setForceUpdate}
-              trackColor={{ false: "#CBD5E1", true: "#FCA5A5" }}
+              trackColor={{ false: "#cfd8e5", true: "#FCA5A5" }}
               thumbColor={forceUpdate ? "#DC2626" : "#FFFFFF"}
             />
           </View>
@@ -440,7 +440,7 @@ export default function AdminAppVersionsScreen() {
               value={storeUrl}
               onChangeText={setStoreUrl}
               placeholder="https://play.google.com/store/apps/details?id=..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
               autoCapitalize="none"
             />
           </View>
@@ -456,8 +456,8 @@ export default function AdminAppVersionsScreen() {
               style={styles.input}
               value={title}
               onChangeText={setTitle}
-              placeholder={tText("New Update Available! 🚀")}
-              placeholderTextColor="#94A3B8"
+              placeholder={tText("New Update Available!")}
+              placeholderTextColor="#74829a"
             />
           </View>
 
@@ -468,7 +468,7 @@ export default function AdminAppVersionsScreen() {
               value={message}
               onChangeText={setMessage}
               placeholder={tText("A fresh update of IntriHub is available with faster catalog browsing...")}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
               multiline
             />
           </View>
@@ -480,7 +480,7 @@ export default function AdminAppVersionsScreen() {
               value={releaseNotesText}
               onChangeText={setReleaseNotesText}
               placeholder={tText("Faster catalog & tiles browsing&#10;Smooth checkout and order tracking&#10;Android 15 performance fixes")}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
               multiline
             />
           </View>
@@ -510,18 +510,18 @@ export default function AdminAppVersionsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   loadingText: {
     marginTop: 12,
     fontSize: 14,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
   },
   header: {
@@ -531,14 +531,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     gap: 12,
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -546,18 +546,18 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   headerSub: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   scrollContent: {
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   },
   instructionsTitle: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#0369A1",
     marginBottom: 4,
   },
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   },
   segmentedContainer: {
     flexDirection: "row",
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     borderRadius: 10,
     padding: 4,
     marginBottom: 12,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   segmentBtnActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     elevation: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
@@ -610,8 +610,8 @@ const styles = StyleSheet.create({
   },
   segmentText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   segmentTextActive: {
     color: "#FFFFFF",
@@ -627,28 +627,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     backgroundColor: "#FFFFFF",
     alignItems: "center",
   },
   platformChipActive: {
-    borderColor: "#052A51",
-    backgroundColor: "#EFF6FF",
+    borderColor: "#08264f",
+    backgroundColor: "#eef3f9",
   },
   platformChipText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#64748B",
+    color: "#5b6b82",
   },
   platformChipTextActive: {
-    color: "#052A51",
-    fontWeight: "700",
+    color: "#08264f",
+    fontWeight: "600",
   },
   summaryCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     padding: 14,
     marginBottom: 14,
   },
@@ -659,14 +659,13 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
-    textTransform: "uppercase",
   },
   summaryValue: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
     marginTop: 2,
   },
   statusBadge: {
@@ -680,21 +679,21 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#15803D",
   },
   formCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     padding: 16,
     marginBottom: 14,
   },
   cardHeader: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
     marginBottom: 12,
   },
   row: {
@@ -702,8 +701,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
     marginBottom: 6,
   },
   required: {
@@ -711,17 +710,17 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    color: "#0F172A",
+    color: "#0b2447",
     backgroundColor: "#FFFFFF",
   },
   hint: {
     fontSize: 10,
-    color: "#94A3B8",
+    color: "#74829a",
     marginTop: 4,
   },
   switchRow: {
@@ -731,16 +730,16 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   switchLabel: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   switchSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
     maxWidth: 240,
   },
@@ -748,13 +747,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     paddingVertical: 14,
     borderRadius: 10,
     gap: 8,
     marginTop: 6,
     elevation: 3,
-    shadowColor: "#052A51",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
@@ -765,6 +764,6 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

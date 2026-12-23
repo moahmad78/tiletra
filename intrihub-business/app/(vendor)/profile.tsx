@@ -568,7 +568,7 @@ export default function VendorProfileScreen() {
             sound: "default",
             lockscreenVisibility: (Notifications as any).AndroidNotificationVisibility?.PUBLIC ?? 1,
             bypassDnd: true,
-            lightColor: "#EA580C",
+            lightColor: "#c2410c",
           }).catch(() => {});
         }
 
@@ -726,8 +726,8 @@ export default function VendorProfileScreen() {
 
           <Text style={styles.storeName}>{vendor?.businessName || user?.name || "My Store"}</Text>
           <TouchableOpacity onPress={handlePickAndUploadLogo} style={{ marginTop: 4, marginBottom: 8 }}>
-            <Text style={{ fontSize: 11, fontWeight: "800", color: COLORS.accentOrange }}>
-              {vendor?.logo || storeLogo || user?.avatar ? tText("📷 Change Store Logo") : tText("➕ Upload Store Logo")}
+            <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.accentOrange }}>
+              {vendor?.logo || storeLogo || user?.avatar ? tText("Change Store Logo") : tText("Upload Store Logo")}
             </Text>
           </TouchableOpacity>
 
@@ -752,8 +752,8 @@ export default function VendorProfileScreen() {
             <Truck size={16} color={vendor?.deliveryMethod === "platform" ? COLORS.accentBlue : COLORS.accentOrange} />
             <Text style={styles.infoText}>
               {tText("Logistics:")}{" "}
-              <Text style={{ fontWeight: "800", color: vendor?.deliveryMethod === "platform" ? "#1E40AF" : "#9A3412" }}>
-                {vendor?.deliveryMethod === "platform" ? tText("⚡ Platform Logistics (Auto)") : tText("🚛 Self-Delivery (Manual)")}
+              <Text style={{ fontWeight: "700", color: vendor?.deliveryMethod === "platform" ? "#1E40AF" : "#9A3412" }}>
+                {vendor?.deliveryMethod === "platform" ? tText("Platform Logistics (Auto)") : tText("Self-Delivery (Manual)")}
               </Text>
             </Text>
           </View>
@@ -761,7 +761,7 @@ export default function VendorProfileScreen() {
             <MapPin size={16} color={vendor?.latitude ? COLORS.accentGreen : COLORS.error} />
             <Text style={styles.infoText}>
               {tText("Shop GPS:")}{" "}
-              <Text style={{ fontWeight: "800", color: vendor?.latitude ? COLORS.accentGreen : COLORS.error }}>
+              <Text style={{ fontWeight: "700", color: vendor?.latitude ? COLORS.accentGreen : COLORS.error }}>
                 {vendor?.latitude && vendor?.longitude
                   ? `${Number(vendor.latitude).toFixed(4)}, ${Number(vendor.longitude).toFixed(4)}`
                   : tText("Not Set (Required for 60-min delivery)")}
@@ -772,8 +772,8 @@ export default function VendorProfileScreen() {
             <CheckCircle2 size={16} color={vendor?.autoAcceptOrders ? COLORS.accentGreen : COLORS.textTertiary} />
             <Text style={styles.infoText}>
               {tText("Auto-Accept Orders:")}{" "}
-              <Text style={{ fontWeight: "800", color: vendor?.autoAcceptOrders ? COLORS.accentGreen : COLORS.textSecondary }}>
-                {vendor?.autoAcceptOrders ? tText("Enabled ⚡") : tText("Disabled (Manual)")}
+              <Text style={{ fontWeight: "700", color: vendor?.autoAcceptOrders ? COLORS.accentGreen : COLORS.textSecondary }}>
+                {vendor?.autoAcceptOrders ? tText("Enabled") : tText("Disabled (Manual)")}
               </Text>
             </Text>
           </View>
@@ -804,7 +804,7 @@ export default function VendorProfileScreen() {
                 isKycVerified
                   ? { backgroundColor: "#DCFCE7" }
                   : isKycSubmitted
-                  ? { backgroundColor: "#DBEAFE" }
+                  ? { backgroundColor: "#e3e9f2" }
                   : isKycRejected
                   ? { backgroundColor: "#FEE2E2" }
                   : { backgroundColor: "#FEF3C7" },
@@ -835,7 +835,7 @@ export default function VendorProfileScreen() {
                   ]}
                 >
                   {isKycVerified
-                    ? tText("KYC Verified ✓")
+                    ? tText("KYC Verified")
                     : isKycSubmitted
                     ? "KYC Submitted - Under Review ⏳"
                     : isKycRejected
@@ -858,28 +858,28 @@ export default function VendorProfileScreen() {
           {/* Document Checklist Pills */}
           <View style={styles.kycChecklistRow}>
             <View style={[styles.kycCheckItem, vendor?.aadharDocUrl ? styles.kycCheckItemGreen : styles.kycCheckItemGray]}>
-              <Text style={[styles.kycCheckText, vendor?.aadharDocUrl ? { color: "#15803D" } : { color: "#64748B" }]}>
-                {vendor?.aadharDocUrl ? tText("✓ Aadhaar") : tText("○ Aadhaar")}
+              <Text style={[styles.kycCheckText, vendor?.aadharDocUrl ? { color: "#15803D" } : { color: "#5b6b82" }]}>
+                {vendor?.aadharDocUrl ? tText("Aadhaar") : tText("○ Aadhaar")}
               </Text>
             </View>
             <View style={[styles.kycCheckItem, vendor?.panDocUrl ? styles.kycCheckItemGreen : styles.kycCheckItemGray]}>
-              <Text style={[styles.kycCheckText, vendor?.panDocUrl ? { color: "#15803D" } : { color: "#64748B" }]}>
-                {vendor?.panDocUrl ? tText("✓ PAN") : tText("○ PAN")}
+              <Text style={[styles.kycCheckText, vendor?.panDocUrl ? { color: "#15803D" } : { color: "#5b6b82" }]}>
+                {vendor?.panDocUrl ? tText("PAN") : tText("○ PAN")}
               </Text>
             </View>
             <View style={[styles.kycCheckItem, vendor?.shopPhotoUrl ? styles.kycCheckItemGreen : styles.kycCheckItemGray]}>
-              <Text style={[styles.kycCheckText, vendor?.shopPhotoUrl ? { color: "#15803D" } : { color: "#64748B" }]}>
-                {vendor?.shopPhotoUrl ? tText("✓ Shop Photo") : tText("○ Shop Photo")}
+              <Text style={[styles.kycCheckText, vendor?.shopPhotoUrl ? { color: "#15803D" } : { color: "#5b6b82" }]}>
+                {vendor?.shopPhotoUrl ? tText("Shop Photo") : tText("○ Shop Photo")}
               </Text>
             </View>
             <View style={[styles.kycCheckItem, vendor?.gstDocUrl || vendor?.gstNumber ? styles.kycCheckItemGreen : styles.kycCheckItemGray]}>
-              <Text style={[styles.kycCheckText, vendor?.gstDocUrl || vendor?.gstNumber ? { color: "#15803D" } : { color: "#64748B" }]}>
-                {vendor?.gstDocUrl || vendor?.gstNumber ? tText("✓ GST") : tText("○ GST")}
+              <Text style={[styles.kycCheckText, vendor?.gstDocUrl || vendor?.gstNumber ? { color: "#15803D" } : { color: "#5b6b82" }]}>
+                {vendor?.gstDocUrl || vendor?.gstNumber ? tText("GST") : tText("○ GST")}
               </Text>
             </View>
             <View style={[styles.kycCheckItem, vendor?.bankAccountNumber ? styles.kycCheckItemGreen : styles.kycCheckItemGray]}>
-              <Text style={[styles.kycCheckText, vendor?.bankAccountNumber ? { color: "#15803D" } : { color: "#64748B" }]}>
-                {vendor?.bankAccountNumber ? tText("✓ Bank") : tText("○ Bank")}
+              <Text style={[styles.kycCheckText, vendor?.bankAccountNumber ? { color: "#15803D" } : { color: "#5b6b82" }]}>
+                {vendor?.bankAccountNumber ? tText("Bank") : tText("○ Bank")}
               </Text>
             </View>
           </View>
@@ -891,7 +891,7 @@ export default function VendorProfileScreen() {
                 ? { backgroundColor: "#15803D" }
                 : isKycRejected
                 ? { backgroundColor: "#DC2626" }
-                : { backgroundColor: "#052A51" },
+                : { backgroundColor: "#08264f" },
             ]}
             onPress={() => handleOpenEdit("kyc")}
             activeOpacity={0.85}
@@ -914,39 +914,39 @@ export default function VendorProfileScreen() {
           <View style={styles.bankCard}>
             <View style={styles.bankHeaderRow}>
               <View style={styles.bankIconCircle}>
-                <Landmark size={20} color="#052A51" />
+                <Landmark size={20} color="#08264f" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.bankCardTitle}>{tText("Bank & Payout Account")}</Text>
                 <Text style={styles.bankCardSub}>{tText("Verified payout destination for fulfilled orders")}</Text>
               </View>
               <TouchableOpacity onPress={() => handleOpenEdit("kyc")} style={styles.bankEditPill}>
-                <Edit2 size={12} color="#052A51" />
+                <Edit2 size={12} color="#08264f" />
                 <Text style={styles.bankEditPillText}>{tText("Edit")}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.bankDetailsGrid}>
               <View style={styles.bankDetailItem}>
-                <Text style={styles.bankDetailLabel}>{tText("ACCOUNT HOLDER")}</Text>
+                <Text style={styles.bankDetailLabel}>{tText("Account holder")}</Text>
                 <Text style={styles.bankDetailVal}>{vendor?.bankAccountHolder || "—"}</Text>
               </View>
 
               <View style={styles.bankDetailItem}>
-                <Text style={styles.bankDetailLabel}>{tText("BANK NAME")}</Text>
+                <Text style={styles.bankDetailLabel}>{tText("Bank name")}</Text>
                 <Text style={styles.bankDetailVal}>{vendor?.bankName || "—"}</Text>
               </View>
 
               <View style={styles.bankDetailItem}>
-                <Text style={styles.bankDetailLabel}>{tText("ACCOUNT NUMBER")}</Text>
-                <Text style={[styles.bankDetailVal, { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontWeight: "800" }]}>
+                <Text style={styles.bankDetailLabel}>{tText("Account number")}</Text>
+                <Text style={[styles.bankDetailVal, { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontWeight: "700" }]}>
                   •••• •••• {String(vendor.bankAccountNumber).slice(-4)}
                 </Text>
               </View>
 
               <View style={styles.bankDetailItem}>
-                <Text style={styles.bankDetailLabel}>{tText("IFSC CODE / UPI ID")}</Text>
-                <Text style={[styles.bankDetailVal, { color: "#052A51", fontWeight: "800" }]}>
+                <Text style={styles.bankDetailLabel}>{tText("IFSC code / UPI ID")}</Text>
+                <Text style={[styles.bankDetailVal, { color: "#08264f", fontWeight: "700" }]}>
                   {vendor?.bankIfscCode || vendor?.bankUpiId || "—"}
                 </Text>
               </View>
@@ -958,7 +958,7 @@ export default function VendorProfileScreen() {
         <View style={styles.menuCard}>
           <TouchableOpacity style={styles.menuItem} onPress={() => setNotifModalOpen(true)} activeOpacity={0.85}>
             <View style={styles.menuLeft}>
-              <View style={[styles.menuIconBox, { backgroundColor: "#EFF6FF" }]}>
+              <View style={[styles.menuIconBox, { backgroundColor: "#eef3f9" }]}>
                 <ShieldCheck size={18} color={COLORS.primary} />
               </View>
               <View style={{ flex: 1 }}>
@@ -996,7 +996,7 @@ export default function VendorProfileScreen() {
             activeOpacity={0.85}
           >
             <View style={styles.menuLeft}>
-              <View style={[styles.menuIconBox, { backgroundColor: "#EFF6FF" }]}>
+              <View style={[styles.menuIconBox, { backgroundColor: "#eef3f9" }]}>
                 <Headphones size={18} color={COLORS.primary} />
               </View>
               <View style={{ flex: 1 }}>
@@ -1048,7 +1048,7 @@ export default function VendorProfileScreen() {
           <View style={styles.modalHeader}>
             <View>
               <Text style={styles.modalTitle}>{tText("Edit Account & KYC")}</Text>
-              <Text style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+              <Text style={{ fontSize: 11, color: "#5b6b82", marginTop: 2 }}>
                 {tText("Update store profile, banking information, or KYC documents")} </Text>
             </View>
             <TouchableOpacity onPress={() => setEditModalOpen(false)} style={styles.closeBtn}>
@@ -1062,7 +1062,7 @@ export default function VendorProfileScreen() {
               style={[styles.modalTabBtn, modalTab === "store" && styles.modalTabBtnActive]}
               onPress={() => setModalTab("store")}
             >
-              <Store size={14} color={modalTab === "store" ? "#052A51" : "#64748B"} />
+              <Store size={14} color={modalTab === "store" ? "#08264f" : "#5b6b82"} />
               <Text style={[styles.modalTabText, modalTab === "store" && styles.modalTabTextActive]}>
                 {tText("Store Info")} </Text>
             </TouchableOpacity>
@@ -1071,11 +1071,11 @@ export default function VendorProfileScreen() {
               style={[styles.modalTabBtn, (modalTab === "kyc" || modalTab === "bank") && styles.modalTabBtnActive]}
               onPress={() => setModalTab("kyc")}
             >
-              <ShieldCheck size={14} color={(modalTab === "kyc" || modalTab === "bank") ? "#052A51" : "#64748B"} />
+              <ShieldCheck size={14} color={(modalTab === "kyc" || modalTab === "bank") ? "#08264f" : "#5b6b82"} />
               <Text style={[styles.modalTabText, (modalTab === "kyc" || modalTab === "bank") && styles.modalTabTextActive]}>
                 {tText("KYC & Bank Details")} </Text>
               {isKycVerified ? (
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#16A34A" }} />
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#0b7a4b" }} />
               ) : (
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#F26522" }} />
               )}
@@ -1126,7 +1126,7 @@ export default function VendorProfileScreen() {
                     onPress={handlePickAndUploadLogo}
                     disabled={uploadingLogo}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: COLORS.accentOrange }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: COLORS.accentOrange }}>
                       {vendor?.logo || storeLogo || user?.avatar ? tText("Change Store Logo") : tText("Upload Store Logo")}
                     </Text>
                   </TouchableOpacity>
@@ -1159,7 +1159,7 @@ export default function VendorProfileScreen() {
                     value={editEmail}
                     onChangeText={setEditEmail}
                     keyboardType="email-address"
-                    placeholder="vendor@company.com"
+                    placeholder="Enter email"
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1174,14 +1174,14 @@ export default function VendorProfileScreen() {
                   />
 
                   {/* Shop GPS Location & Map Picker Section */}
-                  <View style={{ marginTop: 16, padding: 14, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
+                  <View style={{ marginTop: 16, padding: 14, backgroundColor: "#f3f7fc", borderRadius: 12, borderWidth: 1, borderColor: "#e3e9f2" }}>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                      <Text style={{ fontSize: 13, fontWeight: "800", color: COLORS.primaryDark }}>{tText("📍 Store Dispatch GPS")}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: COLORS.primaryDark }}>{tText("Store Dispatch GPS")}</Text>
                       {editLat && editLng ? (
                         <TouchableOpacity
                           onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${editLat},${editLng}`)}
                         >
-                          <Text style={{ fontSize: 11, fontWeight: "800", color: COLORS.accentOrange }}>{tText("Google Maps ↗")}</Text>
+                          <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.accentOrange }}>{tText("Google Maps ↗")}</Text>
                         </TouchableOpacity>
                       ) : null}
                     </View>
@@ -1208,11 +1208,11 @@ export default function VendorProfileScreen() {
                         activeOpacity={0.8}
                       >
                         {fetchingGps ? (
-                          <ActivityIndicator size="small" color="#059669" />
+                          <ActivityIndicator size="small" color="#0b7a4b" />
                         ) : (
-                          <Crosshair size={16} color="#059669" />
+                          <Crosshair size={16} color="#0b7a4b" />
                         )}
-                        <Text style={{ fontSize: 12, fontWeight: "800", color: "#065F46" }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: "#065F46" }}>
                           {fetchingGps ? tText("Detecting...") : tText("Auto-Detect GPS")}
                         </Text>
                       </TouchableOpacity>
@@ -1233,22 +1233,22 @@ export default function VendorProfileScreen() {
                         activeOpacity={0.85}
                       >
                         <Navigation size={15} color="#FFFFFF" />
-                        <Text style={{ fontSize: 12, fontWeight: "800", color: "#FFFFFF" }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF" }}>
                           {tText("Pick on Map")} </Text>
                       </TouchableOpacity>
                     </View>
 
                     {editLat && editLng ? (
                       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#F0FDF4", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#BBF7D0", marginBottom: 10, gap: 6 }}>
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#16A34A" }} />
-                        <Text style={{ fontSize: 11, fontWeight: "700", color: "#166534", flex: 1 }}>
+                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#0b7a4b" }} />
+                        <Text style={{ fontSize: 11, fontWeight: "600", color: "#166534", flex: 1 }}>
                           {tText("GPS Pinned:")} {Number(editLat).toFixed(4)}, {Number(editLng).toFixed(4)}
                         </Text>
                       </View>
                     ) : (
                       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#FEF3C7", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#FDE68A", marginBottom: 10, gap: 6 }}>
-                        <Text style={{ fontSize: 11, fontWeight: "700", color: "#92400E", flex: 1 }}>
-                          {tText("⚠️ No GPS pin set. Auto-detect or search on map.")} </Text>
+                        <Text style={{ fontSize: 11, fontWeight: "600", color: "#92400E", flex: 1 }}>
+                          {tText("No GPS pin set. Auto-detect or search on map.")} </Text>
                       </View>
                     )}
 
@@ -1259,7 +1259,7 @@ export default function VendorProfileScreen() {
                           style={[styles.inputBox, { height: 38, fontSize: 12 }]}
                           value={editLat}
                           onChangeText={setEditLat}
-                          placeholder="e.g. 12.9716"
+                          placeholder="Latitude"
                           keyboardType="numeric"
                           placeholderTextColor={COLORS.textTertiary}
                         />
@@ -1270,7 +1270,7 @@ export default function VendorProfileScreen() {
                           style={[styles.inputBox, { height: 38, fontSize: 12 }]}
                           value={editLng}
                           onChangeText={setEditLng}
-                          placeholder="e.g. 77.5946"
+                          placeholder="Longitude"
                           keyboardType="numeric"
                           placeholderTextColor={COLORS.textTertiary}
                         />
@@ -1283,10 +1283,10 @@ export default function VendorProfileScreen() {
                     style={{
                       marginTop: 12,
                       padding: 12,
-                      backgroundColor: editAutoAccept ? "#F0FDF4" : "#F8FAFC",
+                      backgroundColor: editAutoAccept ? "#F0FDF4" : "#f3f7fc",
                       borderRadius: 10,
                       borderWidth: 1,
-                      borderColor: editAutoAccept ? "#BBF7D0" : "#E2E8F0",
+                      borderColor: editAutoAccept ? "#BBF7D0" : "#e3e9f2",
                       flexDirection: "row",
                       alignItems: "center",
                       justifyContent: "space-between",
@@ -1295,8 +1295,8 @@ export default function VendorProfileScreen() {
                     activeOpacity={0.85}
                   >
                     <View style={{ flex: 1, marginRight: 10 }}>
-                      <Text style={{ fontSize: 13, fontWeight: "800", color: editAutoAccept ? "#166534" : COLORS.primaryDark }}>
-                        {tText("⚡ Auto-Accept Orders")} </Text>
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: editAutoAccept ? "#166534" : COLORS.primaryDark }}>
+                        {tText("Auto-Accept Orders")} </Text>
                       <Text style={{ fontSize: 11, color: COLORS.textSecondary, marginTop: 2 }}>
                         {tText("Instantly accepts incoming customer orders.")} </Text>
                     </View>
@@ -1305,7 +1305,7 @@ export default function VendorProfileScreen() {
                         width: 44,
                         height: 24,
                         borderRadius: 12,
-                        backgroundColor: editAutoAccept ? COLORS.accentGreen : "#CBD5E1",
+                        backgroundColor: editAutoAccept ? COLORS.accentGreen : "#cfd8e5",
                         justifyContent: "center",
                         paddingHorizontal: 2,
                         alignItems: editAutoAccept ? "flex-end" : "flex-start",
@@ -1331,7 +1331,7 @@ export default function VendorProfileScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.deliveryRadioTitle, editDeliveryMethod === "self" && styles.deliveryRadioTitleActive]}>
-                          {tText("🚛 Self-Delivery (Manual)")} </Text>
+                          {tText("Self-Delivery (Manual)")} </Text>
                         <Text style={styles.deliveryRadioSubtitle}>
                           {tText("You arrange own transport and delivery to customer doorstep.")} </Text>
                       </View>
@@ -1353,7 +1353,7 @@ export default function VendorProfileScreen() {
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.deliveryRadioTitle, editDeliveryMethod === "platform" && styles.deliveryRadioTitleActive]}>
-                          {tText("⚡ Intrihub Platform Logistics (Auto)")} </Text>
+                          {tText("Intrihub Platform Logistics (Auto)")} </Text>
                         <Text style={styles.deliveryRadioSubtitle}>
                           {tText("Intrihub logistics partner handles pickup from your warehouse.")} </Text>
                       </View>
@@ -1373,8 +1373,8 @@ export default function VendorProfileScreen() {
                     <FileText size={18} color="#15803D" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 14, fontWeight: "900", color: "#052A51" }}>{tText("Store KYC Verification")}</Text>
-                    <Text style={{ fontSize: 11, color: "#64748B" }}>
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: "#08264f" }}>{tText("Store KYC Verification")}</Text>
+                    <Text style={{ fontSize: 11, color: "#5b6b82" }}>
                       {tText("Upload Aadhaar, PAN, Shop photo, GST and Bank Account Details")} </Text>
                   </View>
                 </View>
@@ -1385,13 +1385,13 @@ export default function VendorProfileScreen() {
                     padding: 10,
                     borderRadius: 10,
                     marginBottom: 16,
-                    backgroundColor: isKycVerified ? "#DCFCE7" : isKycSubmitted ? "#DBEAFE" : isKycRejected ? "#FEE2E2" : "#FEF3C7",
+                    backgroundColor: isKycVerified ? "#DCFCE7" : isKycSubmitted ? "#e3e9f2" : isKycRejected ? "#FEE2E2" : "#FEF3C7",
                     borderWidth: 1,
                     borderColor: isKycVerified ? "#86EFAC" : isKycSubmitted ? "#93C5FD" : isKycRejected ? "#FCA5A5" : "#FDE68A",
                   }}
                 >
-                  <Text style={{ fontSize: 12, fontWeight: "800", color: isKycVerified ? "#166534" : isKycSubmitted ? "#1E40AF" : isKycRejected ? "#991B1B" : "#92400E" }}>
-                    {tText("Current KYC Status:")} {isKycVerified ? tText("VERIFIED ✓") : isKycSubmitted ? "UNDER REVIEW ⏳" : isKycRejected ? "REJECTED ❌" : "INCOMPLETE 📋"}
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: isKycVerified ? "#166534" : isKycSubmitted ? "#1E40AF" : isKycRejected ? "#991B1B" : "#92400E" }}>
+                    {tText("Current KYC Status:")} {isKycVerified ? tText("VERIFIED") : isKycSubmitted ? "UNDER REVIEW ⏳" : isKycRejected ? "REJECTED ❌" : "INCOMPLETE 📋"}
                   </Text>
                   {vendor?.kycNotes ? (
                     <Text style={{ fontSize: 11, color: "#7F1D1D", marginTop: 4 }}>
@@ -1406,7 +1406,7 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("1. PAN Card (Permanent Account Number)")}</Text>
                     {editPanDocUrl ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded")}</Text>
                       </View>
                     ) : (
                       <View style={styles.docBadgeAmber}>
@@ -1421,7 +1421,7 @@ export default function VendorProfileScreen() {
                     value={editPanNumber}
                     onChangeText={(v) => setEditPanNumber(v.toUpperCase())}
                     maxLength={10}
-                    placeholder={tText("e.g. ABCDE1234F")}
+                    placeholder={tText("Enter PAN")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1432,10 +1432,10 @@ export default function VendorProfileScreen() {
                       disabled={uploadingDoc === "pan"}
                     >
                       {uploadingDoc === "pan" ? (
-                        <ActivityIndicator size="small" color="#052A51" />
+                        <ActivityIndicator size="small" color="#08264f" />
                       ) : (
                         <>
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                           <Text style={styles.uploadDocBtnText}>{tText("Upload Photo")}</Text>
                         </>
                       )}
@@ -1446,7 +1446,7 @@ export default function VendorProfileScreen() {
                       onPress={() => handlePickAndUploadKycDoc("pan", "document")}
                       disabled={uploadingDoc === "pan"}
                     >
-                      <FileText size={13} color="#052A51" />
+                      <FileText size={13} color="#08264f" />
                       <Text style={styles.uploadDocBtnText}>{tText("Upload PDF/Doc")}</Text>
                     </TouchableOpacity>
 
@@ -1468,7 +1468,7 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("2. Aadhaar Card (12 Digits)")}</Text>
                     {editAadharDocUrl ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded")}</Text>
                       </View>
                     ) : (
                       <View style={styles.docBadgeAmber}>
@@ -1484,7 +1484,7 @@ export default function VendorProfileScreen() {
                     onChangeText={setEditAadharNumber}
                     maxLength={12}
                     keyboardType="numeric"
-                    placeholder="e.g. 5432 1098 7654"
+                    placeholder="Enter Aadhaar number"
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1495,10 +1495,10 @@ export default function VendorProfileScreen() {
                       disabled={uploadingDoc === "aadhar"}
                     >
                       {uploadingDoc === "aadhar" ? (
-                        <ActivityIndicator size="small" color="#052A51" />
+                        <ActivityIndicator size="small" color="#08264f" />
                       ) : (
                         <>
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                           <Text style={styles.uploadDocBtnText}>{tText("Upload Photo")}</Text>
                         </>
                       )}
@@ -1509,7 +1509,7 @@ export default function VendorProfileScreen() {
                       onPress={() => handlePickAndUploadKycDoc("aadhar", "document")}
                       disabled={uploadingDoc === "aadhar"}
                     >
-                      <FileText size={13} color="#052A51" />
+                      <FileText size={13} color="#08264f" />
                       <Text style={styles.uploadDocBtnText}>{tText("Upload PDF/Doc")}</Text>
                     </TouchableOpacity>
 
@@ -1531,7 +1531,7 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("3. Physical Store / Shop Photo")}</Text>
                     {editShopPhotoUrl ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded")}</Text>
                       </View>
                     ) : (
                       <View style={styles.docBadgeAmber}>
@@ -1539,14 +1539,14 @@ export default function VendorProfileScreen() {
                       </View>
                     )}
                   </View>
-                  <Text style={{ fontSize: 11, color: "#64748B", marginBottom: 8 }}>
+                  <Text style={{ fontSize: 11, color: "#5b6b82", marginBottom: 8 }}>
                     {tText("Capture or select a clear photo of your storefront, signboard, or warehouse dispatch area.")} </Text>
 
                   {editShopPhotoUrl ? (
                     <View style={{ marginBottom: 10, position: "relative" }}>
                       <Image
                         source={{ uri: editShopPhotoUrl }}
-                        style={{ width: "100%", height: 140, borderRadius: 10, borderWidth: 1, borderColor: "#CBD5E1" }}
+                        style={{ width: "100%", height: 140, borderRadius: 10, borderWidth: 1, borderColor: "#cfd8e5" }}
                         contentFit="cover"
                       />
                     </View>
@@ -1559,10 +1559,10 @@ export default function VendorProfileScreen() {
                       disabled={uploadingDoc === "shop"}
                     >
                       {uploadingDoc === "shop" ? (
-                        <ActivityIndicator size="small" color="#052A51" />
+                        <ActivityIndicator size="small" color="#08264f" />
                       ) : (
                         <>
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                           <Text style={styles.uploadDocBtnText}>{tText("Take Camera Photo")}</Text>
                         </>
                       )}
@@ -1573,7 +1573,7 @@ export default function VendorProfileScreen() {
                       onPress={() => handlePickAndUploadKycDoc("shop", "gallery")}
                       disabled={uploadingDoc === "shop"}
                     >
-                      <Camera size={13} color="#052A51" />
+                      <Camera size={13} color="#08264f" />
                       <Text style={styles.uploadDocBtnText}>{tText("Pick From Gallery")}</Text>
                     </TouchableOpacity>
 
@@ -1595,11 +1595,11 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("4. GSTIN Certificate (If GST Registered)")}</Text>
                     {editGstDocUrl ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded")}</Text>
                       </View>
                     ) : (
-                      <View style={[styles.docBadgeAmber, { backgroundColor: "#F1F5F9", borderColor: "#CBD5E1" }]}>
-                        <Text style={{ fontSize: 10, fontWeight: "700", color: "#64748B" }}>{tText("Optional")}</Text>
+                      <View style={[styles.docBadgeAmber, { backgroundColor: "#eef3f9", borderColor: "#cfd8e5" }]}>
+                        <Text style={{ fontSize: 10, fontWeight: "600", color: "#5b6b82" }}>{tText("Optional")}</Text>
                       </View>
                     )}
                   </View>
@@ -1610,7 +1610,7 @@ export default function VendorProfileScreen() {
                     value={editGstNumber}
                     onChangeText={(v) => setEditGstNumber(v.toUpperCase())}
                     maxLength={15}
-                    placeholder={tText("e.g. 29AAAAA0000A1Z5")}
+                    placeholder={tText("Enter GSTIN")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1621,10 +1621,10 @@ export default function VendorProfileScreen() {
                       disabled={uploadingDoc === "gst"}
                     >
                       {uploadingDoc === "gst" ? (
-                        <ActivityIndicator size="small" color="#052A51" />
+                        <ActivityIndicator size="small" color="#08264f" />
                       ) : (
                         <>
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                           <Text style={styles.uploadDocBtnText}>{tText("Upload Photo")}</Text>
                         </>
                       )}
@@ -1635,7 +1635,7 @@ export default function VendorProfileScreen() {
                       onPress={() => handlePickAndUploadKycDoc("gst", "document")}
                       disabled={uploadingDoc === "gst"}
                     >
-                      <FileText size={13} color="#052A51" />
+                      <FileText size={13} color="#08264f" />
                       <Text style={styles.uploadDocBtnText}>{tText("Upload PDF/Doc")}</Text>
                     </TouchableOpacity>
 
@@ -1657,7 +1657,7 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("5. Bank & Payout Account")}</Text>
                     {editBankAccount ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Added ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Added")}</Text>
                       </View>
                     ) : (
                       <View style={styles.docBadgeAmber}>
@@ -1665,7 +1665,7 @@ export default function VendorProfileScreen() {
                       </View>
                     )}
                   </View>
-                  <Text style={{ fontSize: 11, color: "#64748B", marginBottom: 8 }}>
+                  <Text style={{ fontSize: 11, color: "#5b6b82", marginBottom: 8 }}>
                     {tText("Payouts from all fulfilled orders will be credited to this verified account.")} </Text>
 
                   <Text style={styles.inputLabel}>{tText("Account Holder Name (as in bank):")}</Text>
@@ -1673,7 +1673,7 @@ export default function VendorProfileScreen() {
                     style={styles.inputBox}
                     value={editBankHolder}
                     onChangeText={setEditBankHolder}
-                    placeholder={tText("e.g. Ramesh Kumar / Intrihub Store LLP")}
+                    placeholder={tText("Name on the account")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1682,7 +1682,7 @@ export default function VendorProfileScreen() {
                     style={styles.inputBox}
                     value={editBankName}
                     onChangeText={setEditBankName}
-                    placeholder={tText("e.g. HDFC Bank, State Bank of India, ICICI")}
+                    placeholder={tText("Enter bank name")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1701,7 +1701,7 @@ export default function VendorProfileScreen() {
                     style={[styles.inputBox, { textTransform: "uppercase" }]}
                     value={editBankIfsc}
                     onChangeText={(v) => setEditBankIfsc(v.toUpperCase())}
-                    placeholder={tText("e.g. HDFC0001234")}
+                    placeholder={tText("Enter IFSC")}
                     maxLength={11}
                     placeholderTextColor={COLORS.textTertiary}
                   />
@@ -1711,7 +1711,7 @@ export default function VendorProfileScreen() {
                     style={styles.inputBox}
                     value={editBankUpi}
                     onChangeText={setEditBankUpi}
-                    placeholder={tText("e.g. merchant@okhdfcbank")}
+                    placeholder={tText("Enter UPI ID")}
                     placeholderTextColor={COLORS.textTertiary}
                   />
 
@@ -1728,11 +1728,11 @@ export default function VendorProfileScreen() {
                     <Text style={styles.kycSectionTitle}>{tText("6. Cancelled Cheque / Passbook Copy")}</Text>
                     {editChequeDocUrl ? (
                       <View style={styles.docBadgeGreen}>
-                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded ✓")}</Text>
+                        <Text style={styles.docBadgeGreenText}>{tText("Uploaded")}</Text>
                       </View>
                     ) : (
-                      <View style={[styles.docBadgeAmber, { backgroundColor: "#F1F5F9", borderColor: "#CBD5E1" }]}>
-                        <Text style={{ fontSize: 10, fontWeight: "700", color: "#64748B" }}>{tText("Optional")}</Text>
+                      <View style={[styles.docBadgeAmber, { backgroundColor: "#eef3f9", borderColor: "#cfd8e5" }]}>
+                        <Text style={{ fontSize: 10, fontWeight: "600", color: "#5b6b82" }}>{tText("Optional")}</Text>
                       </View>
                     )}
                   </View>
@@ -1744,10 +1744,10 @@ export default function VendorProfileScreen() {
                       disabled={uploadingDoc === "cheque"}
                     >
                       {uploadingDoc === "cheque" ? (
-                        <ActivityIndicator size="small" color="#052A51" />
+                        <ActivityIndicator size="small" color="#08264f" />
                       ) : (
                         <>
-                          <Camera size={13} color="#052A51" />
+                          <Camera size={13} color="#08264f" />
                           <Text style={styles.uploadDocBtnText}>{tText("Upload Photo")}</Text>
                         </>
                       )}
@@ -1758,7 +1758,7 @@ export default function VendorProfileScreen() {
                       onPress={() => handlePickAndUploadKycDoc("cheque", "document")}
                       disabled={uploadingDoc === "cheque"}
                     >
-                      <FileText size={13} color="#052A51" />
+                      <FileText size={13} color="#08264f" />
                       <Text style={styles.uploadDocBtnText}>{tText("Upload PDF/Doc")}</Text>
                     </TouchableOpacity>
 
@@ -1789,7 +1789,7 @@ export default function VendorProfileScreen() {
                   ) : (
                     <>
                       <ShieldCheck size={18} color="#FFFFFF" />
-                      <Text style={styles.saveProfileBtnText}>{tText("Submit KYC For Super Admin Verification 🚀")}</Text>
+                      <Text style={styles.saveProfileBtnText}>{tText("Submit KYC For Super Admin Verification")}</Text>
                     </>
                   )}
                 </TouchableOpacity>
@@ -1821,9 +1821,9 @@ export default function VendorProfileScreen() {
         animationType="slide"
         onRequestClose={() => setPreviewDocModal(null)}
       >
-        <View style={{ flex: 1, backgroundColor: "#0F172A" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 50, paddingBottom: 16, backgroundColor: "#1E293B" }}>
-            <Text style={{ fontSize: 16, fontWeight: "800", color: "#FFFFFF", flex: 1 }} numberOfLines={1}>
+        <View style={{ flex: 1, backgroundColor: "#0b2447" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 50, paddingBottom: 16, backgroundColor: "#0b2447" }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", flex: 1 }} numberOfLines={1}>
               {previewDocModal?.title}
             </Text>
             <TouchableOpacity onPress={() => setPreviewDocModal(null)} style={{ padding: 6 }}>
@@ -1833,15 +1833,15 @@ export default function VendorProfileScreen() {
 
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 16 }}>
             {previewDocModal?.url?.toLowerCase()?.includes(".pdf") ? (
-              <View style={{ alignItems: "center", padding: 24, backgroundColor: "#1E293B", borderRadius: 16 }}>
+              <View style={{ alignItems: "center", padding: 24, backgroundColor: "#0b2447", borderRadius: 16 }}>
                 <FileText size={64} color="#38BDF8" />
-                <Text style={{ fontSize: 14, fontWeight: "700", color: "#FFFFFF", marginTop: 12 }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: "#FFFFFF", marginTop: 12 }}>
                   {tText("PDF Document Uploaded")} </Text>
                 <TouchableOpacity
                   style={{ marginTop: 16, backgroundColor: "#0284C7", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
                   onPress={() => previewDocModal?.url && Linking.openURL(previewDocModal.url)}
                 >
-                  <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>{tText("Open PDF Document ↗")}</Text>
+                  <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 13 }}>{tText("Open PDF Document ↗")}</Text>
                 </TouchableOpacity>
               </View>
             ) : previewDocModal?.url ? (
@@ -1885,7 +1885,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
@@ -1895,12 +1895,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   headerLogo: {
@@ -1956,7 +1956,7 @@ const styles = StyleSheet.create({
   },
   storeName: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   statusPill: {
@@ -1971,7 +1971,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentGreen,
   },
   divider: {
@@ -2006,7 +2006,7 @@ const styles = StyleSheet.create({
   },
   editProfileBtnText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
 
@@ -2023,7 +2023,7 @@ const styles = StyleSheet.create({
     borderColor: "#86EFAC",
   },
   kycCardSubmitted: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderColor: "#93C5FD",
   },
   kycCardRejected: {
@@ -2048,11 +2048,11 @@ const styles = StyleSheet.create({
   },
   kycTitle: {
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   kycSubtitle: {
     fontSize: 12,
-    color: "#475569",
+    color: "#5b6b82",
     marginTop: 4,
     lineHeight: 17,
   },
@@ -2076,12 +2076,12 @@ const styles = StyleSheet.create({
     borderColor: "#BBF7D0",
   },
   kycCheckItemGray: {
-    backgroundColor: "#F1F5F9",
-    borderColor: "#E2E8F0",
+    backgroundColor: "#eef3f9",
+    borderColor: "#e3e9f2",
   },
   kycCheckText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   kycActionBtn: {
     marginTop: 12,
@@ -2095,7 +2095,7 @@ const styles = StyleSheet.create({
   kycActionBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
   /* Bank Details Card Styles */
@@ -2113,25 +2113,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     paddingBottom: 10,
   },
   bankIconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   bankCardTitle: {
     fontSize: 14,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   bankCardSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   bankEditPill: {
@@ -2141,12 +2141,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   bankEditPillText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   bankDetailsGrid: {
     flexDirection: "row",
@@ -2159,14 +2159,13 @@ const styles = StyleSheet.create({
   },
   bankDetailLabel: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#94A3B8",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#74829a",
   },
   bankDetailVal: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#1E293B",
+    fontWeight: "600",
+    color: "#0b2447",
     marginTop: 2,
   },
   bankEmptyBox: {
@@ -2190,7 +2189,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 8,
@@ -2198,7 +2197,7 @@ const styles = StyleSheet.create({
   addBankBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 
   menuCard: {
@@ -2231,7 +2230,7 @@ const styles = StyleSheet.create({
   },
   menuText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   menuSub: {
@@ -2257,14 +2256,14 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.error,
   },
 
   /* Modal Styles */
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -2275,12 +2274,12 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   closeBtn: {
     padding: 6,
@@ -2290,7 +2289,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTabBtn: {
     flex: 1,
@@ -2303,16 +2302,16 @@ const styles = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   modalTabBtnActive: {
-    borderBottomColor: "#052A51",
+    borderBottomColor: "#08264f",
   },
   modalTabText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   modalTabTextActive: {
-    color: "#052A51",
-    fontWeight: "900",
+    color: "#08264f",
+    fontWeight: "700",
   },
   modalContent: {
     padding: 16,
@@ -2323,18 +2322,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -2342,14 +2341,14 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   deliveryRadioCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 14,
     padding: 12,
   },
   deliveryRadioCardActive: {
-    borderColor: "#052A51",
+    borderColor: "#08264f",
     backgroundColor: "#F0F7FF",
   },
   radioTopRow: {
@@ -2362,32 +2361,32 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: "#94A3B8",
+    borderColor: "#74829a",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,
   },
   radioButtonActive: {
-    borderColor: "#052A51",
+    borderColor: "#08264f",
   },
   radioInnerDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   deliveryRadioTitle: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#1E293B",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   deliveryRadioTitleActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   deliveryRadioSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 4,
     lineHeight: 16,
   },
@@ -2395,10 +2394,10 @@ const styles = StyleSheet.create({
   /* KYC Document Box Styles */
   kycSectionBox: {
     padding: 12,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   kycSectionHeader: {
     flexDirection: "row",
@@ -2408,8 +2407,8 @@ const styles = StyleSheet.create({
   },
   kycSectionTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     flex: 1,
   },
   docBadgeGreen: {
@@ -2422,7 +2421,7 @@ const styles = StyleSheet.create({
   },
   docBadgeGreenText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#15803D",
   },
   docBadgeAmber: {
@@ -2435,7 +2434,7 @@ const styles = StyleSheet.create({
   },
   docBadgeAmberText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#B45309",
   },
   docActionRow: {
@@ -2452,13 +2451,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
   },
   uploadDocBtnText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   viewDocBtn: {
     flexDirection: "row",
@@ -2474,7 +2473,7 @@ const styles = StyleSheet.create({
   },
   viewDocBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#15803D",
   },
 
@@ -2490,6 +2489,6 @@ const styles = StyleSheet.create({
   saveProfileBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

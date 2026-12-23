@@ -1,3 +1,4 @@
+import { sentence } from "../../../src/utils/sentence";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -125,7 +126,7 @@ export default function AdminVendorDetailScreen() {
         queryClient.invalidateQueries({ queryKey: ["admin-vendors"] });
         queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
         Alert.alert(
-          tText("Vendor Status Updated 🎉"),
+          tText("Vendor Status Updated"),
           newStatus === "approved"
             ? `Store "${businessName}" is now APPROVED & ACTIVE on Intrihub!`
             : `Store "${businessName}" status set to ${newStatus.toUpperCase()}`
@@ -300,10 +301,10 @@ export default function AdminVendorDetailScreen() {
         <Text style={{ fontSize: 14, color: COLORS.textSecondary, fontFamily: "PlusJakartaSans_500Medium", marginBottom: 14 }}>
           {tText("Vendor not found or could not load details.")} </Text>
         <TouchableOpacity
-          style={{ backgroundColor: "#052A51", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
+          style={{ backgroundColor: "#08264f", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
           onPress={() => refetch()}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" }}>{tText("Retry")}</Text>
+          <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" }}>{tText("Retry")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -317,13 +318,13 @@ export default function AdminVendorDetailScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {vendor.businessName}
         </Text>
         <TouchableOpacity style={styles.headerEditBtn} onPress={() => setVendorEditModalOpen(true)}>
-          <Edit2 size={16} color="#FFFFFF" />
+          <Edit2 size={16} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
@@ -339,14 +340,14 @@ export default function AdminVendorDetailScreen() {
                   contentFit="cover"
                 />
               ) : (
-                <Store size={26} color="#052A51" />
+                <Store size={26} color="#08264f" />
               )}
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
                   <Text style={styles.businessTitle} numberOfLines={1}>{vendor.businessName}</Text>
-                  {verified && <ShieldCheck size={16} color="#16A34A" />}
+                  {verified && <ShieldCheck size={16} color="#0b7a4b" />}
                 </View>
                 {/* Status Badge */}
                 <View
@@ -361,12 +362,12 @@ export default function AdminVendorDetailScreen() {
                   <Text
                     style={{
                       fontSize: 10,
-                      fontFamily: "PlusJakartaSans_700Bold",
+                      fontFamily: "PlusJakartaSans_600SemiBold",
                       color:
                         status === "approved" ? "#15803D" : status === "pending" ? "#B45309" : "#DC2626",
                     }}
                   >
-                    {status === "approved" ? tText("✓ ACTIVE") : status === "pending" ? "⏳ PENDING" : "⏸ SUSPENDED"}
+                    {status === "approved" ? tText("ACTIVE") : status === "pending" ? "⏳ PENDING" : "⏸ SUSPENDED"}
                   </Text>
                 </View>
               </View>
@@ -377,11 +378,11 @@ export default function AdminVendorDetailScreen() {
 
           <View style={styles.contactDetailsBox}>
             <View style={styles.contactItem}>
-              <Mail size={13} color="#64748B" />
+              <Mail size={13} color="#5b6b82" />
               <Text style={styles.contactText}>{vendor.contactEmail || "No email"}</Text>
             </View>
             <View style={styles.contactItem}>
-              <Phone size={13} color="#64748B" />
+              <Phone size={13} color="#5b6b82" />
               <Text style={styles.contactText}>+91 {vendor.contactPhone || "No phone"}</Text>
             </View>
             {vendor.businessAddress ? (
@@ -390,11 +391,11 @@ export default function AdminVendorDetailScreen() {
           </View>
 
           {/* Quick Account Status Actions Bar */}
-          <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
+          <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#eef3f9" }}>
             {status !== "approved" ? (
               <TouchableOpacity
                 style={{
-                  backgroundColor: "#16A34A",
+                  backgroundColor: "#0b7a4b",
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",
@@ -407,7 +408,7 @@ export default function AdminVendorDetailScreen() {
                 activeOpacity={0.85}
               >
                 <CheckCircle2 size={16} color="#FFFFFF" />
-                <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" }}>
+                <Text style={{ color: "#FFFFFF", fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" }}>
                   {tText("Approve & Activate Vendor Store")} </Text>
               </TouchableOpacity>
             ) : (
@@ -439,7 +440,7 @@ export default function AdminVendorDetailScreen() {
                   activeOpacity={0.85}
                 >
                   <AlertTriangle size={14} color="#DC2626" />
-                  <Text style={{ color: "#DC2626", fontSize: 12, fontFamily: "PlusJakartaSans_700Bold" }}>
+                  <Text style={{ color: "#DC2626", fontSize: 12, fontFamily: "PlusJakartaSans_600SemiBold" }}>
                     {tText("Suspend Store")} </Text>
                 </TouchableOpacity>
 
@@ -460,7 +461,7 @@ export default function AdminVendorDetailScreen() {
                   activeOpacity={0.85}
                 >
                   <Edit2 size={14} color="#166534" />
-                  <Text style={{ color: "#166534", fontSize: 12, fontFamily: "PlusJakartaSans_700Bold" }}>
+                  <Text style={{ color: "#166534", fontSize: 12, fontFamily: "PlusJakartaSans_600SemiBold" }}>
                     {tText("Edit Store")} </Text>
                 </TouchableOpacity>
               </View>
@@ -472,9 +473,9 @@ export default function AdminVendorDetailScreen() {
         <View style={[styles.autoUploadStrip, autoPublish ? styles.autoUploadStripActive : styles.autoUploadStripInactive]}>
           <View style={{ flex: 1, paddingRight: 10 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Zap size={15} color={autoPublish ? "#16A34A" : "#D97706"} />
+              <Zap size={15} color={autoPublish ? "#0b7a4b" : "#D97706"} />
               <Text style={[styles.autoUploadTitle, { color: autoPublish ? "#166534" : "#92400E" }]}>
-                {autoPublish ? tText("⚡ Auto-Upload Mode (Direct Live)") : tText("⏳ Approval Required Mode")}
+                {autoPublish ? tText("Auto-Upload Mode (Direct Live)") : tText("⏳ Approval Required Mode")}
               </Text>
             </View>
             <Text style={[styles.autoUploadSubtitle, { color: autoPublish ? "#15803D" : "#78350F" }]}>
@@ -494,11 +495,11 @@ export default function AdminVendorDetailScreen() {
             activeOpacity={0.85}
           >
             {togglingAutoPublish ? (
-              <ActivityIndicator size="small" color={autoPublish ? "#FFFFFF" : "#052A51"} />
+              <ActivityIndicator size="small" color={autoPublish ? "#FFFFFF" : "#08264f"} />
             ) : (
               <>
                 <Text style={[styles.modeSwitchText, autoPublish ? styles.modeSwitchTextActive : styles.modeSwitchTextInactive]}>
-                  {autoPublish ? tText("DIRECT LIVE") : tText("APPROVAL")}
+                  {autoPublish ? tText("Direct live") : tText("Approval")}
                 </Text>
                 <View style={[styles.toggleThumb, autoPublish ? styles.toggleThumbActive : styles.toggleThumbInactive]} />
               </>
@@ -535,7 +536,7 @@ export default function AdminVendorDetailScreen() {
             style={[styles.segmentBtn, activeTab === "products" && styles.segmentBtnActive]}
             onPress={() => setActiveTab("products")}
           >
-            <Package size={14} color={activeTab === "products" ? "#052A51" : "#64748B"} />
+            <Package size={14} color={activeTab === "products" ? "#08264f" : "#5b6b82"} />
             <Text style={[styles.segmentBtnText, activeTab === "products" && styles.segmentBtnTextActive]}>
               {tText("Products (")}{products.length})
             </Text>
@@ -545,7 +546,7 @@ export default function AdminVendorDetailScreen() {
             style={[styles.segmentBtn, activeTab === "orders" && styles.segmentBtnActive]}
             onPress={() => setActiveTab("orders")}
           >
-            <ShoppingCart size={14} color={activeTab === "orders" ? "#052A51" : "#64748B"} />
+            <ShoppingCart size={14} color={activeTab === "orders" ? "#08264f" : "#5b6b82"} />
             <Text style={[styles.segmentBtnText, activeTab === "orders" && styles.segmentBtnTextActive]}>
               {tText("Orders (")}{splits.length})
             </Text>
@@ -555,7 +556,7 @@ export default function AdminVendorDetailScreen() {
             style={[styles.segmentBtn, activeTab === "kyc" && styles.segmentBtnActive]}
             onPress={() => setActiveTab("kyc")}
           >
-            <ShieldCheck size={14} color={activeTab === "kyc" ? "#052A51" : "#64748B"} />
+            <ShieldCheck size={14} color={activeTab === "kyc" ? "#08264f" : "#5b6b82"} />
             <Text style={[styles.segmentBtnText, activeTab === "kyc" && styles.segmentBtnTextActive]}>
               {tText("Bank & KYC")} </Text>
             {vendor.kycStatus === "submitted" ? (
@@ -568,7 +569,7 @@ export default function AdminVendorDetailScreen() {
         {activeTab === "products" ? (
           products.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Package size={32} color="#94A3B8" />
+              <Package size={32} color="#74829a" />
               <Text style={styles.emptyText}>{tText("This vendor has not uploaded any products yet.")}</Text>
             </View>
           ) : (
@@ -593,7 +594,7 @@ export default function AdminVendorDetailScreen() {
                     />
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.productName} numberOfLines={2}>{p.name}</Text>
-                      <Text style={styles.uploadDateText}>{tText("🕒 Uploaded:")} {uploadDate}</Text>
+                      <Text style={styles.uploadDateText}>{tText("Uploaded:")} {uploadDate}</Text>
 
                       <View style={styles.priceRow}>
                         <Text style={styles.priceText}>
@@ -601,7 +602,7 @@ export default function AdminVendorDetailScreen() {
                           <Text style={styles.unitText}> / {p.unitOfSale || "box"}</Text>
                         </Text>
                         <View style={[styles.stockPill, (p.stockBoxes ?? 0) < 10 ? styles.stockRed : styles.stockGreen]}>
-                          <Boxes size={11} color={(p.stockBoxes ?? 0) < 10 ? "#DC2626" : "#16A34A"} />
+                          <Boxes size={11} color={(p.stockBoxes ?? 0) < 10 ? "#DC2626" : "#0b7a4b"} />
                           <Text style={[styles.stockText, (p.stockBoxes ?? 0) < 10 ? styles.stockTextRed : styles.stockTextGreen]}>
                             {p.stockBoxes ?? 0} {tText("In Stock")} </Text>
                         </View>
@@ -611,7 +612,7 @@ export default function AdminVendorDetailScreen() {
 
                   <View style={styles.productActionRow}>
                     <TouchableOpacity style={styles.editItemBtn} onPress={() => handleOpenEditProduct(p)}>
-                      <Edit2 size={13} color="#052A51" />
+                      <Edit2 size={13} color="#08264f" />
                       <Text style={styles.editItemBtnText}>{tText("Edit Item Details & Stock")}</Text>
                     </TouchableOpacity>
 
@@ -627,7 +628,7 @@ export default function AdminVendorDetailScreen() {
           /* Tab 2: Orders */
           splits.length === 0 ? (
             <View style={styles.emptyCard}>
-              <ShoppingCart size={32} color="#94A3B8" />
+              <ShoppingCart size={32} color="#74829a" />
               <Text style={styles.emptyText}>{tText("No orders received for this vendor yet.")}</Text>
             </View>
           ) : (
@@ -690,8 +691,8 @@ export default function AdminVendorDetailScreen() {
             {/* 1. Bank Details Card */}
             <View style={styles.adminKycCard}>
               <View style={styles.adminKycHeaderRow}>
-                <View style={[styles.adminKycIconCircle, { backgroundColor: "#EFF6FF" }]}>
-                  <Landmark size={18} color="#052A51" />
+                <View style={[styles.adminKycIconCircle, { backgroundColor: "#eef3f9" }]}>
+                  <Landmark size={18} color="#08264f" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.adminKycTitle}>{tText("Bank & Payout Account")}</Text>
@@ -702,22 +703,22 @@ export default function AdminVendorDetailScreen() {
               {vendor.bankAccountNumber ? (
                 <View style={styles.adminKycGrid}>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>{tText("ACCOUNT HOLDER")}</Text>
+                    <Text style={styles.adminKycLabel}>{tText("Account holder")}</Text>
                     <Text style={styles.adminKycVal}>{vendor.bankAccountHolder || "—"}</Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>{tText("BANK NAME")}</Text>
+                    <Text style={styles.adminKycLabel}>{tText("Bank name")}</Text>
                     <Text style={styles.adminKycVal}>{vendor.bankName || "—"}</Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>{tText("FULL ACCOUNT NUMBER")}</Text>
-                    <Text style={[styles.adminKycVal, { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontWeight: "800" }]}>
+                    <Text style={styles.adminKycLabel}>{tText("Full account number")}</Text>
+                    <Text style={[styles.adminKycVal, { fontFamily: Platform.OS === "ios" ? "Courier" : "monospace", fontWeight: "700" }]}>
                       {vendor.bankAccountNumber}
                     </Text>
                   </View>
                   <View style={styles.adminKycGridItem}>
-                    <Text style={styles.adminKycLabel}>{tText("IFSC CODE / UPI ID")}</Text>
-                    <Text style={[styles.adminKycVal, { color: "#052A51", fontWeight: "800" }]}>
+                    <Text style={styles.adminKycLabel}>{tText("IFSC code / UPI ID")}</Text>
+                    <Text style={[styles.adminKycVal, { color: "#08264f", fontWeight: "700" }]}>
                       {vendor.bankIfscCode || vendor.bankUpiId || "—"}
                     </Text>
                   </View>
@@ -749,7 +750,7 @@ export default function AdminVendorDetailScreen() {
                           vendor.kycStatus === "verified"
                             ? "#DCFCE7"
                             : vendor.kycStatus === "submitted"
-                            ? "#DBEAFE"
+                            ? "#e3e9f2"
                             : vendor.kycStatus === "rejected"
                             ? "#FEE2E2"
                             : "#FEF3C7",
@@ -758,7 +759,7 @@ export default function AdminVendorDetailScreen() {
                       <Text
                         style={{
                           fontSize: 10,
-                          fontWeight: "800",
+                          fontWeight: "700",
                           color:
                             vendor.kycStatus === "verified"
                               ? "#15803D"
@@ -874,9 +875,9 @@ export default function AdminVendorDetailScreen() {
               </View>
 
               {/* Admin KYC Actions Bar */}
-              <View style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#F1F5F9" }}>
-                <Text style={{ fontSize: 11, fontWeight: "700", color: "#64748B", marginBottom: 6 }}>
-                  {tText("ADMIN REJECTION REASON / FEEDBACK NOTE")} </Text>
+              <View style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#eef3f9" }}>
+                <Text style={{ fontSize: 11, fontWeight: "600", color: "#5b6b82", marginBottom: 6 }}>
+                  {tText("Admin rejection reason / feedback note")} </Text>
                 <TextInput
                   style={[styles.inputBox, { height: 40, fontSize: 12, marginBottom: 12 }]}
                   placeholder={tText("Enter rejection reason or verification note...")}
@@ -895,7 +896,7 @@ export default function AdminVendorDetailScreen() {
                     ) : (
                       <>
                         <ShieldCheck size={16} color="#FFFFFF" />
-                        <Text style={styles.adminKycBtnText}>{tText("Approve KYC ✓")}</Text>
+                        <Text style={styles.adminKycBtnText}>{tText("Approve KYC")}</Text>
                       </>
                     )}
                   </TouchableOpacity>
@@ -912,7 +913,7 @@ export default function AdminVendorDetailScreen() {
                     disabled={updatingKyc}
                   >
                     <XCircle size={16} color="#FFFFFF" />
-                    <Text style={styles.adminKycBtnText}>{tText("Reject KYC ✕")}</Text>
+                    <Text style={styles.adminKycBtnText}>{tText("Reject KYC")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -966,7 +967,7 @@ export default function AdminVendorDetailScreen() {
               {loginMethod === "password" && (
                 <View style={{ marginTop: 12, padding: 12, backgroundColor: "#FEF3C7", borderRadius: 10 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <Text style={{ fontSize: 11, fontWeight: "800", color: "#92400E" }}>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: "#92400E" }}>
                       {vendor?.hasPassword ? tText("Set New Password (Reset)") : tText("Set Account Password")}
                     </Text>
                     <TouchableOpacity
@@ -980,7 +981,7 @@ export default function AdminVendorDetailScreen() {
                         Alert.alert(tText("Generated Password"), `Password: ${pwd}`);
                       }}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: "800", color: COLORS.accentOrange }}>{tText("Generate")}</Text>
+                      <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.accentOrange }}>{tText("Generate")}</Text>
                     </TouchableOpacity>
                   </View>
                   <TextInput
@@ -1035,7 +1036,7 @@ export default function AdminVendorDetailScreen() {
                     onPress={() => setEditProdStatus(st)}
                   >
                     <Text style={[styles.statusChipText, editProdStatus === st && styles.statusChipTextActive]}>
-                      {st.toUpperCase()}
+                      {sentence(st)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -1056,9 +1057,9 @@ export default function AdminVendorDetailScreen() {
         animationType="slide"
         onRequestClose={() => setPreviewDocModal(null)}
       >
-        <View style={{ flex: 1, backgroundColor: "#0F172A" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 50, paddingBottom: 16, backgroundColor: "#1E293B" }}>
-            <Text style={{ fontSize: 16, fontWeight: "800", color: "#FFFFFF", flex: 1 }} numberOfLines={1}>
+        <View style={{ flex: 1, backgroundColor: "#0b2447" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 50, paddingBottom: 16, backgroundColor: "#0b2447" }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#FFFFFF", flex: 1 }} numberOfLines={1}>
               {previewDocModal?.title}
             </Text>
             <TouchableOpacity onPress={() => setPreviewDocModal(null)} style={{ padding: 6 }}>
@@ -1068,15 +1069,15 @@ export default function AdminVendorDetailScreen() {
 
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 16 }}>
             {previewDocModal?.url?.toLowerCase()?.includes(".pdf") ? (
-              <View style={{ alignItems: "center", padding: 24, backgroundColor: "#1E293B", borderRadius: 16 }}>
+              <View style={{ alignItems: "center", padding: 24, backgroundColor: "#0b2447", borderRadius: 16 }}>
                 <FileText size={64} color="#38BDF8" />
-                <Text style={{ fontSize: 14, fontWeight: "700", color: "#FFFFFF", marginTop: 12 }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: "#FFFFFF", marginTop: 12 }}>
                   {tText("PDF Document Uploaded")} </Text>
                 <TouchableOpacity
                   style={{ marginTop: 16, backgroundColor: "#0284C7", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10 }}
                   onPress={() => previewDocModal?.url && Linking.openURL(previewDocModal.url)}
                 >
-                  <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>{tText("Open PDF Document ↗")}</Text>
+                  <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 13 }}>{tText("Open PDF Document ↗")}</Text>
                 </TouchableOpacity>
               </View>
             ) : previewDocModal?.url ? (
@@ -1104,7 +1105,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
@@ -1118,8 +1119,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
     textAlign: "center",
     marginHorizontal: 10,
   },
@@ -1136,7 +1137,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   vendorHeaderRow: {
@@ -1147,29 +1148,29 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   businessTitle: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   categorySub: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   ownerSub: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#74829a",
   },
   contactDetailsBox: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
     gap: 6,
   },
   contactItem: {
@@ -1179,11 +1180,11 @@ const styles = StyleSheet.create({
   },
   contactText: {
     fontSize: 12,
-    color: "#475569",
+    color: "#5b6b82",
   },
   addressText: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 4,
   },
   statsGrid: {
@@ -1198,18 +1199,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   statLabel: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#64748B",
-    textTransform: "uppercase",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   statVal: {
     fontSize: 16,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 4,
   },
   segmentContainer: {
@@ -1218,7 +1218,7 @@ const styles = StyleSheet.create({
     padding: 6,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 8,
   },
   segmentBtn: {
@@ -1228,45 +1228,45 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     gap: 6,
   },
   segmentBtnActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   segmentBtnText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   segmentBtnTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   productCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   productThumb: {
     width: 60,
     height: 60,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   productName: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   uploadDateText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   priceRow: {
@@ -1277,12 +1277,12 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontSize: 13,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   unitText: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   stockPill: {
     flexDirection: "row",
@@ -1294,8 +1294,8 @@ const styles = StyleSheet.create({
   },
   stockGreen: { backgroundColor: "#DCFCE7" },
   stockRed: { backgroundColor: "#FEE2E2" },
-  stockText: { fontSize: 10, fontWeight: "800" },
-  stockTextGreen: { color: "#16A34A" },
+  stockText: { fontSize: 10, fontWeight: "700" },
+  stockTextGreen: { color: "#0b7a4b" },
   stockTextRed: { color: "#DC2626" },
   productActionRow: {
     flexDirection: "row",
@@ -1304,12 +1304,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   editItemBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -1317,8 +1317,8 @@ const styles = StyleSheet.create({
   },
   editItemBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   deleteItemBtn: {
     padding: 6,
@@ -1328,7 +1328,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 8,
     ...SHADOWS.sm,
   },
@@ -1339,23 +1339,23 @@ const styles = StyleSheet.create({
   },
   orderIdText: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   orderDateText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   statusBadge: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#1E40AF",
   },
   orderCustomerRow: {
@@ -1364,12 +1364,12 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
   },
   customerPhone: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   orderAmountRow: {
     flexDirection: "row",
@@ -1377,16 +1377,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   orderAmountLabel: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   orderAmountVal: {
     fontSize: 13,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
@@ -1394,16 +1394,16 @@ const styles = StyleSheet.create({
     padding: 30,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 8,
   },
   emptyText: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -1413,12 +1413,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   closeBtn: {
     padding: 6,
@@ -1432,18 +1432,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -1454,25 +1454,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   statusChipActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderColor: "#3B82F6",
   },
   statusChipText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   statusChipTextActive: {
     color: "#1D4ED8",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   saveActionBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 48,
     borderRadius: 12,
     alignItems: "center",
@@ -1482,7 +1482,7 @@ const styles = StyleSheet.create({
   saveActionBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autoUploadStrip: {
     flexDirection: "row",
@@ -1503,7 +1503,7 @@ const styles = StyleSheet.create({
   },
   autoUploadTitle: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autoUploadSubtitle: {
     fontSize: 11,
@@ -1520,23 +1520,22 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   modeSwitchBtnActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     borderColor: "#15803D",
   },
   modeSwitchBtnInactive: {
-    backgroundColor: "#F1F5F9",
-    borderColor: "#CBD5E1",
+    backgroundColor: "#eef3f9",
+    borderColor: "#cfd8e5",
   },
   modeSwitchText: {
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   modeSwitchTextActive: {
     color: "#FFFFFF",
   },
   modeSwitchTextInactive: {
-    color: "#475569",
+    color: "#5b6b82",
   },
   toggleThumb: {
     width: 12,
@@ -1547,7 +1546,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   toggleThumbInactive: {
-    backgroundColor: "#94A3B8",
+    backgroundColor: "#74829a",
   },
   adminKycCard: {
     backgroundColor: COLORS.surface,
@@ -1562,7 +1561,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     paddingBottom: 10,
   },
   adminKycIconCircle: {
@@ -1574,12 +1573,12 @@ const styles = StyleSheet.create({
   },
   adminKycTitle: {
     fontSize: 14,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   adminKycSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   adminKycGrid: {
@@ -1593,14 +1592,13 @@ const styles = StyleSheet.create({
   },
   adminKycLabel: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#94A3B8",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#74829a",
   },
   adminKycVal: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#1E293B",
+    fontWeight: "600",
+    color: "#0b2447",
     marginTop: 2,
   },
   adminKycEmptyBox: {
@@ -1619,19 +1617,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: 10,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   docRowTitle: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   docRowVal: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   adminViewDocBtn: {
@@ -1647,12 +1645,12 @@ const styles = StyleSheet.create({
   },
   adminViewDocBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#15803D",
   },
   noDocText: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#74829a",
     fontStyle: "italic",
   },
   adminKycBtn: {
@@ -1666,6 +1664,6 @@ const styles = StyleSheet.create({
   adminKycBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

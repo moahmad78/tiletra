@@ -205,7 +205,7 @@
     "productsTab": "Products",
     "ordersTab": "Orders",
     "accountTab": "Account",
-    "gmvLabel": "GROSS MERCHANDISE VALUE (GMV)",
+    "gmvLabel": "Total sales",
     "vendorBreakdown": "Vendor Breakdown →",
     "todaysSales": "Today's Platform Sales",
     "totalOrders": "Total Orders",

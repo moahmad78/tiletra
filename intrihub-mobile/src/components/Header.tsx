@@ -11,11 +11,10 @@ import {
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Search, Bell, MapPin, ChevronDown } from "lucide-react-native";
-import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
+import { COLORS, SPACING, RADIUS } from "../constants/theme";
 import { useAuthStore } from "../store/authStore";
 import { useNotificationStore } from "../store/notificationStore";
 import { useTranslation } from "../store/i18nStore";
@@ -114,12 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Ensure dark status bar icons on top white canvas */}
       <ExpoStatusBar style="dark" />
 
-      <LinearGradient
-        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#0C3C6E", "#052A51"]}
-        locations={[0, 0.46, 0.58, 0.86, 1.0]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={[styles.gradientContainer, { paddingTop: topPadding }]}
+      <View style={[styles.gradientContainer, { paddingTop: topPadding }]}
       >
         {/* Top Solid White Zone: Logo + Location + Notification Bell */}
         <View style={styles.topRow}>
@@ -187,7 +181,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Search Trigger Bar (Sitting in Navy Zone) */}
         {showSearch && (
           <TouchableOpacity
-            style={[styles.searchBar, SHADOWS.sm]}
+            style={styles.searchBar}
             activeOpacity={0.9}
             onPress={
               onSearchPress ||
@@ -202,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
             <AnimatedSearchPlaceholder />
           </TouchableOpacity>
         )}
-      </LinearGradient>
+      </View>
 
       {!onAddressPress && (
         <AddressModal
@@ -220,13 +214,14 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.surface,
   },
   gradientContainer: {
-    paddingBottom: 14,
+    paddingBottom: 12,
     paddingHorizontal: SPACING.lg,
-    borderBottomLeftRadius: RADIUS.xl,
-    borderBottomRightRadius: RADIUS.xl,
+    backgroundColor: COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
   },
   topRow: {
     flexDirection: "row",
@@ -253,43 +248,37 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(5, 42, 81, 0.07)",
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    backgroundColor: COLORS.background,
+    paddingVertical: 8,
+    paddingHorizontal: 11,
     borderRadius: RADIUS.full,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.12)",
+    marginRight: 6,
   },
   locationText: {
     flex: 1,
     color: COLORS.primary,
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 12,
+    fontWeight: "500",
   },
   notifButton: {
     padding: 4,
   },
   notifIconWrapper: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.07)",
-    borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.12)",
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
   notifIconWrapperActive: {
     backgroundColor: "rgba(242, 101, 34, 0.08)",
-    borderColor: "rgba(242, 101, 34, 0.2)",
   },
   badge: {
     position: "absolute",
     top: -4,
     right: -4,
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.full,
     minWidth: 18,
     height: 18,
@@ -302,17 +291,16 @@ const styles = StyleSheet.create({
   badgeText: {
     color: COLORS.textWhite,
     fontSize: 9.5,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    marginTop: 4,
+    backgroundColor: COLORS.background,
+    borderRadius: RADIUS.full,
+    paddingHorizontal: 15,
+    height: 42,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.15)",
+    borderColor: COLORS.border,
   },
 });

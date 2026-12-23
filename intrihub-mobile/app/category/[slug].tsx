@@ -122,7 +122,7 @@ export default function CategoryScreen() {
             onPress={() => setActiveSort("rating")}
           >
             <Text style={[styles.sortPillText, activeSort === "rating" && styles.activeSortPillText]}>
-              {tText("Rating ★")} </Text>
+              {tText("Rating")} </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   navTitle: {
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.textWhite,
     textTransform: "capitalize",
   },
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   subcatText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   activeSubcatText: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   countText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
   },
   sortButtons: {
@@ -230,12 +230,12 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   activeSortPill: {
-    backgroundColor: "rgba(5, 42, 81, 0.1)",
+    backgroundColor: "rgba(8, 38, 79, 0.1)",
     borderColor: COLORS.primary,
   },
   sortPillText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   activeSortPillText: {
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   emptySub: {

@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   headerSubtitle: {
@@ -122,14 +122,14 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.05)",
+    backgroundColor: "rgba(8, 38, 79, 0.05)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: 8,
   },
@@ -151,6 +151,6 @@ const styles = StyleSheet.create({
   exploreButtonText: {
     color: COLORS.textWhite,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

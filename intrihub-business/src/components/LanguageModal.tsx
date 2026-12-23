@@ -171,7 +171,7 @@ export default function LanguageModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(5, 42, 81, 0.45)",
+    backgroundColor: "rgba(8, 38, 79, 0.45)",
     justifyContent: "center",
     alignItems: "center",
     padding: SPACING.lg,
@@ -194,13 +194,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     justifyContent: "center",
     alignItems: "center",
   },
   title: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   subtitle: {
@@ -248,11 +248,11 @@ const styles = StyleSheet.create({
   },
   langOptionSelected: {
     borderColor: COLORS.primary,
-    backgroundColor: "rgba(5, 42, 81, 0.04)",
+    backgroundColor: "rgba(8, 38, 79, 0.04)",
   },
   nativeName: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   nativeNameSelected: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     color: COLORS.textTertiary,
   },
   confirmBtn: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingVertical: 14,
     borderRadius: RADIUS.lg,
     alignItems: "center",
@@ -290,6 +290,6 @@ const styles = StyleSheet.create({
   confirmBtnText: {
     color: COLORS.textWhite,
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

@@ -344,7 +344,7 @@ export default function AdminAccountMasterHubScreen() {
       setSavingSettings(false);
       if (res.success) {
         setStoreInfoModalOpen(false);
-        Alert.alert(tText("Settings Saved 🎉"), tText("Store details & helpline contact updated!"));
+        Alert.alert(tText("Settings Saved"), tText("Store details & helpline contact updated!"));
         refetchSettings();
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to save settings");
@@ -367,7 +367,7 @@ export default function AdminAccountMasterHubScreen() {
       setSavingSettings(false);
       if (res.success) {
         setPoliciesModalOpen(false);
-        Alert.alert(tText("Legal Updated 🎉"), tText("Customer policies updated across app!"));
+        Alert.alert(tText("Legal Updated"), tText("Customer policies updated across app!"));
         refetchSettings();
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to save policies");
@@ -397,7 +397,7 @@ export default function AdminAccountMasterHubScreen() {
       });
       setSavingSettings(false);
       if (res.success) {
-        Alert.alert(tText("CMS Published 🎉"), tText("Brand logos, headings, taglines & captions updated across Website & Mobile App!"));
+        Alert.alert(tText("CMS Published"), tText("Brand logos, headings, taglines & captions updated across Website & Mobile App!"));
         refetchSettings();
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to save CMS settings");
@@ -429,7 +429,7 @@ export default function AdminAccountMasterHubScreen() {
 
         if (res.success && res.url) {
           onUploaded(res.url);
-          Alert.alert(tText("Uploaded 🎉"), tText("Image uploaded successfully!"));
+          Alert.alert(tText("Uploaded"), tText("Image uploaded successfully!"));
         } else {
           Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
@@ -461,7 +461,7 @@ export default function AdminAccountMasterHubScreen() {
         setNewCatDesc("");
         setNewCatImage("");
         refetchCats();
-        Alert.alert(tText("Category Created 🎉"), `Category "${newCatName}" is now active!`);
+        Alert.alert(tText("Category Created"), `Category "${newCatName}" is now active!`);
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to create category");
       }
@@ -507,7 +507,7 @@ export default function AdminAccountMasterHubScreen() {
       if (res.success) {
         setNewCouponCode("");
         refetchCoupons();
-        Alert.alert(tText("Coupon Created 🎉"), `Coupon "${newCouponCode.toUpperCase()}" active!`);
+        Alert.alert(tText("Coupon Created"), `Coupon "${newCouponCode.toUpperCase()}" active!`);
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to create coupon");
       }
@@ -555,7 +555,7 @@ export default function AdminAccountMasterHubScreen() {
         setNewBannerSubtitle("");
         setNewBannerImage("");
         refetchBanners();
-        Alert.alert(tText("Banner Created 🎉"), tText("Promotional carousel banner published!"));
+        Alert.alert(tText("Banner Created"), tText("Promotional carousel banner published!"));
       } else {
         Alert.alert(tText("Error"), res.error || "Failed to create banner");
       }
@@ -589,7 +589,7 @@ export default function AdminAccountMasterHubScreen() {
     try {
       const res = await restoreAdminTrashItem(type, id);
       if (res.success) {
-        Alert.alert(tText("Restored 🎉"), `Successfully restored "${title}" back to active state!`);
+        Alert.alert(tText("Restored"), `Successfully restored "${title}" back to active state!`);
         refetchTrash();
         queryClient.invalidateQueries({ queryKey: ["admin-products"] });
         queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
@@ -668,7 +668,7 @@ export default function AdminAccountMasterHubScreen() {
               const res = await executeAdminVendorPayout({ vendorId: v.id });
               setSettlingVendorId(null);
               if (res.success) {
-                Alert.alert(tText("Payout Settled 🎉"), res.message || "Vendor marked as paid!");
+                Alert.alert(tText("Payout Settled"), res.message || "Vendor marked as paid!");
                 refetchSettlements();
               } else {
                 Alert.alert(tText("Error"), res.error || "Failed to execute payout");
@@ -748,25 +748,25 @@ export default function AdminAccountMasterHubScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionHeader}>{tText("STORE & HOMEPAGE CMS CONTROL")}</Text>
+      <Text style={styles.sectionHeader}>{tText("Store & homepage CMS control")}</Text>
 
       {/* CMS Control Center Card */}
       <TouchableOpacity
-        style={[styles.menuCard, { borderColor: "#BFDBFE", backgroundColor: "#EFF6FF" }]}
+        style={[styles.menuCard, { borderColor: "#cfd8e5", backgroundColor: "#eef3f9" }]}
         onPress={() => {
           setActiveCmsTab(null);
           setCmsModalOpen(true);
         }}
         activeOpacity={0.85}
       >
-        <View style={[styles.iconBox, { backgroundColor: "#DBEAFE" }]}>
+        <View style={[styles.iconBox, { backgroundColor: "#e3e9f2" }]}>
           <LayoutGrid size={20} color="#1D4ED8" />
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Text style={[styles.menuTitle, { color: "#1E3A8A" }]}>{tText("CMS Control")}</Text>
-            <View style={[styles.trashCountPill, { backgroundColor: "#2563EB" }]}>
-              <Text style={styles.trashCountPillText}>{tText("7 MODULES")}</Text>
+            <View style={[styles.trashCountPill, { backgroundColor: COLORS.primary }]}>
+              <Text style={styles.trashCountPillText}>{tText("7 Modules")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
@@ -782,22 +782,22 @@ export default function AdminAccountMasterHubScreen() {
         activeOpacity={0.85}
       >
         <View style={[styles.iconBox, { backgroundColor: "#D1FAE5" }]}>
-          <BookOpen size={20} color="#059669" />
+          <BookOpen size={20} color="#0b7a4b" />
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Text style={[styles.menuTitle, { color: "#065F46" }]}>{tText("Guides & Blog CMS")}</Text>
-            <View style={[styles.trashCountPill, { backgroundColor: "#059669" }]}>
+            <View style={[styles.trashCountPill, { backgroundColor: "#0b7a4b" }]}>
               <Text style={styles.trashCountPillText}>{tText("LIVE")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
             {tText("Publish & manage buying guides, articles, and SEO posts for /guides")} </Text>
         </View>
-        <ChevronRight size={18} color="#059669" />
+        <ChevronRight size={18} color="#0b7a4b" />
       </TouchableOpacity>
 
-      <Text style={[styles.sectionHeader, { marginTop: 18 }]}>{tText("OPERATIONS & AUDIT")}</Text>
+      <Text style={[styles.sectionHeader, { marginTop: 18 }]}>{tText("Operations & audit")}</Text>
 
       {/* App Versions & Release Management */}
       <TouchableOpacity
@@ -812,7 +812,7 @@ export default function AdminAccountMasterHubScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Text style={[styles.menuTitle, { color: "#0369A1" }]}>{tText("App Versions & In-App Updates")}</Text>
             <View style={[styles.trashCountPill, { backgroundColor: "#0284C7" }]}>
-              <Text style={styles.trashCountPillText}>{tText("RELEASE")}</Text>
+              <Text style={styles.trashCountPillText}>{tText("Release")}</Text>
             </View>
           </View>
           <Text style={styles.menuSub}>
@@ -828,13 +828,13 @@ export default function AdminAccountMasterHubScreen() {
         activeOpacity={0.85}
       >
         <View style={[styles.iconBox, { backgroundColor: "#DCFCE7" }]}>
-          <Banknote size={20} color="#16A34A" />
+          <Banknote size={20} color="#0b7a4b" />
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Text style={[styles.menuTitle, { color: "#166534" }]}>{tText("Vendor Settlements & Commission Engine")}</Text>
             {totalPendingSettlement > 0 && (
-              <View style={[styles.trashCountPill, { backgroundColor: "#16A34A" }]}>
+              <View style={[styles.trashCountPill, { backgroundColor: "#0b7a4b" }]}>
                 <Text style={styles.trashCountPillText}>₹{(totalPendingSettlement / 1000).toFixed(0)}k</Text>
               </View>
             )}
@@ -842,7 +842,7 @@ export default function AdminAccountMasterHubScreen() {
           <Text style={[styles.menuSub, { color: "#15803D" }]}>
             {tText("Set commission % rates, payout days (1, 3, 7d), autopay toggle & 1-tap Pay Today")} </Text>
         </View>
-        <ChevronRight size={18} color="#16A34A" />
+        <ChevronRight size={18} color="#0b7a4b" />
       </TouchableOpacity>
 
       {/* 6. Reviews Moderation */}
@@ -858,7 +858,7 @@ export default function AdminAccountMasterHubScreen() {
           <Text style={styles.menuTitle}>{tText("Customer Reviews Moderation (")}{reviews.length})</Text>
           <Text style={styles.menuSub}>{tText("Moderate star ratings, feedback, publish or reject")}</Text>
         </View>
-        <ChevronRight size={18} color="#94A3B8" />
+        <ChevronRight size={18} color="#74829a" />
       </TouchableOpacity>
 
       {/* 7. Recycle Bin & Trash (Mistouch Protection) */}
@@ -892,7 +892,7 @@ export default function AdminAccountMasterHubScreen() {
         activeOpacity={0.85}
       >
         <View style={[styles.iconBox, { backgroundColor: "#F0FDF4" }]}>
-          <Globe size={20} color="#16A34A" />
+          <Globe size={20} color="#0b7a4b" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.menuTitle}>{t("profile.language") || "Language Preference"}</Text>
@@ -900,7 +900,7 @@ export default function AdminAccountMasterHubScreen() {
             {currentLangObj ? `${currentLangObj.nativeName} (${currentLangObj.name})` : tText("English")}
           </Text>
         </View>
-        <ChevronRight size={18} color="#94A3B8" />
+        <ChevronRight size={18} color="#74829a" />
       </TouchableOpacity>
 
       {/* Logout Action */}
@@ -944,7 +944,7 @@ export default function AdminAccountMasterHubScreen() {
                   onPress={() => handlePickAndUploadImage((url) => setAvatarUrl(url))}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -957,7 +957,7 @@ export default function AdminAccountMasterHubScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Profile Avatar image confirmed & saved!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("Profile Avatar image confirmed & saved!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -972,7 +972,7 @@ export default function AdminAccountMasterHubScreen() {
               ) : null}
 
               <View style={styles.lockedRow}>
-                <Lock size={14} color="#64748B" />
+                <Lock size={14} color="#5b6b82" />
                 <Text style={styles.lockedText}>{tText("Role: SUPER_ADMIN (Platform Master Control)")}</Text>
               </View>
             </View>
@@ -1008,11 +1008,11 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent}>
             {/* Module 1 */}
             <TouchableOpacity
-              style={[styles.menuCard, { borderColor: "#BFDBFE", backgroundColor: "#F8FAFC" }]}
+              style={[styles.menuCard, { borderColor: "#cfd8e5", backgroundColor: "#f3f7fc" }]}
               onPress={() => setStoreInfoModalOpen(true)}
               activeOpacity={0.85}
             >
-              <View style={[styles.iconBox, { backgroundColor: "#DBEAFE" }]}>
+              <View style={[styles.iconBox, { backgroundColor: "#e3e9f2" }]}>
                 <Building2 size={20} color="#1D4ED8" />
               </View>
               <View style={{ flex: 1 }}>
@@ -1029,19 +1029,19 @@ export default function AdminAccountMasterHubScreen() {
               activeOpacity={0.85}
             >
               <View style={[styles.iconBox, { backgroundColor: "#FFEDD5" }]}>
-                <FileText size={20} color="#EA580C" />
+                <FileText size={20} color="#c2410c" />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Text style={[styles.menuTitle, { color: "#9A3412" }]}>{tText("Tax Invoice & Bill PDF CMS")}</Text>
-                  <View style={[styles.trashCountPill, { backgroundColor: "#EA580C" }]}>
-                    <Text style={styles.trashCountPillText}>{tText("PDF BILL")}</Text>
+                  <View style={[styles.trashCountPill, { backgroundColor: "#c2410c" }]}>
+                    <Text style={styles.trashCountPillText}>{tText("PDF bill")}</Text>
                   </View>
                 </View>
                 <Text style={styles.menuSub}>
                   {tText("Customize GSTIN, Support Phone, Digital Signature Name, Terms & Watermark Logo")} </Text>
               </View>
-              <ChevronRight size={18} color="#EA580C" />
+              <ChevronRight size={18} color="#c2410c" />
             </TouchableOpacity>
 
             {/* Module 3 */}
@@ -1073,7 +1073,7 @@ export default function AdminAccountMasterHubScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Text style={[styles.menuTitle, { color: "#0369A1" }]}>{tText("Hero Banners & Carousel Slides")}</Text>
                   <View style={[styles.trashCountPill, { backgroundColor: "#0284C7" }]}>
-                    <Text style={styles.trashCountPillText}>{banners.length} {tText("SLIDES")}</Text>
+                    <Text style={styles.trashCountPillText}>{banners.length} {tText("Slides")}</Text>
                   </View>
                 </View>
                 <Text style={styles.menuSub}>{tText("Upload, arrange, and manage promotional hero banners")}</Text>
@@ -1094,7 +1094,7 @@ export default function AdminAccountMasterHubScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Text style={[styles.menuTitle, { color: "#B45309" }]}>{tText("Promo Coupons & Discount Engine")}</Text>
                   <View style={[styles.trashCountPill, { backgroundColor: "#D97706" }]}>
-                    <Text style={styles.trashCountPillText}>{coupons.length} {tText("COUPS")}</Text>
+                    <Text style={styles.trashCountPillText}>{coupons.length} {tText("Coups")}</Text>
                   </View>
                 </View>
                 <Text style={styles.menuSub}>{tText("Create discount codes, set min order amounts & expiry")}</Text>
@@ -1120,18 +1120,18 @@ export default function AdminAccountMasterHubScreen() {
 
             {/* Module 7 */}
             <TouchableOpacity
-              style={[styles.menuCard, { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" }]}
+              style={[styles.menuCard, { borderColor: "#cfd8e5", backgroundColor: "#f3f7fc" }]}
               onPress={() => setHeadingsModalOpen(true)}
               activeOpacity={0.85}
             >
-              <View style={[styles.iconBox, { backgroundColor: "#E2E8F0" }]}>
-                <Type size={20} color="#475569" />
+              <View style={[styles.iconBox, { backgroundColor: "#e3e9f2" }]}>
+                <Type size={20} color="#5b6b82" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.menuTitle, { color: "#334155" }]}>{tText("Storefront Headings & Captions")}</Text>
+                <Text style={[styles.menuTitle, { color: "#33435c" }]}>{tText("Storefront Headings & Captions")}</Text>
                 <Text style={styles.menuSub}>{tText("Section titles, subheadings, hero taglines & banners")}</Text>
               </View>
-              <ChevronRight size={18} color="#475569" />
+              <ChevronRight size={18} color="#5b6b82" />
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -1159,7 +1159,7 @@ export default function AdminAccountMasterHubScreen() {
                 style={styles.inputBox}
                 value={gstNumber}
                 onChangeText={setGstNumber}
-                placeholder={tText("06AAAAA0000A1Z5")}
+                placeholder={tText("06aaaaa0000a1z5")}
               />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Customer Care Phone (In-App Call)")}</Text>
@@ -1231,22 +1231,22 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("📄 Company & Header Details")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Company & Header Details")} </Text>
 
               <Text style={styles.inputLabel}>{tText("Company GSTIN")}</Text>
-              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29AAAAA0000A1Z5")} />
+              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29aaaaa0000a1z5")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Phone")}</Text>
-              <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="+91 7090120211" />
+              <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="Enter mobile number" />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Email")}</Text>
-              <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="support@intrihub.com" />
+              <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="Enter email" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("✍️ Authorized Signature & Branding")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Authorized Signature & Branding")} </Text>
 
               <Text style={styles.inputLabel}>{tText("Digital Signature Name / Text")}</Text>
               <TextInput style={styles.inputBox} value={invSigText} onChangeText={setInvSigText} placeholder="INTRIHUB" />
@@ -1255,7 +1255,7 @@ export default function AdminAccountMasterHubScreen() {
               <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder={tText("Authorized Signatory")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Verification Badge Text")}</Text>
-              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("✔ Digitally Signed")} />
+              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("Digitally Signed")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Watermark & Header Logo URL")}</Text>
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
@@ -1270,7 +1270,7 @@ export default function AdminAccountMasterHubScreen() {
                   onPress={() => handlePickAndUploadImage((url) => setInvWatermarkUrl(url))}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -1283,7 +1283,7 @@ export default function AdminAccountMasterHubScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Invoice Watermark Logo confirmed & ready!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("Invoice Watermark Logo confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -1299,8 +1299,8 @@ export default function AdminAccountMasterHubScreen() {
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("📜 Terms, Notes & Footer")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Terms, Notes & Footer")} </Text>
 
               <Text style={styles.inputLabel}>{tText("Invoice Terms & Notes (One per line)")}</Text>
               <TextInput
@@ -1316,7 +1316,7 @@ export default function AdminAccountMasterHubScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.saveActionBtn, { backgroundColor: "#EA580C", marginTop: 16 }]}
+              style={[styles.saveActionBtn, { backgroundColor: "#c2410c", marginTop: 16 }]}
               onPress={async () => {
                 try {
                   setIsUpdatingSettings(true);
@@ -1369,8 +1369,8 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 8 }}>
-                {tText("➕ Add New Banner Slide")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 8 }}>
+                {tText("Add New Banner Slide")} </Text>
               <TextInput
                 style={styles.inputBox}
                 value={newBannerTitle}
@@ -1390,7 +1390,7 @@ export default function AdminAccountMasterHubScreen() {
                   onPress={() => handlePickAndUploadImage((url) => setNewBannerImage(url))}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -1403,7 +1403,7 @@ export default function AdminAccountMasterHubScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Banner slide image confirmed & ready!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("Banner slide image confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -1434,11 +1434,11 @@ export default function AdminAccountMasterHubScreen() {
             {banners.map((b: any) => (
               <View key={b.id || String(Math.random())} style={[styles.modalCard, { marginTop: 10, flexDirection: "row", alignItems: "center" }]}>
                 {b.image ? (
-                  <Image source={{ uri: b.image }} style={{ width: 64, height: 40, borderRadius: 6, backgroundColor: "#F1F5F9" }} contentFit="cover" />
+                  <Image source={{ uri: b.image }} style={{ width: 64, height: 40, borderRadius: 6, backgroundColor: "#eef3f9" }} contentFit="cover" />
                 ) : null}
                 <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={{ fontSize: 12, fontWeight: "800", color: "#052A51" }}>{b.title || "Banner Slide"}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B" }}>{tText("Target:")} {b.href || b.linkUrl || "None"}</Text>
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: "#08264f" }}>{b.title || "Banner Slide"}</Text>
+                  <Text style={{ fontSize: 10, color: "#5b6b82" }}>{tText("Target:")} {b.href || b.linkUrl || "None"}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => handleDeleteBanner(b.id)}
@@ -1466,8 +1466,8 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
             <View style={styles.modalCard}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 8 }}>
-                {tText("➕ Create New Coupon Code")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 8 }}>
+                {tText("Create New Coupon Code")} </Text>
               <TextInput
                 style={styles.inputBox}
                 value={newCouponCode}
@@ -1501,8 +1501,8 @@ export default function AdminAccountMasterHubScreen() {
             {coupons.map((c: any) => (
               <View key={c.id || String(Math.random())} style={[styles.modalCard, { marginTop: 10, flexDirection: "row", alignItems: "center" }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 13, fontWeight: "900", color: "#D97706" }}>{c.code}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B" }}>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#D97706" }}>{c.code}</Text>
+                  <Text style={{ fontSize: 10, color: "#5b6b82" }}>
                     {tText("Flat ₹")}{c.value || c.discountValue} {tText("OFF on orders above ₹")}{c.minOrderValue || 0}
                   </Text>
                 </View>
@@ -1545,7 +1545,7 @@ export default function AdminAccountMasterHubScreen() {
                   onPress={() => handlePickAndUploadImage((url) => setWebsiteLogo(url))}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -1558,7 +1558,7 @@ export default function AdminAccountMasterHubScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Website Logo confirmed & saved!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("Website Logo confirmed & saved!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -1585,7 +1585,7 @@ export default function AdminAccountMasterHubScreen() {
                   onPress={() => handlePickAndUploadImage((url) => setAppIcon(url))}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -1598,7 +1598,7 @@ export default function AdminAccountMasterHubScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.doneImageBtn}
-                    onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("App Launcher Icon confirmed & ready!"))}
+                    onPress={() => Alert.alert(tText("Confirmed"), tText("App Launcher Icon confirmed & ready!"))}
                   >
                     <CheckCircle2 size={12} color="#FFFFFF" />
                     <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -1659,7 +1659,7 @@ export default function AdminAccountMasterHubScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.saveActionBtn, { backgroundColor: "#475569", marginTop: 16 }]}
+              style={[styles.saveActionBtn, { backgroundColor: "#5b6b82", marginTop: 16 }]}
               onPress={handleSaveCmsSettings}
               disabled={savingSettings}
             >
@@ -1768,7 +1768,7 @@ export default function AdminAccountMasterHubScreen() {
               </View>
             ) : settlementVendors.length === 0 ? (
               <View style={styles.emptyCenter}>
-                <Text style={{ color: "#64748B" }}>{tText("No registered vendors found.")}</Text>
+                <Text style={{ color: "#5b6b82" }}>{tText("No registered vendors found.")}</Text>
               </View>
             ) : (
               settlementVendors.map((v: any) => {
@@ -1794,7 +1794,7 @@ export default function AdminAccountMasterHubScreen() {
                           }
                         }}
                       >
-                        <Edit2 size={12} color="#052A51" />
+                        <Edit2 size={12} color="#08264f" />
                         <Text style={styles.editCommBtnText}>{isEditing ? tText("Done") : tText("Edit Rules")}</Text>
                       </TouchableOpacity>
                     </View>
@@ -1854,7 +1854,7 @@ export default function AdminAccountMasterHubScreen() {
                             onPress={() => handleUpdateSettlementRules(v.id, { autopay: !v.autopay })}
                           >
                             <Text style={[styles.autopayText, v.autopay && styles.autopayTextActive]}>
-                              {v.autopay ? tText("AUTOPAY: ON") : tText("MANUAL PAYOUT")}
+                              {v.autopay ? tText("Autopay: on") : tText("Manual payout")}
                             </Text>
                           </TouchableOpacity>
                         </View>
@@ -1879,7 +1879,7 @@ export default function AdminAccountMasterHubScreen() {
 
                       <View style={[styles.settleGridCol, { backgroundColor: "#F0FDF4" }]}>
                         <Text style={[styles.settleGridLabel, { color: "#166534" }]}>{tText("Net Payable")}</Text>
-                        <Text style={[styles.settleGridVal, { color: "#16A34A", fontWeight: "900" }]}>
+                        <Text style={[styles.settleGridVal, { color: "#0b7a4b", fontWeight: "700" }]}>
                           ₹{v.netPayableToVendor.toLocaleString("en-IN")}
                         </Text>
                       </View>
@@ -1897,7 +1897,7 @@ export default function AdminAccountMasterHubScreen() {
                       <TouchableOpacity
                         style={[
                           styles.payNowBtn,
-                          v.netPayableToVendor === 0 && { backgroundColor: "#E2E8F0" },
+                          v.netPayableToVendor === 0 && { backgroundColor: "#e3e9f2" },
                         ]}
                         onPress={() => handlePayVendorToday(v)}
                         disabled={v.netPayableToVendor === 0 || settlingVendorId === v.id}
@@ -1906,11 +1906,11 @@ export default function AdminAccountMasterHubScreen() {
                           <ActivityIndicator size="small" color="#FFFFFF" />
                         ) : (
                           <>
-                            <Banknote size={13} color={v.netPayableToVendor === 0 ? "#94A3B8" : "#FFFFFF"} />
+                            <Banknote size={13} color={v.netPayableToVendor === 0 ? "#74829a" : "#FFFFFF"} />
                             <Text
                               style={[
                                 styles.payNowBtnText,
-                                v.netPayableToVendor === 0 && { color: "#94A3B8" },
+                                v.netPayableToVendor === 0 && { color: "#74829a" },
                               ]}
                             >
                               {tText("Pay Today")} </Text>
@@ -1938,7 +1938,7 @@ export default function AdminAccountMasterHubScreen() {
           <ScrollView contentContainerStyle={styles.modalContent}>
             {reviews.length === 0 ? (
               <View style={styles.emptyCenter}>
-                <MessageSquare size={36} color="#94A3B8" />
+                <MessageSquare size={36} color="#74829a" />
                 <Text style={styles.emptyCenterText}>{tText("No customer reviews pending moderation.")}</Text>
               </View>
             ) : (
@@ -1946,14 +1946,14 @@ export default function AdminAccountMasterHubScreen() {
                 <View key={String(r.id)} style={styles.reviewCard}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                     <Text style={styles.itemTitle}>{r.userName || "Customer"}</Text>
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: "#F59E0B" }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: "#F59E0B" }}>
                       ★ {r.rating} / 5
                     </Text>
                   </View>
                   <Text style={styles.reviewText}>{r.comment || "No comment text."}</Text>
                   <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
                     <TouchableOpacity
-                      style={[styles.smallActionBtn, { backgroundColor: "#16A34A" }]}
+                      style={[styles.smallActionBtn, { backgroundColor: "#0b7a4b" }]}
                       onPress={async () => {
                         await approveAdminReview(r.id);
                         refetchReviews();
@@ -1997,7 +1997,7 @@ export default function AdminAccountMasterHubScreen() {
               style={[styles.trashTabBtn, trashSubTab === "products" && styles.trashTabBtnActive]}
               onPress={() => setTrashSubTab("products")}
             >
-              <Boxes size={15} color={trashSubTab === "products" ? "#052A51" : "#64748B"} />
+              <Boxes size={15} color={trashSubTab === "products" ? "#08264f" : "#5b6b82"} />
               <Text
                 style={[
                   styles.trashTabBtnText,
@@ -2012,7 +2012,7 @@ export default function AdminAccountMasterHubScreen() {
               style={[styles.trashTabBtn, trashSubTab === "orders" && styles.trashTabBtnActive]}
               onPress={() => setTrashSubTab("orders")}
             >
-              <FileText size={15} color={trashSubTab === "orders" ? "#052A51" : "#64748B"} />
+              <FileText size={15} color={trashSubTab === "orders" ? "#08264f" : "#5b6b82"} />
               <Text
                 style={[
                   styles.trashTabBtnText,
@@ -2032,7 +2032,7 @@ export default function AdminAccountMasterHubScreen() {
             ) : trashSubTab === "products" ? (
               deletedProducts.length === 0 ? (
                 <View style={styles.emptyCenter}>
-                  <Trash2 size={40} color="#CBD5E1" />
+                  <Trash2 size={40} color="#cfd8e5" />
                   <Text style={styles.emptyCenterTitle}>{tText("Trash is Empty")}</Text>
                   <Text style={styles.emptyCenterText}>{tText("No deleted products found in the last 3 days.")}</Text>
                 </View>
@@ -2053,13 +2053,13 @@ export default function AdminAccountMasterHubScreen() {
                     {/* Audit Info Box */}
                     <View style={styles.auditInfoBox}>
                       <View style={styles.auditRow}>
-                        <UserCheck size={12} color="#64748B" />
+                        <UserCheck size={12} color="#5b6b82" />
                         <Text style={styles.auditText}>
                           {tText("Deleted by:")} <Text style={styles.boldText}>{p.deletedByName}</Text> ({p.deletedByRole})
                         </Text>
                       </View>
                       <View style={styles.auditRow}>
-                        <Calendar size={12} color="#64748B" />
+                        <Calendar size={12} color="#5b6b82" />
                         <Text style={styles.auditText}>
                           {tText("Deleted on:")} {new Date(p.deletedAt).toLocaleString("en-IN")}
                         </Text>
@@ -2072,7 +2072,7 @@ export default function AdminAccountMasterHubScreen() {
                         style={styles.restoreBtn}
                         onPress={() => handleRestore("product", p.id, p.name)}
                       >
-                        <RotateCcw size={13} color="#16A34A" />
+                        <RotateCcw size={13} color="#0b7a4b" />
                         <Text style={styles.restoreBtnText}>{tText("Restore")}</Text>
                       </TouchableOpacity>
 
@@ -2097,7 +2097,7 @@ export default function AdminAccountMasterHubScreen() {
               )
             ) : deletedOrders.length === 0 ? (
               <View style={styles.emptyCenter}>
-                <Trash2 size={40} color="#CBD5E1" />
+                <Trash2 size={40} color="#cfd8e5" />
                 <Text style={styles.emptyCenterTitle}>{tText("Trash is Empty")}</Text>
                 <Text style={styles.emptyCenterText}>{tText("No deleted orders found in the last 3 days.")}</Text>
               </View>
@@ -2121,13 +2121,13 @@ export default function AdminAccountMasterHubScreen() {
                   {/* Audit Info Box */}
                   <View style={styles.auditInfoBox}>
                     <View style={styles.auditRow}>
-                      <UserCheck size={12} color="#64748B" />
+                      <UserCheck size={12} color="#5b6b82" />
                       <Text style={styles.auditText}>
                         {tText("Deleted by:")} <Text style={styles.boldText}>{o.deletedByName}</Text> ({o.deletedByRole})
                       </Text>
                     </View>
                     <View style={styles.auditRow}>
-                      <Calendar size={12} color="#64748B" />
+                      <Calendar size={12} color="#5b6b82" />
                       <Text style={styles.auditText}>
                         {tText("Deleted on:")} {new Date(o.deletedAt).toLocaleString("en-IN")}
                       </Text>
@@ -2140,7 +2140,7 @@ export default function AdminAccountMasterHubScreen() {
                       style={styles.restoreBtn}
                       onPress={() => handleRestore("order", o.id, `Order #${o.id?.slice(-6)}`)}
                     >
-                      <RotateCcw size={13} color="#16A34A" />
+                      <RotateCcw size={13} color="#0b7a4b" />
                       <Text style={styles.restoreBtnText}>{tText("Restore")}</Text>
                     </TouchableOpacity>
 
@@ -2176,7 +2176,7 @@ export default function AdminAccountMasterHubScreen() {
                 {selectedTrashItem?.itemType === "product" ? tText("Deleted Product Details") : tText("Deleted Order Details")}
               </Text>
               <TouchableOpacity onPress={() => setDetailModalOpen(false)}>
-                <X size={18} color="#64748B" />
+                <X size={18} color="#5b6b82" />
               </TouchableOpacity>
             </View>
 
@@ -2246,7 +2246,7 @@ export default function AdminAccountMasterHubScreen() {
                     </View>
                     <View style={styles.detailRow}>
                       <Text style={styles.detailLabel}>{tText("Order Total:")}</Text>
-                      <Text style={[styles.detailValue, { fontWeight: "900", color: "#052A51" }]}>
+                      <Text style={[styles.detailValue, { fontWeight: "700", color: "#08264f" }]}>
                         ₹{(selectedTrashItem.total || 0).toLocaleString("en-IN")}
                       </Text>
                     </View>
@@ -2279,22 +2279,22 @@ export default function AdminAccountMasterHubScreen() {
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             <View style={styles.modalCard}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("📄 Company & Header Details")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Company & Header Details")} </Text>
               
               <Text style={styles.inputLabel}>{tText("Company GSTIN")}</Text>
-              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29AAAAA0000A1Z5")} />
+              <TextInput style={styles.inputBox} value={invGstNumber} onChangeText={setInvGstNumber} placeholder={tText("29aaaaa0000a1z5")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Phone")}</Text>
-              <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="+91 7090120211" />
+              <TextInput style={styles.inputBox} value={invSupportPhone} onChangeText={setInvSupportPhone} placeholder="Enter mobile number" />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Bill Support Email")}</Text>
-              <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="support@intrihub.com" />
+              <TextInput style={styles.inputBox} value={invSupportEmail} onChangeText={setInvSupportEmail} placeholder="Enter email" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("✍️ Authorized Signature & Branding")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Authorized Signature & Branding")} </Text>
 
               <Text style={styles.inputLabel}>{tText("Digital Signature Name / Text")}</Text>
               <TextInput style={styles.inputBox} value={invSigText} onChangeText={setInvSigText} placeholder="INTRIHUB" />
@@ -2303,15 +2303,15 @@ export default function AdminAccountMasterHubScreen() {
               <TextInput style={styles.inputBox} value={invSigTitle} onChangeText={setInvSigTitle} placeholder={tText("Authorized Signatory")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Verification Badge Text")}</Text>
-              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("✔ Digitally Signed")} />
+              <TextInput style={styles.inputBox} value={invDigitalBadge} onChangeText={setInvDigitalBadge} placeholder={tText("Digitally Signed")} />
 
               <Text style={[styles.inputLabel, { marginTop: 12 }]}>{tText("Watermark & Header Logo URL")}</Text>
               <TextInput style={styles.inputBox} value={invWatermarkUrl} onChangeText={setInvWatermarkUrl} placeholder="https://www.intrihub.com/logo/intri-web-logo.png" />
             </View>
 
             <View style={[styles.modalCard, { marginTop: 14 }]}>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052a51", marginBottom: 12 }}>
-                {tText("📜 Terms, Notes & Footer")} </Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f", marginBottom: 12 }}>
+                {tText("Terms, Notes & Footer")} </Text>
 
               <Text style={styles.inputLabel}>{tText("Invoice Terms & Notes (One per line)")}</Text>
               <TextInput
@@ -2327,7 +2327,7 @@ export default function AdminAccountMasterHubScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.saveActionBtn, { backgroundColor: "#EA580C" }]}
+              style={[styles.saveActionBtn, { backgroundColor: "#c2410c" }]}
               onPress={async () => {
                 try {
                   setIsUpdatingSettings(true);
@@ -2403,7 +2403,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 2,
     borderColor: "#FFFFFF",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   heroInfo: {
     marginLeft: 16,
@@ -2426,7 +2426,7 @@ const styles = StyleSheet.create({
   },
   adminBadgeText: {
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
   activePill: {
@@ -2437,22 +2437,22 @@ const styles = StyleSheet.create({
   },
   activePillText: {
     fontSize: 9,
-    fontWeight: "800",
-    color: "#E2E8F0",
+    fontWeight: "700",
+    color: "#e3e9f2",
   },
   userName: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
   userPhone: {
     fontSize: 12,
-    color: "#CBD5E1",
+    color: "#cfd8e5",
     marginTop: 2,
   },
   userEmail: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#74829a",
   },
   editProfileBtn: {
     flexDirection: "row",
@@ -2466,22 +2466,20 @@ const styles = StyleSheet.create({
   },
   editProfileBtnText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#64748B",
-    letterSpacing: 1,
+    fontWeight: "700",
+    color: "#5b6b82",
     marginBottom: 10,
     marginLeft: 4,
   },
   sectionHeaderInner: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
-    letterSpacing: 0.5,
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 8,
   },
   menuCard: {
@@ -2492,7 +2490,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   iconBox: {
@@ -2505,12 +2503,12 @@ const styles = StyleSheet.create({
   },
   menuTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   menuSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   trashCountPill: {
@@ -2522,7 +2520,7 @@ const styles = StyleSheet.create({
   trashCountPillText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   logoutBtn: {
     flexDirection: "row",
@@ -2538,12 +2536,12 @@ const styles = StyleSheet.create({
   },
   logoutBtnText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -2554,16 +2552,16 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
@@ -2579,40 +2577,40 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 42,
     fontSize: 13,
-    color: "#052A51",
+    color: "#08264f",
   },
   lockedRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     marginTop: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     padding: 10,
     borderRadius: 8,
   },
   lockedText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   saveActionBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 46,
     borderRadius: 10,
     alignItems: "center",
@@ -2622,7 +2620,7 @@ const styles = StyleSheet.create({
   saveActionBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   checkRow: {
     flexDirection: "row",
@@ -2635,18 +2633,18 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 5,
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     alignItems: "center",
     justifyContent: "center",
   },
   checkboxActive: {
-    backgroundColor: "#16A34A",
-    borderColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
+    borderColor: "#0b7a4b",
   },
   checkLabel: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   listCard: {
     flexDirection: "row",
@@ -2655,48 +2653,48 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   itemTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   itemSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   tabPill: {
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   tabPillActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   tabPillText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   tabPillTextActive: {
     color: "#FFFFFF",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   reviewCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 4,
   },
   reviewText: {
     fontSize: 12,
-    color: "#334155",
+    color: "#33435c",
     marginTop: 4,
   },
   smallActionBtn: {
@@ -2707,14 +2705,14 @@ const styles = StyleSheet.create({
   smallActionBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   trashSubTabBar: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
     padding: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     gap: 6,
   },
   trashTabBtn: {
@@ -2724,29 +2722,29 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     gap: 4,
   },
   trashTabBtnActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   trashTabBtnText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   trashTabBtnTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   trashCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
     gap: 8,
   },
@@ -2757,18 +2755,18 @@ const styles = StyleSheet.create({
   },
   trashTitle: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   trashVendor: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   trashPrice: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   countdownBadge: {
@@ -2784,16 +2782,16 @@ const styles = StyleSheet.create({
   },
   countdownText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   auditInfoBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 8,
     padding: 8,
     gap: 4,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: "#eef3f9",
   },
   auditRow: {
     flexDirection: "row",
@@ -2802,11 +2800,11 @@ const styles = StyleSheet.create({
   },
   auditText: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   boldText: {
-    fontWeight: "800",
-    color: "#334155",
+    fontWeight: "700",
+    color: "#33435c",
   },
   trashActionsRow: {
     flexDirection: "row",
@@ -2816,7 +2814,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   restoreBtn: {
     flexDirection: "row",
@@ -2829,13 +2827,13 @@ const styles = StyleSheet.create({
   },
   restoreBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#16A34A",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   viewDetailBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -2843,7 +2841,7 @@ const styles = StyleSheet.create({
   },
   viewDetailBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#2563EB",
   },
   purgeBtn: {
@@ -2857,15 +2855,15 @@ const styles = StyleSheet.create({
   },
   purgeBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#DC2626",
   },
   uploadMiniBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 42,
@@ -2873,8 +2871,8 @@ const styles = StyleSheet.create({
   },
   uploadMiniBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   attachedImageRow: {
     flexDirection: "row",
@@ -2895,7 +2893,7 @@ const styles = StyleSheet.create({
   },
   attachedImageLabel: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#166534",
   },
   attachedImageSub: {
@@ -2906,7 +2904,7 @@ const styles = StyleSheet.create({
   doneImageBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
@@ -2915,7 +2913,7 @@ const styles = StyleSheet.create({
   doneImageBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   removeImageBtn: {
     padding: 6,
@@ -2926,17 +2924,17 @@ const styles = StyleSheet.create({
     width: 60,
     height: 40,
     borderRadius: 6,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   logoPreviewBox: {
     height: 50,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 10,
     marginTop: 8,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   logoPreviewImg: {
     width: 140,
@@ -2945,13 +2943,13 @@ const styles = StyleSheet.create({
   appIconPreviewBox: {
     width: 60,
     height: 60,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 14,
     marginTop: 8,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   appIconPreviewImg: {
     width: 60,
@@ -2966,12 +2964,12 @@ const styles = StyleSheet.create({
   },
   emptyCenterTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   emptyCenterText: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   modalOverlay: {
     flex: 1,
@@ -2993,13 +2991,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 10,
   },
   detailModalTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   detailRow: {
     flexDirection: "row",
@@ -3007,22 +3005,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: "#F8FAFC",
+    borderBottomColor: "#f3f7fc",
   },
   detailLabel: {
     fontSize: 11,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   detailValue: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     maxWidth: "60%",
     textAlign: "right",
   },
   closeDetailBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: "center",
@@ -3031,7 +3029,7 @@ const styles = StyleSheet.create({
   closeDetailBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   settlementSummaryCard: {
     backgroundColor: "#166534",
@@ -3042,13 +3040,12 @@ const styles = StyleSheet.create({
   settlementSummaryLabel: {
     color: "#BBF7D0",
     fontSize: 11,
-    fontWeight: "800",
-    textTransform: "uppercase",
+    fontWeight: "700",
   },
   settlementSummaryAmount: {
     color: "#FFFFFF",
     fontSize: 24,
-    fontWeight: "900",
+    fontWeight: "700",
     marginTop: 4,
   },
   settlementSummarySub: {
@@ -3061,7 +3058,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 12,
     ...SHADOWS.sm,
     gap: 10,
@@ -3073,18 +3070,18 @@ const styles = StyleSheet.create({
   },
   settlementVendorName: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   settlementVendorPhone: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   editCommBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -3092,21 +3089,21 @@ const styles = StyleSheet.create({
   },
   editCommBtnText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   ruleEditorBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 4,
   },
   ruleLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   cycleChip: {
     flex: 1,
@@ -3114,35 +3111,35 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     alignItems: "center",
   },
   cycleChipActive: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   cycleChipText: {
     fontSize: 9,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   cycleChipTextActive: {
     color: "#FFFFFF",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   autopayBtn: {
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
   },
   autopayBtnActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
   },
   autopayText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#64748B",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   autopayTextActive: {
     color: "#FFFFFF",
@@ -3153,19 +3150,19 @@ const styles = StyleSheet.create({
   },
   settleGridCol: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 8,
     padding: 8,
   },
   settleGridLabel: {
     fontSize: 9,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   settleGridVal: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   settleCardFooter: {
@@ -3173,24 +3170,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
     paddingTop: 8,
     gap: 8,
   },
   bankDetailText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
   },
   cycleDetailText: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   payNowBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
@@ -3199,11 +3196,11 @@ const styles = StyleSheet.create({
   payNowBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
 });

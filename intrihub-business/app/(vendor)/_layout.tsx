@@ -71,7 +71,7 @@ export default function VendorTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.accentOrange,
+        tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textTertiary,
         tabBarStyle: {
           backgroundColor: COLORS.surface,
@@ -82,7 +82,7 @@ export default function VendorTabsLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "800",
+          fontWeight: "700",
           marginTop: -2,
         },
         tabBarItemStyle: {
@@ -110,10 +110,10 @@ export default function VendorTabsLayout() {
           title: t("tabs.orders") || "Orders",
           tabBarBadge: newOrdersCount > 0 ? newOrdersCount : undefined,
           tabBarBadgeStyle: {
-            backgroundColor: "#EA580C",
+            backgroundColor: "#c2410c",
             color: "#FFFFFF",
             fontSize: 10,
-            fontWeight: "800",
+            fontWeight: "700",
           },
           tabBarIcon: ({ color, size }) => <ShoppingCart size={size} color={color} />,
         }}

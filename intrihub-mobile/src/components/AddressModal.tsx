@@ -1034,24 +1034,24 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 {/* 0. Blinkit-Style Address Search Input */}
                 <View style={styles.addressSearchBarContainer}>
                   <View style={styles.addressSearchBar}>
-                    <Search size={18} color="#94A3B8" />
+                    <Search size={18} color="#74829a" />
                     <TextInput
                       style={styles.addressSearchInput}
                       placeholder={tText("Search area, street, landmark or pincode...")}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#74829a"
                       value={addressSearchQuery}
                       onChangeText={handleAddressSearchChange}
                       returnKeyType="search"
                     />
                     {isSearchingAddress ? (
-                      <ActivityIndicator size="small" color="#0066FF" />
+                      <ActivityIndicator size="small" color="#0d3468" />
                     ) : addressSearchQuery ? (
                       <TouchableOpacity onPress={() => { setAddressSearchQuery(""); setAddressPredictions([]); setShowAddressPredictions(false); }}>
-                        <X size={16} color="#94A3B8" />
+                        <X size={16} color="#74829a" />
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity activeOpacity={0.7}>
-                        <Mic size={18} color="#94A3B8" />
+                        <Mic size={18} color="#74829a" />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -1067,7 +1067,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                           activeOpacity={0.7}
                         >
                           <View style={styles.searchPredictionIcon}>
-                            <MapPin size={16} color="#0066FF" />
+                            <MapPin size={16} color="#0d3468" />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={styles.searchPredictionMain} numberOfLines={1}>{p.mainText}</Text>
@@ -1089,7 +1089,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     activeOpacity={0.75}
                   >
                     <View style={styles.quickActionGpsBadge}>
-                      <Navigation size={18} color="#0066FF" />
+                      <Navigation size={18} color="#0d3468" />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.quickActionTitle} numberOfLines={1}>
@@ -1132,7 +1132,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     }}
                     activeOpacity={0.7}
                   >
-                    <PlusCircle size={16} color="#0066FF" />
+                    <PlusCircle size={16} color="#0d3468" />
                     <Text style={styles.addNewBtnText}>{tText("Add New")}</Text>
                   </TouchableOpacity>
                 </View>
@@ -1140,7 +1140,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                 {/* Saved Address Cards */}
                 {loadingAddresses ? (
                   <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="small" color="#0066FF" />
+                    <ActivityIndicator size="small" color="#0d3468" />
                     <Text style={styles.loadingText}>{tText("Loading saved addresses...")}</Text>
                   </View>
                 ) : savedAddresses.length === 0 ? (
@@ -1201,7 +1201,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                         >
                           <LabelIcon
                             size={20}
-                            color={isSelected ? "#0066FF" : "#475569"}
+                            color={isSelected ? "#0d3468" : "#5b6b82"}
                           />
                         </View>
 
@@ -1245,7 +1245,7 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                             style={styles.moreOptionsBtn}
                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           >
-                            <MoreVertical size={18} color="#94A3B8" />
+                            <MoreVertical size={18} color="#74829a" />
                           </TouchableOpacity>
                         </View>
                       </TouchableOpacity>
@@ -1340,13 +1340,13 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   headerSubtitle: {
@@ -1375,11 +1375,11 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
   },
   googleMapsCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: SPACING.md,
   },
   googleMapsCardHeader: {
@@ -1395,31 +1395,31 @@ const styles = StyleSheet.create({
   },
   googleBrandText: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#1E293B",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   verifiedDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#94A3B8",
+    backgroundColor: "#74829a",
   },
   verifiedText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#16A34A",
+    fontWeight: "600",
+    color: "#0b7a4b",
   },
   changeOnMapBtn: {
     paddingHorizontal: 10,
     paddingVertical: 4,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderRadius: RADIUS.sm,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   changeOnMapBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   googleLocationDetails: {
@@ -1427,7 +1427,7 @@ const styles = StyleSheet.create({
   },
   googleAreaTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   googleSubText: {
@@ -1464,7 +1464,7 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
     marginBottom: 5,
   },
@@ -1500,7 +1500,7 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   labelTextActive: {
@@ -1515,11 +1515,11 @@ const styles = StyleSheet.create({
   },
   accordionToggleText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   manualAreaBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     padding: SPACING.md,
     borderRadius: RADIUS.md,
     marginBottom: SPACING.md,
@@ -1543,7 +1543,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   saveBtn: {
@@ -1551,13 +1551,13 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.md,
     ...SHADOWS.sm,
   },
   saveBtnText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
   },
   addressList: {
@@ -1573,40 +1573,40 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     gap: 12,
     borderWidth: 1.2,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   actionIconWrapGoogle: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   actionIconWrapGps: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#DBEAFE",
+    borderColor: "#e3e9f2",
   },
   actionTextContainer: {
     flex: 1,
   },
   actionTitle: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   actionSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
     lineHeight: 15,
   },
@@ -1620,13 +1620,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#64748B",
-    letterSpacing: 0.8,
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   sectionCount: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   loadingContainer: {
@@ -1649,14 +1648,14 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
   },
   emptyTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   emptySub: {
@@ -1675,11 +1674,11 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   addressCardSelected: {
-    borderColor: "#0066FF",
+    borderColor: "#0d3468",
     backgroundColor: "#F8FAFF",
   },
   addressCardTopRow: {
@@ -1692,16 +1691,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   addressLabelText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
-    textTransform: "uppercase",
   },
   selectedPill: {
     flexDirection: "row",
@@ -1714,23 +1712,22 @@ const styles = StyleSheet.create({
   },
   selectedPillText: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
-    letterSpacing: 0.5,
   },
   radioCircle: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#FFFFFF",
   },
   addressRecipient: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: 2,
   },
@@ -1746,7 +1743,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
     gap: 8,
   },
   cardActionBtn: {
@@ -1756,11 +1753,11 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 11,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   cardActionBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   cardActionBtnDelete: {
@@ -1774,8 +1771,8 @@ const styles = StyleSheet.create({
   },
   cardActionBtnDeleteText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#EF4444",
+    fontWeight: "600",
+    color: "#dc2626",
   },
   addressSearchBarContainer: {
     marginBottom: SPACING.md,
@@ -1789,7 +1786,7 @@ const styles = StyleSheet.create({
     height: 48,
     gap: 10,
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.sm,
   },
   addressSearchInput: {
@@ -1810,7 +1807,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     maxHeight: 260,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     overflow: "hidden",
     ...SHADOWS.md,
   },
@@ -1820,20 +1817,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     gap: 12,
   },
   searchPredictionIcon: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   searchPredictionMain: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   searchPredictionSub: {
@@ -1850,7 +1847,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
   },
   quickActionsRow: {
     flexDirection: "row",
@@ -1863,7 +1860,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F0F7FF",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -1875,7 +1872,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -1892,7 +1889,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#DBEAFE",
+    backgroundColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1900,21 +1897,21 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
   quickActionTitle: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
     lineHeight: 15,
   },
   quickActionSub: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   addNewBtn: {
@@ -1924,8 +1921,8 @@ const styles = StyleSheet.create({
   },
   addNewBtnText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0066FF",
+    fontWeight: "600",
+    color: "#0d3468",
   },
   cardLeftBadge: {
     width: 42,
@@ -1937,29 +1934,28 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   cardLeftBadgeSelected: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#DBEAFE",
+    borderColor: "#e3e9f2",
   },
   cardLeftBadgeNormal: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   cardLabelTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
   },
   deliveringHereBadge: {
-    backgroundColor: "#DBEAFE",
+    backgroundColor: "#e3e9f2",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
   },
   deliveringHereText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#0066FF",
-    letterSpacing: 0.3,
+    fontWeight: "700",
+    color: "#0d3468",
   },
   cardRightActions: {
     flexDirection: "row",
@@ -1974,8 +1970,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   radioCircleSelected: {
-    borderColor: "#0066FF",
-    backgroundColor: "#EFF6FF",
+    borderColor: "#0d3468",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1983,24 +1979,24 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
   },
   bottomContinueContainer: {
     paddingHorizontal: SPACING.lg,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
     backgroundColor: "#FFFFFF",
   },
   continueToOrderBtn: {
     height: 52,
     borderRadius: 26,
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#0066FF",
+    shadowColor: "#0d3468",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -2008,7 +2004,7 @@ const styles = StyleSheet.create({
   },
   continueToOrderText: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
 });

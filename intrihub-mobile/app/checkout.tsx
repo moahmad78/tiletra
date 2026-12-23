@@ -205,7 +205,7 @@ export default function CheckoutScreen() {
               contact: checkoutPhone || "9999999999",
               name: user?.name || "Customer",
             },
-            theme: { color: "#052A51" },
+            theme: { color: "#08264f" },
           };
 
           try {
@@ -291,7 +291,7 @@ export default function CheckoutScreen() {
             {completedOrder.isScheduled ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <View style={styles.scheduledMiniBadge}>
-                  <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
+                  <Text style={styles.scheduledMiniBadgeText}>{tText("Scheduled")}</Text>
                 </View>
                 <Text style={[styles.successValue, { color: COLORS.primary }]}>
                   {completedOrder.deliverySlot || completedOrder.estimatedDelivery}
@@ -332,7 +332,7 @@ export default function CheckoutScreen() {
       {/* Navbar */}
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color={COLORS.textWhite} />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>{t("checkout.title") || "Checkout"}</Text>
       </View>
@@ -387,7 +387,7 @@ export default function CheckoutScreen() {
               <Text style={styles.cardTitle}>{t("checkout.selectDeliverySlot") || "Delivery Time"}</Text>
             </View>
             <View style={styles.optionalBadge}>
-              <Text style={styles.optionalBadgeText}>{tText("OPTIONAL")}</Text>
+              <Text style={styles.optionalBadgeText}>{tText("Optional")}</Text>
             </View>
           </View>
 
@@ -423,12 +423,12 @@ export default function CheckoutScreen() {
             <View style={styles.asapInfoBox}>
               <CheckCircle2 size={16} color={COLORS.accentGreen} />
               <Text style={styles.asapInfoText}>
-                {tText("Standard immediate dispatch: Materials are processed and dispatched within 60–90 minutes.")} </Text>
+                {tText("We send your order as soon as the shop has packed it.")} </Text>
             </View>
           ) : (
             <View style={{ marginTop: 12 }}>
               {/* Day Chips */}
-              <Text style={styles.slotSectionLabel}>{tText("SELECT DELIVERY DAY (NEXT 7 DAYS)")}</Text>
+              <Text style={styles.slotSectionLabel}>{tText("Select delivery day (next 7 days)")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysScroll}>
                 {scheduleDays.map((day, idx) => {
                   const isSelected = selectedDayIdx === idx;
@@ -458,7 +458,7 @@ export default function CheckoutScreen() {
 
               {/* 2-Hour Slot Chips */}
               <View style={styles.slotHeaderRow}>
-                <Text style={styles.slotSectionLabel}>{tText("SELECT 2-HOUR WINDOW (IST)")}</Text>
+                <Text style={styles.slotSectionLabel}>{tText("Select 2-hour window (IST)")}</Text>
                 <Text style={styles.leadTimeNotice}>{tText("Min 2h advance lead")}</Text>
               </View>
 
@@ -509,7 +509,7 @@ export default function CheckoutScreen() {
               {selectedSlotId ? (
                 <View style={styles.selectedSlotNotice}>
                   <View style={styles.scheduledMiniBadge}>
-                    <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
+                    <Text style={styles.scheduledMiniBadgeText}>{tText("Scheduled")}</Text>
                   </View>
                   <Text style={styles.selectedSlotNoticeText}>
                     {scheduleDays[selectedDayIdx]?.slots.find((s) => s.slot.id === selectedSlotId)?.formattedFullSlot}
@@ -552,7 +552,7 @@ export default function CheckoutScreen() {
           {deliveryMode === "schedule" && selectedSlotId ? (
             <View style={[styles.selectedSlotNotice, { marginTop: 12 }]}>
               <View style={styles.scheduledMiniBadge}>
-                <Text style={styles.scheduledMiniBadgeText}>{tText("SCHEDULED")}</Text>
+                <Text style={styles.scheduledMiniBadgeText}>{tText("Scheduled")}</Text>
               </View>
               <Text style={styles.selectedSlotNoticeText}>
                 {tText("Delivery:")} {scheduleDays[selectedDayIdx]?.slots.find((s) => s.slot.id === selectedSlotId)?.formattedFullSlot}
@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
   navbar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 12,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
@@ -683,8 +683,8 @@ const styles = StyleSheet.create({
   },
   navTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   scroll: {
     flex: 1,
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   errorText: {
     color: COLORS.error,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     textAlign: "center",
   },
   card: {
@@ -723,13 +723,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginLeft: 6,
   },
   changeText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   addressPreview: {
@@ -739,14 +739,13 @@ const styles = StyleSheet.create({
   },
   addressLabel: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
-    textTransform: "uppercase",
     marginBottom: 2,
   },
   addressStreet: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   addressSub: {
@@ -770,7 +769,7 @@ const styles = StyleSheet.create({
   },
   emptyAddressText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   itemMiniRow: {
@@ -790,7 +789,7 @@ const styles = StyleSheet.create({
   },
   itemMiniTitle: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   itemMiniQty: {
@@ -811,7 +810,7 @@ const styles = StyleSheet.create({
   },
   activePaymentOption: {
     borderColor: COLORS.primary,
-    backgroundColor: "rgba(5, 42, 81, 0.04)",
+    backgroundColor: "rgba(8, 38, 79, 0.04)",
   },
   paymentLeft: {
     flexDirection: "row",
@@ -835,7 +834,7 @@ const styles = StyleSheet.create({
   },
   paymentName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   paymentSub: {
@@ -854,7 +853,7 @@ const styles = StyleSheet.create({
   },
   summaryVal: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   divider: {
@@ -864,12 +863,12 @@ const styles = StyleSheet.create({
   },
   totalKey: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   totalVal: {
     fontSize: 17,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   trustBadge: {
@@ -905,11 +904,11 @@ const styles = StyleSheet.create({
   },
   barTotalValue: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   placeOrderBtn: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.md,
     paddingVertical: 13,
     paddingHorizontal: 24,
@@ -917,7 +916,7 @@ const styles = StyleSheet.create({
   placeOrderText: {
     color: COLORS.textWhite,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   successContainer: {
     flex: 1,
@@ -937,12 +936,12 @@ const styles = StyleSheet.create({
   },
   successHeading: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   orderIdHighlight: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
     marginTop: 4,
   },
@@ -971,7 +970,7 @@ const styles = StyleSheet.create({
   },
   successValue: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   trackOrderBtn: {
@@ -984,7 +983,7 @@ const styles = StyleSheet.create({
   trackOrderText: {
     color: COLORS.textWhite,
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   continueShopBtn: {
     width: "100%",
@@ -995,7 +994,7 @@ const styles = StyleSheet.create({
   continueShopText: {
     color: COLORS.textSecondary,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   optionalBadge: {
     paddingHorizontal: 8,
@@ -1005,7 +1004,7 @@ const styles = StyleSheet.create({
   },
   optionalBadgeText: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textMuted,
   },
   modeSwitcherContainer: {
@@ -1030,12 +1029,12 @@ const styles = StyleSheet.create({
   },
   modeTabText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   modeTabTextActive: {
     color: COLORS.textWhite,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   asapInfoBox: {
     flexDirection: "row",
@@ -1054,9 +1053,8 @@ const styles = StyleSheet.create({
   },
   slotSectionLabel: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textMuted,
-    letterSpacing: 0.5,
     marginTop: 8,
     marginBottom: 6,
   },
@@ -1079,7 +1077,7 @@ const styles = StyleSheet.create({
   },
   dayChipTitle: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   dayChipTitleActive: {
@@ -1131,7 +1129,7 @@ const styles = StyleSheet.create({
   },
   slotBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   slotBtnTextDisabled: {
@@ -1151,7 +1149,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
   },
   slotBtnSubActive: {
-    color: "#E2E8F0",
+    color: "#e3e9f2",
   },
   selectedSlotNotice: {
     flexDirection: "row",
@@ -1168,7 +1166,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11,
     color: "#6D28D9",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   scheduledMiniBadge: {
     backgroundColor: "#7C3AED",
@@ -1179,7 +1177,6 @@ const styles = StyleSheet.create({
   scheduledMiniBadgeText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
 });

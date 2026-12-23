@@ -452,7 +452,7 @@ export default function LoginScreen() {
                         setEmail(v);
                         if (error) setError("");
                       }}
-                      placeholder="name@company.com"
+                      placeholder="Enter email"
                       keyboardType="email-address"
                       onSubmit={handleEmailSubmit}
                     />

@@ -228,7 +228,7 @@ export default function CategoriesScreen() {
               !isSearchFocused && !searchQuery ? styles.hiddenInput : null,
             ]}
             placeholder={isSearchFocused ? "Search wires, paint, plywood, tiles..." : ""}
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor="#74829a"
             value={searchQuery}
             onChangeText={(text) => {
               setSearchQuery(text);
@@ -697,15 +697,14 @@ const styles = StyleSheet.create({
   matchingCatSection: {
     paddingVertical: 6,
     paddingHorizontal: SPACING.sm,
-    backgroundColor: "rgba(5, 42, 81, 0.03)",
+    backgroundColor: "rgba(8, 38, 79, 0.03)",
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
   suggestionSectionLabel: {
     fontSize: 10.5,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textMuted,
-    textTransform: "uppercase",
     marginBottom: 4,
   },
   matchingCatRow: {
@@ -726,7 +725,7 @@ const styles = StyleSheet.create({
   },
   matchingCatChipText: {
     fontSize: 11.5,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   suggestionRow: {
@@ -749,7 +748,7 @@ const styles = StyleSheet.create({
   },
   suggestionTitle: {
     fontSize: 12.5,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: 2,
   },
@@ -762,7 +761,7 @@ const styles = StyleSheet.create({
   },
   suggestionPrice: {
     fontSize: 12.5,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   suggestionUnit: {
@@ -774,13 +773,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     padding: SPACING.md,
-    backgroundColor: "rgba(5, 42, 81, 0.04)",
+    backgroundColor: "rgba(8, 38, 79, 0.04)",
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
   },
   seeAllText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   noSuggestionsBox: {
@@ -789,7 +788,7 @@ const styles = StyleSheet.create({
   },
   noSuggestionsText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     textAlign: "center",
   },
@@ -808,7 +807,7 @@ const styles = StyleSheet.create({
   },
   exploreFallbackText: {
     fontSize: 11.5,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textWhite,
   },
 
@@ -826,9 +825,9 @@ const styles = StyleSheet.create({
   categoryFilterBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(5, 42, 81, 0.07)",
+    backgroundColor: "rgba(8, 38, 79, 0.07)",
     borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.15)",
+    borderColor: "rgba(8, 38, 79, 0.15)",
     borderRadius: RADIUS.full,
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -840,7 +839,7 @@ const styles = StyleSheet.create({
   },
   categoryFilterBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   categoryFilterBtnTextActive: {
@@ -856,7 +855,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   activeSortChip: {
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     borderColor: COLORS.primary,
   },
   sortChipText: {
@@ -866,7 +865,7 @@ const styles = StyleSheet.create({
   },
   activeSortChipText: {
     color: COLORS.primary,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   resultsInfoRow: {
     flexDirection: "row",
@@ -877,20 +876,20 @@ const styles = StyleSheet.create({
   },
   resultsCountText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
   },
   activeFilterTag: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: RADIUS.sm,
   },
   activeFilterTagText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   loadingContainer: {
@@ -915,7 +914,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginBottom: 6,
   },
@@ -933,7 +932,7 @@ const styles = StyleSheet.create({
   },
   resetBtnText: {
     color: COLORS.textWhite,
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 13,
   },
 
@@ -973,7 +972,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   sheetScroll: {
@@ -990,7 +989,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   categoryRowSelected: {
-    backgroundColor: "rgba(5, 42, 81, 0.06)",
+    backgroundColor: "rgba(8, 38, 79, 0.06)",
   },
   categoryRowText: {
     fontSize: 14,
@@ -998,7 +997,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   categoryRowTextSelected: {
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   sheetFooter: {
@@ -1020,7 +1019,7 @@ const styles = StyleSheet.create({
   },
   sheetClearBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   sheetApplyBtn: {
@@ -1032,7 +1031,7 @@ const styles = StyleSheet.create({
   },
   sheetApplyBtnText: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
   },
 });

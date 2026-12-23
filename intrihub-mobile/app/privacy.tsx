@@ -298,7 +298,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Zap size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("⚡ 60-Minute Delivery in Bengaluru")}</Text>
+                <Text style={styles.sectionTitle}>{tText("60-Minute Delivery in Bengaluru")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("Hyperlocal instant site delivery powered by our network of local micro-dark stores and direct manufacturer dispatch hubs across Bengaluru.")} </Text>
@@ -307,7 +307,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Truck size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("🚚 Pan-India Delivery — 3 to 7 Days")}</Text>
+                <Text style={styles.sectionTitle}>{tText("Pan-India Delivery — 3 to 7 Days")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("Outside Bengaluru, we deliver factory-direct across all 28 states and Union Territories within 3 to 7 business days with pallet protection and live tracking.")} </Text>
@@ -316,7 +316,7 @@ export default function PrivacyPolicyScreen() {
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
                 <Building2 size={18} color={COLORS.primary} style={styles.sectionIcon} />
-                <Text style={styles.sectionTitle}>{tText("🏗️ City-by-City Expansion")}</Text>
+                <Text style={styles.sectionTitle}>{tText("City-by-City Expansion")}</Text>
               </View>
               <Text style={styles.sectionBody}>
                 {tText("We are actively onboarding regional vendor partners nationwide. As local fulfillment goes live in each city, delivery accelerates to 60 minutes.")} </Text>
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   headerSubtitle: {
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   scroll: {
     flex: 1,
@@ -485,14 +485,14 @@ const styles = StyleSheet.create({
   },
   bannerHeading: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     textAlign: "center",
   },
   bannerSub: {
     fontSize: 11,
     color: COLORS.primary,
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 2,
     marginBottom: 8,
     textAlign: "center",
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     flex: 1,
   },
@@ -537,7 +537,7 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
   },
   boldText: {
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   noteBox: {
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   contactLabel: {
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   corporateCard: {
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     padding: SPACING.lg,
     borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.15)",
+    borderColor: "rgba(8, 38, 79, 0.15)",
     marginBottom: SPACING.md,
     marginTop: 4,
   },
@@ -576,10 +576,8 @@ const styles = StyleSheet.create({
   },
   corporateTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   corporateBody: {
     fontSize: 12.5,
@@ -588,7 +586,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   corporateHighlight: {
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   corporateDivider: {
@@ -601,9 +599,8 @@ const styles = StyleSheet.create({
   },
   corporateLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
-    textTransform: "uppercase",
   },
   corporateValue: {
     fontSize: 12.5,

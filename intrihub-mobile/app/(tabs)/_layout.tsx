@@ -28,7 +28,7 @@ export default function TabLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "700",
+          fontWeight: "600",
         },
       }}
     >
@@ -59,10 +59,10 @@ export default function TabLayout() {
           title: t("nav.cart") || "Cart",
           tabBarBadge: cartItemCount > 0 ? (cartItemCount > 99 ? "99+" : cartItemCount) : undefined,
           tabBarBadgeStyle: {
-            backgroundColor: COLORS.accentOrange,
+            backgroundColor: COLORS.button,
             color: COLORS.textWhite,
             fontSize: 10,
-            fontWeight: "800",
+            fontWeight: "700",
           },
           tabBarIcon: ({ color, size }: { color: any; size?: number }) => <ShoppingBag size={size || 22} color={color} />,
         }}

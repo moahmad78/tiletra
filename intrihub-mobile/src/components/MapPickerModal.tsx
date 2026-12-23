@@ -360,7 +360,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <style>
           * { box-sizing: border-box; }
-          html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e5e7eb; }
+          html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e3e9f2; }
           .center-pin-container {
             position: absolute;
             top: 50%;
@@ -373,7 +373,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             align-items: center;
           }
           .pin-bubble {
-            background: #052a51;
+            background: #08264f;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             font-size: 11px;
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   headerSub: {
@@ -642,18 +642,18 @@ const styles = StyleSheet.create({
   },
   webView: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: "#eef3f9",
   },
   loadingContainer: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#f3f7fc",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   loadingText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   searchFloatingContainer: {
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     height: 46,
     gap: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     ...SHADOWS.md,
   },
   searchInput: {
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     maxHeight: 250,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     overflow: "hidden",
     ...SHADOWS.lg,
   },
@@ -706,14 +706,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     gap: 10,
   },
   predictionIconWrap: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
   },
   predictionMainText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   predictionSubText: {
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,
@@ -783,21 +783,21 @@ const styles = StyleSheet.create({
   },
   areaTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   geocodingPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 12,
   },
   geocodingText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   verifiedPill: {
@@ -813,7 +813,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#15803d",
   },
   formattedText: {
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
   },
   cityText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textTertiary,
     marginTop: 2,
   },
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#fff",
   },
 });

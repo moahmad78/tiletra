@@ -29,17 +29,17 @@ import {
   HelpCircle,
 } from "lucide-react-native";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
+import { apiClient } from "../../src/api/client";
 import { useTranslation } from "../../src/store/i18nStore";
 
 const CATEGORIES = [
-  "Groceries & Supermarket",
-  "Electronics & Appliances",
-  "Fashion & Apparel",
-  "Home Decor & Furniture",
-  "Hardware & Sanitary",
-  "Pharmacy & Wellness",
-  "Stationery & Gifts",
-  "Other Distribution / Retail",
+  "Electrical",
+  "Hardware & Fittings",
+  "Plywood",
+  "Paint",
+  "Tiles",
+  "POP",
+  "Other",
 ];
 
 export default function ApplyVendorScreen() {
@@ -54,38 +54,41 @@ export default function ApplyVendorScreen() {
   const [city, setCity] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [gstin, setGstin] = useState("");
-  const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [appRefNumber, setAppRefNumber] = useState("");
 
   const handleSubmit = async () => {
-    if (!businessName.trim() || !ownerName.trim() || !phone.trim()) {
+    if (!businessName.trim() || !ownerName.trim() || !phone.trim() || !email.trim() || !city.trim()) {
       Alert.alert(
-        tText("Required Fields"),
-        tText("Please enter your Business Name, Contact Person, and Phone Number.")
+        tText("Please fill in the form"),
+        tText("Shop name, your name, WhatsApp number, email and area are needed.")
       );
       return;
     }
 
-    if (phone.trim().length < 10) {
-      Alert.alert(tText("Invalid Phone"), tText("Please enter a valid 10-digit mobile number."));
+    if (!/^[6-9]\d{9}$/.test(phone.trim())) {
+      Alert.alert(tText("Check the number"), tText("Please enter a valid 10-digit mobile number."));
       return;
     }
 
     setLoading(true);
 
     try {
-      // Generate application reference number
-      const refNum = `INT-VND-${Math.floor(100000 + Math.random() * 900000)}`;
-      setAppRefNumber(refNum);
-
-      // Simulate sending to backend / webhook
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
+      const { data } = await apiClient.post("/api/mobile/vendor-apply", {
+        businessName,
+        ownerName,
+        phone: phone.trim(),
+        email: email.trim(),
+        address: city,
+        category,
+        gstin,
+      });
+      if (!data?.success) throw new Error(data?.error || "");
+      setAppRefNumber(String(data.applicationId || "").slice(-6).toUpperCase());
       setSubmitted(true);
-    } catch (e) {
-      Alert.alert(tText("Error"), tText("Could not submit application. Please try again or contact support."));
+    } catch (e: any) {
+      Alert.alert(tText("Not sent"), e?.response?.data?.error || e?.message || tText("Please try again, or message us on WhatsApp."));
     } finally {
       setLoading(false);
     }
@@ -96,15 +99,15 @@ export default function ApplyVendorScreen() {
       `Hello Intrihub Team, I submitted vendor application ${appRefNumber || ""} for ${businessName || "my business"}. Please assist me with onboarding.`
     );
     Linking.openURL(`https://wa.me/917090120211?text=${text}`).catch(() => {
-      Alert.alert(tText("WhatsApp"), tText("Please reach out to vendor@intrihub.com"));
+      Alert.alert(tText("WhatsApp"), tText("Please reach out to support@intrihub.com"));
     });
   };
 
   const handleEmailSupport = () => {
     Linking.openURL(
-      `mailto:vendor@intrihub.com?subject=Vendor%20Application%20Inquiry%20-%20${encodeURIComponent(appRefNumber || businessName || "")}`
+      `mailto:support@intrihub.com?subject=Vendor%20Application%20Inquiry%20-%20${encodeURIComponent(appRefNumber || businessName || "")}`
     ).catch(() => {
-      Alert.alert(tText("Email Support"), tText("Email us at vendor@intrihub.com"));
+      Alert.alert(tText("Email Support"), tText("Email us at support@intrihub.com"));
     });
   };
 
@@ -120,9 +123,9 @@ export default function ApplyVendorScreen() {
           onPress={() => router.back()}
           activeOpacity={0.8}
         >
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{tText("Vendor Partner Application")}</Text>
+        <Text style={styles.headerTitle}>{tText("Become a vendor")}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -133,15 +136,15 @@ export default function ApplyVendorScreen() {
         {submitted ? (
           <View style={styles.successCard}>
             <View style={styles.successIconCircle}>
-              <CheckCircle2 size={48} color="#10B981" />
+              <CheckCircle2 size={48} color="#0b7a4b" />
             </View>
 
-            <Text style={styles.successTitle}>{tText("Application Submitted!")}</Text>
+            <Text style={styles.successTitle}>{tText("Sent")}</Text>
             <Text style={styles.successSubtitle}>
-              {tText("Thank you for applying to sell on IntriHub. Our partner onboarding executive will verify your details and activate your store within 24 hours.")} </Text>
+              {tText("Our team will check your details and call you.")} </Text>
 
             <View style={styles.refBox}>
-              <Text style={styles.refLabel}>{tText("APPLICATION REFERENCE NUMBER")}</Text>
+              <Text style={styles.refLabel}>{tText("Your reference")}</Text>
               <Text style={styles.refCode}>{appRefNumber}</Text>
             </View>
 
@@ -151,7 +154,7 @@ export default function ApplyVendorScreen() {
               activeOpacity={0.85}
             >
               <MessageCircle size={20} color="#FFFFFF" />
-              <Text style={styles.whatsappBtnText}>{tText("Connect via WhatsApp")}</Text>
+              <Text style={styles.whatsappBtnText}>{tText("Message us on WhatsApp")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -159,8 +162,8 @@ export default function ApplyVendorScreen() {
               onPress={handleEmailSupport}
               activeOpacity={0.85}
             >
-              <Mail size={18} color="#052A51" />
-              <Text style={styles.emailBtnText}>{tText("Email Onboarding (vendor@intrihub.com)")}</Text>
+              <Mail size={18} color="#08264f" />
+              <Text style={styles.emailBtnText}>{tText("Email us")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -168,27 +171,23 @@ export default function ApplyVendorScreen() {
               onPress={() => router.replace("/(auth)/login" as any)}
               activeOpacity={0.85}
             >
-              <Text style={styles.returnBtnText}>{tText("Return to Login")}</Text>
+              <Text style={styles.returnBtnText}>{tText("Back to log in")}</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.formCard}>
-            <View style={styles.heroBadge}>
-              <Store size={16} color={COLORS.accentOrange} />
-              <Text style={styles.heroBadgeText}>{tText("JOIN INTRIHUB")}</Text>
-            </View>
 
-            <Text style={styles.formHeading}>{tText("Grow Your Retail Business")}</Text>
+            <Text style={styles.formHeading}>{tText("Sell on IntriHub")}</Text>
             <Text style={styles.formSubtitle}>
-              {tText("Reach thousands of hyper-local buyers with instant 10-20 min dispatch and verified logistics.")} </Text>
+              {tText("Tell us about your shop. We will call you back.")} </Text>
 
             {/* Business Name */}
-            <Text style={styles.inputLabel}>{tText("Business / Store Name *")}</Text>
+            <Text style={styles.inputLabel}>{tText("Shop name *")}</Text>
             <View style={styles.inputWrapper}>
               <Building2 size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder={tText("e.g. IntriHub Store")}
+                placeholder={tText("Enter shop name")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={businessName}
                 onChangeText={setBusinessName}
@@ -196,12 +195,12 @@ export default function ApplyVendorScreen() {
             </View>
 
             {/* Owner / Contact Name */}
-            <Text style={styles.inputLabel}>{tText("Contact Person / Owner Name *")}</Text>
+            <Text style={styles.inputLabel}>{tText("Your name *")}</Text>
             <View style={styles.inputWrapper}>
               <User size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder={tText("e.g. IntriHub")}
+                placeholder={tText("Enter your name")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={ownerName}
                 onChangeText={setOwnerName}
@@ -209,12 +208,12 @@ export default function ApplyVendorScreen() {
             </View>
 
             {/* Phone Number */}
-            <Text style={styles.inputLabel}>{tText("Mobile / WhatsApp Number *")}</Text>
+            <Text style={styles.inputLabel}>{tText("WhatsApp number *")}</Text>
             <View style={styles.inputWrapper}>
               <Phone size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder={tText("10-digit mobile number")}
+                placeholder={tText("Enter mobile number")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={phone}
                 onChangeText={setPhone}
@@ -224,12 +223,12 @@ export default function ApplyVendorScreen() {
             </View>
 
             {/* Email Address */}
-            <Text style={styles.inputLabel}>{tText("Business Email (Optional)")}</Text>
+            <Text style={styles.inputLabel}>{tText("Email *")}</Text>
             <View style={styles.inputWrapper}>
               <Mail size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="store@company.com"
+                placeholder="Enter email"
                 placeholderTextColor={COLORS.textTertiary}
                 value={email}
                 onChangeText={setEmail}
@@ -239,12 +238,12 @@ export default function ApplyVendorScreen() {
             </View>
 
             {/* City / Area */}
-            <Text style={styles.inputLabel}>{tText("Store City & Area *")}</Text>
+            <Text style={styles.inputLabel}>{tText("Area and city *")}</Text>
             <View style={styles.inputWrapper}>
               <MapPin size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder={tText("e.g. Indiranagar, Bengaluru")}
+                placeholder={tText("Enter area and city")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={city}
                 onChangeText={setCity}
@@ -252,7 +251,7 @@ export default function ApplyVendorScreen() {
             </View>
 
             {/* Category */}
-            <Text style={styles.inputLabel}>{tText("Primary Business Category")}</Text>
+            <Text style={styles.inputLabel}>{tText("What do you sell?")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.catScroll}>
               {CATEGORIES.map((cat) => {
                 const isSelected = category === cat;
@@ -272,12 +271,12 @@ export default function ApplyVendorScreen() {
             </ScrollView>
 
             {/* GSTIN / Trade License */}
-            <Text style={styles.inputLabel}>{tText("GSTIN / Business Registration (Optional)")}</Text>
+            <Text style={styles.inputLabel}>{tText("GSTIN (optional)")}</Text>
             <View style={styles.inputWrapper}>
               <FileText size={18} color={COLORS.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder={tText("e.g. 29ABCDE1234F1Z5")}
+                placeholder={tText("Enter GSTIN")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={gstin}
                 onChangeText={setGstin}
@@ -295,7 +294,7 @@ export default function ApplyVendorScreen() {
               {loading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <Text style={styles.submitBtnText}>{tText("Submit Partner Application")}</Text>
+                <Text style={styles.submitBtnText}>{tText("Send")}</Text>
               )}
             </TouchableOpacity>
 
@@ -306,7 +305,7 @@ export default function ApplyVendorScreen() {
               activeOpacity={0.8}
             >
               <HelpCircle size={16} color={COLORS.primary} />
-              <Text style={styles.helpLinkText}>{tText("Need help with registration? Contact Executive")}</Text>
+              <Text style={styles.helpLinkText}>{tText("Need help?")}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -318,7 +317,7 @@ export default function ApplyVendorScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
   },
   header: {
     flexDirection: "row",
@@ -331,14 +330,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.12)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: "700",
-    color: "#FFFFFF",
+    fontWeight: "600",
+    color: COLORS.primary,
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -363,13 +362,12 @@ const styles = StyleSheet.create({
   },
   heroBadgeText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
-    letterSpacing: 0.5,
   },
   formHeading: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     letterSpacing: -0.5,
   },
@@ -390,9 +388,9 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 14,
     paddingHorizontal: 14,
     height: 50,
@@ -410,17 +408,17 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   catPill: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 16,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   catPillSelected: {
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
-    borderColor: "#052A51",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
+    borderColor: "#08264f",
   },
   catPillText: {
     fontSize: 12,
@@ -428,11 +426,11 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   catPillTextSelected: {
-    color: "#052A51",
-    fontWeight: "700",
+    color: "#08264f",
+    fontWeight: "600",
   },
   submitBtn: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     height: 52,
     borderRadius: 16,
     alignItems: "center",
@@ -443,7 +441,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   helpLink: {
     flexDirection: "row",
@@ -477,7 +475,7 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     textAlign: "center",
   },
@@ -490,9 +488,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   refBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 16,
     padding: 16,
     alignItems: "center",
@@ -501,22 +499,20 @@ const styles = StyleSheet.create({
   },
   refLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textTertiary,
-    letterSpacing: 0.8,
   },
   refCode: {
     fontSize: 20,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 4,
-    letterSpacing: 1.5,
   },
   whatsappBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
     height: 50,
     borderRadius: 16,
     width: "100%",
@@ -526,15 +522,15 @@ const styles = StyleSheet.create({
   whatsappBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   emailBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     height: 50,
     borderRadius: 16,
     width: "100%",
@@ -542,9 +538,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   emailBtnText: {
-    color: "#052A51",
+    color: "#08264f",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   returnBtn: {
     height: 48,

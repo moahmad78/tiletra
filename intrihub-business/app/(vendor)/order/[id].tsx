@@ -78,7 +78,7 @@ export default function VendorOrderDetailScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-orders"] });
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       if (newStatus === "ready_for_pickup") {
-        Alert.alert(tText("Order Packed! 🎉"), tText("Rider has been alerted for pickup."));
+        Alert.alert(tText("Order Packed!"), tText("Rider has been alerted for pickup."));
       }
     },
     onError: (err: any) => {
@@ -89,7 +89,7 @@ export default function VendorOrderDetailScreen() {
   if (isLoading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#0066FF" />
+        <ActivityIndicator size="large" color="#0d3468" />
       </View>
     );
   }
@@ -136,7 +136,7 @@ export default function VendorOrderDetailScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#0F172A" />
+          <ArrowLeft size={22} color="#0b2447" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleRow}>
@@ -164,7 +164,7 @@ export default function VendorOrderDetailScreen() {
           style={styles.iconBtn}
           onPress={() => printOrderInvoice(split)}
         >
-          <Printer size={20} color="#64748B" />
+          <Printer size={20} color="#5b6b82" />
         </TouchableOpacity>
       </View>
 
@@ -232,13 +232,13 @@ export default function VendorOrderDetailScreen() {
               <View style={styles.customerRow}>
                 <View style={styles.avatarCircle}>
                   <Text style={styles.avatarInitial}>
-                    {(split.customerName || "Amit Verma").charAt(0).toUpperCase()}
+                    {(split.customerName || "C").charAt(0).toUpperCase()}
                   </Text>
                 </View>
 
                 <View style={styles.customerMeta}>
                   <Text style={styles.customerName}>
-                    {split.customerName || "Amit Verma"}
+                    {split.customerName || "C"}
                   </Text>
                   <Text style={styles.customerPhone}>{displayPhone}</Text>
                 </View>
@@ -249,15 +249,15 @@ export default function VendorOrderDetailScreen() {
                     onPress={handleCallCustomer}
                     activeOpacity={0.75}
                   >
-                    <Phone size={16} color="#10B981" />
+                    <Phone size={16} color="#0b7a4b" />
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.contactCircleBtn, { backgroundColor: "#EFF6FF" }]}
+                    style={[styles.contactCircleBtn, { backgroundColor: "#eef3f9" }]}
                     onPress={handleMessageCustomer}
                     activeOpacity={0.75}
                   >
-                    <MessageCircle size={16} color="#0066FF" />
+                    <MessageCircle size={16} color="#0d3468" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -265,7 +265,7 @@ export default function VendorOrderDetailScreen() {
               <View style={styles.addressDivider} />
 
               <View style={styles.addressRow}>
-                <MapPin size={16} color="#0F172A" style={{ marginTop: 2 }} />
+                <MapPin size={16} color="#0b2447" style={{ marginTop: 2 }} />
                 <Text style={styles.addressText}>
                   {split.deliveryAddress || "HSR Layout, 5th Main, Bangalore - 560102"}
                 </Text>
@@ -309,9 +309,9 @@ export default function VendorOrderDetailScreen() {
                     {showAllItems ? tText("Show Less") : `View All ${split.itemsCount || items.length} Items`}
                   </Text>
                   {showAllItems ? (
-                    <ChevronUp size={16} color="#0066FF" />
+                    <ChevronUp size={16} color="#0d3468" />
                   ) : (
-                    <ChevronDown size={16} color="#0066FF" />
+                    <ChevronDown size={16} color="#0d3468" />
                   )}
                 </TouchableOpacity>
               )}
@@ -353,7 +353,7 @@ export default function VendorOrderDetailScreen() {
                 onPress={() => Linking.openURL(`tel:${(split as any).riderPhone}`).catch(() => {})}
                 activeOpacity={0.8}
               >
-                <Phone size={14} color="#0066FF" />
+                <Phone size={14} color="#0d3468" />
                 <Text style={styles.riderCallText}>{tText("Call")}</Text>
               </TouchableOpacity>
             ) : null}
@@ -361,7 +361,7 @@ export default function VendorOrderDetailScreen() {
 
           <View style={styles.riderFooterRow}>
             <View style={styles.riderStatusBox}>
-              <Bike size={16} color="#0F172A" />
+              <Bike size={16} color="#0b2447" />
               <Text style={styles.riderEtaText}>
                 {isPacked ? tText("Pickup dispatch in progress") : tText("Pending Order Pack")}
               </Text>
@@ -381,7 +381,7 @@ export default function VendorOrderDetailScreen() {
             onPress={() => statusMutation.mutate({ newStatus: "confirmed" })}
             activeOpacity={0.7}
           >
-            <Edit3 size={15} color="#64748B" />
+            <Edit3 size={15} color="#5b6b82" />
             <Text style={styles.repackText}>{tText("Need to re-pack? Edit")}</Text>
           </TouchableOpacity>
         )}
@@ -415,29 +415,29 @@ export default function VendorOrderDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   centerContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   errorText: {
     fontSize: 16,
-    color: "#EF4444",
+    color: "#dc2626",
     marginBottom: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   backBtn: {
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 8,
   },
   backBtnText: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   header: {
     flexDirection: "row",
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
   },
   iconBtn: {
     width: 36,
@@ -467,9 +467,9 @@ const styles = StyleSheet.create({
   },
   orderTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#0F172A",
-    fontFamily: "PlusJakartaSans_800ExtraBold",
+    fontWeight: "700",
+    color: "#0b2447",
+    fontFamily: "PlusJakartaSans_700Bold",
     flexShrink: 1,
   },
   statusBadge: {
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   statusBadgeAccepted: {
     backgroundColor: "#DCFCE7",
@@ -487,15 +487,15 @@ const styles = StyleSheet.create({
   statusBadgeTextAccepted: {
     color: "#15803D",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   statusBadgePacked: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
   },
   statusBadgeTextPacked: {
     color: "#2563EB",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   scrollContent: {
     padding: 16,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    shadowColor: "#0F172A",
+    shadowColor: "#0b2447",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
@@ -529,49 +529,49 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepCircleActive: {
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
   },
   stepCirclePending: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   stepNumActive: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   stepNumPending: {
-    color: "#94A3B8",
+    color: "#74829a",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   stepLabel: {
     fontSize: 10,
     fontWeight: "600",
-    color: "#94A3B8",
+    color: "#74829a",
     textAlign: "center",
     lineHeight: 12,
   },
   stepLabelActive: {
-    color: "#0F172A",
-    fontWeight: "700",
+    color: "#0b2447",
+    fontWeight: "600",
   },
   stepLine: {
     flex: 1,
     height: 2,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     marginBottom: 16,
     marginHorizontal: -4,
   },
   stepLineActive: {
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
   },
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 16,
-    shadowColor: "#0F172A",
+    shadowColor: "#0b2447",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
@@ -585,14 +585,14 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
   avatarInitial: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#475569",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   customerMeta: {
     flex: 1,
@@ -600,12 +600,12 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   customerPhone: {
     fontSize: 13,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   contactActions: {
@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
   },
   addressDivider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     marginVertical: 12,
   },
   addressRow: {
@@ -632,13 +632,13 @@ const styles = StyleSheet.create({
   addressText: {
     flex: 1,
     fontSize: 13,
-    color: "#475569",
+    color: "#5b6b82",
     lineHeight: 18,
   },
   itemsHeaderTitle: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
     marginBottom: 12,
   },
   itemsList: {
@@ -653,9 +653,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 12,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -664,24 +664,24 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   itemSpec: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   itemQty: {
     fontSize: 12,
-    color: "#0066FF",
+    color: "#0d3468",
     fontWeight: "600",
     marginTop: 2,
   },
   itemPrice: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   viewAllBtn: {
     flexDirection: "row",
@@ -691,12 +691,12 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   viewAllText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0066FF",
+    fontWeight: "600",
+    color: "#0d3468",
   },
   packedCelebrationCard: {
     backgroundColor: "#F0FDF4",
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
@@ -732,13 +732,13 @@ const styles = StyleSheet.create({
   },
   packedTitle: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#065F46",
     marginBottom: 4,
   },
   packedSubtitle: {
     fontSize: 13,
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
   },
   riderHeaderRow: {
@@ -749,43 +749,43 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   deliveryBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#0066FF",
+    fontWeight: "600",
+    color: "#0d3468",
   },
   riderName: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   riderPhone: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
   },
   riderCallBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 16,
   },
   riderCallText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#0066FF",
+    fontWeight: "600",
+    color: "#0d3468",
   },
   riderFooterRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     padding: 10,
     borderRadius: 12,
     marginTop: 12,
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
   riderEtaText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#0F172A",
+    color: "#0b2447",
   },
   licensePlateBox: {
     backgroundColor: "#FFFFFF",
@@ -806,12 +806,12 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   licensePlateText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   repackBtn: {
     flexDirection: "row",
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
   },
   repackText: {
     fontSize: 13,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "600",
   },
   bottomBar: {
@@ -834,18 +834,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   markPackedBtn: {
     width: "100%",
     height: 50,
-    backgroundColor: "#0066FF",
+    backgroundColor: "#0d3468",
     borderRadius: 25,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    shadowColor: "#0066FF",
+    shadowColor: "#0d3468",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
   },
   markPackedBtnText: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
   viewDetailsBtn: {
@@ -862,13 +862,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
   viewDetailsBtnText: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
 });

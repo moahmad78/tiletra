@@ -1,39 +1,41 @@
 export const COLORS = {
-  primary: "#052A51", // Deep Brand Navy
+  button: "#c2410c", // orange that stays readable under white text
+  low: "#b45309",
+  primary: "#08264f", // Deep Brand Navy
   primaryLight: "#0a3f78",
   primaryDark: "#022046",
   accent: "#F26522", // Standardized Single Brand Orange
   accentOrange: "#F26522",
   accentHover: "#d95a1e",
   secondary: "#F26522",
-  accentGreen: "#1E9E6B",
-  accentRed: "#D64545",
+  accentGreen: "#0b7a4b",
+  accentRed: "#dc2626",
   accentBlue: "#2E6FBD",
   whatsapp: "#25D366",
   
   // Backgrounds
-  background: "#f8fafc",
+  background: "#f3f7fc",
   surface: "#ffffff",
-  surfaceSecondary: "#f1f5f9",
-  surfaceTertiary: "#e2e8f0",
+  surfaceSecondary: "#eef3f9",
+  surfaceTertiary: "#e3e9f2",
 
   // Text
-  text: "#0f172a",
-  textSecondary: "#475569",
-  textTertiary: "#94a3b8",
-  textMuted: "#94a3b8",
+  text: "#0b2447",
+  textSecondary: "#5b6b82",
+  textTertiary: "#74829a",
+  textMuted: "#74829a",
   textWhite: "#ffffff",
   textOnPrimary: "#ffffff",
 
   // Borders & Dividers
-  border: "#e2e8f0",
-  borderLight: "#f1f5f9",
-  borderDark: "#cbd5e1",
+  border: "#e3e9f2",
+  borderLight: "#eef3f9",
+  borderDark: "#cfd8e5",
 
   // Semantic Status Tokens
-  success: "#1E9E6B",
+  success: "#0b7a4b",
   warning: "#D68A1E",
-  error: "#D64545",
+  error: "#dc2626",
   info: "#2E6FBD",
 };
 
@@ -56,48 +58,48 @@ export const SPACING = {
 };
 
 export const RADIUS = {
-  sm: 6,
-  md: 10,
-  lg: 14,
-  xl: 20,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 24,
   full: 9999,
 };
 
 export const SHADOWS = {
   sm: {
-    shadowColor: "#000",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.06,
     shadowRadius: 2,
-    elevation: 2,
+    elevation: 1,
   },
   md: {
-    shadowColor: "#000",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.06,
     shadowRadius: 4,
-    elevation: 4,
+    elevation: 1,
   },
   lg: {
-    shadowColor: "#000",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.06,
     shadowRadius: 8,
-    elevation: 8,
+    elevation: 1,
   },
   card: {
-    shadowColor: "#000",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.06,
     shadowRadius: 4,
-    elevation: 4,
+    elevation: 1,
   },
   button: {
     shadowColor: "#F26522",
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.06,
     shadowRadius: 6,
-    elevation: 4,
+    elevation: 1,
   },
 };
 

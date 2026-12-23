@@ -1,3 +1,4 @@
+import { sentence } from "../../../src/utils/sentence";
 import { useState } from "react";
 import {
   View,
@@ -101,7 +102,7 @@ export default function AdminOrderDetailScreen() {
       queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       queryClient.invalidateQueries({ queryKey: ["admin-order-detail", id] });
       setTrackingModalOpen(false);
-      Alert.alert(tText("Success 🎉"), tText("Order details & logistics tracking updated successfully"));
+      Alert.alert(tText("Success"), tText("Order details & logistics tracking updated successfully"));
     },
     onError: (err: any) => {
       Alert.alert(tText("Error"), err?.message || "Failed to update order");
@@ -119,9 +120,9 @@ export default function AdminOrderDetailScreen() {
   if (!order) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={{ fontSize: 15, fontWeight: "700", color: COLORS.textSecondary }}>{tText("Order not found")}</Text>
+        <Text style={{ fontSize: 15, fontWeight: "600", color: COLORS.textSecondary }}>{tText("Order not found")}</Text>
         <TouchableOpacity style={{ marginTop: 12, backgroundColor: COLORS.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 }} onPress={() => router.back()}>
-          <Text style={{ color: "#fff", fontWeight: "700" }}>{tText("Go Back")}</Text>
+          <Text style={{ color: "#fff", fontWeight: "600" }}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -136,11 +137,11 @@ export default function AdminOrderDetailScreen() {
         <Text style={[styles.topBarTitle, { flex: 1 }]}>{tText("Order #")}{order.id.slice(-6)}</Text>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <TouchableOpacity
-            style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#EA580C", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, gap: 5 }}
+            style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#c2410c", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, gap: 5 }}
             onPress={() => printOrderInvoice(order)}
           >
             <Printer size={14} color="#FFFFFF" />
-            <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "800" }}>{tText("Print Slip")}</Text>
+            <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{tText("Print Slip")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -149,7 +150,7 @@ export default function AdminOrderDetailScreen() {
         {/* Status Card */}
         <View style={styles.statusCard}>
           <Text style={styles.statusLabel}>{tText("Master Order Status")}</Text>
-          <Text style={styles.statusValue}>{order?.orderStatus?.toUpperCase()}</Text>
+          <Text style={styles.statusValue}>{sentence(order?.orderStatus)}</Text>
 
           <View style={styles.statusRow}>
             {["processing", "confirmed", "dispatched", "delivered"].map((st) => (
@@ -169,7 +170,7 @@ export default function AdminOrderDetailScreen() {
                   }
                 }}
               >
-                <Text style={styles.statusChipText}>{st.toUpperCase()}</Text>
+                <Text style={styles.statusChipText}>{sentence(st)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -186,17 +187,17 @@ export default function AdminOrderDetailScreen() {
                 setTrackingModalOpen(true);
               }}
             >
-              <Text style={{ fontSize: 12, fontWeight: "800", color: COLORS.accentBlue }}>
-                {order.courierName ? tText("Edit Fleet ✏️") : tText("+ Assign Courier")}
+              <Text style={{ fontSize: 12, fontWeight: "700", color: COLORS.accentBlue }}>
+                {order.courierName ? tText("Edit Fleet") : tText("+ Assign Courier")}
               </Text>
             </TouchableOpacity>
           </View>
 
           <Text style={styles.infoText}>
-            {tText("Courier / Fleet:")} <Text style={{ fontWeight: "800", color: COLORS.primary }}>{order.courierName || "Not assigned yet"}</Text>
+            {tText("Courier / Fleet:")} <Text style={{ fontWeight: "700", color: COLORS.primary }}>{order.courierName || "Not assigned yet"}</Text>
           </Text>
           {order.trackingNumber ? (
-            <Text style={[styles.infoText, { color: COLORS.accentOrange, fontWeight: "800", marginTop: 3 }]}>
+            <Text style={[styles.infoText, { color: COLORS.accentOrange, fontWeight: "700", marginTop: 3 }]}>
               {tText("Tracking / LR No:")} {order.trackingNumber}
             </Text>
           ) : null}
@@ -213,7 +214,7 @@ export default function AdminOrderDetailScreen() {
             {tText("Address:")} {getFormattedAddress(order)}
           </Text>
           {order?.deliveryLatitude && order?.deliveryLongitude ? (
-            <Text style={[styles.infoText, { color: COLORS.accentOrange, fontWeight: "700", marginTop: 4 }]}>
+            <Text style={[styles.infoText, { color: COLORS.accentOrange, fontWeight: "600", marginTop: 4 }]}>
               {tText("GPS Coordinates:")} {order.deliveryLatitude.toFixed(4)}, {order.deliveryLongitude.toFixed(4)}
             </Text>
           ) : null}
@@ -224,7 +225,7 @@ export default function AdminOrderDetailScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SPACING.sm }}>
             <Text style={styles.cardTitle}>{tText("Vendor Fulfillment Splits (")}{order?.vendorSplits?.length || 0})</Text>
             <TouchableOpacity onPress={() => router.push("/(admin)/deliveries" as any)}>
-              <Text style={{ fontSize: 12, fontWeight: "700", color: COLORS.accentBlue }}>{tText("Logistics Hub ↗")}</Text>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: COLORS.accentBlue }}>{tText("Logistics Hub ↗")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -235,16 +236,16 @@ export default function AdminOrderDetailScreen() {
                 <Text style={styles.splitVendorName}>{split.vendor?.businessName || "Vendor Partner"}</Text>
               </View>
               <Text style={styles.splitStatus}>
-                {tText("Status:")} <Text style={{ fontWeight: "700" }}>{split.fulfillmentStatus?.toUpperCase()}</Text> {tText("• Payout: ₹")}{split.vendorPayoutAmount?.toLocaleString("en-IN")}
+                {tText("Status:")} <Text style={{ fontWeight: "600" }}>{sentence(split.fulfillmentStatus)}</Text> {tText("• Payout: ₹")}{split.vendorPayoutAmount?.toLocaleString("en-IN")}
               </Text>
               {split.courierName ? (
                 <Text style={[styles.splitStatus, { color: COLORS.accentOrange, marginTop: 2 }]}>
-                  {tText("🚚 Fleet:")} {split.courierName} {split.trackingNumber ? `(${split.trackingNumber})` : ""}
+                  {tText("Fleet:")} {split.courierName} {split.trackingNumber ? `(${split.trackingNumber})` : ""}
                 </Text>
               ) : null}
               {split.paymentCollected ? (
-                <Text style={[styles.splitStatus, { color: "#059669", marginTop: 2 }]}>
-                  {tText("✅ COD Cash Collected")} </Text>
+                <Text style={[styles.splitStatus, { color: "#0b7a4b", marginTop: 2 }]}>
+                  {tText("COD Cash Collected")} </Text>
               ) : null}
             </View>
           ))}
@@ -261,7 +262,7 @@ export default function AdminOrderDetailScreen() {
                 <Text style={styles.modalTitle}>{tText("Dispatch Logistics & Fleet")}</Text>
               </View>
               <TouchableOpacity onPress={() => setTrackingModalOpen(false)}>
-                <X size={20} color="#64748B" />
+                <X size={20} color="#5b6b82" />
               </TouchableOpacity>
             </View>
 
@@ -296,7 +297,7 @@ export default function AdminOrderDetailScreen() {
               value={courierName}
               onChangeText={setCourierName}
               placeholder={tText("e.g. Delhivery, VRL Logistics, SafeXpress")}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
             />
 
             <Text style={styles.label}>{tText("Tracking / LR / Bilty Number:")}</Text>
@@ -304,8 +305,8 @@ export default function AdminOrderDetailScreen() {
               style={styles.modalInput}
               value={trackingNumber}
               onChangeText={setTrackingNumber}
-              placeholder={tText("e.g. DEL-98127391 / KA-04-E-5678")}
-              placeholderTextColor="#94A3B8"
+              placeholder={tText("Tracking ID or vehicle number")}
+              placeholderTextColor="#74829a"
             />
 
             <TouchableOpacity
@@ -356,7 +357,7 @@ const styles = StyleSheet.create({
   },
   topBarTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
   },
   scrollContent: {
@@ -373,12 +374,11 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 11,
     color: "rgba(255, 255, 255, 0.7)",
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   statusValue: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.textWhite,
     marginTop: 4,
     marginBottom: SPACING.md,
@@ -395,11 +395,11 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.15)",
   },
   statusChipActive: {
-    backgroundColor: COLORS.accentBlue,
+    backgroundColor: COLORS.primary,
   },
   statusChipText: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#fff",
   },
   infoCard: {
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: SPACING.sm,
     borderBottomWidth: 1,
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   infoText: {
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   },
   splitVendorName: {
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   splitStatus: {
@@ -472,12 +472,12 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   label: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginBottom: 6,
     marginTop: SPACING.sm,
@@ -485,26 +485,26 @@ const styles = StyleSheet.create({
   courierChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
     gap: 8,
   },
   courierChipSelected: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   courierChipText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   courierChipTextSelected: {
     color: "#FFFFFF",
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalInput: {
     backgroundColor: COLORS.surfaceSecondary,
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   saveBtn: {
-    backgroundColor: COLORS.accentBlue,
+    backgroundColor: COLORS.primary,
     borderRadius: RADIUS.lg,
     paddingVertical: 14,
     alignItems: "center",
@@ -527,6 +527,6 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#fff",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

@@ -113,7 +113,7 @@ function SwipeableBusinessNotifCard({
             styles.notifCard,
             {
               backgroundColor: item.isRead ? "#FFFFFF" : theme.cardBg,
-              borderColor: item.isRead ? "#E2E8F0" : theme.borderColor,
+              borderColor: item.isRead ? "#e3e9f2" : theme.borderColor,
               borderLeftColor: theme.accentColor,
             },
           ]}
@@ -369,7 +369,7 @@ export default function NotificationsScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <ArrowLeft size={22} color="#0F172A" />
+          <ArrowLeft size={22} color="#0b2447" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>{tText("Inbox")}</Text>
@@ -398,7 +398,7 @@ export default function NotificationsScreen() {
               onPress={handleClearAll}
               activeOpacity={0.7}
             >
-              <Trash2 size={18} color="#64748B" />
+              <Trash2 size={18} color="#5b6b82" />
             </TouchableOpacity>
           )}
         </View>
@@ -415,7 +415,7 @@ export default function NotificationsScreen() {
         {notifications.length === 0 ? (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconCircle}>
-              <CheckCircle2 size={40} color="#10B981" />
+              <CheckCircle2 size={40} color="#0b7a4b" />
             </View>
             <Text style={styles.emptyTitle}>{tText("All Caught Up!")}</Text>
             <Text style={styles.emptySubtitle}>
@@ -442,7 +442,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
@@ -451,13 +451,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
@@ -467,13 +467,13 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 19,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
     letterSpacing: -0.3,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
     fontWeight: "500",
   },
@@ -493,14 +493,14 @@ const styles = StyleSheet.create({
   },
   markAllReadText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#0284C7",
   },
   clearBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   },
   swipeDeleteText: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
     fontSize: 13,
   },
   notifCard: {
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderLeftWidth: 4,
     padding: 14,
-    shadowColor: "#0F172A",
+    shadowColor: "#0b2447",
     shadowOpacity: 0.04,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -560,8 +560,7 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 10.5,
-    fontWeight: "800",
-    letterSpacing: 0.4,
+    fontWeight: "700",
   },
   topRightMeta: {
     flexDirection: "row",
@@ -570,7 +569,7 @@ const styles = StyleSheet.create({
   },
   timestampText: {
     fontSize: 11.5,
-    color: "#64748B",
+    color: "#5b6b82",
     fontWeight: "500",
   },
   unreadDot: {
@@ -588,25 +587,25 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15.5,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
     lineHeight: 20,
     marginBottom: 4,
   },
   cardTitleRead: {
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
   },
   cardBody: {
     fontSize: 13.5,
-    color: "#475569",
+    color: "#5b6b82",
     lineHeight: 19,
   },
   itemThumbnail: {
     width: 62,
     height: 62,
     borderRadius: 12,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   metaChipsRow: {
     flexDirection: "row",
@@ -615,15 +614,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   metaChip: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   metaChipText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
   },
   cardFooter: {
     flexDirection: "row",
@@ -636,7 +635,7 @@ const styles = StyleSheet.create({
   },
   swipeHintText: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#74829a",
     fontWeight: "500",
   },
   ctaPill: {
@@ -650,7 +649,7 @@ const styles = StyleSheet.create({
   ctaPillText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   twoBtnRow: {
     flexDirection: "row",
@@ -662,14 +661,14 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
   },
   rejectBtnText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   acceptBtn: {
     flex: 1.4,
@@ -679,7 +678,7 @@ const styles = StyleSheet.create({
   },
   acceptBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
   emptyContainer: {
@@ -699,13 +698,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#0F172A",
+    fontWeight: "700",
+    color: "#0b2447",
     marginBottom: 6,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
     lineHeight: 20,
   },

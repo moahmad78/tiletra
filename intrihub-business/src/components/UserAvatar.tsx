@@ -21,7 +21,7 @@ export default function UserAvatar({
   style,
   textStyle,
   borderWidth = 0,
-  borderColor = "#E2E8F0",
+  borderColor = "#e3e9f2",
 }: UserAvatarProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -72,11 +72,11 @@ export default function UserAvatar({
 
 const styles = StyleSheet.create({
   fallbackContainer: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   initialText: {
     color: "#FFFFFF",
-    fontWeight: "900",
+    fontWeight: "700",
     textAlign: "center",
   },
 });

@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Heart, Plus, Check, Star } from "lucide-react-native";
 import { Product } from "../types";
-import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
+import { COLORS, SPACING, RADIUS } from "../constants/theme";
 import { getImageUrl } from "../constants/config";
 import { useCartStore } from "../store/cartStore";
 import { useWishlistStore } from "../store/wishlistStore";
@@ -67,9 +67,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
   let mrp: number | null = null;
   if (existingMrp !== null && Number(existingMrp) > price) {
     mrp = Number(existingMrp);
-  } else {
-    // Default retail benchmark MRP (+30% rounded)
-    mrp = Math.round(price * 1.3);
   }
 
   const hasDiscount = mrp !== null && mrp > price;
@@ -79,13 +76,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
   const formattedPrice = "₹" + price.toLocaleString("en-IN");
   const formattedMrp = mrp ? "₹" + mrp.toLocaleString("en-IN") : null;
 
-  // Specification text line
-  const specParts = [
-    product.size || defaultVariant?.size || "Standard",
-    product.finish || defaultVariant?.finish || "Glossy",
-    product.material || "Vitrified",
-  ].filter(Boolean);
-  const specText = specParts.join(" · ");
 
   const handlePress = () => {
     router.push(`/product/${product.id}`);
@@ -105,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
   if (horizontal) {
     return (
       <TouchableOpacity
-        style={[styles.horizontalContainer, SHADOWS.sm]}
+        style={styles.horizontalContainer}
         onPress={handlePress}
         activeOpacity={0.9}
       >
@@ -119,8 +109,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
           >
             <Heart
               size={14}
-              color={wishlisted ? "#ef4444" : "#64748b"}
-              fill={wishlisted ? "#ef4444" : "transparent"}
+              color={wishlisted ? "#dc2626" : "#5b6b82"}
+              fill={wishlisted ? "#dc2626" : "transparent"}
             />
           </TouchableOpacity>
         </View>
@@ -128,9 +118,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
         <View style={styles.horizontalInfo}>
           <Text style={styles.title} numberOfLines={1}>
             {translatedName}
-          </Text>
-          <Text style={styles.specText} numberOfLines={1}>
-            {specText}
           </Text>
 
           <View style={styles.priceRow}>
@@ -148,17 +135,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
 
   // Standard Vertical Grid Card
   return (
-    <TouchableOpacity style={[styles.container, SHADOWS.sm]} onPress={handlePress} activeOpacity={0.9}>
+    <TouchableOpacity style={styles.container} onPress={handlePress} activeOpacity={0.9}>
       {/* Image Container + Badges */}
       <View style={styles.imageWrapper}>
         <Image source={{ uri: mainImage }} style={styles.image} contentFit="cover" transition={200} />
 
-        {/* Top Badges (TOP / Bestseller) */}
-        {(product.isBestseller || product.isTrending) && (
-          <View style={styles.topBadge}>
-            <Text style={styles.topBadgeText}>{t("common.top") || "TOP"}</Text>
-          </View>
-        )}
 
         {/* Wishlist Heart Button (Top-Right) */}
         <TouchableOpacity
@@ -169,8 +150,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
         >
           <Heart
             size={16}
-            color={wishlisted ? "#ef4444" : "#475569"}
-            fill={wishlisted ? "#ef4444" : "transparent"}
+            color={wishlisted ? "#dc2626" : "#5b6b82"}
+            fill={wishlisted ? "#dc2626" : "transparent"}
           />
         </TouchableOpacity>
       </View>
@@ -180,12 +161,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
         <Text style={styles.title} numberOfLines={2}>
           {translatedName}
         </Text>
-        <Text style={styles.specText} numberOfLines={1}>
-          {specText}
-        </Text>
 
-        {/* Rating Row (if rating exists) */}
-        {product.rating ? (
+        {/* Rating, only when customers have reviewed it */}
+        {product.rating && product.reviewCount ? (
           <View style={styles.ratingRow}>
             <Star size={11} color="#f59e0b" fill="#f59e0b" />
             <Text style={styles.ratingValue}>{product.rating.toFixed(1)}</Text>
@@ -230,39 +208,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
 const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.lg,
     overflow: "hidden",
-    marginBottom: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    marginBottom: 8,
     flex: 1,
     marginHorizontal: 4,
   },
   imageWrapper: {
     position: "relative",
     width: "100%",
-    height: 145,
+    aspectRatio: 1,
     backgroundColor: COLORS.surfaceSecondary,
   },
   image: {
     width: "100%",
     height: "100%",
-  },
-  topBadge: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    backgroundColor: COLORS.accentOrange,
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: RADIUS.full,
-    zIndex: 2,
-  },
-  topBadgeText: {
-    color: COLORS.textWhite,
-    fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
   },
   wishlistButton: {
     position: "absolute",
@@ -275,27 +235,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  categoryPill: {
-    position: "absolute",
-    bottom: 6,
-    left: 6,
-    backgroundColor: "rgba(255, 255, 255, 0.92)",
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: RADIUS.full,
-    maxWidth: "75%",
-    zIndex: 2,
-  },
-  categoryPillText: {
-    color: COLORS.primary,
-    fontSize: 10,
-    fontWeight: "700",
   },
   infoWrapper: {
     padding: 10,
@@ -304,15 +243,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 13,
-    fontWeight: "700",
-    color: COLORS.primary,
-    lineHeight: 17,
-    marginBottom: 3,
-  },
-  specText: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginBottom: 6,
+    fontWeight: "500",
+    color: COLORS.text,
+    lineHeight: 18,
+    marginBottom: 4,
   },
   ratingRow: {
     flexDirection: "row",
@@ -321,7 +255,7 @@ const styles = StyleSheet.create({
   },
   ratingValue: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginLeft: 3,
   },
@@ -334,10 +268,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-end",
     justifyContent: "space-between",
-    marginTop: 4,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(0, 0, 0, 0.04)",
   },
   priceContainer: {
     flex: 1,
@@ -349,9 +279,8 @@ const styles = StyleSheet.create({
   },
   price: {
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
-    letterSpacing: -0.3,
   },
   unit: {
     fontSize: 11,
@@ -372,15 +301,15 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   discountTextGreen: {
-    fontSize: 10.5,
-    fontWeight: "800",
-    color: "#059669", // Emerald green
+    fontSize: 11,
+    fontWeight: "600",
+    color: COLORS.accentGreen,
   },
   addButton: {
     backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.sm,
-    width: 28,
-    height: 28,
+    borderRadius: RADIUS.full,
+    width: 34,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -390,12 +319,10 @@ const styles = StyleSheet.create({
   horizontalContainer: {
     flexDirection: "row",
     backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    padding: 8,
-    marginRight: 12,
+    borderRadius: RADIUS.lg,
+    padding: 10,
+    marginRight: 10,
     width: 250,
-    borderWidth: 1,
-    borderColor: COLORS.border,
   },
   horizontalImageWrapper: {
     position: "relative",
@@ -423,12 +350,5 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 10,
     justifyContent: "center",
-  },
-  categoryTag: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: COLORS.accentOrange,
-    textTransform: "uppercase",
-    marginBottom: 2,
   },
 });

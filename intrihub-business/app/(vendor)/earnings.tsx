@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import {
   View,
   Text,
@@ -65,7 +66,7 @@ export default function VendorEarningsScreen() {
               </Text>
             </View>
             <View style={styles.trendBadge}>
-              <TrendingUp size={14} color="#10B981" />
+              <TrendingUp size={14} color="#0b7a4b" />
               <Text style={styles.trendText}>{tText("Live")}</Text>
             </View>
           </View>
@@ -80,7 +81,7 @@ export default function VendorEarningsScreen() {
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
               <Text style={styles.statLabel}>{tText("Completed Payouts")}</Text>
-              <Text style={[styles.statVal, { color: COLORS.accentGreen }]}>
+              <Text style={[styles.statVal, { color: "#6fdca9" }]}>
                 ₹{completedPayoutAmount.toLocaleString("en-IN")}
               </Text>
             </View>
@@ -138,7 +139,7 @@ export default function VendorEarningsScreen() {
                   +₹{p.vendorPayoutAmount?.toLocaleString("en-IN")}
                 </Text>
                 <View style={[styles.statusBadge, p.payoutStatus === "paid" ? styles.paidBadge : styles.pendingBadge]}>
-                  <Text style={styles.statusBadgeText}>{p.payoutStatus.toUpperCase()}</Text>
+                  <Text style={styles.statusBadgeText}>{sentence(p.payoutStatus)}</Text>
                 </View>
               </View>
             </View>
@@ -160,19 +161,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: 50,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   scrollContent: {
@@ -201,19 +202,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trendText: {
-    color: "#10B981",
+    color: "#0b7a4b",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   balanceSubtitle: {
     color: "rgba(255, 255, 255, 0.7)",
     fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   balanceAmount: {
     fontSize: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.textWhite,
     marginTop: 4,
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   statVal: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#fff",
     marginTop: 2,
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   bankTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   bankRow: {
@@ -277,12 +277,12 @@ const styles = StyleSheet.create({
   },
   bankVal: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   sectionHeading: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginBottom: SPACING.sm,
   },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   payoutItemTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   payoutItemDate: {
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   },
   payoutItemAmount: {
     fontSize: 15,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.accentGreen,
   },
   statusBadge: {
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textSecondary,
   },
   emptyCard: {
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: SPACING.sm,
   },

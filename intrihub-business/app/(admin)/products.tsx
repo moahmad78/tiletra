@@ -1,3 +1,4 @@
+import { sentence } from "../../src/utils/sentence";
 import React, { useState, useMemo } from "react";
 import {
   View,
@@ -299,7 +300,7 @@ export default function AdminProductsHubScreen() {
               refetchProducts();
               queryClient.invalidateQueries({ queryKey: ["admin-products"] });
               queryClient.invalidateQueries({ queryKey: ["admin-trash"] });
-              Alert.alert(tText("Bulk Delete 🎉"), `${selectedProductIds.length} items moved to Recycle Bin.`);
+              Alert.alert(tText("Bulk Delete"), `${selectedProductIds.length} items moved to Recycle Bin.`);
             } catch (e: any) {
               setBulkProcessing(false);
               Alert.alert(tText("Error"), e?.message || "Failed bulk delete");
@@ -323,7 +324,7 @@ export default function AdminProductsHubScreen() {
       refetchProducts();
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       Alert.alert(
-        tText("Bulk Update 🎉"),
+        tText("Bulk Update"),
         `Marked ${selectedProductIds.length} items as ${targetStatus.toUpperCase()}.`
       );
     } catch (e: any) {
@@ -468,7 +469,7 @@ export default function AdminProductsHubScreen() {
           setImageUrl(res.url);
           setProductImages((prev) => Array.from(new Set([res.url!, ...prev])));
           setImageConfirmed(true);
-          Alert.alert(tText("Image Attached 🎉"), tText("Product image uploaded & confirmed!"));
+          Alert.alert(tText("Image Attached"), tText("Product image uploaded & confirmed!"));
         } else {
           Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
@@ -516,7 +517,7 @@ export default function AdminProductsHubScreen() {
 
         if (res.success && res.url) {
           setCategoryImageUrl(res.url);
-          Alert.alert(tText("Category Image Attached 🎉"), tText("Image uploaded successfully!"));
+          Alert.alert(tText("Category Image Attached"), tText("Image uploaded successfully!"));
         } else {
           Alert.alert(tText("Upload Error"), res.error || "Could not upload category image");
         }
@@ -548,7 +549,7 @@ export default function AdminProductsHubScreen() {
 
         if (res.success && res.url) {
           handleUpdateVariant(variantIdx, "image", res.url);
-          Alert.alert(tText("Uploaded 🎉"), `Variant #${variantIdx + 1} image updated!`);
+          Alert.alert(tText("Uploaded"), `Variant #${variantIdx + 1} image updated!`);
         } else {
           Alert.alert(tText("Upload Error"), res.error || "Could not upload image");
         }
@@ -583,7 +584,7 @@ export default function AdminProductsHubScreen() {
           setCustomOptionInput("");
           setCategoryImageUrl("");
           setDropdownType(null);
-          Alert.alert(tText("Category Added 🎉"), `"${val}" is now active in category dropdown.`);
+          Alert.alert(tText("Category Added"), `"${val}" is now active in category dropdown.`);
         } else {
           Alert.alert(tText("Error"), res.error || "Failed to create category");
         }
@@ -723,7 +724,7 @@ export default function AdminProductsHubScreen() {
     try {
       const res = await approveAdminProductPending(id);
       if (res.success) {
-        Alert.alert(tText("Approved 🎉"), `"${prodName}" is now live in the marketplace!`);
+        Alert.alert(tText("Approved"), `"${prodName}" is now live in the marketplace!`);
         refetchApprovals();
         refetchProducts();
       } else {
@@ -776,7 +777,7 @@ export default function AdminProductsHubScreen() {
 
         if (res.success) {
           setValidationResult(res);
-          Alert.alert(tText("CSV Validated 🎉"), `Found ${res.validRows} valid rows out of ${res.totalRows}.`);
+          Alert.alert(tText("CSV Validated"), `Found ${res.validRows} valid rows out of ${res.totalRows}.`);
         } else {
           Alert.alert(tText("CSV Validation Error"), res.error || "Invalid CSV structure");
         }
@@ -794,7 +795,7 @@ export default function AdminProductsHubScreen() {
       const res = await commitAdminBulkProducts(bulkCsvText);
       setCommitting(false);
       if (res.success) {
-        Alert.alert(tText("Import Successful 🎉"), `Imported/Updated ${res.importedCount} products!`);
+        Alert.alert(tText("Import Successful"), `Imported/Updated ${res.importedCount} products!`);
         setValidationResult(null);
         setBulkCsvText("");
         refetchProducts();
@@ -882,7 +883,7 @@ export default function AdminProductsHubScreen() {
               {isSelected ? (
                 <CheckSquare2 size={20} color="#2563EB" />
               ) : (
-                <Square size={20} color="#CBD5E1" />
+                <Square size={20} color="#cfd8e5" />
               )}
             </TouchableOpacity>
           ) : null}
@@ -897,7 +898,7 @@ export default function AdminProductsHubScreen() {
             <View style={styles.badgeRow}>
               <View style={[styles.statusBadge, item.status === "active" ? styles.statusActive : styles.statusDraft]}>
                 <Text style={[styles.statusText, item.status === "active" ? styles.statusTextActive : styles.statusTextDraft]}>
-                  {item.status.toUpperCase()}
+                  {sentence(item.status)}
                 </Text>
               </View>
               <Text style={styles.categoryPill}>{item.categorySlug}</Text>
@@ -913,7 +914,7 @@ export default function AdminProductsHubScreen() {
               </Text>
 
               <View style={styles.stockPill}>
-                <Boxes size={11} color="#64748B" />
+                <Boxes size={11} color="#5b6b82" />
                 <Text style={styles.stockText}>{item.stockBoxes ?? 0} {tText("in stock")}</Text>
               </View>
             </View>
@@ -952,7 +953,7 @@ export default function AdminProductsHubScreen() {
           <View style={styles.productInfo}>
             <View style={styles.badgeRow}>
               <View style={[styles.statusBadge, { backgroundColor: "#FEF3C7" }]}>
-                <Text style={[styles.statusText, { color: "#D97706" }]}>{tText("AWAITING APPROVAL")}</Text>
+                <Text style={[styles.statusText, { color: "#D97706" }]}>{tText("Awaiting approval")}</Text>
               </View>
             </View>
 
@@ -1016,7 +1017,7 @@ export default function AdminProductsHubScreen() {
           style={[styles.segmentBtn, activeSection === "catalog" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("catalog")}
         >
-          <Package size={15} color={activeSection === "catalog" ? "#052A51" : "#64748B"} />
+          <Package size={15} color={activeSection === "catalog" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "catalog" && styles.segmentBtnTextActive]}>
             {tText("Catalog (")}{products.length})
           </Text>
@@ -1026,7 +1027,7 @@ export default function AdminProductsHubScreen() {
           style={[styles.segmentBtn, activeSection === "approvals" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("approvals")}
         >
-          <CheckSquare size={15} color={activeSection === "approvals" ? "#052A51" : "#64748B"} />
+          <CheckSquare size={15} color={activeSection === "approvals" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "approvals" && styles.segmentBtnTextActive]}>
             {tText("Approvals (")}{approvals.length})
           </Text>
@@ -1036,7 +1037,7 @@ export default function AdminProductsHubScreen() {
           style={[styles.segmentBtn, activeSection === "bulk" && styles.segmentBtnActive]}
           onPress={() => setActiveSection("bulk")}
         >
-          <FileSpreadsheet size={15} color={activeSection === "bulk" ? "#052A51" : "#64748B"} />
+          <FileSpreadsheet size={15} color={activeSection === "bulk" ? "#08264f" : "#5b6b82"} />
           <Text style={[styles.segmentBtnText, activeSection === "bulk" && styles.segmentBtnTextActive]}>
             {tText("Bulk CSV")} </Text>
         </TouchableOpacity>
@@ -1060,7 +1061,7 @@ export default function AdminProductsHubScreen() {
                 </View>
 
                 <TouchableOpacity onPress={handleCancelSelectMode} style={styles.cancelBatchBtn}>
-                  <X size={16} color="#64748B" />
+                  <X size={16} color="#5b6b82" />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -1086,7 +1087,7 @@ export default function AdminProductsHubScreen() {
                       }}
                       style={{ padding: 4 }}
                     >
-                      <X size={16} color="#64748B" />
+                      <X size={16} color="#5b6b82" />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -1096,10 +1097,10 @@ export default function AdminProductsHubScreen() {
                   <View style={styles.suggestionsBox}>
                     <View style={styles.suggestionHeader}>
                       <Text style={styles.suggestionHeaderText}>
-                        {tText("LIVE AUTO-SUGGESTIONS (")}{searchSuggestions.length})
+                        {tText("Live auto-suggestions (")}{searchSuggestions.length})
                       </Text>
                       <TouchableOpacity onPress={() => setShowSuggestions(false)}>
-                        <Text style={styles.suggestionCloseText}>{tText("Close ✕")}</Text>
+                        <Text style={styles.suggestionCloseText}>{tText("Close")}</Text>
                       </TouchableOpacity>
                     </View>
 
@@ -1144,7 +1145,7 @@ export default function AdminProductsHubScreen() {
                   onPress={() => setStatusFilter(st)}
                 >
                   <Text style={[styles.filterChipText, statusFilter === st && styles.filterChipTextActive]}>
-                    {st === "all" ? tText("All Products") : st.replace("_", " ").toUpperCase()}
+                    {st === "all" ? tText("All Products") : sentence(st)}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -1182,8 +1183,8 @@ export default function AdminProductsHubScreen() {
                 onPress={() => handleBulkToggleStatus("active")}
                 disabled={bulkProcessing}
               >
-                <PlayCircle size={15} color="#16A34A" />
-                <Text style={[styles.batchActionBtnText, { color: "#16A34A" }]}>{tText("Activate (")}{selectedProductIds.length})</Text>
+                <PlayCircle size={15} color="#0b7a4b" />
+                <Text style={[styles.batchActionBtnText, { color: "#0b7a4b" }]}>{tText("Activate (")}{selectedProductIds.length})</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1236,7 +1237,7 @@ export default function AdminProductsHubScreen() {
           {validationResult && (
             <View style={styles.validationCard}>
               <View style={styles.validationHeader}>
-                <CheckCircle2 size={18} color="#16A34A" />
+                <CheckCircle2 size={18} color="#0b7a4b" />
                 <Text style={styles.validationTitle}>
                   {tText("Validated")} {validationResult.validRows} / {validationResult.totalRows} {tText("Products")} </Text>
               </View>
@@ -1307,10 +1308,10 @@ export default function AdminProductsHubScreen() {
                 activeOpacity={0.85}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                  <Layers size={16} color="#052A51" />
+                  <Layers size={16} color="#08264f" />
                   <Text style={styles.dropdownSelectText}>{categoryName || "Select Category"}</Text>
                 </View>
-                <ChevronDown size={18} color="#64748B" />
+                <ChevronDown size={18} color="#5b6b82" />
               </TouchableOpacity>
 
               {/* 2. Unit of Sale Dropdown */}
@@ -1325,10 +1326,10 @@ export default function AdminProductsHubScreen() {
                 activeOpacity={0.85}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                  <Scale size={16} color="#052A51" />
+                  <Scale size={16} color="#08264f" />
                   <Text style={styles.dropdownSelectText}>{unitOfSale.toUpperCase()}</Text>
                 </View>
-                <ChevronDown size={18} color="#64748B" />
+                <ChevronDown size={18} color="#5b6b82" />
               </TouchableOpacity>
 
               {/* 3. Dimensions / Size Dropdown */}
@@ -1343,10 +1344,10 @@ export default function AdminProductsHubScreen() {
                 activeOpacity={0.85}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                  <Ruler size={16} color="#052A51" />
+                  <Ruler size={16} color="#08264f" />
                   <Text style={styles.dropdownSelectText}>{size || "Select Dimension / Size"}</Text>
                 </View>
-                <ChevronDown size={18} color="#64748B" />
+                <ChevronDown size={18} color="#5b6b82" />
               </TouchableOpacity>
 
               {/* 4. Finish / Look Dropdown */}
@@ -1361,10 +1362,10 @@ export default function AdminProductsHubScreen() {
                 activeOpacity={0.85}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                  <Palette size={16} color="#052A51" />
+                  <Palette size={16} color="#08264f" />
                   <Text style={styles.dropdownSelectText}>{finish || "Select Finish / Look"}</Text>
                 </View>
-                <ChevronDown size={18} color="#64748B" />
+                <ChevronDown size={18} color="#5b6b82" />
               </TouchableOpacity>
 
               {/* 5. Material Dropdown */}
@@ -1379,10 +1380,10 @@ export default function AdminProductsHubScreen() {
                 activeOpacity={0.85}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                  <Boxes size={16} color="#052A51" />
+                  <Boxes size={16} color="#08264f" />
                   <Text style={styles.dropdownSelectText}>{material || "Select Material"}</Text>
                 </View>
-                <ChevronDown size={18} color="#64748B" />
+                <ChevronDown size={18} color="#5b6b82" />
               </TouchableOpacity>
 
               {/* Pricing & Stock Grid */}
@@ -1452,7 +1453,7 @@ export default function AdminProductsHubScreen() {
                   onPress={handlePickAndUploadPrimaryImage}
                   disabled={uploadingImage}
                 >
-                  <Camera size={14} color="#052A51" />
+                  <Camera size={14} color="#08264f" />
                   <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                 </TouchableOpacity>
               </View>
@@ -1462,14 +1463,14 @@ export default function AdminProductsHubScreen() {
                 <View style={{ marginTop: 10, gap: 8 }}>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                     <View style={styles.confirmedBadge}>
-                      <CheckCircle size={12} color="#16A34A" />
+                      <CheckCircle size={12} color="#0b7a4b" />
                       <Text style={styles.confirmedBadgeText}>
                         {productImages.length} {tText("Image(s) Attached & Confirmed")} </Text>
                     </View>
 
                     <TouchableOpacity
                       style={styles.doneImageBtn}
-                      onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Product images saved & ready for publishing!"))}
+                      onPress={() => Alert.alert(tText("Confirmed"), tText("Product images saved & ready for publishing!"))}
                     >
                       <Check size={12} color="#FFFFFF" />
                       <Text style={styles.doneImageBtnText}>{tText("Done")}</Text>
@@ -1553,7 +1554,7 @@ export default function AdminProductsHubScreen() {
                               setColorPickerOpen(true);
                             }}
                           >
-                            <Palette size={13} color="#052A51" />
+                            <Palette size={13} color="#08264f" />
                             <Text style={styles.chooseSwatchBtnText}>{tText("Palette")}</Text>
                           </TouchableOpacity>
                         </View>
@@ -1574,7 +1575,7 @@ export default function AdminProductsHubScreen() {
                               <Text style={styles.variantDropdownText} numberOfLines={1}>
                                 {v.size || "Select Size"}
                               </Text>
-                              <ChevronDown size={14} color="#64748B" />
+                              <ChevronDown size={14} color="#5b6b82" />
                             </TouchableOpacity>
                           </View>
 
@@ -1592,7 +1593,7 @@ export default function AdminProductsHubScreen() {
                               <Text style={styles.variantDropdownText} numberOfLines={1}>
                                 {v.finish || "Select Finish"}
                               </Text>
-                              <ChevronDown size={14} color="#64748B" />
+                              <ChevronDown size={14} color="#5b6b82" />
                             </TouchableOpacity>
                           </View>
                         </View>
@@ -1634,7 +1635,7 @@ export default function AdminProductsHubScreen() {
                             style={styles.uploadMiniBtn}
                             onPress={() => handlePickAndUploadVariantImage(idx)}
                           >
-                            <Camera size={13} color="#052A51" />
+                            <Camera size={13} color="#08264f" />
                             <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                           </TouchableOpacity>
                         </View>
@@ -1654,7 +1655,7 @@ export default function AdminProductsHubScreen() {
                   })}
 
                   <TouchableOpacity style={styles.addVariantBtn} onPress={handleAddVariant}>
-                    <Plus size={14} color="#052A51" />
+                    <Plus size={14} color="#08264f" />
                     <Text style={styles.addVariantBtnText}>{tText("+ Add Another Variant")}</Text>
                   </TouchableOpacity>
                 </View>
@@ -1696,7 +1697,7 @@ export default function AdminProductsHubScreen() {
                   : "Select Material"}
               </Text>
               <TouchableOpacity onPress={() => setDropdownType(null)}>
-                <X size={18} color="#64748B" />
+                <X size={18} color="#5b6b82" />
               </TouchableOpacity>
             </View>
 
@@ -1719,7 +1720,7 @@ export default function AdminProductsHubScreen() {
                 {dropdownType === "category" && (
                   <View style={styles.catImageUploadRow}>
                     <TextInput
-                      style={[styles.addOptionInput, { flex: 1, height: 36, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 6 }]}
+                      style={[styles.addOptionInput, { flex: 1, height: 36, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#cfd8e5", borderRadius: 6 }]}
                       value={categoryImageUrl}
                       onChangeText={setCategoryImageUrl}
                       placeholder={tText("Category Image URL (optional)...")}
@@ -1729,7 +1730,7 @@ export default function AdminProductsHubScreen() {
                       onPress={handlePickCategoryImage}
                       disabled={uploadingCatImage}
                     >
-                      <Camera size={12} color="#052A51" />
+                      <Camera size={12} color="#08264f" />
                       <Text style={styles.catImageUploadBtnText}>{tText("Image")}</Text>
                     </TouchableOpacity>
                   </View>
@@ -1738,7 +1739,7 @@ export default function AdminProductsHubScreen() {
 
             {/* Search filter for long lists */}
             <View style={styles.dropdownSearchBox}>
-              <Search size={14} color="#94A3B8" />
+              <Search size={14} color="#74829a" />
               <TextInput
                 style={styles.dropdownSearchInput}
                 value={dropdownSearch}
@@ -1773,7 +1774,7 @@ export default function AdminProductsHubScreen() {
                             {cat.name}
                           </Text>
                         </View>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -1794,7 +1795,7 @@ export default function AdminProductsHubScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {u.toUpperCase()}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -1820,7 +1821,7 @@ export default function AdminProductsHubScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {s}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -1846,7 +1847,7 @@ export default function AdminProductsHubScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {f}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -1867,7 +1868,7 @@ export default function AdminProductsHubScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {m}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -1909,7 +1910,7 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   header: {
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background,
     paddingTop: 42,
     paddingBottom: 12,
     paddingHorizontal: SPACING.lg,
@@ -1919,12 +1920,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   headerBrandLogo: {
@@ -1945,7 +1946,7 @@ const styles = StyleSheet.create({
   headerAddBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   segmentContainer: {
     flexDirection: "row",
@@ -1962,22 +1963,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 10,
     borderRadius: RADIUS.md,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     gap: 6,
   },
   segmentBtnActive: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
   },
   segmentBtnText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   segmentBtnTextActive: {
-    color: "#052A51",
-    fontWeight: "800",
+    color: "#08264f",
+    fontWeight: "700",
   },
   filterSection: {
     backgroundColor: "#FFFFFF",
@@ -1990,9 +1991,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     height: 44,
@@ -2000,7 +2001,7 @@ const styles = StyleSheet.create({
   selectAllBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
@@ -2009,11 +2010,11 @@ const styles = StyleSheet.create({
   selectAllBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   batchCountText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#1E40AF",
   },
   cancelBatchBtn: {
@@ -2043,7 +2044,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     marginTop: 6,
     padding: 8,
     ...SHADOWS.md,
@@ -2056,19 +2057,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     marginBottom: 4,
   },
   suggestionHeaderText: {
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#2563EB",
-    letterSpacing: 0.5,
   },
   suggestionCloseText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   suggestionItem: {
     flexDirection: "row",
@@ -2076,23 +2076,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: RADIUS.sm,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     gap: 8,
   },
   suggestionTitle: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   suggestionSub: {
     fontSize: 10,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 1,
   },
   suggestionPrice: {
     fontSize: 12,
-    fontWeight: "900",
-    color: "#16A34A",
+    fontWeight: "700",
+    color: "#0b7a4b",
   },
   noSuggestionRow: {
     padding: 10,
@@ -2100,7 +2100,7 @@ const styles = StyleSheet.create({
   },
   noSuggestionText: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#74829a",
     fontStyle: "italic",
   },
   chipsScroll: {
@@ -2114,11 +2114,11 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   filterChipActive: {
-    backgroundColor: COLORS.accentBlue,
+    backgroundColor: COLORS.primary,
   },
   filterChipText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   filterChipTextActive: {
@@ -2156,7 +2156,7 @@ const styles = StyleSheet.create({
     width: 66,
     height: 66,
     borderRadius: RADIUS.md,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   productInfo: {
     flex: 1,
@@ -2173,22 +2173,22 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   statusActive: { backgroundColor: "#DCFCE7" },
-  statusDraft: { backgroundColor: "#F1F5F9" },
-  statusText: { fontSize: 9, fontWeight: "800" },
-  statusTextActive: { color: "#16A34A" },
-  statusTextDraft: { color: "#64748B" },
+  statusDraft: { backgroundColor: "#eef3f9" },
+  statusText: { fontSize: 9, fontWeight: "700" },
+  statusTextActive: { color: "#0b7a4b" },
+  statusTextDraft: { color: "#5b6b82" },
   categoryPill: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   productName: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   vendorSubtitle: {
@@ -2204,7 +2204,7 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.text,
   },
   unitText: {
@@ -2216,15 +2216,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
   },
   stockText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   cardActions: {
     flexDirection: "row",
@@ -2238,7 +2238,7 @@ const styles = StyleSheet.create({
   editBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: RADIUS.sm,
@@ -2246,7 +2246,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   deleteBtn: {
@@ -2260,7 +2260,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#DC2626",
   },
   floatingBatchBar: {
@@ -2268,7 +2268,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     left: 16,
     right: 16,
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 16,
     padding: 10,
     flexDirection: "row",
@@ -2309,7 +2309,7 @@ const styles = StyleSheet.create({
   },
   batchActionBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   approvalActions: {
     flexDirection: "row",
@@ -2323,7 +2323,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingVertical: 8,
     borderRadius: RADIUS.sm,
     gap: 6,
@@ -2331,7 +2331,7 @@ const styles = StyleSheet.create({
   approveBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   rejectBtn: {
     flex: 1,
@@ -2348,7 +2348,7 @@ const styles = StyleSheet.create({
   rejectBtnText: {
     color: "#DC2626",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   bulkContent: {
     padding: SPACING.md,
@@ -2368,14 +2368,14 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
   },
   bulkCardTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   bulkCardSub: {
@@ -2385,7 +2385,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   pickFileBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -2398,7 +2398,7 @@ const styles = StyleSheet.create({
   pickFileBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   validationCard: {
     backgroundColor: "#FFFFFF",
@@ -2415,7 +2415,7 @@ const styles = StyleSheet.create({
   },
   validationTitle: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#166534",
   },
   errorBox: {
@@ -2429,7 +2429,7 @@ const styles = StyleSheet.create({
     color: "#DC2626",
   },
   commitBtn: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -2440,11 +2440,11 @@ const styles = StyleSheet.create({
   commitBtnText: {
     color: "#FFFFFF",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -2458,8 +2458,8 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   closeBtn: {
     padding: 6,
@@ -2478,35 +2478,35 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
     fontSize: 13,
-    color: "#052A51",
+    color: "#08264f",
   },
   dropdownSelectBox: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 14,
     height: 44,
   },
   dropdownSelectText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   twoCol: {
     flexDirection: "row",
@@ -2516,9 +2516,9 @@ const styles = StyleSheet.create({
   uploadMiniBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
@@ -2526,8 +2526,8 @@ const styles = StyleSheet.create({
   },
   uploadMiniBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   confirmedBadge: {
     flexDirection: "row",
@@ -2540,13 +2540,13 @@ const styles = StyleSheet.create({
   },
   confirmedBadgeText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#166534",
   },
   doneImageBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
@@ -2554,7 +2554,7 @@ const styles = StyleSheet.create({
   },
   doneImageBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
   imageCardPreviewBox: {
@@ -2564,8 +2564,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    backgroundColor: "#F1F5F9",
+    borderColor: "#cfd8e5",
+    backgroundColor: "#eef3f9",
   },
   imageCardPreviewImg: {
     width: "100%",
@@ -2584,37 +2584,37 @@ const styles = StyleSheet.create({
   },
   variantSectionTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   variantSectionSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   toggleBtn: {
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 8,
   },
   toggleBtnActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
   },
   toggleBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#64748B",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   toggleBtnTextActive: {
     color: "#FFFFFF",
   },
   variantCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 10,
     gap: 6,
   },
@@ -2626,8 +2626,8 @@ const styles = StyleSheet.create({
   },
   variantNum: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   colorBubbleLive: {
     width: 14,
@@ -2641,29 +2641,29 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   variantLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   variantInput: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
     fontSize: 12,
-    color: "#052A51",
+    color: "#08264f",
   },
   chooseSwatchBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
@@ -2671,8 +2671,8 @@ const styles = StyleSheet.create({
   },
   chooseSwatchBtnText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   variantDropdownBtn: {
     flexDirection: "row",
@@ -2680,15 +2680,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
   },
   variantDropdownText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
     flex: 1,
   },
   variantImagePreview: {
@@ -2697,7 +2697,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     height: 60,
     width: 90,
   },
@@ -2720,9 +2720,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingVertical: 10,
     gap: 6,
@@ -2730,11 +2730,11 @@ const styles = StyleSheet.create({
   },
   addVariantBtnText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   publishBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 48,
     borderRadius: 12,
     alignItems: "center",
@@ -2744,7 +2744,7 @@ const styles = StyleSheet.create({
   publishBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalOverlay: {
     flex: 1,
@@ -2767,31 +2767,31 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 8,
   },
   dropdownModalTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   addOptionInlineBox: {
     flexDirection: "row",
     gap: 6,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     padding: 6,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   addOptionInput: {
     flex: 1,
     fontSize: 12,
     paddingHorizontal: 8,
-    color: "#052A51",
+    color: "#08264f",
   },
   addOptionBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -2802,7 +2802,7 @@ const styles = StyleSheet.create({
   addOptionBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   catImageUploadRow: {
     flexDirection: "row",
@@ -2812,9 +2812,9 @@ const styles = StyleSheet.create({
   catImageUploadBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 6,
     paddingHorizontal: 10,
     height: 36,
@@ -2822,13 +2822,13 @@ const styles = StyleSheet.create({
   },
   catImageUploadBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   dropdownSearchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 36,
@@ -2837,7 +2837,7 @@ const styles = StyleSheet.create({
   dropdownSearchInput: {
     flex: 1,
     fontSize: 12,
-    color: "#052A51",
+    color: "#08264f",
   },
   dropdownItemRow: {
     flexDirection: "row",
@@ -2848,16 +2848,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dropdownItemRowSelected: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
   },
   dropdownItemText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#334155",
+    color: "#33435c",
   },
   dropdownItemTextSelected: {
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   colorCircle: {
     width: 18,

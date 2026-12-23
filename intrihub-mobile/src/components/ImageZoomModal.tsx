@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   productTitle: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     marginBottom: 2,
   },
   counterText: {
@@ -538,9 +538,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
   },
   zoomScaleText: {
-    color: "#E2E8F0",
+    color: "#e3e9f2",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   zoomScaleTextActive: {
     color: "#FFFFFF",

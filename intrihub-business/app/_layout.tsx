@@ -94,7 +94,7 @@ class RootErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState
     if (this.state.hasError) {
       return (
         <View style={styles.errorContainer}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Text style={styles.errorEmoji}>⚠️</Text>
           <Text style={styles.errorTitle}>Something went wrong</Text>
           <Text style={styles.errorSubtitle}>
@@ -233,7 +233,7 @@ function RootLayout() {
     <RootErrorBoundary>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -305,20 +305,20 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 20,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
     marginBottom: 8,
     textAlign: "center",
   },
   errorSubtitle: {
     fontSize: 14,
-    color: "#94A3B8",
+    color: "#74829a",
     textAlign: "center",
     lineHeight: 20,
     marginBottom: 24,
   },
   retryButton: {
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingHorizontal: 28,
     paddingVertical: 12,
     borderRadius: 12,
@@ -326,6 +326,6 @@ const styles = StyleSheet.create({
   retryButtonText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

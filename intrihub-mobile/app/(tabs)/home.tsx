@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter, useFocusEffect } from "expo-router";
-import { ArrowRight, TrendingUp, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react-native";
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react-native";
 import { Header } from "../../src/components/Header";
 import { BannerCarousel } from "../../src/components/BannerCarousel";
 import { CategoryGrid } from "../../src/components/CategoryGrid";
@@ -174,7 +174,6 @@ export default function HomeScreen() {
       <View style={styles.sectionHeader}>
         <View style={{ flex: 1, marginRight: 12 }}>
           <Text style={styles.sectionTitle} numberOfLines={1}>{t("home.shopByCategory") || "Shop by Category"}</Text>
-          <Text style={styles.sectionSubtitle} numberOfLines={1}>{t("home.heroSubtitle") || "Direct to site in 60 mins"}</Text>
         </View>
         <TouchableOpacity
           style={styles.viewAllBtn}
@@ -215,10 +214,8 @@ export default function HomeScreen() {
         <View style={styles.dealSection}>
           <View style={styles.dealHeader}>
             <View style={styles.dealTitleRow}>
-              <TrendingUp size={18} color={COLORS.accentOrange} />
               <Text style={styles.dealTitle}>{t("home.trendingThisWeek") || "Trending This Week"}</Text>
             </View>
-            <Text style={styles.dealBadge}>{t("home.upToDiscount") || "UP TO 40% OFF"}</Text>
           </View>
 
           <FlatList
@@ -282,6 +279,7 @@ export default function HomeScreen() {
         data={allProducts}
         keyExtractor={(item: Product) => item.id}
         numColumns={numColumns}
+        columnWrapperStyle={{ paddingHorizontal: 12 }}
         renderItem={({ item }: { item: Product }) => (
           <View style={[styles.gridCardWrapper, { width: `${100 / numColumns}%` }]}>
             <ProductCard product={item} />
@@ -329,14 +327,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "800",
+    fontSize: 17,
+    fontWeight: "600",
     color: COLORS.primary,
-  },
-  sectionSubtitle: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginTop: 1,
   },
   viewAllBtn: {
     flexDirection: "row",
@@ -344,15 +337,14 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   viewAllText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.primary,
-    marginRight: 4,
+    fontSize: 13,
+    fontWeight: "500",
+    color: COLORS.textSecondary,
+    marginRight: 3,
   },
   dealSection: {
-    backgroundColor: "rgba(5, 42, 81, 0.03)",
-    paddingVertical: SPACING.md,
-    marginTop: SPACING.sm,
+    paddingVertical: SPACING.sm,
+    marginTop: SPACING.xs,
   },
   dealHeader: {
     flexDirection: "row",
@@ -366,19 +358,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   dealTitle: {
-    fontSize: 15,
-    fontWeight: "800",
-    color: COLORS.text,
-    marginLeft: 6,
-  },
-  dealBadge: {
-    backgroundColor: COLORS.accentOrange,
-    color: COLORS.textWhite,
-    fontSize: 10,
-    fontWeight: "800",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.sm,
+    fontSize: 17,
+    fontWeight: "600",
+    color: COLORS.primary,
   },
   horizontalProductList: {
     paddingHorizontal: SPACING.lg,
@@ -386,7 +368,7 @@ const styles = StyleSheet.create({
 
   gridCardWrapper: {
     width: "50%",
-    paddingHorizontal: 2,
+    paddingHorizontal: 0,
   },
   footerLoader: {
     paddingVertical: SPACING.xl,
@@ -407,7 +389,7 @@ const styles = StyleSheet.create({
   },
   endOfListText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textMuted,
     marginLeft: 6,
   },

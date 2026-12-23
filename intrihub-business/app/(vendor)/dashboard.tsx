@@ -197,12 +197,12 @@ export default function VendorDashboardScreen() {
       queryClient.invalidateQueries({ queryKey: ["vendor-dashboard"] });
       if (newOnline) {
         Alert.alert(
-          tText("Store Online 🟢"),
+          tText("Store Online"),
           tText("Your store is now ONLINE! Products are visible on the website and mobile app.")
         );
       } else {
         Alert.alert(
-          tText("Store Offline 🔴"),
+          tText("Store Offline"),
           tText("Your store is now OFFLINE. Products are hidden from customers so no unfulfillable orders are received.")
         );
       }
@@ -238,7 +238,7 @@ export default function VendorDashboardScreen() {
       <ExpoStatusBar style="dark" />
       {/* Top App Bar (White Gradient matching User App so logo is crystal clear) */}
       <LinearGradient
-        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#DCE6F2"]}
+        colors={["#FFFFFF", "#FFFFFF", "#f3f7fc", "#DCE6F2"]}
         locations={[0, 0.55, 0.82, 1.0]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
@@ -247,7 +247,7 @@ export default function VendorDashboardScreen() {
         {vendor?.logo ? (
           <Image
             source={{ uri: vendor.logo }}
-            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: "#CBD5E1" }}
+            style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: "#cfd8e5" }}
             contentFit="cover"
           />
         ) : (
@@ -275,7 +275,7 @@ export default function VendorDashboardScreen() {
             <View
               style={[
                 styles.topBarToggleDot,
-                { backgroundColor: isOnline ? "#16A34A" : "#DC2626" },
+                { backgroundColor: isOnline ? "#0b7a4b" : "#DC2626" },
               ]}
             />
             <Text
@@ -285,15 +285,15 @@ export default function VendorDashboardScreen() {
                 { color: isOnline ? "#15803D" : "#B91C1C" },
               ]}
             >
-              {isOnline ? tText("ONLINE") : tText("OFFLINE")}
+              {isOnline ? tText("Online") : tText("Offline")}
             </Text>
             <Switch
               value={isOnline}
               onValueChange={handleToggleOnline}
               disabled={isUpdatingOnline}
-              trackColor={{ false: "#CBD5E1", true: "#16A34A" }}
+              trackColor={{ false: "#cfd8e5", true: "#0b7a4b" }}
               thumbColor="#FFFFFF"
-              ios_backgroundColor="#CBD5E1"
+              ios_backgroundColor="#cfd8e5"
               style={styles.topBarSwitch}
             />
           </View>
@@ -390,7 +390,7 @@ export default function VendorDashboardScreen() {
             <View
               style={[
                 styles.newOrdersCountBadge,
-                { backgroundColor: newOrders.length > 0 ? "#EA580C" : "#94A3B8" },
+                { backgroundColor: newOrders.length > 0 ? "#c2410c" : "#74829a" },
               ]}
             >
               <Text style={styles.newOrdersCountText}>{newOrders.length}</Text>
@@ -460,7 +460,7 @@ export default function VendorDashboardScreen() {
                   <TouchableOpacity
                     style={[
                       styles.acceptQuickBtn,
-                      { backgroundColor: badge.needsAcceptance ? "#EA580C" : COLORS.accentBlue },
+                      { backgroundColor: badge.needsAcceptance ? "#c2410c" : COLORS.primary },
                     ]}
                     disabled={isBusy}
                     onPress={() =>
@@ -566,9 +566,9 @@ function getFulfillmentStatusInfo(status?: string) {
   if (s.includes("pending") || s.includes("awaiting")) {
     return {
       label: "PENDING",
-      bg: "#EFF6FF",
+      bg: "#eef3f9",
       textColor: "#1D4ED8",
-      border: "#BFDBFE",
+      border: "#cfd8e5",
     };
   }
 
@@ -616,9 +616,9 @@ function getFulfillmentStatusInfo(status?: string) {
   const cleanWord = (s.split("_")[0] || "PENDING").slice(0, 10).toUpperCase();
   return {
     label: cleanWord,
-    bg: "#F1F5F9",
-    textColor: "#475569",
-    border: "#E2E8F0",
+    bg: "#eef3f9",
+    textColor: "#5b6b82",
+    border: "#e3e9f2",
   };
 }
 
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   webLogoBadge: {
     backgroundColor: "transparent",
@@ -675,8 +675,7 @@ const styles = StyleSheet.create({
   },
   topBarToggleText: {
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   topBarSwitch: {
     transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }],
@@ -696,12 +695,11 @@ const styles = StyleSheet.create({
   storeBadgeText: {
     color: COLORS.accentOrange,
     fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   storeName: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.textWhite,
     marginTop: 2,
   },
@@ -710,9 +708,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#DBEAFE",
+    borderColor: "#e3e9f2",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -723,14 +721,14 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: "#EF4444",
+    backgroundColor: "#dc2626",
     alignItems: "center",
     justifyContent: "center",
   },
   notifBadgeText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "900",
+    fontWeight: "700",
   },
 
   scrollContent: {
@@ -753,13 +751,11 @@ const styles = StyleSheet.create({
     color: "rgba(255, 255, 255, 0.7)",
     fontSize: 12,
     fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   revenueAmount: {
     color: COLORS.textWhite,
     fontSize: 28,
-    fontWeight: "900",
+    fontWeight: "700",
     marginTop: 4,
   },
   trendBadge: {
@@ -772,9 +768,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trendText: {
-    color: "#10B981",
+    color: "#0b7a4b",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   payoutsRow: {
     flexDirection: "row",
@@ -793,7 +789,7 @@ const styles = StyleSheet.create({
   },
   payoutValue: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     marginTop: 2,
   },
   payoutDivider: {
@@ -828,7 +824,7 @@ const styles = StyleSheet.create({
   },
   statNumber: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.text,
   },
   statTitle: {
@@ -845,12 +841,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   viewAllText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentOrange,
   },
   emptyCard: {
@@ -863,7 +859,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: SPACING.md,
   },
@@ -899,7 +895,7 @@ const styles = StyleSheet.create({
   },
   orderIdText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   customerName: {
@@ -917,8 +913,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.3,
+    fontWeight: "700",
   },
   orderCardFooter: {
     flexDirection: "row",
@@ -941,7 +936,7 @@ const styles = StyleSheet.create({
   },
   payoutAmountValue: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
   newOrdersTitleRow: {
@@ -960,7 +955,7 @@ const styles = StyleSheet.create({
   newOrdersCountText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   newOrdersEmptyBanner: {
     flexDirection: "row",
@@ -983,7 +978,7 @@ const styles = StyleSheet.create({
   newOrderCardAccent: {
     borderColor: "#FDBA74",
     borderLeftWidth: 4,
-    borderLeftColor: "#EA580C",
+    borderLeftColor: "#c2410c",
   },
   newOrderActionsRow: {
     flexDirection: "row",
@@ -1002,7 +997,7 @@ const styles = StyleSheet.create({
   },
   rejectQuickBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#DC2626",
   },
   acceptQuickBtn: {
@@ -1014,7 +1009,7 @@ const styles = StyleSheet.create({
   },
   acceptQuickBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
 

@@ -167,13 +167,13 @@ export default function VendorApplicationsScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "converted":
-        return { label: "Approved", bg: "#ECFDF5", text: "#059669" };
+        return { label: "Approved", bg: "#ECFDF5", text: "#0b7a4b" };
       case "contacted":
-        return { label: "In Review", bg: "#EFF6FF", text: "#2563EB" };
+        return { label: "In Review", bg: "#eef3f9", text: "#2563EB" };
       case "rejected":
         return { label: "Rejected", bg: "#FEF2F2", text: "#DC2626" };
       default:
-        return { label: "New Inquiry", bg: "#FFF7ED", text: "#EA580C" };
+        return { label: "New Inquiry", bg: "#FFF7ED", text: "#c2410c" };
     }
   };
 
@@ -234,7 +234,7 @@ export default function VendorApplicationsScreen() {
               style={styles.quickContactBtn}
               onPress={() => openWhatsApp(item.phone, item.ownerName)}
             >
-              <MessageCircle size={14} color="#10B981" />
+              <MessageCircle size={14} color="#0b7a4b" />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.quickContactBtn}
@@ -253,7 +253,7 @@ export default function VendorApplicationsScreen() {
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Vendor Applications")}</Text>
@@ -379,7 +379,7 @@ export default function VendorApplicationsScreen() {
                 {/* Direct Action Contacts */}
                 <View style={styles.directContactRow}>
                   <TouchableOpacity
-                    style={[styles.actionContactBtn, { backgroundColor: "#10B981" }]}
+                    style={[styles.actionContactBtn, { backgroundColor: "#0b7a4b" }]}
                     onPress={() => openWhatsApp(selectedApp.phone, selectedApp.ownerName)}
                   >
                     <MessageCircle size={16} color="#FFFFFF" />
@@ -387,7 +387,7 @@ export default function VendorApplicationsScreen() {
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.actionContactBtn, { backgroundColor: COLORS.accentBlue }]}
+                    style={[styles.actionContactBtn, { backgroundColor: COLORS.primary }]}
                     onPress={() => openPhone(selectedApp.phone)}
                   >
                     <Phone size={16} color="#FFFFFF" />
@@ -427,7 +427,7 @@ export default function VendorApplicationsScreen() {
                       style={styles.docCard}
                       onPress={() => Linking.openURL(selectedApp.shopPhotoUrl)}
                     >
-                      <Store size={24} color="#10B981" />
+                      <Store size={24} color="#0b7a4b" />
                       <Text style={styles.docLabel}>{tText("Shop Photo")}</Text>
                       <Text style={styles.docLink}>{tText("View File ↗")}</Text>
                     </TouchableOpacity>
@@ -549,7 +549,7 @@ export default function VendorApplicationsScreen() {
         <View style={styles.dialogOverlay}>
           <View style={styles.credentialsCard}>
             <View style={styles.successIconCircle}>
-              <CheckCircle2 size={40} color="#10B981" />
+              <CheckCircle2 size={40} color="#0b7a4b" />
             </View>
             <Text style={styles.credTitle}>{tText("Vendor Account Created!")}</Text>
             <Text style={styles.credSubtitle}>
@@ -592,12 +592,12 @@ export default function VendorApplicationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -605,17 +605,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   badgeCount: {
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
   badgeCountText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   searchContainer: {
     paddingHorizontal: 16,
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   tabsContainer: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 8,
   },
   tabsScroll: {
@@ -663,10 +663,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   tabButtonActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   tabButtonText: {
     fontSize: 13,
@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   listContent: {
     padding: 16,
@@ -691,7 +691,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -712,8 +712,8 @@ const styles = StyleSheet.create({
   },
   businessName: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   ownerName: {
     fontSize: 13,
@@ -728,12 +728,11 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   divider: {
     height: 1,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     marginVertical: 12,
   },
   cardDetails: {
@@ -756,7 +755,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F8FAFC",
+    borderTopColor: "#f3f7fc",
   },
   dateText: {
     fontSize: 11,
@@ -771,7 +770,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -782,7 +781,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -793,7 +792,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -803,12 +802,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSub: {
     fontSize: 13,
@@ -821,7 +820,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   modalContent: {
@@ -833,15 +832,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   sectionHeading: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   statusRow: {
     flexDirection: "row",
@@ -853,9 +850,8 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textTertiary,
-    textTransform: "uppercase",
   },
   infoValue: {
     fontSize: 14,
@@ -879,7 +875,7 @@ const styles = StyleSheet.create({
   actionContactBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   docsRow: {
     flexDirection: "row",
@@ -889,9 +885,9 @@ const styles = StyleSheet.create({
   docCard: {
     flex: 1,
     minWidth: 90,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     padding: 12,
     alignItems: "center",
@@ -899,7 +895,7 @@ const styles = StyleSheet.create({
   },
   docLabel: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 6,
   },
@@ -927,9 +923,9 @@ const styles = StyleSheet.create({
   commissionInputBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 40,
@@ -938,8 +934,8 @@ const styles = StyleSheet.create({
   commissionInput: {
     flex: 1,
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     textAlign: "right",
     marginRight: 4,
   },
@@ -948,7 +944,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   approveBtn: {
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -959,7 +955,7 @@ const styles = StyleSheet.create({
   approveBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   rejectBtn: {
     backgroundColor: "#FFFFFF",
@@ -975,7 +971,7 @@ const styles = StyleSheet.create({
   rejectBtnText: {
     color: "#DC2626",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   dialogOverlay: {
     flex: 1,
@@ -993,8 +989,8 @@ const styles = StyleSheet.create({
   },
   dialogTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   dialogSubtitle: {
     fontSize: 13,
@@ -1003,9 +999,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   dialogInput: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     padding: 12,
     fontSize: 14,
@@ -1024,12 +1020,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   dialogCancelText: {
     color: COLORS.textSecondary,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   dialogConfirmRejectBtn: {
     flex: 1,
@@ -1042,7 +1038,7 @@ const styles = StyleSheet.create({
   dialogConfirmRejectText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   credentialsCard: {
     backgroundColor: "#FFFFFF",
@@ -1063,8 +1059,8 @@ const styles = StyleSheet.create({
   },
   credTitle: {
     fontSize: 20,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   credSubtitle: {
     fontSize: 13,
@@ -1074,9 +1070,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   credBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 14,
     padding: 14,
     width: "100%",
@@ -1088,11 +1084,11 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   credKey: {
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   credDoneBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 48,
     borderRadius: 14,
     width: "100%",
@@ -1102,6 +1098,6 @@ const styles = StyleSheet.create({
   credDoneBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

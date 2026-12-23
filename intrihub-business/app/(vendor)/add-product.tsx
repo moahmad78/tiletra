@@ -706,7 +706,7 @@ export default function AddProductScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={20} color="#052A51" />
+          <ArrowLeft size={20} color="#08264f" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{tText("Add Product Listing")}</Text>
@@ -717,10 +717,10 @@ export default function AddProductScreen() {
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Upload Mode Status Banner */}
         <View style={[styles.modeBanner, isAutoPublish ? styles.modeBannerLive : styles.modeBannerPending]}>
-          <Zap size={18} color={isAutoPublish ? "#16A34A" : "#D97706"} />
+          <Zap size={18} color={isAutoPublish ? "#0b7a4b" : "#D97706"} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.modeBannerTitle, { color: isAutoPublish ? "#166534" : "#92400E" }]}>
-              {isAutoPublish ? tText("⚡ Auto-Upload Mode Active (Direct Live)") : tText("⏳ Admin Approval Required Mode")}
+              {isAutoPublish ? tText("Auto-Upload Mode Active (Direct Live)") : tText("⏳ Admin Approval Required Mode")}
             </Text>
             <Text style={[styles.modeBannerSub, { color: isAutoPublish ? "#15803D" : "#78350F" }]}>
               {isAutoPublish
@@ -734,7 +734,7 @@ export default function AddProductScreen() {
         <View style={styles.completenessHeaderBar}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={styles.completenessLabelText}>
-              <Text style={{ color: "#F26522", fontWeight: "900" }}>{tText("Step")} {activeStep} {tText("of 5")}</Text>
+              <Text style={{ color: "#F26522", fontWeight: "700" }}>{tText("Step")} {activeStep} {tText("of 5")}</Text>
             </Text>
             <Text style={styles.completenessScoreText}>{tText("Listing Score:")} {calculateCompleteness()}%</Text>
           </View>
@@ -795,9 +795,9 @@ export default function AddProductScreen() {
           <Text style={[styles.inputLabel, { marginTop: 14 }]}>{tText("Brand / Manufacturer")}</Text>
           <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
             <View style={[styles.inputBox, { flex: 1, flexDirection: "row", alignItems: "center", paddingVertical: 0 }]}>
-              <Tag size={16} color="#052A51" style={{ marginRight: 8 }} />
+              <Tag size={16} color="#08264f" style={{ marginRight: 8 }} />
               <TextInput
-                style={{ flex: 1, height: 42, fontSize: 13, color: "#0F172A", fontWeight: "600" }}
+                style={{ flex: 1, height: 42, fontSize: 13, color: "#0b2447", fontWeight: "600" }}
                 value={brand}
                 onChangeText={setBrand}
                 placeholder={tText("e.g. Kajaria, Jaquar, Asian Paints")}
@@ -831,10 +831,10 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Layers size={16} color="#052A51" />
+              <Layers size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{categoryName || "Select Category"}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* 2. Unit of Sale Dropdown */}
@@ -849,10 +849,10 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Scale size={16} color="#052A51" />
+              <Scale size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{unitOfSale.toUpperCase()}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* 3. Dimensions / Size Dropdown */}
@@ -867,16 +867,16 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Ruler size={16} color="#052A51" />
+              <Ruler size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{size || "Select Dimension / Size"}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* Thickness Dropdown & Presets */}
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 14 }}>
             <Text style={styles.inputLabel}>{tText("Thickness *")}</Text>
-            <Text style={{ fontSize: 10, color: "#94A3B8" }}>{tText("Depth / Gauge")}</Text>
+            <Text style={{ fontSize: 10, color: "#74829a" }}>{tText("Depth / Gauge")}</Text>
           </View>
           <TouchableOpacity
             style={styles.dropdownSelectBox}
@@ -888,10 +888,10 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Ruler size={16} color="#052A51" />
+              <Ruler size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{thickness || "Select Thickness"}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* Quick Thickness Presets */}
@@ -922,7 +922,7 @@ export default function AddProductScreen() {
               }}
             >
               <Palette size={13} color="#F26522" />
-              <Text style={{ fontSize: 11, fontWeight: "800", color: "#F26522" }}>{tText("Custom Palette")}</Text>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: "#F26522" }}>{tText("Custom Palette")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -940,20 +940,20 @@ export default function AddProductScreen() {
                     paddingVertical: 6,
                     paddingHorizontal: 10,
                     borderWidth: 1,
-                    borderColor: colImg ? "#10B981" : "#E2E8F0",
+                    borderColor: colImg ? "#0b7a4b" : "#e3e9f2",
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-between",
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-                    <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: hex, borderWidth: 1.5, borderColor: "#94A3B8" }} />
+                    <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: hex, borderWidth: 1.5, borderColor: "#74829a" }} />
                     <View>
-                      <Text style={{ fontSize: 12, fontWeight: "800", color: "#0F172A" }}>{col}</Text>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: "#0b2447" }}>{col}</Text>
                       {colImg ? (
-                        <Text style={{ fontSize: 9.5, fontWeight: "700", color: "#10B981" }}>{tText("✓ Color Photo Attached")}</Text>
+                        <Text style={{ fontSize: 9.5, fontWeight: "600", color: "#0b7a4b" }}>{tText("Color Photo Attached")}</Text>
                       ) : (
-                        <Text style={{ fontSize: 9.5, color: "#94A3B8" }}>{tText("No specific photo attached")}</Text>
+                        <Text style={{ fontSize: 9.5, color: "#74829a" }}>{tText("No specific photo attached")}</Text>
                       )}
                     </View>
                   </View>
@@ -963,21 +963,21 @@ export default function AddProductScreen() {
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                         <Image
                           source={{ uri: colImg }}
-                          style={{ width: 30, height: 30, borderRadius: 6, borderWidth: 1, borderColor: "#10B981" }}
+                          style={{ width: 30, height: 30, borderRadius: 6, borderWidth: 1, borderColor: "#0b7a4b" }}
                           contentFit="cover"
                         />
                         <TouchableOpacity
-                          style={{ paddingVertical: 4, paddingHorizontal: 6, borderRadius: 6, backgroundColor: "#F1F5F9" }}
+                          style={{ paddingVertical: 4, paddingHorizontal: 6, borderRadius: 6, backgroundColor: "#eef3f9" }}
                           onPress={() => handlePickColorImage(col)}
                           disabled={uploading}
                         >
-                          <Camera size={12} color="#052A51" />
+                          <Camera size={12} color="#08264f" />
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={{ padding: 4 }}
                           onPress={() => handleRemoveColorImage(col)}
                         >
-                          <Trash2 size={12} color="#EF4444" />
+                          <Trash2 size={12} color="#dc2626" />
                         </TouchableOpacity>
                       </View>
                     ) : (
@@ -989,15 +989,15 @@ export default function AddProductScreen() {
                           paddingVertical: 4,
                           paddingHorizontal: 8,
                           borderRadius: 6,
-                          backgroundColor: "#EFF6FF",
+                          backgroundColor: "#eef3f9",
                           borderWidth: 1,
-                          borderColor: "#BFDBFE",
+                          borderColor: "#cfd8e5",
                         }}
                         onPress={() => handlePickColorImage(col)}
                         disabled={uploading}
                       >
                         <Camera size={11} color="#1D4ED8" />
-                        <Text style={{ fontSize: 10, fontWeight: "800", color: "#1D4ED8" }}>{tText("+ Color Photo")}</Text>
+                        <Text style={{ fontSize: 10, fontWeight: "700", color: "#1D4ED8" }}>{tText("+ Color Photo")}</Text>
                       </TouchableOpacity>
                     )}
 
@@ -1005,7 +1005,7 @@ export default function AddProductScreen() {
                       style={{ padding: 4, marginLeft: 2 }}
                       onPress={() => handleTogglePrimaryColor(col)}
                     >
-                      <X size={13} color="#64748B" />
+                      <X size={13} color="#5b6b82" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -1027,14 +1027,14 @@ export default function AddProductScreen() {
                     paddingHorizontal: 8,
                     borderRadius: 12,
                     borderWidth: 1,
-                    borderColor: isSelected ? "#052A51" : "#E2E8F0",
-                    backgroundColor: isSelected ? "#E2E8F0" : "#FFFFFF",
+                    borderColor: isSelected ? "#08264f" : "#e3e9f2",
+                    backgroundColor: isSelected ? "#e3e9f2" : "#FFFFFF",
                     gap: 5,
                   }}
                   onPress={() => handleTogglePrimaryColor(c.name)}
                 >
-                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.hexCode, borderWidth: 1, borderColor: "#CBD5E1" }} />
-                  <Text style={{ fontSize: 10, fontWeight: isSelected ? "800" : "600", color: "#1E293B" }}>
+                  <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.hexCode, borderWidth: 1, borderColor: "#cfd8e5" }} />
+                  <Text style={{ fontSize: 10, fontWeight: isSelected ? "800" : "600", color: "#0b2447" }}>
                     {c.name}
                   </Text>
                 </TouchableOpacity>
@@ -1054,10 +1054,10 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Layers size={16} color="#052A51" />
+              <Layers size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{finish || "Select Finish / Look"}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* 5. Material Dropdown */}
@@ -1072,10 +1072,10 @@ export default function AddProductScreen() {
             activeOpacity={0.85}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-              <Boxes size={16} color="#052A51" />
+              <Boxes size={16} color="#08264f" />
               <Text style={styles.dropdownSelectText}>{material || "Select Material"}</Text>
             </View>
-            <ChevronDown size={18} color="#64748B" />
+            <ChevronDown size={18} color="#5b6b82" />
           </TouchableOpacity>
 
           {/* 6. Usage / Application & 7. Look / Pattern */}
@@ -1094,7 +1094,7 @@ export default function AddProductScreen() {
                 <Text style={[styles.dropdownSelectText, { flex: 1 }]} numberOfLines={1}>
                   {usage || "Select Usage"}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
             <View style={{ flex: 1 }}>
@@ -1111,7 +1111,7 @@ export default function AddProductScreen() {
                 <Text style={[styles.dropdownSelectText, { flex: 1 }]} numberOfLines={1}>
                   {look || "Select Look"}
                 </Text>
-                <ChevronDown size={16} color="#64748B" />
+                <ChevronDown size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
           </View>
@@ -1194,19 +1194,19 @@ export default function AddProductScreen() {
           </View>
 
           {/* Key Highlights Builder (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#f3f7fc", borderRadius: 12, borderWidth: 1, borderColor: "#e3e9f2" }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Star size={15} color="#F26522" />
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Key Product Highlights")}</Text>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: "#0b2447" }}>{tText("Key Product Highlights")}</Text>
               </View>
-              <Text style={{ fontSize: 10, color: "#64748B" }}>{highlights.length} {tText("bullet points")}</Text>
+              <Text style={{ fontSize: 10, color: "#5b6b82" }}>{highlights.length} {tText("bullet points")}</Text>
             </View>
 
             {highlights.map((h, hIdx) => (
-              <View key={hIdx} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, backgroundColor: "#FFFFFF", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#E2E8F0" }}>
-                <Text style={{ fontSize: 11, color: "#F26522", fontWeight: "900" }}>•</Text>
-                <Text style={{ flex: 1, fontSize: 11, color: "#334155", fontWeight: "600" }}>{h}</Text>
+              <View key={hIdx} style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, backgroundColor: "#FFFFFF", padding: 8, borderRadius: 8, borderWidth: 1, borderColor: "#e3e9f2" }}>
+                <Text style={{ fontSize: 11, color: "#F26522", fontWeight: "700" }}>•</Text>
+                <Text style={{ flex: 1, fontSize: 11, color: "#33435c", fontWeight: "600" }}>{h}</Text>
                 <TouchableOpacity onPress={() => handleRemoveHighlight(hIdx)}>
                   <Trash2 size={13} color="#DC2626" />
                 </TouchableOpacity>
@@ -1221,7 +1221,7 @@ export default function AddProductScreen() {
                 placeholder={tText("e.g. Stain resistant mirror glaze surface...")}
               />
               <TouchableOpacity
-                style={{ backgroundColor: "#052A51", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
+                style={{ backgroundColor: "#08264f", paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" }}
                 onPress={handleAddHighlight}
               >
                 <Plus size={14} color="#FFFFFF" />
@@ -1230,19 +1230,19 @@ export default function AddProductScreen() {
           </View>
 
           {/* Search Keywords Tags (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 12, borderWidth: 1, borderColor: "#E2E8F0" }}>
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#f3f7fc", borderRadius: 12, borderWidth: 1, borderColor: "#e3e9f2" }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Tag size={15} color="#052A51" />
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#0F172A" }}>{tText("Search Keywords & Tags")}</Text>
+                <Tag size={15} color="#08264f" />
+                <Text style={{ fontSize: 13, fontWeight: "700", color: "#0b2447" }}>{tText("Search Keywords & Tags")}</Text>
               </View>
-              <Text style={{ fontSize: 10, color: "#64748B" }}>{tText("Storefront Search Engine")}</Text>
+              <Text style={{ fontSize: 10, color: "#5b6b82" }}>{tText("Storefront Search Engine")}</Text>
             </View>
 
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               {keywords.map((kw) => (
-                <View key={kw} style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#EFF6FF", borderWidth: 1, borderColor: "#BFDBFE", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 12 }}>
-                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#1D4ED8" }}>#{kw}</Text>
+                <View key={kw} style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#eef3f9", borderWidth: 1, borderColor: "#cfd8e5", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "600", color: "#1D4ED8" }}>#{kw}</Text>
                   <TouchableOpacity onPress={() => handleRemoveKeyword(kw)}>
                     <X size={11} color="#1D4ED8" />
                   </TouchableOpacity>
@@ -1343,7 +1343,7 @@ export default function AddProductScreen() {
               keyboardType="number-pad"
               placeholder="e.g. 10"
             />
-            <Text style={{ fontSize: 10, color: "#64748B", marginTop: 4 }}>
+            <Text style={{ fontSize: 10, color: "#5b6b82", marginTop: 4 }}>
               {tText("App alerts you with a notification when stock falls at or below this count.")} </Text>
           </View>
 
@@ -1351,7 +1351,7 @@ export default function AddProductScreen() {
           <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F0FDF4", borderRadius: 10, borderWidth: 1, borderColor: "#BBF7D0" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
               <BadgePercent size={16} color="#15803D" />
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#166534" }}>{tText("Tax & GST Compliance *")}</Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#166534" }}>{tText("Tax & GST Compliance *")}</Text>
             </View>
             
             <Text style={[styles.inputLabel, { marginTop: 8 }]}>{tText("GST Rate Slab (%)")}</Text>
@@ -1368,7 +1368,7 @@ export default function AddProductScreen() {
                     ]}
                     onPress={() => setGstRate(rate)}
                   >
-                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "800" }]}>
+                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "700" }]}>
                       {rate}% {rate === "0" ? tText("(Exempt)") : rate === "18" ? "(Standard)" : ""}
                     </Text>
                   </TouchableOpacity>
@@ -1385,7 +1385,7 @@ export default function AddProductScreen() {
                   setCustomChipText("");
                 }}
               >
-                <Text style={[styles.quickChipText, customChipField === "gst" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                <Text style={[styles.quickChipText, customChipField === "gst" && { color: "#FFFFFF", fontWeight: "700" }]}>
                   {tText("+ Custom %")} </Text>
               </TouchableOpacity>
             </View>
@@ -1410,12 +1410,12 @@ export default function AddProductScreen() {
         <View style={styles.card}>
           <Text style={styles.stepSectionTitle}>{tText("Delivery & Returns")}</Text>
           {/* F8: Weight & Bulkiness Section */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 10, borderWidth: 1, borderColor: "#E2E8F0" }}>
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#f3f7fc", borderRadius: 10, borderWidth: 1, borderColor: "#e3e9f2" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
-              <Scale size={16} color="#052A51" />
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052A51" }}>{tText("Weight & Cargo Sizing *")}</Text>
+              <Scale size={16} color="#08264f" />
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f" }}>{tText("Weight & Cargo Sizing *")}</Text>
             </View>
-            <Text style={{ fontSize: 11, color: "#64748B", marginBottom: 10 }}>
+            <Text style={{ fontSize: 11, color: "#5b6b82", marginBottom: 10 }}>
               {tText("Required to automatically route orders to the correct vehicle (Borzo Bike, Porter 3-Wheeler, or Tata Ace).")} </Text>
 
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
@@ -1439,7 +1439,7 @@ export default function AddProductScreen() {
                 backgroundColor: isBulky ? "#FEF3C7" : "#FFFFFF",
                 borderRadius: 8,
                 borderWidth: 1,
-                borderColor: isBulky ? "#F59E0B" : "#CBD5E1",
+                borderColor: isBulky ? "#F59E0B" : "#cfd8e5",
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -1448,9 +1448,9 @@ export default function AddProductScreen() {
               activeOpacity={0.85}
             >
               <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={{ fontSize: 12, fontWeight: "800", color: isBulky ? "#92400E" : "#1E293B" }}>
-                  {tText("📦 Oversized / Bulky Item")} </Text>
-                <Text style={{ fontSize: 10, color: "#64748B", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: isBulky ? "#92400E" : "#0b2447" }}>
+                  {tText("Oversized / Bulky Item")} </Text>
+                <Text style={{ fontSize: 10, color: "#5b6b82", marginTop: 2 }}>
                   {tText("Check this for plywood, PVC pipes, ceiling panels, or doors (routes directly to Tata Ace mini-truck).")} </Text>
               </View>
               <View
@@ -1459,7 +1459,7 @@ export default function AddProductScreen() {
                   height: 22,
                   borderRadius: 6,
                   borderWidth: 2,
-                  borderColor: isBulky ? "#D97706" : "#94A3B8",
+                  borderColor: isBulky ? "#D97706" : "#74829a",
                   backgroundColor: isBulky ? "#D97706" : "#FFFFFF",
                   alignItems: "center",
                   justifyContent: "center",
@@ -1471,15 +1471,15 @@ export default function AddProductScreen() {
           </View>
 
           {/* Dispatch Lead Time & Ordering Rules (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#F8FAFC", borderRadius: 10, borderWidth: 1, borderColor: "#E2E8F0" }}>
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#f3f7fc", borderRadius: 10, borderWidth: 1, borderColor: "#e3e9f2" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
-              <Truck size={16} color="#052A51" />
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#052A51" }}>{tText("Dispatch Lead Time & Order Rules")}</Text>
+              <Truck size={16} color="#08264f" />
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#08264f" }}>{tText("Dispatch Lead Time & Order Rules")}</Text>
             </View>
 
             {!isBulky ? (
               <View style={{ marginTop: 8, padding: 10, borderRadius: 8, backgroundColor: "#ECFDF5", borderWidth: 1, borderColor: "#A7F3D0" }}>
-                <Text style={{ fontSize: 12, fontWeight: "800", color: "#065F46" }}>{tText("⚡ Instant Delivery: 60–90 mins")}</Text>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: "#065F46" }}>{tText("Instant Delivery: 60–90 mins")}</Text>
                 <Text style={{ fontSize: 10, color: "#047857", marginTop: 2 }}>{tText("Tick Oversized / Bulky Item above to choose a custom dispatch time.")}</Text>
               </View>
             ) : (
@@ -1541,12 +1541,12 @@ export default function AddProductScreen() {
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
                 {/* "Bestseller" / "Trending" describe sales, so only IntriHub can award them. */}
                 <TouchableOpacity
-                  style={[styles.chip, isNewArrival && { backgroundColor: "#EFF6FF", borderColor: "#3B82F6" }]}
+                  style={[styles.chip, isNewArrival && { backgroundColor: "#eef3f9", borderColor: "#3B82F6" }]}
                   onPress={() => setIsNewArrival(!isNewArrival)}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.chipText, isNewArrival && { color: "#2563EB", fontWeight: "800" }]}>
-                    {tText("✨ New Arrival")} </Text>
+                  <Text style={[styles.chipText, isNewArrival && { color: "#2563EB", fontWeight: "700" }]}>
+                    {tText("New Arrival")} </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1559,7 +1559,7 @@ export default function AddProductScreen() {
                 backgroundColor: isFragile ? "#FFF1F2" : "#FFFFFF",
                 borderRadius: 8,
                 borderWidth: 1,
-                borderColor: isFragile ? "#F43F5E" : "#CBD5E1",
+                borderColor: isFragile ? "#F43F5E" : "#cfd8e5",
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -1568,9 +1568,9 @@ export default function AddProductScreen() {
               activeOpacity={0.85}
             >
               <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={{ fontSize: 12, fontWeight: "800", color: isFragile ? "#9F1239" : "#1E293B" }}>
-                  {tText("⚠️ Fragile / Breakable Material")} </Text>
-                <Text style={{ fontSize: 10, color: "#64748B", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: isFragile ? "#9F1239" : "#0b2447" }}>
+                  {tText("Fragile / Breakable Material")} </Text>
+                <Text style={{ fontSize: 10, color: "#5b6b82", marginTop: 2 }}>
                   {tText("Tiles, mirrors, glass and sanitary wares are flagged with extra protective handling.")} </Text>
               </View>
               <View
@@ -1579,7 +1579,7 @@ export default function AddProductScreen() {
                   height: 22,
                   borderRadius: 6,
                   borderWidth: 1.5,
-                  borderColor: isFragile ? "#E11D48" : "#94A3B8",
+                  borderColor: isFragile ? "#E11D48" : "#74829a",
                   backgroundColor: isFragile ? "#E11D48" : "transparent",
                   alignItems: "center",
                   justifyContent: "center",
@@ -1591,10 +1591,10 @@ export default function AddProductScreen() {
           </View>
 
           {/* Warranty & Returns Policy (CPO Parity) */}
-          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#EFF6FF", borderRadius: 10, borderWidth: 1, borderColor: "#BFDBFE" }}>
+          <View style={{ marginTop: 14, padding: 12, backgroundColor: "#eef3f9", borderRadius: 10, borderWidth: 1, borderColor: "#cfd8e5" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 }}>
               <ShieldCheck size={16} color="#1D4ED8" />
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#1E40AF" }}>{tText("Warranty & Return Policy")}</Text>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: "#1E40AF" }}>{tText("Warranty & Return Policy")}</Text>
             </View>
 
             <Text style={[styles.inputLabel, { marginTop: 8 }]}>{tText("Warranty Duration")}</Text>
@@ -1610,7 +1610,7 @@ export default function AddProductScreen() {
                     ]}
                     onPress={() => setWarrantyDuration(w)}
                   >
-                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "800" }]}>{w}</Text>
+                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "700" }]}>{w}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -1624,7 +1624,7 @@ export default function AddProductScreen() {
                   setCustomChipText("");
                 }}
               >
-                <Text style={[styles.quickChipText, customChipField === "warranty" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                <Text style={[styles.quickChipText, customChipField === "warranty" && { color: "#FFFFFF", fontWeight: "700" }]}>
                   {tText("+ Custom")} </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -1643,7 +1643,7 @@ export default function AddProductScreen() {
                     ]}
                     onPress={() => setWarrantyType(wt)}
                   >
-                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "800" }]}>{wt}</Text>
+                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "700" }]}>{wt}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -1657,7 +1657,7 @@ export default function AddProductScreen() {
                   setCustomChipText("");
                 }}
               >
-                <Text style={[styles.quickChipText, customChipField === "warrantyType" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                <Text style={[styles.quickChipText, customChipField === "warrantyType" && { color: "#FFFFFF", fontWeight: "700" }]}>
                   {tText("+ Custom")} </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -1683,7 +1683,7 @@ export default function AddProductScreen() {
                     ]}
                     onPress={() => setReturnPolicyDays(r.val)}
                   >
-                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "800" }]}>{r.label}</Text>
+                    <Text style={[styles.quickChipText, isSel && { color: "#FFFFFF", fontWeight: "700" }]}>{r.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -1697,7 +1697,7 @@ export default function AddProductScreen() {
                   setCustomChipText("");
                 }}
               >
-                <Text style={[styles.quickChipText, customChipField === "returnDays" && { color: "#FFFFFF", fontWeight: "800" }]}>
+                <Text style={[styles.quickChipText, customChipField === "returnDays" && { color: "#FFFFFF", fontWeight: "700" }]}>
                   {tText("+ Custom Days")} </Text>
               </TouchableOpacity>
             </View>
@@ -1733,7 +1733,7 @@ export default function AddProductScreen() {
               onPress={handlePickImage}
               disabled={uploading}
             >
-              <Camera size={14} color="#052A51" />
+              <Camera size={14} color="#08264f" />
               <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
             </TouchableOpacity>
           </View>
@@ -1744,7 +1744,7 @@ export default function AddProductScreen() {
             <View style={[styles.inputBox, { flex: 1, flexDirection: "row", alignItems: "center", paddingVertical: 0 }]}>
               <Video size={16} color="#DC2626" style={{ marginRight: 8 }} />
               <TextInput
-                style={{ flex: 1, height: 42, fontSize: 13, color: "#0F172A" }}
+                style={{ flex: 1, height: 42, fontSize: 13, color: "#0b2447" }}
                 value={videoUrl}
                 onChangeText={setVideoUrl}
                 placeholder="https://youtube.com/watch?v=... or demo video link"
@@ -1756,23 +1756,23 @@ export default function AddProductScreen() {
             <View style={{ marginTop: 10, gap: 8 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#DCFCE7", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, gap: 4 }}>
-                  <Check size={12} color="#16A34A" />
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#166534" }}>
+                  <Check size={12} color="#0b7a4b" />
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#166534" }}>
                     {images.length} {tText("Image(s) Attached")} </Text>
                 </View>
 
                 <TouchableOpacity
-                  style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#16A34A", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, gap: 4 }}
-                  onPress={() => Alert.alert(tText("Confirmed 🎉"), tText("Image preview saved!"))}
+                  style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#0b7a4b", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, gap: 4 }}
+                  onPress={() => Alert.alert(tText("Confirmed"), tText("Image preview saved!"))}
                 >
                   <Check size={12} color="#FFFFFF" />
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>{tText("Done")}</Text>
+                  <Text style={{ fontSize: 11, fontWeight: "700", color: "#FFFFFF" }}>{tText("Done")}</Text>
                 </TouchableOpacity>
               </View>
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ gap: 8 }}>
                 {images.map((imgUri, idx) => (
-                  <View key={idx} style={{ position: "relative", width: 80, height: 80, borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#F1F5F9", marginRight: 8 }}>
+                  <View key={idx} style={{ position: "relative", width: 80, height: 80, borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: "#cfd8e5", backgroundColor: "#eef3f9", marginRight: 8 }}>
                     <Image source={{ uri: imgUri }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                     <TouchableOpacity
                       style={{ position: "absolute", top: 4, right: 4, backgroundColor: "#DC2626", width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" }}
@@ -1849,7 +1849,7 @@ export default function AddProductScreen() {
                           setColorPickerOpen(true);
                         }}
                       >
-                        <Palette size={13} color="#052A51" />
+                        <Palette size={13} color="#08264f" />
                         <Text style={styles.chooseSwatchBtnText}>{tText("Palette")}</Text>
                       </TouchableOpacity>
                     </View>
@@ -1870,7 +1870,7 @@ export default function AddProductScreen() {
                           <Text style={styles.variantDropdownText} numberOfLines={1}>
                             {v.size || "Select Size"}
                           </Text>
-                          <ChevronDown size={14} color="#64748B" />
+                          <ChevronDown size={14} color="#5b6b82" />
                         </TouchableOpacity>
                       </View>
 
@@ -1888,7 +1888,7 @@ export default function AddProductScreen() {
                           <Text style={styles.variantDropdownText} numberOfLines={1}>
                             {v.thickness || thickness || "Select"}
                           </Text>
-                          <ChevronDown size={14} color="#64748B" />
+                          <ChevronDown size={14} color="#5b6b82" />
                         </TouchableOpacity>
                       </View>
 
@@ -1906,7 +1906,7 @@ export default function AddProductScreen() {
                           <Text style={styles.variantDropdownText} numberOfLines={1}>
                             {v.finish || "Select Finish"}
                           </Text>
-                          <ChevronDown size={14} color="#64748B" />
+                          <ChevronDown size={14} color="#5b6b82" />
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -1949,7 +1949,7 @@ export default function AddProductScreen() {
                         onPress={() => handlePickVariantImage(idx)}
                         disabled={uploading}
                       >
-                        <Camera size={13} color="#052A51" />
+                        <Camera size={13} color="#08264f" />
                         <Text style={styles.uploadMiniBtnText}>{tText("Upload")}</Text>
                       </TouchableOpacity>
                     </View>
@@ -1963,7 +1963,7 @@ export default function AddProductScreen() {
               })}
 
               <TouchableOpacity style={styles.addVariantBtn} onPress={handleAddVariant}>
-                <Plus size={14} color="#052A51" />
+                <Plus size={14} color="#08264f" />
                 <Text style={styles.addVariantBtnText}>{tText("+ Add Another Variant")}</Text>
               </TouchableOpacity>
             </View>
@@ -1979,7 +1979,7 @@ export default function AddProductScreen() {
             onPress={() => goToStep(activeStep - 1)}
             disabled={activeStep === 1}
           >
-            <ArrowLeft size={16} color="#052A51" />
+            <ArrowLeft size={16} color="#08264f" />
             <Text style={styles.stepNavBackText}>{tText("Back")}</Text>
           </TouchableOpacity>
           {activeStep < 5 ? (
@@ -1988,7 +1988,7 @@ export default function AddProductScreen() {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              style={[styles.stepNavNext, { backgroundColor: "#16A34A" }]}
+              style={[styles.stepNavNext, { backgroundColor: "#0b7a4b" }]}
               onPress={handleSubmit}
               disabled={createMutation.isPending}
             >
@@ -2025,7 +2025,7 @@ export default function AddProductScreen() {
                   : "Select Material"}
               </Text>
               <TouchableOpacity onPress={() => setDropdownType(null)}>
-                <X size={18} color="#64748B" />
+                <X size={18} color="#5b6b82" />
               </TouchableOpacity>
             </View>
 
@@ -2045,7 +2045,7 @@ export default function AddProductScreen() {
 
             {/* Search filter for long lists */}
             <View style={styles.dropdownSearchBox}>
-              <Search size={14} color="#94A3B8" />
+              <Search size={14} color="#74829a" />
               <TextInput
                 style={styles.dropdownSearchInput}
                 value={dropdownSearch}
@@ -2066,17 +2066,17 @@ export default function AddProductScreen() {
                         paddingVertical: 4,
                         paddingHorizontal: 9,
                         borderRadius: 8,
-                        backgroundColor: isSel ? "#052A51" : "#F1F5F9",
+                        backgroundColor: isSel ? "#08264f" : "#eef3f9",
                         borderWidth: 1,
-                        borderColor: isSel ? "#052A51" : "#CBD5E1",
+                        borderColor: isSel ? "#08264f" : "#cfd8e5",
                       }}
                       onPress={() => setDimensionUnitFilter(unitTab)}
                     >
                       <Text
                         style={{
                           fontSize: 10,
-                          fontWeight: "800",
-                          color: isSel ? "#FFFFFF" : "#475569",
+                          fontWeight: "700",
+                          color: isSel ? "#FFFFFF" : "#5b6b82",
                         }}
                       >
                         {unitTab === "all" ? tText("All Units") : unitTab}
@@ -2108,7 +2108,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {cat.name}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2129,7 +2129,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {u.toUpperCase()}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2164,7 +2164,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {s}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2190,7 +2190,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {thk}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2216,7 +2216,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {f}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2237,7 +2237,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {m}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2258,7 +2258,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {u}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2279,7 +2279,7 @@ export default function AddProductScreen() {
                         <Text style={[styles.dropdownItemText, isSelected && styles.dropdownItemTextSelected]}>
                           {l}
                         </Text>
-                        {isSelected && <Check size={16} color="#052A51" />}
+                        {isSelected && <Check size={16} color="#08264f" />}
                       </TouchableOpacity>
                     );
                   })
@@ -2327,8 +2327,8 @@ export default function AddProductScreen() {
 const styles = StyleSheet.create({
   stepSectionTitle: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 12,
   },
   stepNavRow: {
@@ -2346,13 +2346,13 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     backgroundColor: "#FFFFFF",
   },
   stepNavBackText: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   stepNavNext: {
     flex: 1,
@@ -2360,7 +2360,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   container: {
     flex: 1,
@@ -2382,12 +2382,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   content: {
@@ -2404,35 +2404,35 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
     marginBottom: 6,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
     fontSize: 13,
-    color: "#052A51",
+    color: "#08264f",
   },
   dropdownSelectBox: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 14,
     height: 44,
   },
   dropdownSelectText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   twoCol: {
     flexDirection: "row",
@@ -2442,9 +2442,9 @@ const styles = StyleSheet.create({
   uploadMiniBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingHorizontal: 12,
     height: 44,
@@ -2452,8 +2452,8 @@ const styles = StyleSheet.create({
   },
   uploadMiniBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   thumbWrapper: {
     position: "relative",
@@ -2463,7 +2463,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   thumbRemove: {
     position: "absolute",
@@ -2478,37 +2478,37 @@ const styles = StyleSheet.create({
   },
   variantSectionTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   variantSectionSub: {
     fontSize: 11,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   toggleBtn: {
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 8,
   },
   toggleBtnActive: {
-    backgroundColor: "#16A34A",
+    backgroundColor: "#0b7a4b",
   },
   toggleBtnText: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#64748B",
+    fontWeight: "700",
+    color: "#5b6b82",
   },
   toggleBtnTextActive: {
     color: "#FFFFFF",
   },
   variantCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     marginBottom: 10,
     gap: 6,
   },
@@ -2520,8 +2520,8 @@ const styles = StyleSheet.create({
   },
   variantNum: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   colorBubbleLive: {
     width: 14,
@@ -2535,29 +2535,29 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   variantLabel: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   variantInput: {
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
     fontSize: 12,
-    color: "#052A51",
+    color: "#08264f",
   },
   chooseSwatchBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
@@ -2565,8 +2565,8 @@ const styles = StyleSheet.create({
   },
   chooseSwatchBtnText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   variantDropdownBtn: {
     flexDirection: "row",
@@ -2574,15 +2574,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 38,
   },
   variantDropdownText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#052A51",
+    fontWeight: "600",
+    color: "#08264f",
     flex: 1,
   },
   variantImagePreview: {
@@ -2590,7 +2590,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     height: 60,
     width: 90,
   },
@@ -2602,9 +2602,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: "#cfd8e5",
     borderRadius: 10,
     paddingVertical: 10,
     gap: 6,
@@ -2612,11 +2612,11 @@ const styles = StyleSheet.create({
   },
   addVariantBtnText: {
     fontSize: 12,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   submitBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 50,
     borderRadius: 14,
     alignItems: "center",
@@ -2626,7 +2626,7 @@ const styles = StyleSheet.create({
   submitBtnText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modalOverlay: {
     flex: 1,
@@ -2649,31 +2649,31 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 8,
   },
   dropdownModalTitle: {
     fontSize: 15,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   addOptionInlineBox: {
     flexDirection: "row",
     gap: 6,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 10,
     padding: 6,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   addOptionInput: {
     flex: 1,
     fontSize: 12,
     paddingHorizontal: 8,
-    color: "#052A51",
+    color: "#08264f",
   },
   addOptionBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -2684,12 +2684,12 @@ const styles = StyleSheet.create({
   addOptionBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   dropdownSearchBox: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 36,
@@ -2698,7 +2698,7 @@ const styles = StyleSheet.create({
   dropdownSearchInput: {
     flex: 1,
     fontSize: 12,
-    color: "#052A51",
+    color: "#08264f",
   },
   dropdownItemRow: {
     flexDirection: "row",
@@ -2709,16 +2709,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dropdownItemRowSelected: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
   },
   dropdownItemText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#334155",
+    color: "#33435c",
   },
   dropdownItemTextSelected: {
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   colorCircle: {
     width: 18,
@@ -2746,7 +2746,7 @@ const styles = StyleSheet.create({
   },
   modeBannerTitle: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   modeBannerSub: {
     fontSize: 10.5,
@@ -2757,18 +2757,18 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 9,
     borderRadius: 8,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   quickChipActive: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   quickChipText: {
     fontSize: 10,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   quickChipTextActive: {
     color: "#FFFFFF",
@@ -2781,17 +2781,17 @@ const styles = StyleSheet.create({
   },
   completenessLabelText: {
     fontSize: 11,
-    color: "#64748B",
-    fontWeight: "700",
+    color: "#5b6b82",
+    fontWeight: "600",
   },
   completenessScoreText: {
     fontSize: 11,
-    fontWeight: "900",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   completenessBarTrack: {
     height: 4,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
     borderRadius: 2,
     overflow: "hidden",
   },
@@ -2815,24 +2815,24 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 6,
   },
   stepTabActive: {
-    backgroundColor: "#052A51",
-    borderColor: "#052A51",
+    backgroundColor: "#08264f",
+    borderColor: "#08264f",
   },
   stepTabDone: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#BFDBFE",
+    backgroundColor: "#eef3f9",
+    borderColor: "#cfd8e5",
   },
   stepNumBubble: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2840,17 +2840,17 @@ const styles = StyleSheet.create({
     backgroundColor: "#F26522",
   },
   stepNumBubbleDone: {
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
   },
   stepNumText: {
     fontSize: 10,
-    fontWeight: "900",
-    color: "#334155",
+    fontWeight: "700",
+    color: "#33435c",
   },
   stepTabText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#64748B",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
   stepTabTextActive: {
     color: "#FFFFFF",
@@ -2876,19 +2876,19 @@ const styles = StyleSheet.create({
   },
   marginBannerText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   chip: {
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
   },
   chipText: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#475569",
+    fontWeight: "600",
+    color: "#5b6b82",
   },
 });

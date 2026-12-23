@@ -119,16 +119,16 @@ const styles = StyleSheet.create({
   container: {
     position: "relative",
     overflow: "hidden",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   fallbackContainer: {
     alignItems: "center",
     justifyContent: "center",
   },
   image: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   dotsOverlay: {
     position: "absolute",
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 7,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#FFFFFF",
   },
 });

@@ -164,7 +164,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
             <View style={styles.testCard}>
               <View style={styles.testCardLeft}>
                 <View style={[styles.testIconBox, testingAlarm && styles.testIconBoxActive]}>
-                  {testingAlarm ? <VolumeX size={20} color="#DC2626" /> : <Volume2 size={20} color="#EA580C" />}
+                  {testingAlarm ? <VolumeX size={20} color="#DC2626" /> : <Volume2 size={20} color="#c2410c" />}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.testCardTitle}>
@@ -186,15 +186,15 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
             </View>
 
             {/* Checklist Section */}
-            <Text style={styles.sectionHeader}>{tText("REQUIRED SYSTEM PERMISSIONS")}</Text>
+            <Text style={styles.sectionHeader}>{tText("Required system permissions")}</Text>
 
             {/* 1. Push Notification Permission */}
             <View style={styles.checkItem}>
               <View style={styles.checkIconCol}>
                 {notifGranted ? (
-                  <CheckCircle2 size={20} color="#16A34A" />
+                  <CheckCircle2 size={20} color="#0b7a4b" />
                 ) : (
-                  <AlertTriangle size={20} color="#EA580C" />
+                  <AlertTriangle size={20} color="#c2410c" />
                 )}
               </View>
               <View style={styles.checkInfoCol}>
@@ -202,7 +202,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                   <Text style={styles.checkTitle}>{tText("Push Notifications")}</Text>
                   <View style={[styles.badge, notifGranted ? styles.badgeSuccess : styles.badgeWarn]}>
                     <Text style={[styles.badgeText, notifGranted ? styles.badgeTextSuccess : styles.badgeTextWarn]}>
-                      {notifGranted ? tText("ACTIVE") : tText("ACTION REQUIRED")}
+                      {notifGranted ? tText("Active") : tText("Action required")}
                     </Text>
                   </View>
                 </View>
@@ -226,7 +226,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                 <View style={styles.checkRow}>
                   <Text style={styles.checkTitle}>{tText("Full-Screen Lock Alerts")}</Text>
                   <View style={[styles.badge, styles.badgeSuccess]}>
-                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("SUPPORTED")}</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("Supported")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
@@ -247,7 +247,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                 <View style={styles.checkRow}>
                   <Text style={styles.checkTitle}>{tText("Battery Unrestricted")}</Text>
                   <View style={[styles.badge, styles.badgeInfo]}>
-                    <Text style={[styles.badgeText, styles.badgeTextInfo]}>{tText("RECOMMENDED")}</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextInfo]}>{tText("Recommended")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
@@ -268,7 +268,7 @@ export default function NotificationPermissionsModal({ visible, onClose }: Props
                 <View style={styles.checkRow}>
                   <Text style={styles.checkTitle}>{tText("Do Not Disturb Override")}</Text>
                   <View style={[styles.badge, styles.badgeSuccess]}>
-                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("BYPASS ENABLED")}</Text>
+                    <Text style={[styles.badgeText, styles.badgeTextSuccess]}>{tText("Bypass enabled")}</Text>
                   </View>
                 </View>
                 <Text style={styles.checkDesc}>
@@ -315,30 +315,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
   },
   headerIconBox: {
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
     fontSize: 17,
-    fontWeight: "700",
-    color: "#0F172A",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   subtitle: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
     padding: 6,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   content: {
     paddingHorizontal: 20,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   testCardTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#9A3412",
   },
   testCardSub: {
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#EA580C",
+    backgroundColor: "#c2410c",
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -397,21 +397,20 @@ const styles = StyleSheet.create({
   },
   testActionBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: "#FFFFFF",
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#94A3B8",
-    letterSpacing: 0.8,
+    fontWeight: "700",
+    color: "#74829a",
     marginBottom: 12,
   },
   checkItem: {
     flexDirection: "row",
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#F8FAFC",
+    borderBottomColor: "#f3f7fc",
     gap: 12,
   },
   checkIconCol: {
@@ -427,8 +426,8 @@ const styles = StyleSheet.create({
   },
   checkTitle: {
     fontSize: 14,
-    fontWeight: "700",
-    color: "#1E293B",
+    fontWeight: "600",
+    color: "#0b2447",
   },
   badge: {
     paddingHorizontal: 8,
@@ -446,7 +445,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   badgeTextSuccess: {
     color: "#166534",
@@ -459,7 +458,7 @@ const styles = StyleSheet.create({
   },
   checkDesc: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 4,
     lineHeight: 18,
   },
@@ -477,10 +476,10 @@ const styles = StyleSheet.create({
   footer: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   doneBtn: {
-    backgroundColor: "#0F172A",
+    backgroundColor: "#0b2447",
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
@@ -488,6 +487,6 @@ const styles = StyleSheet.create({
   doneBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

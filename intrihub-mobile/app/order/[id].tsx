@@ -246,7 +246,7 @@ IntriHub — Every Material. Every Space.`;
       {/* Navbar */}
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color={COLORS.textWhite} />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>{tText("Order #")}{order.id}</Text>
       </View>
@@ -260,8 +260,8 @@ IntriHub — Every Material. Every Space.`;
                 <Text style={styles.cardHeaderTitle}>{tText("Delivery Status")}</Text>
                 {order.isScheduled && (
                   <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                    <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                      {tText("SCHEDULED")} </Text>
+                    <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", letterSpacing: 0.5 }}>
+                      {tText("Scheduled")} </Text>
                   </View>
                 )}
               </View>
@@ -378,12 +378,12 @@ IntriHub — Every Material. Every Space.`;
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                    <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                      {tText("SCHEDULED")} </Text>
+                    <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", letterSpacing: 0.5 }}>
+                      {tText("Scheduled")} </Text>
                   </View>
-                  <Text style={{ fontSize: 13, fontWeight: "800", color: "#4C1D95" }}>{tText("Confirmed Delivery Slot")}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#4C1D95" }}>{tText("Confirmed Delivery Slot")}</Text>
                 </View>
-                <Text style={{ fontSize: 13, fontWeight: "700", color: "#6D28D9", marginTop: 3 }}>
+                <Text style={{ fontSize: 13, fontWeight: "600", color: "#6D28D9", marginTop: 3 }}>
                   {order.deliverySlot || order.estimatedDelivery}
                 </Text>
               </View>
@@ -420,7 +420,7 @@ IntriHub — Every Material. Every Space.`;
           {/* Landmark */}
           {(!order.deliveryAddress && (order.deliveryLandmark || order.shippingAddress?.landmark)) ? (
             <Text style={styles.cardLandmarkDetail}>
-              {tText("📍 Landmark:")} {order.deliveryLandmark || order.shippingAddress?.landmark}
+              {tText("Landmark:")} {order.deliveryLandmark || order.shippingAddress?.landmark}
             </Text>
           ) : null}
 
@@ -459,7 +459,7 @@ IntriHub — Every Material. Every Space.`;
                   activeOpacity={0.85}
                 >
                   <Navigation size={14} color="#fff" />
-                  <Text style={styles.navigateBtnText}>{tText("NAVIGATE")}</Text>
+                  <Text style={styles.navigateBtnText}>{tText("Navigate")}</Text>
                 </TouchableOpacity>
               </View>
             );
@@ -630,7 +630,7 @@ IntriHub — Every Material. Every Space.`;
             <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
               {/* Company & Bill Info */}
               <View style={styles.invoiceHeaderBox}>
-                <Text style={styles.invoiceBrand}>{tText("INTRIHUB PRIVATE LIMITED")}</Text>
+                <Text style={styles.invoiceBrand}>{tText("IntriHub Private Limited")}</Text>
                 <Text style={styles.invoiceSub}>{tText("Every Material. Every Space.")}</Text>
                 <Text style={styles.invoiceMeta}>{tText("GSTIN: 29AAAAA0000A1Z5 | Verified Tax Bill")}</Text>
               </View>
@@ -651,7 +651,7 @@ IntriHub — Every Material. Every Space.`;
 
               {/* Bill To */}
               <View style={styles.invoiceBillToBox}>
-                <Text style={styles.billToLabel}>{tText("BILLED & SHIPPED TO:")}</Text>
+                <Text style={styles.billToLabel}>{tText("Billed & shipped to:")}</Text>
                 <Text style={styles.billToName}>{order.customerName}</Text>
                 {getCleanPhone(order.customerPhone) ? (
                   <Text style={styles.billToPhone}>+91 {getCleanPhone(order.customerPhone)}</Text>
@@ -678,7 +678,7 @@ IntriHub — Every Material. Every Space.`;
                       {it.productName}
                     </Text>
                     <Text style={[styles.tableCell, { flex: 1, textAlign: "center" }]}>{it.boxQuantity} {tText("Box")}</Text>
-                    <Text style={[styles.tableCell, { flex: 1, textAlign: "right", fontWeight: "700" }]}>
+                    <Text style={[styles.tableCell, { flex: 1, textAlign: "right", fontWeight: "600" }]}>
                       ₹{it.totalPrice?.toLocaleString("en-IN")}
                     </Text>
                   </View>
@@ -750,7 +750,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginBottom: 12,
   },
@@ -762,12 +762,12 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     color: COLORS.textWhite,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   navbar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 12,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
@@ -777,8 +777,8 @@ const styles = StyleSheet.create({
   },
   navTitle: {
     fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontWeight: "700",
+    color: COLORS.primary,
   },
   scroll: {
     flex: 1,
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   },
   cardHeaderTitle: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   estimatedDeliveryText: {
@@ -811,16 +811,16 @@ const styles = StyleSheet.create({
   invoiceBadgeBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: "rgba(5, 42, 81, 0.15)",
+    borderColor: "rgba(8, 38, 79, 0.15)",
   },
   invoiceBadgeText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginLeft: 4,
   },
@@ -870,12 +870,12 @@ const styles = StyleSheet.create({
   },
   stepTitle: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   completedStepTitle: {
     color: COLORS.text,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   stepDesc: {
     fontSize: 11,
@@ -894,7 +894,7 @@ const styles = StyleSheet.create({
   },
   courierName: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   trackingNum: {
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
   trackingStatusText: {
     fontSize: 11,
     color: COLORS.success,
-    fontWeight: "700",
+    fontWeight: "600",
     marginTop: 3,
   },
   trackPortalBtn: {
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
   trackPortalBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   sectionHeadingRow: {
     flexDirection: "row",
@@ -930,13 +930,13 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
     marginLeft: 6,
   },
   recipientName: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   recipientPhone: {
@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   itemVariantDetails: {
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
   },
   itemQtyPrice: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginTop: 2,
   },
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
   },
   summaryVal: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   divider: {
@@ -1011,19 +1011,19 @@ const styles = StyleSheet.create({
   },
   grandTotalKey: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   grandTotalVal: {
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   downloadInvoiceBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(5, 42, 81, 0.06)",
+    backgroundColor: "rgba(8, 38, 79, 0.06)",
     borderWidth: 1,
     borderColor: COLORS.primary,
     borderRadius: RADIUS.sm,
@@ -1032,7 +1032,7 @@ const styles = StyleSheet.create({
   },
   downloadInvoiceBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginLeft: 6,
   },
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
   supportPrimaryBtnText: {
     color: COLORS.textWhite,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     marginLeft: 8,
   },
   quickSupportRow: {
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
   },
   quickSupportText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginLeft: 6,
   },
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
   },
   modalHeaderTitle: {
     fontSize: 16,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
     marginLeft: 8,
   },
@@ -1117,9 +1117,8 @@ const styles = StyleSheet.create({
   },
   invoiceBrand: {
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
-    letterSpacing: 0.5,
   },
   invoiceSub: {
     fontSize: 10,
@@ -1128,7 +1127,7 @@ const styles = StyleSheet.create({
   },
   invoiceMeta: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentOrange,
     marginTop: 3,
   },
@@ -1144,11 +1143,10 @@ const styles = StyleSheet.create({
   metaLabel: {
     fontSize: 10,
     color: COLORS.textMuted,
-    textTransform: "uppercase",
   },
   metaValue: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 1,
   },
@@ -1160,12 +1158,12 @@ const styles = StyleSheet.create({
   },
   billToLabel: {
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textMuted,
   },
   billToName: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 2,
   },
@@ -1196,7 +1194,7 @@ const styles = StyleSheet.create({
   },
   tableHead: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textSecondary,
   },
   tableDataRow: {
@@ -1228,7 +1226,7 @@ const styles = StyleSheet.create({
   },
   invoiceTotalVal: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   invoiceGrandTotalRow: {
@@ -1239,12 +1237,12 @@ const styles = StyleSheet.create({
   },
   invoiceGrandTotalKey: {
     fontSize: 13,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   invoiceGrandTotalVal: {
     fontSize: 14,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
   },
   modalActionRow: {
@@ -1266,7 +1264,7 @@ const styles = StyleSheet.create({
   },
   modalShareBtnText: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
     marginLeft: 6,
   },
@@ -1282,7 +1280,7 @@ const styles = StyleSheet.create({
   },
   modalDownloadBtnText: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.textWhite,
     marginLeft: 6,
   },
@@ -1302,9 +1300,8 @@ const styles = StyleSheet.create({
   },
   instructionTitle: {
     fontSize: 10,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.secondary,
-    textTransform: "uppercase",
   },
   instructionText: {
     fontSize: 11,
@@ -1332,7 +1329,7 @@ const styles = StyleSheet.create({
   },
   coordsTagText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   navigateBtn: {
@@ -1351,9 +1348,8 @@ const styles = StyleSheet.create({
   },
   navigateBtnText: {
     fontSize: 11,
-    fontWeight: "900",
+    fontWeight: "700",
     color: "#fff",
-    letterSpacing: 0.5,
   },
   itemReviewBtn: {
     flexDirection: "row",
@@ -1369,7 +1365,7 @@ const styles = StyleSheet.create({
   },
   itemReviewBtnText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#92400E",
   },
 });

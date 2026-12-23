@@ -239,15 +239,15 @@ export default function AdminCouponsScreen() {
     const isLimitReached = c.usageLimit ? c.usedCount >= c.usageLimit : false;
 
     if (!c.isActive) {
-      return { label: "Disabled", bg: "#F1F5F9", text: "#64748B" };
+      return { label: "Disabled", bg: "#eef3f9", text: "#5b6b82" };
     }
     if (isExpired) {
       return { label: "Expired", bg: "#FEF2F2", text: "#DC2626" };
     }
     if (isLimitReached) {
-      return { label: "Max Limit", bg: "#FFF7ED", text: "#EA580C" };
+      return { label: "Max Limit", bg: "#FFF7ED", text: "#c2410c" };
     }
-    return { label: "Active", bg: "#ECFDF5", text: "#059669" };
+    return { label: "Active", bg: "#ECFDF5", text: "#0b7a4b" };
   };
 
   const renderCouponCard = ({ item }: { item: Coupon }) => {
@@ -259,7 +259,7 @@ export default function AdminCouponsScreen() {
         {/* Ticket Header */}
         <View style={styles.cardHeader}>
           <View style={styles.codePill}>
-            <Tag size={16} color="#052A51" />
+            <Tag size={16} color="#08264f" />
             <Text style={styles.codeText}>{item.code}</Text>
           </View>
           <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
@@ -304,7 +304,7 @@ export default function AdminCouponsScreen() {
             <Switch
               value={item.isActive}
               onValueChange={() => handleToggleActive(item)}
-              trackColor={{ false: "#CBD5E1", true: "#10B981" }}
+              trackColor={{ false: "#cfd8e5", true: "#0b7a4b" }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -329,14 +329,14 @@ export default function AdminCouponsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Coupons & Promo Codes")}</Text>
           <Text style={styles.headerSub}>{tText("Storewide discounts & cart campaigns")}</Text>
         </View>
         <TouchableOpacity style={styles.addHeaderBtn} onPress={handleOpenAdd}>
-          <Plus size={18} color="#052A51" />
+          <Plus size={18} color="#08264f" />
           <Text style={styles.addHeaderBtnText}>{tText("New")}</Text>
         </TouchableOpacity>
       </View>
@@ -420,7 +420,7 @@ export default function AdminCouponsScreen() {
             <View style={styles.modalSection}>
               <Text style={styles.sectionHeading}>{tText("Coupon Code")}</Text>
               <TextInput
-                style={[styles.inputBox, { textTransform: "uppercase", fontWeight: "800", fontSize: 16 }]}
+                style={[styles.inputBox, { textTransform: "uppercase", fontWeight: "700", fontSize: 16 }]}
                 placeholder={tText("e.g. SUMMER25, FESTIVE500")}
                 placeholderTextColor={COLORS.textTertiary}
                 value={code}
@@ -552,12 +552,12 @@ export default function AdminCouponsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -565,17 +565,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   addHeaderBtn: {
@@ -588,9 +588,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   addHeaderBtnText: {
-    color: "#052A51",
+    color: "#08264f",
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   searchContainer: {
     paddingHorizontal: 16,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   tabsContainer: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     paddingBottom: 8,
   },
   tabsScroll: {
@@ -626,10 +626,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   tabButtonActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   tabButtonText: {
     fontSize: 13,
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   },
   tabButtonTextActive: {
     color: "#FFFFFF",
-    fontWeight: "700",
+    fontWeight: "600",
   },
   listContent: {
     padding: 16,
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -669,10 +669,10 @@ const styles = StyleSheet.create({
   codePill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: "#052A51",
+    borderColor: "#08264f",
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -680,9 +680,8 @@ const styles = StyleSheet.create({
   },
   codeText: {
     fontSize: 15,
-    fontWeight: "900",
-    color: "#052A51",
-    letterSpacing: 1,
+    fontWeight: "700",
+    color: "#08264f",
   },
   statusBadge: {
     paddingHorizontal: 10,
@@ -691,8 +690,7 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 11,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   discountRow: {
     flexDirection: "row",
@@ -702,7 +700,7 @@ const styles = StyleSheet.create({
   },
   discountValue: {
     fontSize: 22,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
   capLabel: {
@@ -713,7 +711,7 @@ const styles = StyleSheet.create({
   rulesBox: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     padding: 10,
     marginTop: 12,
@@ -724,13 +722,12 @@ const styles = StyleSheet.create({
   ruleLabel: {
     fontSize: 10,
     color: COLORS.textTertiary,
-    fontWeight: "700",
-    textTransform: "uppercase",
+    fontWeight: "600",
   },
   ruleVal: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   cardActions: {
@@ -740,7 +737,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   toggleRow: {
     flexDirection: "row",
@@ -763,13 +760,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     gap: 4,
   },
   editBtnText: {
     color: COLORS.accentBlue,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   deleteBtn: {
     padding: 6,
@@ -783,7 +780,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -794,7 +791,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -804,12 +801,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSub: {
     fontSize: 13,
@@ -822,7 +819,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   modalContent: {
@@ -834,20 +831,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   sectionHeading: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   inputBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 46,
@@ -865,15 +860,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     gap: 6,
   },
   typeBtnActive: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
   },
   typeBtnText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.textSecondary,
   },
   typeBtnTextActive: {
@@ -890,7 +885,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   saveBtn: {
-    backgroundColor: "#052A51",
+    backgroundColor: "#08264f",
     height: 52,
     borderRadius: 16,
     flexDirection: "row",
@@ -903,6 +898,6 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

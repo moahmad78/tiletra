@@ -21,11 +21,11 @@ export default function AdminTabsLayout() {
       backBehavior="history"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#052A51",
-        tabBarInactiveTintColor: "#94A3B8",
+        tabBarActiveTintColor: "#08264f",
+        tabBarInactiveTintColor: "#74829a",
         tabBarStyle: {
           backgroundColor: "#FFFFFF",
-          borderTopColor: "#E2E8F0",
+          borderTopColor: "#e3e9f2",
           height: 56 + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: 6,
@@ -37,7 +37,7 @@ export default function AdminTabsLayout() {
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "800",
+          fontWeight: "700",
           marginTop: -2,
         },
         tabBarItemStyle: {

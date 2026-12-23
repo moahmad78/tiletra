@@ -25,7 +25,7 @@ export default function BlockedCustomerScreen() {
         <Text style={styles.title}>{tText("Vendor & Admin Portal Only")}</Text>
         
         <Text style={styles.message}>
-          {tText("Hello")} <Text style={{ fontWeight: "700", color: COLORS.text }}>{user?.name || user?.email || "User"}</Text>{tText(", your account is currently registered as a")} <Text style={{ fontWeight: "700", color: COLORS.accentOrange }}>{tText("Customer / Buyer")}</Text>.
+          {tText("Hello")} <Text style={{ fontWeight: "600", color: COLORS.text }}>{user?.name || user?.email || "User"}</Text>{tText(", your account is currently registered as a")} <Text style={{ fontWeight: "600", color: COLORS.accentOrange }}>{tText("Customer / Buyer")}</Text>.
         </Text>
 
         <View style={styles.infoBox}>
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    fontWeight: "900",
+    fontWeight: "700",
     color: COLORS.primary,
     textAlign: "center",
     marginBottom: SPACING.sm,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.lg,
     paddingVertical: 14,
     paddingHorizontal: SPACING.lg,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   customerAppBtnText: {
     color: "#fff",
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   logoutBtn: {
     flexDirection: "row",
@@ -137,6 +137,6 @@ const styles = StyleSheet.create({
   logoutBtnText: {
     color: COLORS.error,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

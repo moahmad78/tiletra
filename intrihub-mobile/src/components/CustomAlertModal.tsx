@@ -107,7 +107,7 @@ export default function CustomAlertModal() {
     success: {
       badgeBg: "#ECFDF5",
       badgeBorder: "#A7F3D0",
-      iconColor: "#10B981",
+      iconColor: "#0b7a4b",
       IconComponent: CheckCircle2,
       accentGlow: "rgba(16, 185, 129, 0.12)",
       primaryBtnBg: COLORS.accentOrange,
@@ -116,10 +116,10 @@ export default function CustomAlertModal() {
     error: {
       badgeBg: "#FEF2F2",
       badgeBorder: "#FECACA",
-      iconColor: "#EF4444",
+      iconColor: "#dc2626",
       IconComponent: AlertCircle,
       accentGlow: "rgba(239, 68, 68, 0.12)",
-      primaryBtnBg: "#EF4444",
+      primaryBtnBg: "#dc2626",
       primaryBtnText: "#FFFFFF",
     },
     warning: {
@@ -132,8 +132,8 @@ export default function CustomAlertModal() {
       primaryBtnText: "#FFFFFF",
     },
     confirm: {
-      badgeBg: "#EFF6FF",
-      badgeBorder: "#BFDBFE",
+      badgeBg: "#eef3f9",
+      badgeBorder: "#cfd8e5",
       iconColor: "#2563EB",
       IconComponent: Sparkles,
       accentGlow: "rgba(37, 99, 235, 0.12)",
@@ -188,7 +188,7 @@ export default function CustomAlertModal() {
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   activeOpacity={0.7}
                 >
-                  <X size={18} color="#94A3B8" />
+                  <X size={18} color="#74829a" />
                 </TouchableOpacity>
               )}
 
@@ -249,11 +249,11 @@ export default function CustomAlertModal() {
                   let borderStyle = null;
 
                   if (isCancel) {
-                    btnBg = "#F1F5F9";
-                    btnTextColor = "#475569";
+                    btnBg = "#eef3f9";
+                    btnTextColor = "#5b6b82";
                     borderStyle = styles.cancelBorder;
                   } else if (isDestructive) {
-                    btnBg = "#EF4444";
+                    btnBg = "#dc2626";
                     btnTextColor = "#FFFFFF";
                   }
 
@@ -295,7 +295,7 @@ export default function CustomAlertModal() {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(5, 42, 81, 0.65)", // Deep IntriHub Navy translucent backdrop
+    backgroundColor: "rgba(8, 38, 79, 0.65)", // Deep IntriHub Navy translucent backdrop
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
@@ -309,9 +309,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: "#eef3f9",
     // Enhanced Soft Elevation
-    shadowColor: "#052A51",
+    shadowColor: "#08264f",
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.18,
     shadowRadius: 28,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: FONTS.bold,
     fontSize: 18.5,
-    color: "#0F172A",
+    color: "#0b2447",
     textAlign: "center",
     lineHeight: 25,
     paddingHorizontal: 8,
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   message: {
     fontFamily: FONTS.medium,
     fontSize: 14.5,
-    color: "#64748B",
+    color: "#5b6b82",
     textAlign: "center",
     lineHeight: 21,
   },
@@ -406,14 +406,13 @@ const styles = StyleSheet.create({
   },
   cancelBorder: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowOpacity: 0,
     elevation: 0,
   },
   buttonText: {
     fontFamily: FONTS.bold,
     fontSize: 15,
-    letterSpacing: 0.2,
   },
   cancelButtonText: {
     fontFamily: FONTS.semiBold,

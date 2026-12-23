@@ -210,7 +210,7 @@ export default function ProductApprovalsScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color="#FFFFFF" />
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{tText("Product Approvals")}</Text>
@@ -249,7 +249,7 @@ export default function ProductApprovalsScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.accentBlue]} />}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <CheckCircle2 size={54} color="#10B981" />
+              <CheckCircle2 size={54} color="#0b7a4b" />
               <Text style={styles.emptyTitle}>{tText("Moderation Queue Clear!")}</Text>
               <Text style={styles.emptySubtitle}>{tText("All submitted vendor products have been approved or reviewed.")}</Text>
             </View>
@@ -422,12 +422,12 @@ export default function ProductApprovalsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#052A51",
+    backgroundColor: COLORS.background,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -435,17 +435,17 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#FFFFFF",
+    color: COLORS.primary,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   headerSub: {
-    color: "rgba(255, 255, 255, 0.7)",
+    color: COLORS.textSecondary,
     fontSize: 12,
   },
   badgeCount: {
@@ -457,19 +457,19 @@ const styles = StyleSheet.create({
   badgeCountText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   searchContainer: {
     paddingHorizontal: 16,
     paddingVertical: 10,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 44,
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -509,13 +509,13 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   productPlaceholder: {
     width: 84,
     height: 84,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   },
   categoryBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -532,14 +532,13 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#052A51",
-    textTransform: "uppercase",
+    fontWeight: "700",
+    color: "#08264f",
   },
   productTitle: {
     fontSize: 14,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     lineHeight: 18,
   },
   sellerRow: {
@@ -561,7 +560,7 @@ const styles = StyleSheet.create({
   },
   sellingPrice: {
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.accentOrange,
   },
   mrpPrice: {
@@ -581,7 +580,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: "#eef3f9",
   },
   cardInspectBtn: {
     flex: 1.2,
@@ -590,13 +589,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: 38,
     borderRadius: 10,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#eef3f9",
     gap: 4,
   },
   cardInspectBtnText: {
     color: COLORS.accentBlue,
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   cardRejectBtn: {
     flex: 1,
@@ -613,7 +612,7 @@ const styles = StyleSheet.create({
   cardRejectBtnText: {
     color: "#DC2626",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   cardApproveBtn: {
     flex: 1.2,
@@ -622,13 +621,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: 38,
     borderRadius: 10,
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
     gap: 4,
   },
   cardApproveBtnText: {
     color: "#FFFFFF",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   emptyState: {
     alignItems: "center",
@@ -637,7 +636,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -650,7 +649,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
   },
   modalHeader: {
     flexDirection: "row",
@@ -660,12 +659,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   modalSub: {
     fontSize: 12,
@@ -678,7 +677,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.accentBlue,
   },
   modalContent: {
@@ -693,22 +692,20 @@ const styles = StyleSheet.create({
     width: 220,
     height: 180,
     borderRadius: 14,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#e3e9f2",
   },
   modalSection: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   sectionHeading: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginBottom: 10,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   specsGrid: {
     flexDirection: "row",
@@ -718,11 +715,11 @@ const styles = StyleSheet.create({
   specBox: {
     flex: 1,
     minWidth: "45%",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: 12,
     padding: 10,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   specLabel: {
     fontSize: 11,
@@ -731,8 +728,8 @@ const styles = StyleSheet.create({
   },
   specValue: {
     fontSize: 16,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
     marginTop: 2,
   },
   infoRow: {
@@ -747,7 +744,7 @@ const styles = StyleSheet.create({
   },
   infoVal: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   descriptionText: {
@@ -760,7 +757,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   approveBtn: {
-    backgroundColor: "#10B981",
+    backgroundColor: "#0b7a4b",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -771,7 +768,7 @@ const styles = StyleSheet.create({
   approveBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   rejectBtn: {
     backgroundColor: "#FFFFFF",
@@ -787,7 +784,7 @@ const styles = StyleSheet.create({
   rejectBtnText: {
     color: "#DC2626",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   dialogOverlay: {
     flex: 1,
@@ -805,8 +802,8 @@ const styles = StyleSheet.create({
   },
   dialogTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#052A51",
+    fontWeight: "700",
+    color: "#08264f",
   },
   dialogSubtitle: {
     fontSize: 13,
@@ -815,9 +812,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   dialogInput: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 12,
     padding: 12,
     fontSize: 14,
@@ -836,12 +833,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   dialogCancelText: {
     color: COLORS.textSecondary,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   dialogConfirmRejectBtn: {
     flex: 1,
@@ -854,6 +851,6 @@ const styles = StyleSheet.create({
   dialogConfirmRejectText: {
     color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

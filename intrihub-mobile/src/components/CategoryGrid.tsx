@@ -179,7 +179,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                 getIconComponent(cat.slug)
               )}
             </View>
-            <Text style={styles.gridLabel} numberOfLines={2}>
+            <Text style={styles.gridLabel} numberOfLines={1}>
               {cat.name}
             </Text>
           </TouchableOpacity>
@@ -209,7 +209,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
           <Text style={styles.expandText}>
             {isExpanded
               ? (t("common.showLess") || "Show Less")
-              : `+${categories.length - maxCollapsed} More Categories`}
+              : (t("common.viewAll") || "View All")}
           </Text>
         </TouchableOpacity>
       )}
@@ -233,12 +233,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   gridIconBox: {
-    width: 60,
-    height: 60,
+    width: 64,
+    height: 64,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -249,11 +247,11 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   gridLabel: {
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 11.5,
+    fontWeight: "500",
     color: COLORS.text,
     textAlign: "center",
-    lineHeight: 14,
+    lineHeight: 15,
   },
   expandButton: {
     alignItems: "center",
@@ -266,14 +264,14 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(5, 42, 81, 0.08)",
+    backgroundColor: "rgba(8, 38, 79, 0.08)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 3,
   },
   expandText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.primary,
   },
   horizontalScroll: {

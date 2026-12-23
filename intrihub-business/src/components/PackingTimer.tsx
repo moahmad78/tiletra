@@ -71,9 +71,9 @@ export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
   const timeDisplay = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
   const timerColor = isExpired
-    ? "#EF4444"    // red
+    ? "#dc2626"    // red
     : isCritical
-    ? "#EF4444"    // red
+    ? "#dc2626"    // red
     : isWarning
     ? "#F97316"    // orange
     : "#22C55E";   // green
@@ -89,10 +89,10 @@ export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
   if (isExpired) {
     return (
       <Animated.View style={[styles.container, { backgroundColor: "rgba(239,68,68,0.15)", opacity: pulseAnim }]}>
-        <AlertTriangle size={18} color="#EF4444" />
+        <AlertTriangle size={18} color="#dc2626" />
         <View style={styles.content}>
-          <Text style={[styles.label, { color: "#EF4444" }]}>{tText("SLA BREACHED")}</Text>
-          <Text style={[styles.subLabel, { color: "#EF4444" }]}>
+          <Text style={[styles.label, { color: "#dc2626" }]}>{tText("Sla breached")}</Text>
+          <Text style={[styles.subLabel, { color: "#dc2626" }]}>
             {tText("Packing time exceeded — Admin has been notified")} </Text>
         </View>
       </Animated.View>
@@ -115,7 +115,7 @@ export function PackingTimer({ deadline, onExpired }: PackingTimerProps) {
         </Text>
         <Text style={styles.subLabel}>
           {isCritical
-            ? tText("⚠️ Pack immediately — deadline almost here!")
+            ? tText("Pack immediately — deadline almost here!")
             : isWarning
             ? "Hurry up — time is running out!"
             : "Tap 'Ready' once you've packed the order"}
@@ -142,11 +142,10 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: "600",
-    letterSpacing: 0.2,
   },
   timeDisplay: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },
   subLabel: {

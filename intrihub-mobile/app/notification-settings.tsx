@@ -152,7 +152,7 @@ export default function NotificationSettingsScreen() {
               ]}
             >
               {hasSystemPermission ? (
-                <CheckCircle2 size={18} color="#059669" />
+                <CheckCircle2 size={18} color="#0b7a4b" />
               ) : (
                 <AlertTriangle size={18} color="#D97706" />
               )}
@@ -188,7 +188,7 @@ export default function NotificationSettingsScreen() {
           </View>
         ) : (
           <View style={styles.settingsSection}>
-            <Text style={styles.sectionTitle}>{tText("NOTIFICATION CATEGORIES")}</Text>
+            <Text style={styles.sectionTitle}>{tText("Notification categories")}</Text>
 
             {/* 1. Order Updates (Rule R-1: Always ON) */}
             <View style={styles.settingRow}>
@@ -199,7 +199,7 @@ export default function NotificationSettingsScreen() {
                 <View style={styles.titleWithBadge}>
                   <Text style={styles.settingTitle}>{tText("Order Updates")}</Text>
                   <View style={styles.mandatoryBadge}>
-                    <Text style={styles.mandatoryBadgeText}>{tText("ALWAYS ON")}</Text>
+                    <Text style={styles.mandatoryBadgeText}>{tText("Always on")}</Text>
                   </View>
                 </View>
                 <Text style={styles.settingDescription}>
@@ -208,8 +208,8 @@ export default function NotificationSettingsScreen() {
               <Switch
                 value={true}
                 disabled={true}
-                trackColor={{ false: "#E5E7EB", true: "#93C5FD" }}
-                thumbColor="#052a51"
+                trackColor={{ false: "#e3e9f2", true: "#93C5FD" }}
+                thumbColor="#08264f"
               />
             </View>
 
@@ -226,15 +226,15 @@ export default function NotificationSettingsScreen() {
               <Switch
                 value={offersEnabled}
                 onValueChange={(val) => handleToggle("offers", val)}
-                trackColor={{ false: "#E5E7EB", true: "#FDBA74" }}
-                thumbColor={offersEnabled ? COLORS.accentOrange : "#9CA3AF"}
+                trackColor={{ false: "#e3e9f2", true: "#FDBA74" }}
+                thumbColor={offersEnabled ? COLORS.accentOrange : "#74829a"}
               />
             </View>
 
             {/* 3. Cart Reminders (Rule R-1) */}
             <View style={styles.settingRow}>
               <View style={[styles.iconBox, { backgroundColor: "rgba(16, 185, 129, 0.08)" }]}>
-                <ShoppingCart size={20} color="#059669" />
+                <ShoppingCart size={20} color="#0b7a4b" />
               </View>
               <View style={styles.settingDetails}>
                 <Text style={styles.settingTitle}>{tText("Cart Reminders")}</Text>
@@ -244,8 +244,8 @@ export default function NotificationSettingsScreen() {
               <Switch
                 value={cartRemindersEnabled}
                 onValueChange={(val) => handleToggle("cart", val)}
-                trackColor={{ false: "#E5E7EB", true: "#A7F3D0" }}
-                thumbColor={cartRemindersEnabled ? "#059669" : "#9CA3AF"}
+                trackColor={{ false: "#e3e9f2", true: "#A7F3D0" }}
+                thumbColor={cartRemindersEnabled ? "#0b7a4b" : "#74829a"}
               />
             </View>
           </View>
@@ -255,9 +255,9 @@ export default function NotificationSettingsScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.infoTitle}>{tText("IntriHub Smart Notification Policy")}</Text>
           <Text style={styles.infoText}>
-            • <Text style={{ fontWeight: "700" }}>{tText("Quiet Hours:")}</Text> {tText("Non-order notifications are never sent between 9:00 PM and 8:00 AM (India Time).")} </Text>
+            • <Text style={{ fontWeight: "600" }}>{tText("Quiet Hours:")}</Text> {tText("Non-order notifications are never sent between 9:00 PM and 8:00 AM (India Time).")} </Text>
           <Text style={styles.infoText}>
-            • <Text style={{ fontWeight: "700" }}>{tText("Daily Limit:")}</Text> {tText("Maximum 2 promotional notifications per day so you are never overwhelmed.")} </Text>
+            • <Text style={{ fontWeight: "600" }}>{tText("Daily Limit:")}</Text> {tText("Maximum 2 promotional notifications per day so you are never overwhelmed.")} </Text>
         </View>
       </ScrollView>
     </View>
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   headerSubtitle: {
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   },
   systemCardTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   systemCardSub: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   settingsButton: {
     marginTop: 12,
-    backgroundColor: "#052a51",
+    backgroundColor: "#08264f",
     paddingVertical: 9,
     paddingHorizontal: 14,
     borderRadius: RADIUS.md,
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   settingsButtonText: {
     color: "#FFFFFF",
     fontSize: 12.5,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   settingsSection: {
     backgroundColor: COLORS.surface,
@@ -367,8 +367,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.8,
+    fontWeight: "700",
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
   },
@@ -377,13 +376,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#eef3f9",
   },
   iconBox: {
     width: 38,
     height: 38,
     borderRadius: RADIUS.md,
-    backgroundColor: "rgba(5, 42, 81, 0.06)",
+    backgroundColor: "rgba(8, 38, 79, 0.06)",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
@@ -399,7 +398,7 @@ const styles = StyleSheet.create({
   },
   settingTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   mandatoryBadge: {
@@ -410,7 +409,7 @@ const styles = StyleSheet.create({
   },
   mandatoryBadgeText: {
     fontSize: 8.5,
-    fontWeight: "800",
+    fontWeight: "700",
     color: "#3730A3",
   },
   settingDescription: {
@@ -431,20 +430,20 @@ const styles = StyleSheet.create({
   infoCard: {
     marginTop: SPACING.lg,
     padding: SPACING.md,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderRadius: RADIUS.md,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
   },
   infoTitle: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#334155",
+    fontWeight: "600",
+    color: "#33435c",
     marginBottom: 6,
   },
   infoText: {
     fontSize: 11.5,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 3,
     lineHeight: 16,
   },

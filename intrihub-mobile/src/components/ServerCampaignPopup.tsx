@@ -133,7 +133,7 @@ export default function ServerCampaignPopup() {
           <Animated.View style={[styles.centerCard, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
             {/* Close Button */}
             <TouchableOpacity style={styles.closeBtn} onPress={handleDismiss} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <X size={18} color="#94A3B8" />
+              <X size={18} color="#74829a" />
             </TouchableOpacity>
 
             {/* Optional Banner Image */}
@@ -143,9 +143,9 @@ export default function ServerCampaignPopup() {
 
             <View style={styles.cardContent}>
               <View style={styles.badgeRow}>
-                <View style={[styles.badgePill, { backgroundColor: `${popup.accentColor || "#052a51"}15` }]}>
-                  <Sparkles size={12} color={popup.accentColor || "#052a51"} />
-                  <Text style={[styles.badgeText, { color: popup.accentColor || "#052a51" }]}>{tText("Special Offer")}</Text>
+                <View style={[styles.badgePill, { backgroundColor: `${popup.accentColor || "#08264f"}15` }]}>
+                  <Sparkles size={12} color={popup.accentColor || "#08264f"} />
+                  <Text style={[styles.badgeText, { color: popup.accentColor || "#08264f" }]}>{tText("Special Offer")}</Text>
                 </View>
               </View>
 
@@ -154,7 +154,7 @@ export default function ServerCampaignPopup() {
 
               {/* Action Button */}
               <TouchableOpacity
-                style={[styles.ctaButton, { backgroundColor: popup.accentColor || "#052a51" }]}
+                style={[styles.ctaButton, { backgroundColor: popup.accentColor || "#08264f" }]}
                 onPress={handleCtaPress}
                 activeOpacity={0.88}
               >
@@ -184,14 +184,14 @@ export default function ServerCampaignPopup() {
             <View style={styles.sheetHeaderRow}>
               <Text style={styles.sheetTitle}>{popup.title}</Text>
               <TouchableOpacity style={styles.closeBtnCircle} onPress={handleDismiss}>
-                <X size={16} color="#64748B" />
+                <X size={16} color="#5b6b82" />
               </TouchableOpacity>
             </View>
 
             <Text style={styles.sheetBody}>{popup.body}</Text>
 
             <TouchableOpacity
-              style={[styles.ctaButton, { backgroundColor: popup.accentColor || "#052a51" }]}
+              style={[styles.ctaButton, { backgroundColor: popup.accentColor || "#08264f" }]}
               onPress={handleCtaPress}
               activeOpacity={0.88}
             >
@@ -254,18 +254,18 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 11,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   cardTitle: {
     fontSize: 18,
-    fontFamily: "PlusJakartaSans_700Bold",
-    color: "#0F172A",
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#0b2447",
     marginBottom: 6,
   },
   cardBody: {
     fontSize: 13,
     fontFamily: "PlusJakartaSans_500Medium",
-    color: "#475569",
+    color: "#5b6b82",
     lineHeight: 19,
     marginBottom: 18,
   },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   },
   ctaButtonText: {
     fontSize: 14,
-    fontFamily: "PlusJakartaSans_700Bold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     color: "#FFFFFF",
   },
   bottomSheetOverlay: {
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   sheetHandle: {
     width: 36,
     height: 4,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: "#cfd8e5",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 10,
@@ -321,20 +321,20 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 18,
-    fontFamily: "PlusJakartaSans_700Bold",
-    color: "#0F172A",
+    fontFamily: "PlusJakartaSans_600SemiBold",
+    color: "#0b2447",
     flex: 1,
   },
   closeBtnCircle: {
     padding: 6,
     borderRadius: 14,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     marginLeft: 8,
   },
   sheetBody: {
     fontSize: 13,
     fontFamily: "PlusJakartaSans_500Medium",
-    color: "#475569",
+    color: "#5b6b82",
     lineHeight: 19,
     marginBottom: 18,
   },

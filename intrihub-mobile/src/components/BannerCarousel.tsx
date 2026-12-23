@@ -208,22 +208,12 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({ banners }) => {
           >
             <Image source={{ uri: getImageUrl(item.image) }} style={styles.bannerImage} contentFit="cover" transition={200} />
             <LinearGradient
-              colors={["rgba(5, 42, 81, 0.2)", "rgba(5, 42, 81, 0.85)"]}
+              colors={["rgba(8, 38, 79, 0)", "rgba(8, 38, 79, 0.72)"]}
               style={styles.gradient}
             >
-              {item.badge && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{item.badge}</Text>
-                </View>
-              )}
               <Text style={styles.title} numberOfLines={2}>
                 {item.title}
               </Text>
-              {item.subtitle && (
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  {item.subtitle}
-                </Text>
-              )}
             </LinearGradient>
           </TouchableOpacity>
         )}
@@ -269,7 +259,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: "flex-start",
-    backgroundColor: COLORS.accentOrange,
+    backgroundColor: COLORS.button,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.sm,
@@ -278,13 +268,12 @@ const styles = StyleSheet.create({
   badgeText: {
     color: COLORS.textWhite,
     fontSize: 9,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    fontWeight: "700",
   },
   title: {
     color: COLORS.textWhite,
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     lineHeight: 22,
   },
   subtitle: {

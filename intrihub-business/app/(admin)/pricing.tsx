@@ -108,7 +108,7 @@ export default function AdminPricingScreen() {
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <ArrowLeft size={20} color="#0F172A" />
+          <ArrowLeft size={20} color="#0b2447" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{t("admin.autoPricingTitle") || "Auto-Pricing & Margins"}</Text>
@@ -188,7 +188,7 @@ export default function AdminPricingScreen() {
                     <Text style={styles.reasonText}>{p.reviewReason || "Pending review"}</Text>
                     <View style={styles.actionRow}>
                       <TouchableOpacity
-                        style={[styles.actionBtn, { backgroundColor: "#16A34A" }]}
+                        style={[styles.actionBtn, { backgroundColor: "#0b7a4b" }]}
                         onPress={() => reviewMutation.mutate({ productId: p.id, approve: true })}
                       >
                         <CheckCircle2 size={14} color="#FFF" />
@@ -237,7 +237,7 @@ export default function AdminPricingScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#F8FAFC" },
+  root: { flex: 1, backgroundColor: "#f3f7fc" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   header: {
     flexDirection: "row",
@@ -246,29 +246,29 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: "#FFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#e3e9f2",
     gap: 12,
   },
   backBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { fontSize: 16, fontWeight: "800", color: "#0F172A" },
-  headerSub: { fontSize: 11, color: "#64748B" },
+  headerTitle: { fontSize: 16, fontWeight: "700", color: "#0b2447" },
+  headerSub: { fontSize: 11, color: "#5b6b82" },
   card: {
     backgroundColor: "#FFF",
     borderRadius: RADIUS.lg,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     gap: 10,
   },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 8 },
-  cardTitle: { fontSize: 14, fontWeight: "800", color: "#0F172A" },
+  cardTitle: { fontSize: 14, fontWeight: "700", color: "#0b2447" },
   alertCard: {
     backgroundColor: "#FFFBEB",
     borderRadius: RADIUS.lg,
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     borderColor: "#FCD34D",
     gap: 4,
   },
-  alertTitle: { fontSize: 13, fontWeight: "800", color: "#92400E" },
+  alertTitle: { fontSize: 13, fontWeight: "700", color: "#92400E" },
   alertItem: { fontSize: 12, color: "#78350F" },
   catRow: {
     flexDirection: "row",
@@ -285,19 +285,19 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
   },
-  catName: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  catMeta: { fontSize: 11, color: "#64748B" },
+  catName: { fontSize: 13, fontWeight: "600", color: "#0b2447" },
+  catMeta: { fontSize: 11, color: "#5b6b82" },
   marginInput: {
     width: 64,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: "#cfd8e5",
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 6,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     textAlign: "center",
   },
   saveBtn: {
@@ -306,16 +306,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
   },
-  saveBtnText: { color: "#FFF", fontSize: 12, fontWeight: "700" },
-  emptyText: { fontSize: 12, color: "#64748B" },
+  saveBtnText: { color: "#FFF", fontSize: 12, fontWeight: "600" },
+  emptyText: { fontSize: 12, color: "#5b6b82" },
   reviewItem: {
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: "#eef3f9",
     gap: 4,
   },
-  itemName: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  itemMeta: { fontSize: 11, color: "#475569" },
+  itemName: { fontSize: 13, fontWeight: "600", color: "#0b2447" },
+  itemMeta: { fontSize: 11, color: "#5b6b82" },
   reasonText: { fontSize: 11, fontWeight: "600", color: "#B45309" },
   actionRow: { flexDirection: "row", gap: 8, marginTop: 4 },
   actionBtn: {
@@ -326,9 +326,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
   },
-  actionBtnText: { color: "#FFF", fontSize: 11, fontWeight: "700" },
-  logRow: { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
-  logProduct: { fontSize: 12, fontWeight: "700", color: "#0F172A" },
-  logNumbers: { fontSize: 11, color: "#334155", marginTop: 2 },
-  logReason: { fontSize: 10, color: "#64748B", marginTop: 1 },
+  actionBtnText: { color: "#FFF", fontSize: 11, fontWeight: "600" },
+  logRow: { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#eef3f9" },
+  logProduct: { fontSize: 12, fontWeight: "600", color: "#0b2447" },
+  logNumbers: { fontSize: 11, color: "#33435c", marginTop: 2 },
+  logReason: { fontSize: 10, color: "#5b6b82", marginTop: 1 },
 });

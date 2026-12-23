@@ -64,7 +64,7 @@ export default function LanguageModal({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.iconCircle}>
-              <Globe size={20} color="#052a51" />
+              <Globe size={20} color="#08264f" />
             </View>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.title}>
@@ -78,21 +78,21 @@ export default function LanguageModal({
             </View>
             {!isFirstLaunch && (
               <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <X size={18} color="#64748B" />
+                <X size={18} color="#5b6b82" />
               </TouchableOpacity>
             )}
           </View>
 
           {/* Search Bar for Quick Filtering */}
           <View style={styles.searchContainer}>
-            <Search size={16} color="#94A3B8" />
+            <Search size={16} color="#74829a" />
             <TextInput
               style={styles.searchInput}
               placeholder={(() => {
                 const v = t("common.searchLanguage");
                 return v && v !== "common.searchLanguage" ? v : "Search language / भाषा खोजें...";
               })()}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#74829a"
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="none"
@@ -100,7 +100,7 @@ export default function LanguageModal({
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => setSearchQuery("")}>
-                <X size={15} color="#94A3B8" />
+                <X size={15} color="#74829a" />
               </TouchableOpacity>
             )}
           </View>
@@ -200,31 +200,31 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#F0F5FA",
+    backgroundColor: "#f3f7fc",
     justifyContent: "center",
     alignItems: "center",
   },
   title: {
     fontSize: 17,
-    fontWeight: "700",
-    color: "#052a51",
+    fontWeight: "600",
+    color: "#08264f",
   },
   subtitle: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   closeBtn: {
     padding: 6,
     borderRadius: 16,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#eef3f9",
   },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#e3e9f2",
     borderRadius: 12,
     paddingHorizontal: 12,
     height: 42,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 8,
     fontSize: 13,
-    color: "#1E293B",
+    color: "#0b2447",
   },
   scrollArea: {
     maxHeight: 320,
@@ -250,33 +250,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#f3f7fc",
     borderWidth: 1.5,
-    borderColor: "#F1F5F9",
+    borderColor: "#eef3f9",
   },
   langOptionSelected: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#052a51",
+    backgroundColor: "#eef3f9",
+    borderColor: "#08264f",
   },
   nativeName: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#1E293B",
+    color: "#0b2447",
   },
   nativeNameSelected: {
-    color: "#052a51",
-    fontWeight: "700",
+    color: "#08264f",
+    fontWeight: "600",
   },
   langName: {
     fontSize: 12,
-    color: "#64748B",
+    color: "#5b6b82",
     marginTop: 2,
   },
   checkCircle: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#052a51",
+    backgroundColor: "#08264f",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -286,10 +286,10 @@ const styles = StyleSheet.create({
   },
   emptyStateText: {
     fontSize: 13,
-    color: "#94A3B8",
+    color: "#74829a",
   },
   continueBtn: {
-    backgroundColor: "#052a51",
+    backgroundColor: "#08264f",
     paddingVertical: 13,
     borderRadius: 14,
     alignItems: "center",
@@ -298,6 +298,6 @@ const styles = StyleSheet.create({
   continueBtnText: {
     color: "#FFFFFF",
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });

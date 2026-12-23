@@ -144,14 +144,14 @@ export default function OrdersScreen() {
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     {item.isScheduled && (
                       <View style={{ backgroundColor: "#7C3AED", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                        <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 }}>
-                          {tText("SCHEDULED")} </Text>
+                        <Text style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", letterSpacing: 0.5 }}>
+                          {tText("Scheduled")} </Text>
                       </View>
                     )}
                     {/* Status Badge */}
                     <View style={[styles.statusBadge, { backgroundColor: `${statusColor}15` }]}>
                       <Text style={[styles.statusText, { color: statusColor }]}>
-                        {item.orderStatus.toUpperCase()}
+                        {item.orderStatus.charAt(0).toUpperCase() + item.orderStatus.slice(1).toLowerCase()}
                       </Text>
                     </View>
                   </View>
@@ -181,7 +181,7 @@ export default function OrdersScreen() {
                       {item.items?.length || 1} {tText("Item(s) • Total: ₹")}{item.total.toLocaleString("en-IN")}
                     </Text>
                     {item.isScheduled && item.deliverySlot ? (
-                      <Text style={{ fontSize: 11, fontWeight: "700", color: "#6D28D9", marginTop: 2 }}>
+                      <Text style={{ fontSize: 11, fontWeight: "600", color: "#6D28D9", marginTop: 2 }}>
                         {tText("⏰ Slot:")} {item.deliverySlot}
                       </Text>
                     ) : null}
@@ -219,15 +219,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 10 : 16,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textWhite,
+    fontSize: 22,
+    fontWeight: "600",
+    color: COLORS.primary,
   },
   listContent: {
     padding: SPACING.lg,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   orderIdText: {
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
   },
   orderDateText: {
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 11,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   divider: {
     height: 1,
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   },
   itemTitleText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.text,
   },
   itemDetailsText: {
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   },
   authPromptTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 16,
   },
@@ -330,11 +330,11 @@ const styles = StyleSheet.create({
   signInText: {
     color: COLORS.textWhite,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     color: COLORS.text,
     marginTop: 12,
   },
@@ -356,6 +356,6 @@ const styles = StyleSheet.create({
   browseText: {
     color: COLORS.primary,
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
 });
