@@ -228,6 +228,7 @@ export async function GET(request: NextRequest) {
         } else if (user.role === "customer") {
           const matchedVendor = await prisma.vendor.findFirst({
             where: {
+              status: "approved",
               OR: [
                 { contactEmail: { equals: cleanEmail, mode: "insensitive" } },
                 { owner: { email: { equals: cleanEmail, mode: "insensitive" } } },
@@ -365,6 +366,7 @@ export async function GET(request: NextRequest) {
     if (user.role === "vendor") {
       const vendorRecord = await prisma.vendor.findFirst({
         where: {
+          status: "approved",
           OR: [
             { ownerId: user.id },
             { contactEmail: { equals: user.email || "", mode: "insensitive" } },

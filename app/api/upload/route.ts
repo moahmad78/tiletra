@@ -129,8 +129,7 @@ export async function POST(req: NextRequest) {
               where: {
                 OR: [
                   { ownerId: mobileUser.id },
-                  { contactEmail: mobileUser.email || "" },
-                  { contactPhone: mobileUser.phone || "" },
+                  ...(mobileUser.email && mobileUser.emailVerified ? [{ contactEmail: mobileUser.email }] : []),
                 ],
               },
               select: { id: true },

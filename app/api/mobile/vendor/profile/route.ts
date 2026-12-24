@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuthenticatedMobileUser, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
+import { getAuthenticatedVendor, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
+import { VENDOR_LOGIN_LOCKED, changesVendorLogin } from "@/lib/vendor-login-lock";
 
 export async function OPTIONS() {
   return handleMobileCorsOptions();
@@ -8,24 +9,11 @@ export async function OPTIONS() {
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getAuthenticatedMobileUser(req);
-    if (!user) {
-      return mobileApiResponse({ success: false, error: "Unauthorized" }, 401);
+    const auth = await getAuthenticatedVendor(req);
+    if ("error" in auth) {
+      return mobileApiResponse({ success: false, error: auth.error }, auth.status);
     }
-
-    let vendor = await prisma.vendor.findFirst({
-      where: {
-        OR: [
-          { ownerId: user.id },
-          { contactEmail: user.email || "" },
-          { contactPhone: user.phone || "" },
-        ],
-      },
-    });
-
-    if (!vendor) {
-      return mobileApiResponse({ success: false, error: "Vendor profile not found" }, 404);
-    }
+    const { vendor } = auth;
 
     return mobileApiResponse({
       success: true,
@@ -79,24 +67,11 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const user = await getAuthenticatedMobileUser(req);
-    if (!user) {
-      return mobileApiResponse({ success: false, error: "Unauthorized" }, 401);
+    const auth = await getAuthenticatedVendor(req);
+    if ("error" in auth) {
+      return mobileApiResponse({ success: false, error: auth.error }, auth.status);
     }
-
-    let vendor = await prisma.vendor.findFirst({
-      where: {
-        OR: [
-          { ownerId: user.id },
-          { contactEmail: user.email || "" },
-          { contactPhone: user.phone || "" },
-        ],
-      },
-    });
-
-    if (!vendor) {
-      return mobileApiResponse({ success: false, error: "Vendor profile not found" }, 404);
-    }
+    const { user, vendor } = auth;
 
     const body = await req.json().catch(() => ({}));
     const {
@@ -127,25 +102,12 @@ export async function PATCH(req: NextRequest) {
       kycStatus,
     } = body;
 
-    let cleanPhone: string | undefined = undefined;
-    if (contactPhone !== undefined && contactPhone !== null) {
-      const digits = String(contactPhone).replace(/\D/g, "");
-      if (digits.length === 10) {
-        cleanPhone = digits;
-      } else if (digits.length === 12 && digits.startsWith("91")) {
-        cleanPhone = digits.slice(2);
-      } else if (digits.length > 0) {
-        return mobileApiResponse(
-          { success: false, error: "Please enter a valid 10-digit phone number" },
-          400
-        );
-      }
+    if (changesVendorLogin(vendor, { contactPhone, contactEmail })) {
+      return mobileApiResponse({ success: false, error: VENDOR_LOGIN_LOCKED }, 403);
     }
 
     const updateData: any = {};
     if (businessName !== undefined) updateData.businessName = String(businessName).trim();
-    if (contactEmail !== undefined) updateData.contactEmail = String(contactEmail).trim().toLowerCase();
-    if (cleanPhone !== undefined) updateData.contactPhone = cleanPhone;
     if (businessAddress !== undefined) updateData.businessAddress = String(businessAddress).trim();
     if (category !== undefined) updateData.category = String(category).trim();
     if (deliveryMethod !== undefined) updateData.deliveryMethod = String(deliveryMethod).trim();
@@ -171,7 +133,8 @@ export async function PATCH(req: NextRequest) {
     if (tradeLicenseDocUrl !== undefined) updateData.tradeLicenseDocUrl = tradeLicenseDocUrl ? String(tradeLicenseDocUrl).trim() : null;
 
     // Handle KYC Status update (if submitted explicitly, or if documents uploaded)
-    if (kycStatus !== undefined) {
+    // A shop can only hand its papers in; IntriHub marks them verified.
+    if (kycStatus === "submitted") {
       updateData.kycStatus = kycStatus;
     } else if (
       (panDocUrl || aadharDocUrl || shopPhotoUrl || gstDocUrl || chequeDocUrl) &&
@@ -207,25 +170,6 @@ export async function PATCH(req: NextRequest) {
       const userUpdateData: any = {};
       if (businessName !== undefined) userUpdateData.name = String(businessName).trim();
       if (logo !== undefined) userUpdateData.avatar = logo ? String(logo).trim() : null;
-
-      if (cleanPhone && cleanPhone !== user.phone) {
-        // Only attempt to update User.phone if no other user holds this phone number
-        const phoneOwner = await prisma.user.findFirst({
-          where: {
-            phone: cleanPhone,
-            id: { not: user.id },
-          },
-          select: { id: true },
-        });
-
-        if (!phoneOwner) {
-          userUpdateData.phone = cleanPhone;
-        } else {
-          console.warn(
-            `[Mobile Vendor Profile] Phone ${cleanPhone} is already registered to user ${phoneOwner.id}. Skipping User.phone update while keeping Vendor.contactPhone updated.`
-          );
-        }
-      }
 
       if (Object.keys(userUpdateData).length > 0) {
         await prisma.user.update({

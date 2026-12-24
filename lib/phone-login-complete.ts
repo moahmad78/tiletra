@@ -5,17 +5,7 @@
 import { prisma } from "@/lib/prisma";
 import { generateMobileTokens, mobileApiResponse } from "@/lib/mobile-auth";
 import { setWebAuthCookies } from "@/lib/web-auth-cookies";
-import { findOrCreateCustomerByPhone, findVendorByPhone, type PhoneLoginPurpose } from "@/lib/phone-login";
-
-function vendorStatusMessage(status: string, reason?: string | null) {
-  if (status === "pending")
-    return "Your vendor application is currently under review by the Intrihub Admin team. You will be notified upon approval.";
-  if (status === "suspended")
-    return "Your vendor store has been suspended. Please contact Intrihub Partner Support at +91 7090120211.";
-  if (status === "rejected")
-    return `Your vendor application was not approved.${reason ? ` Reason: ${reason}` : " Please contact partner support."}`;
-  return `Your vendor account status is ${status}. Please contact partner support.`;
-}
+import { findOrCreateCustomerByPhone, findVendorByPhone, vendorStatusMessage, type PhoneLoginPurpose } from "@/lib/phone-login";
 
 export async function completePhoneLogin(
   claim: { phone: string; purpose: PhoneLoginPurpose },

@@ -896,11 +896,11 @@ export default function VendorSettingsPage() {
               </label>
               <input
                 type="email"
-                required
+                readOnly
                 value={shopData.contactEmail}
-                onChange={(e) => setShopData({ ...shopData, contactEmail: e.target.value })}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden"
+                className="w-full bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-500 focus:outline-hidden"
               />
+              <p className="mt-1.5 text-xs text-gray-500">Used to log in. To change it, call IntriHub.</p>
             </div>
 
             <div>
@@ -909,11 +909,11 @@ export default function VendorSettingsPage() {
               </label>
               <input
                 type="tel"
-                required
+                readOnly
                 value={shopData.contactPhone}
-                onChange={(e) => setShopData({ ...shopData, contactPhone: e.target.value })}
-                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden"
+                className="w-full bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-500 focus:outline-hidden"
               />
+              <p className="mt-1.5 text-xs text-gray-500">Used to log in. To change it, call IntriHub.</p>
             </div>
 
             <div className="md:col-span-2 space-y-2">

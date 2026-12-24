@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { resolveActingVendorId, isAdminCaller } from "@/lib/vendor-acting";
+import { VENDOR_LOGIN_LOCKED, changesVendorLogin } from "@/lib/vendor-login-lock";
 import type { Product } from "@/lib/data/products";
 import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { createProduct, updateProduct, deleteProduct, CreateProductInput } from "./products";
@@ -203,14 +204,17 @@ export async function updateVendorProfile(
       };
     }
 
-    if (!vendorId) return { success: false, error: "Vendor ID required" };
+    // The id comes from the browser: a shop may only change itself.
+    if (!vendorId || (await resolveActingVendorId(vendorId)) !== vendorId) return { success: false, error: "Unauthorized" };
+
+    const current = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { contactPhone: true, contactEmail: true } });
+    if (!current) return { success: false, error: "Shop not found" };
+    if (changesVendorLogin(current, input)) return { success: false, error: VENDOR_LOGIN_LOCKED };
 
     const updated = await prisma.vendor.update({
       where: { id: vendorId },
       data: {
         businessName: input.businessName?.trim(),
-        contactEmail: input.contactEmail?.toLowerCase().trim(),
-        contactPhone: input.contactPhone?.trim(),
         businessAddress: input.businessAddress?.trim(),
         description: input.description?.trim(),
         logo: input.logo,
@@ -1004,6 +1008,10 @@ async function verifyVendorAuth(vendorId?: string, ownerId?: string): Promise<{ 
       }
       if (vendorId && context.vendorId !== vendorId) {
         return { authorized: false, error: "Forbidden: You cannot modify another vendor store." };
+      }
+      if (ownerId) {
+        const own = await prisma.vendor.findUnique({ where: { id: context.vendorId }, select: { ownerId: true } });
+        if (own?.ownerId !== ownerId) return { authorized: false, error: "Forbidden: You cannot modify another user's credentials." };
       }
       return { authorized: true };
     }
@@ -1993,7 +2001,7 @@ export async function loginVendor(username: string, password?: string) {
       where: {
         OR: [
           { contactEmail: { equals: query, mode: "insensitive" } },
-          cleanPhone.length === 10 ? { contactPhone: cleanPhone } : {},
+          ...(/^\d{10}$/.test(query) ? [{ contactPhone: cleanPhone }] : []),
           { slug: query },
         ],
       },

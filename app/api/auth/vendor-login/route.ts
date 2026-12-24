@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       where: {
         OR: [
           { contactEmail: { equals: query, mode: "insensitive" } },
-          cleanPhone.length === 10 ? { contactPhone: cleanPhone } : {},
+          ...(/^\d{10}$/.test(query) ? [{ contactPhone: cleanPhone }] : []),
           { slug: query },
         ],
       },

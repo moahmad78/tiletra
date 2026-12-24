@@ -201,14 +201,15 @@ export async function POST(
     }
 
     const cleanPhone = emailOrPhone.replace(/\D/g, "");
+    // Only when the whole entry is a number: an empty condition here would match anyone.
+    const phoneId = /^[+\d\s-]+$/.test(emailOrPhone) && cleanPhone.length >= 10 ? cleanPhone.slice(-10) : "";
 
     // 1. Check local PostgreSQL `User` table
     let user = await prisma.user.findFirst({
       where: {
         OR: [
           { email: { equals: emailOrPhone, mode: "insensitive" } },
-          cleanPhone.length === 10 ? { phone: cleanPhone } : {},
-          cleanPhone.length > 0 ? { phone: { contains: cleanPhone } } : {},
+          ...(phoneId ? [{ phone: phoneId }] : []),
         ],
       },
       include: {
@@ -218,12 +219,13 @@ export async function POST(
 
     // 2. If not found in User, check PostgreSQL `Vendor` table
     let vendorRecord = user?.vendor || null;
-    if (!vendorRecord) {
+    if (!user) {
+      // Only for a login that has no user of its own: a customer never gets someone else's shop.
       const foundVendor = await prisma.vendor.findFirst({
         where: {
           OR: [
             { contactEmail: { equals: emailOrPhone, mode: "insensitive" } },
-            cleanPhone.length === 10 ? { contactPhone: cleanPhone } : {},
+            ...(phoneId ? [{ contactPhone: phoneId }] : []),
             { slug: emailOrPhone },
           ],
         },
@@ -268,6 +270,13 @@ export async function POST(
         );
       }
       return NextResponse.json({ error: "Invalid email/phone or password." }, { status: 401 });
+    }
+
+    if (vendorRecord && vendorRecord.status !== "approved") {
+      return NextResponse.json(
+        { success: false, error: "This shop is not approved yet. Please contact IntriHub." },
+        { status: 403 }
+      );
     }
 
     // Reset failed attempts on success

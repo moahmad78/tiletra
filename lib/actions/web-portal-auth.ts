@@ -1042,6 +1042,11 @@ export async function loginVendorWithPassword(
     };
   }
 
+  // Only an approved shop gets in; a vendor-role user without a shop has nothing to open.
+  if (!vendor || vendor.status !== "approved") {
+    return { success: false, message: "This shop is not approved yet. Please contact IntriHub." };
+  }
+
   // Verify password against vendor or owner or vendorUser
   const storedHash = vendor?.passwordHash || vendor?.owner?.passwordHash || vendorUser?.passwordHash;
   if (!storedHash) {

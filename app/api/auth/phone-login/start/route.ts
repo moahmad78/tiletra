@@ -7,6 +7,7 @@ import {
   phoneLoginEnabled,
   startPhoneLogin,
   findVendorByPhone,
+  vendorStatusMessage,
   OTP_RESEND_SECONDS,
   type PhoneLoginPurpose,
 } from "@/lib/phone-login";
@@ -63,9 +64,15 @@ export async function POST(req: NextRequest) {
         return mobileApiResponse(
           {
             success: false,
-            error: "This number is not registered with an IntriHub vendor account. Use your registered number or log in with email.",
+            error: "This number is not registered with an IntriHub vendor account. Use the number your shop was approved with.",
           },
           404
+        );
+      }
+      if (vendor.status !== "approved") {
+        return mobileApiResponse(
+          { success: false, status: "denied", vendorStatus: vendor.status, error: vendorStatusMessage(vendor.status, vendor.rejectionReason) },
+          403
         );
       }
     }

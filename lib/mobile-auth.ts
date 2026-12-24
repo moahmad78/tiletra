@@ -193,17 +193,17 @@ export async function getAuthenticatedVendor(req: NextRequest) {
   });
 
   if (!vendor) {
-    // Only match on values the user actually has: an empty condition would match any vendor.
-    const matchers: any[] = [];
-    if (user.phone) matchers.push({ contactPhone: user.phone });
-    if (user.email) matchers.push({ contactEmail: user.email });
-    if (matchers.length > 0) {
-      vendor = await prisma.vendor.findFirst({ where: { OR: matchers } });
+    // Only by a checked email. Never by phone: people can type any number in their profile.
+    if (user.email && user.emailVerified) {
+      vendor = await prisma.vendor.findFirst({ where: { contactEmail: { equals: user.email, mode: "insensitive" } } });
     }
   }
 
   if (!vendor) {
     return { error: "Vendor profile not found for this account", status: 404 as const };
+  }
+  if (vendor.status !== "approved") {
+    return { error: "This shop is not approved. Please contact IntriHub.", status: 403 as const };
   }
 
   return { user, vendor };

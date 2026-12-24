@@ -159,14 +159,12 @@ export async function POST(req: NextRequest) {
       if (!isAdminOrStaff) {
         let vendor = user.vendor;
 
-        // If not directly linked, check by email/phone in Vendor table
+        // If not directly linked, check by email in Vendor table
         if (!vendor) {
           const matchedVendor = await prisma.vendor.findFirst({
             where: {
-              OR: [
-                user.email ? { contactEmail: user.email } : {},
-                user.phone ? { contactPhone: user.phone } : {},
-              ].filter((q) => Object.keys(q).length > 0),
+              // By the email just checked with a code. Never by phone: people can type any number in their profile.
+              contactEmail: { equals: cleanEmail, mode: "insensitive" },
             },
           });
 

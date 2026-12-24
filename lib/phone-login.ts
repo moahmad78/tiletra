@@ -253,16 +253,31 @@ export function phoneVariants(phone: string) {
   return [phone, `91${phone}`, `+91${phone}`, `+91 ${phone}`, `0${phone}`];
 }
 
-/** Finds the vendor that owns this number (store contact number or owner's number). */
+/**
+ * Finds the shop this number may log in to: only the number the shop was approved with
+ * (Vendor.contactPhone, which only IntriHub can change). The owner's personal number does not count,
+ * because people can change that one themselves. An approved shop wins over any other status.
+ */
 export async function findVendorByPhone(phone: string) {
-  const variants = phoneVariants(phone);
-  return prisma.vendor.findFirst({
-    where: {
-      OR: [{ contactPhone: { in: variants } }, { owner: { phone: { in: variants } } }],
-    },
-    include: { owner: true },
-    orderBy: { createdAt: "desc" },
-  });
+  if (!/^\d{10}$/.test(phone)) return null;
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "Vendor"
+    WHERE right(regexp_replace("contactPhone", '[^0-9]', '', 'g'), 10) = ${phone}
+    ORDER BY (status = 'approved') DESC, "createdAt" DESC
+    LIMIT 1`;
+  if (!rows[0]) return null;
+  return prisma.vendor.findUnique({ where: { id: rows[0].id }, include: { owner: true } });
+}
+
+/** Why a shop that is not approved cannot log in, in one line. */
+export function vendorStatusMessage(status: string, reason?: string | null) {
+  if (status === "pending")
+    return "Your vendor application is currently under review by the Intrihub Admin team. You will be notified upon approval.";
+  if (status === "suspended")
+    return "Your vendor store has been suspended. Please contact Intrihub Partner Support at +91 7090120211.";
+  if (status === "rejected")
+    return `Your vendor application was not approved.${reason ? ` Reason: ${reason}` : " Please contact partner support."}`;
+  return `Your vendor account status is ${status}. Please contact partner support.`;
 }
 
 /** Finds the customer with this number, or creates one. */

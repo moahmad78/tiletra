@@ -36,6 +36,8 @@ export async function POST(req: NextRequest) {
 
     const identifier = (email || phone || username || "").toString().trim().toLowerCase();
     const cleanPhone = identifier.replace(/\D/g, "");
+    // Only when the whole entry is a number: an empty condition here would match anyone.
+    const phoneId = /^[+\d\s-]+$/.test(identifier) && cleanPhone.length >= 10 ? cleanPhone.slice(-10) : "";
 
     if (!identifier) {
       return NextResponse.json(
@@ -72,8 +74,7 @@ export async function POST(req: NextRequest) {
       where: {
         OR: [
           { email: { equals: identifier, mode: "insensitive" } },
-          cleanPhone.length === 10 ? { phone: cleanPhone } : {},
-          cleanPhone.length > 0 ? { phone: { contains: cleanPhone } } : {},
+          ...(phoneId ? [{ phone: phoneId }] : []),
         ],
       },
       include: {
@@ -87,12 +88,13 @@ export async function POST(req: NextRequest) {
 
     // Also check Vendor table if not found or if vendor is needed
     let vendor = user?.vendor || null;
-    if (!vendor) {
+    if (!user) {
+      // Only for a login that has no user of its own: a customer never gets someone else's shop.
       const foundVendor = await prisma.vendor.findFirst({
         where: {
           OR: [
             { contactEmail: { equals: identifier, mode: "insensitive" } },
-            cleanPhone.length === 10 ? { contactPhone: cleanPhone } : {},
+            ...(phoneId ? [{ contactPhone: phoneId }] : []),
             { slug: identifier },
           ],
         },
@@ -144,6 +146,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: "Invalid credentials. Please check your password." },
         { status: 401 }
+      );
+    }
+
+    if (vendor && vendor.status !== "approved") {
+      return NextResponse.json(
+        { success: false, error: "This shop is not approved yet. Please contact IntriHub." },
+        { status: 403 }
       );
     }
 
