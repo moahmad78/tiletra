@@ -199,7 +199,8 @@ export default function VendorHeader({
       return;
     }
     logout();
-    router.push("/vendor/login");
+    // A full page load: a soft move here leaves the router on /vendor, and the next email login jumps back.
+    window.location.assign("/vendor/login");
   };
 
   return (
