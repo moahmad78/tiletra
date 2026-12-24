@@ -1,210 +1,206 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireCpoSession } from "@/lib/cpo/auth";
-import { formatProduct, safeRevalidate } from "@/lib/formatters";
-import { createVendorManually } from "@/lib/actions/admin-vendor";
-import { evaluateCpoAction } from "@/lib/config/cpo-permissions";
+import { formatProduct, safeRevalidate, withOwnRates } from "@/lib/formatters";
+import { createVendorManually, reactivateVendor, suspendVendor } from "@/lib/actions/admin-vendor";
+import { countNewInquiries } from "@/lib/vendor-inquiries";
 
-/**
- * CPO Dashboard Overview Statistics
- */
+/** What the CPO sees of a vendor. Never the bank account, the password or the login settings. */
+const VENDOR_FIELDS = {
+  id: true, businessName: true, slug: true, logo: true, description: true, contactEmail: true, contactPhone: true,
+  businessAddress: true, category: true, gstNumber: true, status: true, rejectionReason: true, commissionRate: true,
+  onboardingPath: true, internalNotes: true, kycStatus: true, kycNotes: true, deliveryMethod: true,
+  autoPublishEnabled: true, autoAcceptOrders: true, isOnline: true, latitude: true, longitude: true, serviceAreaRadiusKm: true,
+  createdAt: true,
+  owner: { select: { id: true, name: true } },
+  _count: { select: { products: { where: { status: { notIn: ["archived", "discontinued"] } } }, splits: true } },
+} satisfies Prisma.VendorSelect;
+
+/** The numbers on the CPO home page: what needs doing now, and the size of the market. */
 export async function getCpoDashboardStats() {
   await requireCpoSession("dashboard:view");
-
-  try {
-    const [
-      totalVendors,
-      activeVendors,
-      pausedVendors,
-      suspendedVendors,
-      totalProducts,
-      activeProducts,
-      pendingProducts,
-      lowStockVariants,
-      categoriesCount,
-    ] = await Promise.all([
-      prisma.vendor.count(),
-      prisma.vendor.count({ where: { status: "approved" } }),
-      prisma.vendor.count({ where: { status: "paused" } }),
-      prisma.vendor.count({ where: { status: "suspended" } }),
-      prisma.product.count({ where: { vendorId: { not: null } } }),
-      prisma.product.count({ where: { vendorId: { not: null }, status: "active" } }),
-      prisma.product.count({ where: { approvalStatus: "pending" } }),
-      prisma.productVariant.count({ where: { stockBoxes: { lt: 15 } } }),
-      prisma.category.count(),
-    ]);
-
-    return {
-      totalVendors,
-      activeVendors,
-      pausedVendors,
-      suspendedVendors,
-      totalProducts,
-      activeProducts,
-      pendingProducts,
-      lowStockVariants,
-      categoriesCount,
-    };
-  } catch (error) {
-    console.error("getCpoDashboardStats error:", error);
-    return {
-      totalVendors: 0,
-      activeVendors: 0,
-      pausedVendors: 0,
-      suspendedVendors: 0,
-      totalProducts: 0,
-      activeProducts: 0,
-      pendingProducts: 0,
-      lowStockVariants: 0,
-      categoriesCount: 0,
-    };
-  }
+  const [newVendors, toApprove, vendors, onHold, live, noPhoto, waiting] = await Promise.all([
+    countNewInquiries(),
+    prisma.product.count({ where: { approvalStatus: "pending", status: { notIn: ["archived", "discontinued"] } } }),
+    prisma.vendor.count({ where: { status: "approved" } }),
+    prisma.vendor.count({ where: { status: { in: ["suspended", "paused"] } } }),
+    prisma.product.count({ where: { status: "active", approvalStatus: "approved" } }),
+    prisma.product.count({ where: { status: { notIn: ["archived", "discontinued"] }, OR: [{ images: { isEmpty: true } }, { images: { has: "/placeholders/product.svg" } }] } }),
+    prisma.vendorOrderSplit.findMany({
+      where: { fulfillmentStatus: { equals: "processing", mode: "insensitive" }, createdAt: { gte: new Date(Date.now() - 7 * 86400000) } },
+      select: { id: true, orderId: true, createdAt: true, vendor: { select: { id: true, businessName: true, contactPhone: true } } },
+      orderBy: { createdAt: "asc" },
+      take: 20,
+    }),
+  ]);
+  return { newVendors, toApprove, vendors, onHold, live, noPhoto, waiting: waiting.map((w) => ({ ...w, createdAt: w.createdAt.toISOString() })) };
 }
 
-/**
- * Get all vendors for CPO with search, status and category filtering
- */
-export async function getCpoVendors(options?: {
-  search?: string;
-  status?: string;
-  category?: string;
-}) {
-  await requireCpoSession("vendor:list");
+/** The two counts beside the menu words. */
+export async function getCpoCounts() {
+  await requireCpoSession("dashboard:view");
+  const [leads, approve] = await Promise.all([
+    countNewInquiries(),
+    prisma.product.count({ where: { approvalStatus: "pending", status: { notIn: ["archived", "discontinued"] } } }),
+  ]);
+  return { leads, approve };
+}
 
+/** All vendors, with search and state. */
+export async function getCpoVendors(options?: { search?: string; status?: string; category?: string }) {
+  await requireCpoSession("vendor:list");
   try {
     const where: any = {};
-
-    if (options?.status && options.status !== "all") {
-      where.status = options.status;
+    if (options?.status === "suspended") where.status = { in: ["suspended", "paused"] };
+    else if (options?.status && options.status !== "all") where.status = options.status;
+    if (options?.category && options.category !== "all") where.category = options.category;
+    const term = options?.search?.trim();
+    if (term) {
+      const has = { contains: term, mode: "insensitive" };
+      where.OR = [{ businessName: has }, { contactEmail: has }, { contactPhone: has }, { category: has }, { gstNumber: has }, { owner: { name: has } }];
     }
-
-    if (options?.category && options.category !== "all") {
-      where.category = options.category;
-    }
-
-    if (options?.search) {
-      const term = options.search.trim();
-      where.OR = [
-        { businessName: { contains: term, mode: "insensitive" } },
-        { contactEmail: { contains: term, mode: "insensitive" } },
-        { contactPhone: { contains: term, mode: "insensitive" } },
-        { category: { contains: term, mode: "insensitive" } },
-        { gstNumber: { contains: term, mode: "insensitive" } },
-        { id: { contains: term, mode: "insensitive" } },
-      ];
-    }
-
-    const vendors = await prisma.vendor.findMany({
-      where,
-      include: {
-        owner: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-          },
-        },
-        _count: {
-          select: {
-            products: true,
-            splits: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return vendors;
+    return await prisma.vendor.findMany({ where, select: VENDOR_FIELDS, orderBy: { createdAt: "desc" } });
   } catch (error) {
     console.error("getCpoVendors error:", error);
     return [];
   }
 }
 
+/** One vendor: details, what is on sale, and the latest orders. */
+export async function getCpoVendor(vendorId: string) {
+  await requireCpoSession("vendor:view_profile");
+  const vendor = await prisma.vendor.findUnique({ where: { id: String(vendorId) }, select: VENDOR_FIELDS });
+  if (!vendor) return null;
+  const gone = { notIn: ["archived", "discontinued"] };
+  const [live, checking, items, delivered, orders] = await Promise.all([
+    prisma.product.count({ where: { vendorId, status: "active", approvalStatus: "approved" } }),
+    prisma.product.count({ where: { vendorId, approvalStatus: "pending", status: gone } }),
+    prisma.product.count({ where: { vendorId, status: gone } }),
+    prisma.vendorOrderSplit.aggregate({ where: { vendorId, fulfillmentStatus: { equals: "delivered", mode: "insensitive" } }, _sum: { subtotal: true, commissionAmount: true }, _count: true }),
+    prisma.vendorOrderSplit.findMany({ where: { vendorId }, select: { id: true, orderId: true, subtotal: true, commissionAmount: true, fulfillmentStatus: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 8 }),
+  ]);
+  return {
+    vendor,
+    stats: { live, checking, items, delivered: delivered._count, sales: delivered._sum.subtotal || 0, commission: delivered._sum.commissionAmount || 0 },
+    orders: orders.map((o) => ({ ...o, createdAt: o.createdAt.toISOString() })),
+  };
+}
+
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
+
 /**
- * Update Vendor Settings as CPO (category, commission, status, internal notes).
- * High-risk financial operations (bank details, passwords) are strictly blocked per CPO matrix.
+ * Changes a vendor's shop details, order mode, publishing, commission or notes.
+ * The number and email are the vendor's login, and the bank account is for the admin: neither can be sent here.
  */
 export async function updateCpoVendorSettings(params: {
   vendorId: string;
+  businessName?: string;
+  ownerName?: string;
   category?: string;
+  businessAddress?: string;
+  description?: string;
+  gstNumber?: string;
+  latitude?: number;
+  longitude?: number;
+  serviceAreaRadiusKm?: number;
   commissionRate?: number;
-  status?: string; // approved | paused | suspended
+  autoAcceptOrders?: boolean;
+  autoPublishEnabled?: boolean;
+  isOnline?: boolean;
   internalNotes?: string;
-  rejectionReason?: string;
 }) {
-  const cpo = await requireCpoSession("vendor:edit_settings");
-
   try {
-    const existing = await prisma.vendor.findUnique({
-      where: { id: params.vendorId },
-    });
+    const cpo = await requireCpoSession("vendor:edit_settings");
+    const existing = await prisma.vendor.findUnique({ where: { id: String(params.vendorId) }, select: VENDOR_FIELDS });
+    if (!existing) return { success: false, error: "Vendor not found." };
 
-    if (!existing) {
-      return { success: false, error: "Vendor not found." };
+    const data: Record<string, any> = {};
+    const text = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+    if (params.businessName !== undefined) {
+      data.businessName = text(params.businessName, 120);
+      if (data.businessName.length < 2) return { success: false, error: "Write the shop name." };
     }
-
+    if (params.category !== undefined) data.category = text(params.category, 80) || "General";
+    if (params.businessAddress !== undefined) data.businessAddress = text(params.businessAddress, 400);
+    if (params.description !== undefined) data.description = text(params.description, 1000);
+    if (params.internalNotes !== undefined) data.internalNotes = text(params.internalNotes, 4000);
+    if (params.gstNumber !== undefined) {
+      const gst = text(params.gstNumber, 20).replace(/\s/g, "").toUpperCase();
+      if (gst && !GSTIN.test(gst)) return { success: false, error: "GST number is not right." };
+      data.gstNumber = gst || null;
+    }
+    if (params.latitude !== undefined || params.longitude !== undefined) {
+      const [lat, lng] = [Number(params.latitude), Number(params.longitude)];
+      if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng))) return { success: false, error: "Pick the shop on the map again." };
+      Object.assign(data, { latitude: lat, longitude: lng });
+    }
+    if (params.serviceAreaRadiusKm !== undefined) {
+      const km = Number(params.serviceAreaRadiusKm);
+      if (!(km >= 1 && km <= 50)) return { success: false, error: "Delivery distance must be 1 to 50 km." };
+      data.serviceAreaRadiusKm = km;
+    }
+    for (const k of ["autoAcceptOrders", "autoPublishEnabled", "isOnline"] as const) if (typeof params[k] === "boolean") data[k] = params[k];
     if (params.commissionRate !== undefined && Number(params.commissionRate) !== Number(existing.commissionRate)) {
       const { vendorCommissionError } = await import("@/lib/pricing-server");
-      const invalid = vendorCommissionError(params.commissionRate);
+      const invalid = vendorCommissionError(params.commissionRate) || (Number(params.commissionRate) > 50 ? "Commission cannot be more than 50%." : null);
       if (invalid) return { success: false, error: invalid };
+      data.commissionRate = Number(params.commissionRate);
     }
+    const ownerName = params.ownerName !== undefined ? text(params.ownerName, 100) : undefined;
 
-    const data: any = {};
-    if (params.category !== undefined) data.category = params.category;
-    if (params.commissionRate !== undefined) data.commissionRate = Number(params.commissionRate);
-    if (params.status !== undefined) data.status = params.status;
-    if (params.internalNotes !== undefined) data.internalNotes = params.internalNotes;
-    if (params.rejectionReason !== undefined) data.rejectionReason = params.rejectionReason;
+    // Only what really changed, so the activity list stays readable.
+    const before: Record<string, any> = {};
+    for (const k of Object.keys(data)) {
+      if ((existing as any)[k] === data[k]) delete data[k];
+      else before[k] = (existing as any)[k] ?? null;
+    }
+    const newOwner = ownerName && ownerName !== existing.owner.name ? ownerName : null;
+    if (!Object.keys(data).length && !newOwner) return { success: true };
 
-    const updated = await prisma.vendor.update({
-      where: { id: params.vendorId },
-      data,
-    });
-
-    // Write audit log
+    if (Object.keys(data).length) await prisma.vendor.update({ where: { id: existing.id }, data });
+    if (newOwner) await prisma.user.update({ where: { id: existing.owner.id }, data: { name: newOwner } });
     await prisma.adminAuditLog.create({
       data: {
-        adminId: cpo.userId,
-        vendorId: existing.id,
-        action: "CPO_VENDOR_SETTINGS_UPDATED",
-        entity: "Vendor",
-        entityId: existing.id,
-        actorRole: "CPO",
-        before: {
-          category: existing.category,
-          commissionRate: existing.commissionRate,
-          status: existing.status,
-          internalNotes: existing.internalNotes,
-        },
-        after: {
-          category: updated.category,
-          commissionRate: updated.commissionRate,
-          status: updated.status,
-          internalNotes: updated.internalNotes,
-        },
+        adminId: cpo.userId, vendorId: existing.id, action: "CPO_VENDOR_SETTINGS_UPDATED", entity: "Vendor", entityId: existing.id, actorRole: "CPO",
+        before: { ...before, ...(newOwner ? { ownerName: existing.owner.name } : {}) },
+        after: { ...data, ...(newOwner ? { ownerName: newOwner } : {}) },
       },
     });
-
-    if (params.commissionRate !== undefined && Number(existing.commissionRate) !== Number(updated.commissionRate)) {
+    if (data.commissionRate !== undefined) {
       const { recalcVendorLivePrices } = await import("@/lib/pricing-server");
       await recalcVendorLivePrices(prisma, existing.id, cpo.userId);
       safeRevalidate("/shop");
     }
-
     safeRevalidate("/cpo/vendors");
+    safeRevalidate("/admin/vendors");
     safeRevalidate("/vendor");
-
-    return {
-      success: true,
-      vendor: updated,
-      message: `Settings updated for vendor "${updated.businessName}".`,
-    };
+    return { success: true };
   } catch (error: any) {
     console.error("updateCpoVendorSettings error:", error);
-    return { success: false, error: error?.message || "Failed to update vendor settings." };
+    return { success: false, error: "Could not save. Please try again." };
+  }
+}
+
+/** Puts an open shop on hold (its items leave the shop), or opens it again. A new vendor is opened by the KYC check. */
+export async function setCpoVendorHold(vendorId: string, hold: boolean, reason?: string) {
+  try {
+    const cpo = await requireCpoSession("vendor:update_status");
+    const vendor = await prisma.vendor.findUnique({ where: { id: String(vendorId) }, select: { id: true, status: true } });
+    if (!vendor) return { success: false, error: "Vendor not found." };
+    if (hold ? vendor.status !== "approved" : !["suspended", "paused"].includes(vendor.status)) return { success: false, error: "This shop's state has changed. Open it again." };
+    const why = String(reason || "").trim().slice(0, 300);
+    if (hold && why.length < 3) return { success: false, error: "Write the reason." };
+    const r: any = hold ? await suspendVendor(vendor.id, why) : await reactivateVendor(vendor.id);
+    if (!r?.success) return { success: false, error: r?.error || "Could not save. Please try again." };
+    await prisma.adminAuditLog.create({
+      data: { adminId: cpo.userId, vendorId: vendor.id, action: hold ? "CPO_VENDOR_ON_HOLD" : "CPO_VENDOR_OPENED", entity: "Vendor", entityId: vendor.id, actorRole: "CPO", before: { status: vendor.status }, after: { status: hold ? "suspended" : "approved", ...(why ? { reason: why } : {}) } },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("setCpoVendorHold error:", error);
+    return { success: false, error: "Could not save. Please try again." };
   }
 }
 
@@ -224,6 +220,7 @@ export async function createCpoVendor(data: {
   customPassword?: string;
 }) {
   const cpo = await requireCpoSession("vendor:create");
+  if (data.commissionRate !== undefined && !(Number(data.commissionRate) >= 0 && Number(data.commissionRate) <= 50)) return { success: false, error: "Commission must be 0 to 50" };
   const res = await createVendorManually(data);
 
   if (res.success && res.vendor) {
@@ -276,6 +273,12 @@ export async function getCpoCatalog(options?: {
     if (options?.status && options.status !== "all") {
       if (options.status === "recycle_bin") {
         where.status = { in: ["archived", "discontinued"] };
+      } else if (options.status === "pending" || options.status === "rejected") {
+        where.approvalStatus = options.status;
+        where.status = { notIn: ["archived", "discontinued"] };
+      } else if (options.status === "active") {
+        where.status = "active";
+        where.approvalStatus = "approved";
       } else {
         where.status = options.status;
       }
@@ -331,6 +334,7 @@ export async function getCpoCatalog(options?: {
         include: {
           variants: true,
           attributes: true,
+          priceTiers: true,
           vendor: {
             select: {
               id: true,
@@ -349,7 +353,7 @@ export async function getCpoCatalog(options?: {
     ]);
 
     return {
-      products: products.map(formatProduct),
+      products: products.map((p) => ({ ...withOwnRates(p), vendorId: p.vendorId, vendorName: p.vendor?.businessName || null })),
       total,
       page,
       totalPages: Math.ceil(total / limit),
@@ -358,100 +362,6 @@ export async function getCpoCatalog(options?: {
   } catch (error) {
     console.error("getCpoCatalog error:", error);
     return { products: [], total: 0, page: 1, totalPages: 1, recycleBinCount: 0 };
-  }
-}
-
-/**
- * Bulk Edit Products across or within vendors (Price multiplier/override, stock, status, category)
- */
-export async function bulkEditCpoProducts(params: {
-  productIds: string[];
-  action: "setStatus" | "setCategory" | "adjustPrice" | "adjustStock";
-  value: string | number;
-}) {
-  const cpo = await requireCpoSession("catalog:bulk_edit");
-
-  if (!params.productIds || params.productIds.length === 0) {
-    return { success: false, error: "Please select at least one product." };
-  }
-
-  try {
-    let updatedCount = 0;
-
-    if (params.action === "setStatus") {
-      const newStatus = String(params.value);
-      const res = await prisma.product.updateMany({
-        where: { id: { in: params.productIds } },
-        data: { status: newStatus, updatedByCpoId: cpo.userId, actorRole: "CPO" },
-      });
-      updatedCount = res.count;
-    } else if (params.action === "setCategory") {
-      const catSlug = String(params.value);
-      const cat = await prisma.category.findUnique({ where: { slug: catSlug } });
-      const res = await prisma.product.updateMany({
-        where: { id: { in: params.productIds } },
-        data: {
-          categorySlug: catSlug,
-          categoryName: cat?.name || catSlug,
-          categoryId: cat?.id || null,
-          updatedByCpoId: cpo.userId,
-          actorRole: "CPO",
-        },
-      });
-      updatedCount = res.count;
-    } else if (params.action === "adjustPrice") {
-      // Adjust price by percent or fixed amount
-      const multiplier = 1 + Number(params.value) / 100;
-      const variants = await prisma.productVariant.findMany({
-        where: { productId: { in: params.productIds } },
-      });
-
-      for (const v of variants) {
-        const newBox = Math.round(v.pricePerBox * multiplier);
-        const newSqft = Math.round((v.pricePerSqft || v.pricePerBox) * multiplier);
-        await prisma.productVariant.update({
-          where: { id: v.id },
-          data: { pricePerBox: newBox, pricePerSqft: newSqft },
-        });
-      }
-      updatedCount = params.productIds.length;
-    } else if (params.action === "adjustStock") {
-      const targetStock = Number(params.value);
-      await prisma.productVariant.updateMany({
-        where: { productId: { in: params.productIds } },
-        data: { stockBoxes: targetStock },
-      });
-      updatedCount = params.productIds.length;
-    }
-
-    // Write audit log
-    await prisma.adminAuditLog.create({
-      data: {
-        adminId: cpo.userId,
-        action: `CPO_BULK_EDIT_${params.action.toUpperCase()}`,
-        entity: "Product",
-        actorRole: "CPO",
-        after: {
-          productIds: params.productIds,
-          action: params.action,
-          value: params.value,
-          updatedCount,
-        },
-      },
-    });
-
-    safeRevalidate("/cpo/catalog");
-    safeRevalidate("/vendor/products");
-    safeRevalidate("/shop");
-
-    return {
-      success: true,
-      updatedCount,
-      message: `Successfully updated ${updatedCount} products.`,
-    };
-  } catch (error: any) {
-    console.error("bulkEditCpoProducts error:", error);
-    return { success: false, error: error?.message || "Failed to bulk edit products." };
   }
 }
 
@@ -497,118 +407,6 @@ export async function getCpoActivityLogs(filters?: {
   } catch (error) {
     console.error("getCpoActivityLogs error:", error);
     return [];
-  }
-}
-
-/**
- * Re-upload product images as CPO directly without opening full edit form
- */
-export async function cpoReuploadProductImage(params: {
-  productId: string;
-  images: string[];
-}) {
-  const cpo = await requireCpoSession("catalog:edit");
-
-  try {
-    const existing = await prisma.product.findUnique({
-      where: { id: params.productId },
-      include: { variants: true },
-    });
-    if (!existing) return { success: false, error: "Product not found" };
-
-    const validImages = params.images.filter(
-      (img) => img && img.trim() && img !== "/placeholders/product.svg" && !img.includes("placeholder")
-    );
-    if (validImages.length === 0) {
-      return { success: false, error: "Please provide at least one valid non-placeholder image." };
-    }
-
-    const updated = await prisma.product.update({
-      where: { id: params.productId },
-      data: {
-        images: validImages,
-        updatedByCpoId: cpo.userId,
-        actorRole: "CPO",
-        variants: {
-          updateMany: {
-            where: {
-              OR: [
-                { image: null },
-                { image: "" },
-                { image: "/placeholders/product.svg" },
-              ],
-            },
-            data: {
-              image: validImages[0],
-            },
-          },
-        },
-      },
-    });
-
-    await prisma.adminAuditLog.create({
-      data: {
-        adminId: cpo.userId,
-        vendorId: existing.vendorId,
-        action: "CPO_IMAGE_REUPLOAD",
-        entity: "Product",
-        entityId: existing.id,
-        actorRole: "CPO",
-        before: { images: existing.images },
-        after: { images: validImages },
-      },
-    });
-
-    safeRevalidate("/cpo/catalog");
-    safeRevalidate("/shop");
-    safeRevalidate(`/product/${existing.slug}`);
-
-    return { success: true, product: formatProduct(updated) };
-  } catch (error: any) {
-    console.error("cpoReuploadProductImage error:", error);
-    return { success: false, error: error?.message || "Failed to update product images." };
-  }
-}
-
-/**
- * Bulk re-upload product images for multiple products
- */
-export async function cpoBulkUpdateProductImages(
-  updates: Array<{ productId: string; images: string[] }>
-) {
-  const cpo = await requireCpoSession("catalog:edit");
-
-  try {
-    let count = 0;
-    for (const item of updates) {
-      const validImages = item.images.filter(
-        (img) => img && img.trim() && img !== "/placeholders/product.svg" && !img.includes("placeholder")
-      );
-      if (validImages.length > 0) {
-        await prisma.product.update({
-          where: { id: item.productId },
-          data: {
-            images: validImages,
-            updatedByCpoId: cpo.userId,
-            variants: {
-              updateMany: {
-                where: {
-                  OR: [{ image: null }, { image: "" }, { image: "/placeholders/product.svg" }],
-                },
-                data: { image: validImages[0] },
-              },
-            },
-          },
-        });
-        count++;
-      }
-    }
-
-    safeRevalidate("/cpo/catalog");
-    return { success: true, updatedCount: count };
-  } catch (error: any) {
-    console.error("cpoBulkUpdateProductImages error:", error);
-    return { success: false, error: error?.message || "Failed to bulk update images." };
   }
 }
 
@@ -912,48 +710,3 @@ export async function cpoBulkUpdateProductStatus(
     return { success: false, error: error?.message || "Failed to update product statuses." };
   }
 }
-
-/**
- * Fetch OrderAlerts for CPO Monitoring (PRD v2 Feature 3)
- */
-export async function getCpoOrderAlerts(options?: {
-  unacknowledgedOnly?: boolean;
-  limit?: number;
-}) {
-  await requireCpoSession("dashboard:view");
-  try {
-    const where: any = {};
-    if (options?.unacknowledgedOnly) {
-      where.acknowledgedAt = null;
-    }
-    const alerts = await prisma.orderAlert.findMany({
-      where,
-      include: {
-        vendor: {
-          select: {
-            id: true,
-            businessName: true,
-            contactPhone: true,
-          },
-        },
-        order: {
-          select: {
-            id: true,
-            customerName: true,
-            total: true,
-            orderStatus: true,
-            readyBy: true,
-          },
-        },
-      },
-      orderBy: { sentAt: "desc" },
-      take: options?.limit || 50,
-    });
-    return alerts;
-  } catch (err) {
-    console.error("getCpoOrderAlerts error:", err);
-    return [];
-  }
-}
-
-

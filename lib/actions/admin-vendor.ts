@@ -34,6 +34,7 @@ export async function getAdminVendors(options?: {
 
     const vendors = await prisma.vendor.findMany({
       where,
+      omit: { passwordHash: true },
       include: {
         owner: {
           select: {
@@ -167,7 +168,7 @@ export async function suspendVendor(vendorId: string, reason?: string) {
 
     // Auto-pause all products of suspended vendor so they don't appear in live store
     await prisma.product.updateMany({
-      where: { vendorId },
+      where: { vendorId, status: "active" },
       data: { status: "paused" },
     });
 
@@ -203,7 +204,7 @@ export async function reactivateVendor(vendorId: string) {
 
     // Reactivate products that were approved
     await prisma.product.updateMany({
-      where: { vendorId, approvalStatus: "approved" },
+      where: { vendorId, approvalStatus: "approved", status: "paused" },
       data: { status: "active" },
     });
 
@@ -303,6 +304,7 @@ export async function getAdminPendingProducts(options?: {
   try {
     const where: any = {
       approvalStatus: "pending",
+      status: { notIn: ["archived", "discontinued"] }, // not what is in the bin
     };
 
     if (options?.vendorId) {
@@ -336,17 +338,37 @@ export async function getAdminPendingProducts(options?: {
       orderBy: { updatedAt: "desc" },
     });
 
-    return products.map(formatProduct);
+    const { getCategoryMarginPct } = await import("@/lib/pricing-server");
+    // The vendor's own rate and the commission that really applies, not a fixed 15%.
+    return await Promise.all(
+      products.map(async (p) => ({
+        ...formatProduct(p, { includeVendorFields: true }),
+        vendorCommissionRate: await getCategoryMarginPct(prisma, p.categoryId, p.categorySlug, p.vendorId, p.commissionPct),
+      }))
+    );
   } catch (error) {
     console.error("Error fetching pending products:", error);
     return [];
   }
 }
 
+/** Who approved or sent back an item, for the activity list. A failed note never stops the review. */
+async function noteReview(staffId: string | undefined, item: { id: string; name: string; vendorId: string | null }, action: string, reason?: string) {
+  try {
+    const staff = staffId ? await prisma.user.findUnique({ where: { id: staffId }, select: { id: true, role: true } }) : null;
+    if (!staff) return;
+    await prisma.adminAuditLog.create({
+      data: { adminId: staff.id, vendorId: item.vendorId, action, entity: "Product", entityId: item.id, actorRole: staff.role.toLowerCase() === "cpo" ? "CPO" : "ADMIN", after: { name: item.name, ...(reason ? { reason } : {}) } },
+    });
+  } catch (e) {
+    console.warn("[noteReview]", e);
+  }
+}
+
 // 8. Super Admin Approve Product
 export async function approveProduct(productId: string) {
   try {
-    const auth = await requireAdminAction();
+    const auth = await requireAdminAction("catalog:approve");
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
     if (!productId) return { success: false, error: "Product ID required" };
 
@@ -385,10 +407,11 @@ export async function approveProduct(productId: string) {
     safeRevalidate("/vendor/products");
     safeRevalidate("/");
 
+    await noteReview(auth.adminId, updated, "ITEM_APPROVED");
     return {
       success: true,
       product: formatProduct(updated),
-      message: `Product "${updated.name}" is approved and live on storefront!`,
+      message: `${updated.name} is approved and on sale`,
     };
   } catch (error: any) {
     console.error("Error approving product:", error);
@@ -399,7 +422,7 @@ export async function approveProduct(productId: string) {
 // 9. Super Admin Reject Product (with actionable reason)
 export async function rejectProduct(productId: string, reason: string) {
   try {
-    const auth = await requireAdminAction();
+    const auth = await requireAdminAction("catalog:approve");
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
     if (!productId) return { success: false, error: "Product ID required" };
     if (!reason || reason.trim().length === 0) {
@@ -432,6 +455,7 @@ export async function rejectProduct(productId: string, reason: string) {
     safeRevalidate("/vendor/products");
     safeRevalidate("/");
 
+    await noteReview(auth.adminId, updated, "ITEM_REJECTED", reason.trim());
     return {
       success: true,
       product: formatProduct(updated),
@@ -551,6 +575,11 @@ export async function createVendorManually(data: {
         success: false,
         error: `A vendor account already exists for ${user.email || user.phone} (${user.vendor.businessName}).`,
       };
+    }
+
+    // Never turn a staff login into a vendor login.
+    if (user && !["customer", "vendor"].includes(user.role.toLowerCase())) {
+      return { success: false, error: "This email or number belongs to a staff account." };
     }
 
     if (user) {
@@ -686,6 +715,12 @@ export async function getVendorDetailAnalytics(vendorId: string) {
     });
 
     if (!vendor) return null;
+    // Bank details are for the admin only, not for the CPO.
+    const { isBrowserActionCall } = await import("@/lib/action-guard");
+    const { checkIsAdmin } = await import("@/lib/server-auth");
+    if ((await isBrowserActionCall()) && !(await checkIsAdmin())) {
+      Object.assign(vendor, { bankAccountHolder: null, bankName: null, bankAccountNumber: null, bankIfscCode: null, bankUpiId: null, chequeDocUrl: null });
+    }
 
     // Fetch parent orders for vendor splits to enrich with customer info
     const splitOrderIds = vendor.splits.map((s) => s.orderId);
@@ -861,7 +896,7 @@ export async function getTopVendorsReport() {
 // 14. Super Admin: Delete Vendor (Cascades Vendor, Products, Splits, and User account)
 export async function deleteVendor(vendorId: string) {
   try {
-    const auth = await requireAdminAction();
+    const auth = await requireAdminAction("vendor:delete_account");
     if (!auth.authorized) return { success: false, error: auth.error || "Unauthorized" };
     const vendor = await prisma.vendor.findUnique({
       where: { id: vendorId },

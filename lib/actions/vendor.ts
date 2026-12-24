@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveActingVendorId, isAdminCaller } from "@/lib/vendor-acting";
 import { VENDOR_LOGIN_LOCKED, changesVendorLogin } from "@/lib/vendor-login-lock";
 import type { Product } from "@/lib/data/products";
-import { formatProduct, safeRevalidate } from "@/lib/formatters";
+import { formatProduct, safeRevalidate, withOwnRates } from "@/lib/formatters";
 import { createProduct, updateProduct, deleteProduct, CreateProductInput } from "./products";
 import {
   DEFAULT_DELIVERY_SLOTS,
@@ -145,6 +145,10 @@ export async function getVendorProfile(vendorId?: string) {
         },
       },
     });
+    // Bank details are for the shop itself and the admin, not the CPO.
+    const forCpo = vendor && (context ? context.actor.type === "CPO" : Boolean(await (await import("@/lib/cpo/auth")).getCpoSession()) && !(await (await import("@/lib/server-auth")).getAdminSession()));
+    if (forCpo) Object.assign(vendor, { bankAccountHolder: null, bankName: null, bankAccountNumber: null, bankIfscCode: null, bankUpiId: null });
+    if (vendor) Object.assign(vendor, { passwordHash: null });
     return vendor;
   } catch (error) {
     console.error("Error fetching vendor profile:", error);
@@ -400,16 +404,6 @@ export async function getVendorProducts(
   }
 }
 
-/** A shop's own item, with the rates only the shop itself may see. */
-function withOwnRates(row: any): Product {
-  const p: any = formatProduct(row, { includeVendorFields: true });
-  p.costPrice = p.vendorRate ?? null;
-  p.approvalStatus = row.approvalStatus;
-  p.rejectionReason = row.rejectionReason;
-  p.variants = p.variants.map((v: any) => ({ ...v, costPrice: v.vendorRate ?? v.costPrice ?? null }));
-  return p;
-}
-
 /** One of the shop's own items for the edit screen, whatever its approval state. */
 export async function getVendorProduct(vendorId: string, productId: string): Promise<Product | null> {
   const context = await resolveVendorContext();
@@ -655,36 +649,6 @@ export async function createVendorProduct(vendorId: string, input: CreateProduct
       });
     }
 
-    if (res.success && res.product) {
-      try {
-        if (!isAutoPublish) {
-          await prisma.adminNotification.create({
-            data: {
-              title: "New Product Awaiting Approval",
-              message: `Vendor "${vendor.businessName}" submitted "${res.product.name}" for catalog approval.`,
-              type: "new_order",
-              link: "/admin/product-approvals",
-              metadata: {
-                productId: res.product.id,
-                vendorId: vendor.id,
-                vendorName: vendor.businessName,
-              },
-            },
-          });
-
-          // Dispatch Push Notification to Super Admin devices
-          const { notifyAdminPush } = await import("@/lib/push-notifications");
-          await notifyAdminPush({
-            title: "Product Pending Approval ⏳",
-            body: `Vendor "${vendor.businessName}" submitted "${res.product.name}" for approval.`,
-            data: { productId: res.product.id, type: "product_approval" },
-          });
-        }
-      } catch (notifErr) {
-        console.error("Error creating admin notification:", notifErr);
-      }
-    }
-
     safeRevalidate("/vendor/products");
     safeRevalidate("/admin/product-approvals");
     safeRevalidate("/admin/products");
@@ -754,7 +718,7 @@ export async function updateVendorProduct(
       });
     }
 
-    if (res.success && res.product && !isAutoPublish) {
+    if (res.success && res.product && approvalStatus === "pending") {
       try {
         await prisma.adminNotification.create({
           data: {
@@ -1363,6 +1327,29 @@ export async function getVendorOrderAlertSnapshot(vendorId?: string) {
   }
 }
 
+/**
+ * The shop has seen these orders in the web panel: stop the repeat ring and the 10-minute
+ * "not seen" cancel. The app does the same through /api/mobile/vendor/orders/[id]/ack.
+ */
+export async function markVendorOrdersSeen(orderIds: string[], vendorId?: string) {
+  try {
+    const context = await resolveVendorContext();
+    // An admin or CPO looking into the shop is not the shop.
+    if (context && context.actor.type !== "VENDOR") return { success: false as const };
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+    const ids = (Array.isArray(orderIds) ? orderIds : []).filter((x) => typeof x === "string").slice(0, 50);
+    if (!effectiveVendorId || ids.length === 0) return { success: false as const };
+    await prisma.orderAlert.updateMany({
+      where: { orderId: { in: ids }, vendorId: effectiveVendorId, acknowledgedAt: null },
+      data: { acknowledgedAt: new Date() },
+    });
+    return { success: true as const };
+  } catch (error) {
+    console.error("markVendorOrdersSeen error:", error);
+    return { success: false as const };
+  }
+}
+
 export async function getVendorOrders(vendorId?: string) {
   try {
     const context = await resolveVendorContext();
@@ -1502,6 +1489,9 @@ export async function getVendorOrders(vendorId?: string) {
         ? `${rawCustomerEmail.slice(0, 2)}***@${rawCustomerEmail.split("@")[1]}`
         : "";
 
+      // The order's own courier fields hold whichever shop sent out last: use them only when one shop has the order.
+      const onlyShop = vendorCountByOrder.get(split.orderId) === 1;
+
       return {
         id: split.id,
         splitId: split.id,
@@ -1518,8 +1508,8 @@ export async function getVendorOrders(vendorId?: string) {
         cancelReason: split.cancelReason,
         paymentStatus: parent?.paymentStatus || "Confirmed",
         paymentMethod: parent?.paymentMethod || "COD",
-        trackingNumber: split.trackingNumber || parent?.trackingNumber || null,
-        courierName: split.courierName || parent?.courierName || null,
+        trackingNumber: split.trackingNumber || (onlyShop ? parent?.trackingNumber : null) || null,
+        courierName: split.courierName || (onlyShop ? parent?.courierName : null) || null,
         riderName: parent?.deliveryPartner?.name || split.courierName || null,
         riderPhone: parent?.deliveryPartner?.phone || null,
         vehicleType: split.vehicleType || "bike",

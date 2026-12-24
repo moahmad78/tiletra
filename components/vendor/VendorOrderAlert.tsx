@@ -56,9 +56,12 @@ function minutesAgo(iso?: string) {
 
 export default function VendorOrderAlert({
   onAccept,
+  onSeen,
 }: {
   /** Accept the order's split; resolves true on success. */
   onAccept: (item: VendorOrderAlertItem) => Promise<boolean>;
+  /** The vendor pressed a button on the alert, so a person has seen this order. */
+  onSeen: (item: VendorOrderAlertItem) => void;
 }) {
   const router = useRouter();
   const { queue, remove } = useVendorOrderAlerts();
@@ -153,12 +156,14 @@ export default function VendorOrderAlert({
   };
 
   const view = () => {
+    if (!current.needsApproval) onSeen(current);
     remove(current.orderId);
     router.push(`/vendor/orders?order=${encodeURIComponent(current.orderId)}`);
   };
 
   // Snooze: move to the end of the line. Orders that need approval come back after the others.
   const later = () => {
+    if (!current.needsApproval) onSeen(current);
     remove(current.orderId);
     if (current.needsApproval) setTimeout(() => useVendorOrderAlerts.getState().push(current), 60000);
   };

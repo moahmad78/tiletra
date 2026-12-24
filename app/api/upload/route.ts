@@ -337,7 +337,6 @@ export async function POST(req: NextRequest) {
         : "";
       // Identity papers get a name nobody can guess and that says nothing about what is inside.
       const fileStem = isKyc ? `kyc-${randomBytes(20).toString("hex")}` : `${vendorPrefix}${sanitizedBase || "upload"}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const uniqueFileName = `${fileStem}${ext}`;
 
       // If PDF document, keep original buffer and mime
       if (extCandidate === ".pdf" || mimeCandidate === "application/pdf") {
@@ -408,6 +407,9 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      // Named after processing: a PDF keeps .pdf, a picture becomes .webp.
+      const uniqueFileName = `${fileStem}${ext}`;
+
       const base64String = processedBuffer.toString("base64");
       const dataUri = `data:${mimeType};base64,${base64String}`;
       base64List.push(dataUri);
@@ -443,6 +445,10 @@ export async function POST(req: NextRequest) {
       }
 
       uploadedUrls.push(finalFileUrl);
+    }
+
+    if (uploadedUrls.length === 0) {
+      return NextResponse.json({ success: false, error: "The photo did not reach us. Please try again." }, { status: 400 });
     }
 
     return NextResponse.json({

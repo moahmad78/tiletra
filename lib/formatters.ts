@@ -358,7 +358,10 @@ export function formatProduct(
   const resolvedMrp = dbProduct.mrp ? Number(dbProduct.mrp) : null;
   const resolvedDiscountPct = resolvedMrp ? getDiscountPercent(resolvedMrp, resolvedSelling) : 0;
 
-  const attributes = (dbProduct.attributes || []).map((a: any) => ({
+  // colorRates holds the vendor's rate per colour, so customers never get it.
+  const attributes = (dbProduct.attributes || [])
+    .filter((a: any) => includeVendorFields || a.key !== "colorRates")
+    .map((a: any) => ({
     id: a.id,
     key: a.key,
     value: a.value,
@@ -479,4 +482,14 @@ export function formatProduct(
     finish: dbProduct.finish || "Glossy",
     size: dbProduct.size || "Standard",
   };
+}
+
+/** A shop's own item, with the rates only the shop itself and IntriHub may see. */
+export function withOwnRates(row: any): Product {
+  const p: any = formatProduct(row, { includeVendorFields: true });
+  p.costPrice = p.vendorRate ?? null;
+  p.approvalStatus = row.approvalStatus;
+  p.rejectionReason = row.rejectionReason;
+  p.variants = p.variants.map((v: any) => ({ ...v, costPrice: v.vendorRate ?? v.costPrice ?? null }));
+  return p;
 }

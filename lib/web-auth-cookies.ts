@@ -76,6 +76,8 @@ export async function setWebAuthCookies(
         maxAge: 60 * 60 * 24 * 7,
         path: "/",
       });
+      // A shop that just logged in sees its own panel, not the shop a CPO had open in this browser.
+      cookieStore.delete("intrihub_cpo_workspace_session");
       return;
     }
 

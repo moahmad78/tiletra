@@ -20,11 +20,13 @@ export const CPO_ALLOWED_ACTIONS = [
   "vendor:update_commission",
   "vendor:notes",
   "vendor:act_as",
+  "vendor:kyc", // check papers, approve or send back (owner's decision, 24 Dec 2026)
 
   // Catalog & Product Operations
   "catalog:view",
   "catalog:create_item",
   "catalog:edit_item",
+  "catalog:approve",
   "catalog:delete_item",
   "catalog:hide_item",
   "catalog:bulk_upload",
@@ -44,7 +46,6 @@ export const CPO_ALLOWED_ACTIONS = [
 
 export const CPO_VIEW_ONLY_ACTIONS = [
   "vendor:view_profile",
-  "vendor:view_kyc",
   "payouts:view_history",
   "business:view",
 ] as const;

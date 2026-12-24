@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { orderForCustomer } from "@/lib/mobile-product";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedMobileUser, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
 
     return mobileApiResponse({
       success: true,
-      orders,
+      orders: orders.map(orderForCustomer),
       pagination: {
         total: totalCount,
         page,

@@ -2026,6 +2026,11 @@ export default function SharedProductUploadWizard({
     { num: 7, label: "Finish", short: "Finish", icon: Eye },
   ];
 
+  const chosenColours = (dynamicAttributes["SelectedColours"] || dynamicAttributes["Colour"] || dynamicAttributes["Color"] || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   return (
     <form
       onSubmit={handleFinalSubmit}
@@ -4725,7 +4730,9 @@ export default function SharedProductUploadWizard({
               <div className="w-12 h-12 rounded-2xl bg-gray-200/60 text-gray-700 flex items-center justify-center mx-auto">
                 <Package size={24} />
               </div>
-              <p className="text-sm font-black text-gray-800">One option only</p>
+              <p className="text-sm font-black text-gray-800">
+                {chosenColours.length > 1 ? `${chosenColours.length} colours: ${chosenColours.join(", ")}` : "One option only"}
+              </p>
               <p className="text-xs text-gray-500 max-w-md mx-auto">
                 Customers pay <strong>₹{sellingPrice || "0"}</strong>, MRP <strong>₹{mrp || "0"}</strong>, your rate <strong>₹{costPrice || "0"}</strong>, stock <strong>{stockQuantity || "0"} {unitOfSale}</strong>.
               </p>

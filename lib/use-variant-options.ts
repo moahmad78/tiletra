@@ -9,7 +9,8 @@ import { isSoldOut } from "@/lib/stock";
 const same = (a?: string | null, b?: string | null) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 const real = (x?: string | null) => (x && !/^(standard|default|none)$/i.test(x.trim()) ? x.trim() : "");
 const once = (list: string[]) => list.filter((x, i) => x && list.findIndex((y) => same(x, y)) === i);
-const sizeOf = (v: ProductVariant) => v.attributeValue || v.size;
+// An item sold only by colour keeps the colour's name here too: that is not a second choice.
+const sizeOf = (v: ProductVariant) => (v.attributeValue && !same(v.attributeValue, v.color) ? v.attributeValue : v.size);
 
 export interface Option {
   label: string;
@@ -22,7 +23,7 @@ export interface Option {
 
 /** Heading above the size choices, from what the product is sold by. */
 function sizeHeading(product: Product): string {
-  const own = product.variants.find((v) => v.attributeLabel)?.attributeLabel;
+  const own = product.variants.find((v) => v.attributeLabel && !/^colou?r$/i.test(v.attributeLabel))?.attributeLabel;
   if (own) return own;
   const unit = product.unitOfSale?.toLowerCase() || "";
   const cat = product.categorySlug?.toLowerCase() || "";

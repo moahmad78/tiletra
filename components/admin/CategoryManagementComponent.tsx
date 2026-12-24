@@ -54,8 +54,8 @@ interface CategoryManagementComponentProps {
 }
 
 export default function CategoryManagementComponent({
-  portalLabel = "Category & Hero Banner Management",
-  badgeLabel = "Master Taxonomy",
+  portalLabel = "Categories",
+  badgeLabel = "",
 }: CategoryManagementComponentProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -362,12 +362,12 @@ export default function CategoryManagementComponent({
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
               {categories.length} Categories
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#F26522] border border-orange-200 uppercase">
+            {badgeLabel && (<span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#F26522] border border-orange-200 uppercase">
               {badgeLabel}
-            </span>
+            </span>)}
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Create categories, upload Hero Banners, configure smart calculators, and organize marketplace department hierarchies.
+            Name, photo and order of the shop categories.
           </p>
         </div>
 
@@ -377,7 +377,7 @@ export default function CategoryManagementComponent({
             className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-black rounded-xl active:scale-95 transition-all shadow-md w-fit cursor-pointer"
           >
             <Plus size={16} strokeWidth={3} />
-            <span>Add New Category</span>
+            <span>Add category</span>
           </button>
         </div>
       </div>
@@ -552,7 +552,7 @@ export default function CategoryManagementComponent({
 
                 <div className="flex items-center gap-2 pt-2 text-xs flex-wrap">
                   <span className="font-bold text-[#052a51] px-2.5 py-1 bg-gray-100 rounded-lg">
-                    {cat.productCount} Product(s) Listed
+                    {cat.productCount} items
                   </span>
                   {cat.calculatorType && cat.calculatorType !== "none" && (
                     <span className="font-semibold text-emerald-800 text-[11px] px-2 py-1 bg-emerald-50 rounded-lg border border-emerald-100">
@@ -570,7 +570,7 @@ export default function CategoryManagementComponent({
                 target="_blank"
                 className="text-xs font-bold text-[#F26522] hover:underline flex items-center gap-1"
               >
-                <span>View Storefront</span>
+                <span>See in shop</span>
                 <ExternalLink size={12} />
               </Link>
 
@@ -603,7 +603,7 @@ export default function CategoryManagementComponent({
             <div className="flex items-center justify-between mb-6 pb-3 border-b border-gray-100">
               <div>
                 <h3 className="font-black text-[#052a51] text-lg">
-                  {editingCategory ? "Edit Category & Hero Image" : "Add New Category & Hero Image"}
+                  {editingCategory ? "Edit category" : "Add category"}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Configure name, slug, description, and upload a high-resolution hero banner

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { orderForCustomer } from "@/lib/mobile-product";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedMobileUser, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 
@@ -76,10 +77,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     return mobileApiResponse({
       success: true,
-      order: {
-        ...order,
-        vendorSplits,
-      },
+      order: orderForCustomer({ ...order, vendorSplits }),
     });
   } catch (err: any) {
     console.error("Mobile order details error:", err);

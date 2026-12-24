@@ -24,7 +24,7 @@ function cleanLines(input: unknown): SavedLine[] {
 }
 
 /** Price margins, looked up once per kind of product. */
-function marginLookup() {
+export function marginLookup() {
   const cache = new Map<string, number>();
   return async (p: { vendorId?: string | null; categoryId?: string | null; categorySlug?: string | null; commissionPct?: unknown }) => {
     const key = `${p.vendorId || ""}|${p.categoryId || ""}|${p.categorySlug || ""}|${p.commissionPct ?? ""}`;

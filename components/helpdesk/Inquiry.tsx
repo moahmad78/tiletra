@@ -183,12 +183,12 @@ function Detail({ id, staffName, message, onChanged, onApproved }: { id: string;
   );
 }
 
-export default function Inquiry({ staffName, onChanged }: { staffName: string; onChanged: () => void }) {
+export default function Inquiry({ staffName, onChanged, openFirst = null, title = "Inquiry" }: { staffName: string; onChanged: () => void; openFirst?: string | null; title?: string }) {
   const [view, setView] = useState<View>("new");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<any[] | null>(null);
   const [error, setError] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(openFirst);
   const [message, setMessage] = useState("");
   const run = useRef(0);
 
@@ -212,7 +212,7 @@ export default function Inquiry({ staffName, onChanged }: { staffName: string; o
     <div className="lg:grid lg:grid-cols-[420px_1fr] lg:h-[calc(100dvh-72px)]">
       <aside className={`${openId ? "hidden lg:flex" : "flex"} flex-col lg:min-h-0 lg:h-[calc(100dvh-72px)] lg:border-r border-[#e3e9f2]`}>
         <div className="px-6 pt-8 space-y-5">
-          <h1 className="text-[34px] leading-[1.1] font-extrabold tracking-[-0.03em]">Inquiry</h1>
+          <h1 className="text-[34px] leading-[1.1] font-extrabold tracking-[-0.03em]">{title}</h1>
           <label className="h-[60px] rounded-2xl bg-white border border-[#cfd8e5] px-5 flex items-center gap-3 focus-within:border-[#08264f] focus-within:shadow-[0_0_0_4px_#e3e9f2]">
             <Search className="w-5 h-5 shrink-0 text-[#5b6b82]" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search vendors" placeholder="Shop, name or mobile" className="flex-1 min-w-0 bg-transparent outline-none text-[17px] font-semibold placeholder:font-medium placeholder:text-[#7d8aa0]" />

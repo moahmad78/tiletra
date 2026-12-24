@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { forCustomers } from "@/lib/mobile-product";
 import { mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 
 export async function OPTIONS() {
@@ -37,6 +38,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           },
         },
         variants: { where: { active: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+        priceTiers: true,
         attributes: true,
         reviews: {
           take: 10,
@@ -89,7 +91,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     return mobileApiResponse({
       success: true,
-      product,
+      product: (await forCustomers([product]))[0],
       relatedProducts,
     });
   } catch (err: any) {

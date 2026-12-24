@@ -621,6 +621,12 @@ export async function searchProducts(query: string): Promise<Product[]> {
 
 // ---------------- Admin Mutations ----------------
 
+/** The packed weight the vendor typed, in kg. */
+function packedWeight(input: { dimensions?: { packedWeightKg?: number } | null }): number | null {
+  const kg = Number(input.dimensions?.packedWeightKg);
+  return kg > 0 ? kg : null;
+}
+
 const PLATFORM_ONLY_TAGS = new Set(["BEST_SELLER", "TOP_RATED"]);
 
 function stripPlatformOnlyTags(input: any) {
@@ -861,7 +867,7 @@ export async function createProduct(input: CreateProductInput) {
         conversionRatio: input.conversionRatio !== undefined && input.conversionRatio !== null ? Number(input.conversionRatio) : (primaryVariant.sqftPerBox ? Number(primaryVariant.sqftPerBox) : null),
         piecesPerUnit: input.piecesPerUnit !== undefined && input.piecesPerUnit !== null ? Number(input.piecesPerUnit) : (primaryVariant.piecesPerBox ? Number(primaryVariant.piecesPerBox) : null),
         lengthPerUnit: input.lengthPerUnit !== undefined && input.lengthPerUnit !== null ? Number(input.lengthPerUnit) : null,
-        weightKg: input.weightKg !== undefined && input.weightKg !== null ? Number(input.weightKg) : (primaryVariant.weightKg ? Number(primaryVariant.weightKg) : null),
+        weightKg: input.weightKg !== undefined && input.weightKg !== null ? Number(input.weightKg) : (primaryVariant.weightKg ? Number(primaryVariant.weightKg) : packedWeight(input)),
         isBulky: Boolean(input.isBulky),
         minOrderQuantity: input.minOrderQuantity !== undefined && input.minOrderQuantity !== null ? Number(input.minOrderQuantity) : 1,
         maxOrderQuantity: input.maxOrderQuantity !== undefined && input.maxOrderQuantity !== null ? Number(input.maxOrderQuantity) : null,
@@ -994,7 +1000,7 @@ export async function createProduct(input: CreateProductInput) {
               ...(v.showAutoDiscount !== undefined ? { showAutoDiscount: v.showAutoDiscount } : (input.showAutoDiscount !== undefined ? { showAutoDiscount: input.showAutoDiscount } : {})),
             },
             mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : effectiveMrp,
-            weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : 2.5,
+            weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : packedWeight(input) ?? 2.5,
             vendorRate: resolvedPricing
               ? Number((v as any).vendorRate || resolvedPricing.vendorRate)
               : null,
@@ -1101,6 +1107,31 @@ export async function createProduct(input: CreateProductInput) {
     safeRevalidate("/admin/product-approvals");
     safeRevalidate("/vendor/products");
     safeRevalidate("/");
+
+    // Waiting for a check: tell the admins, whether it came from the website or the app.
+    if (!isAdmin && !isCpo && newProduct.vendorId && newProduct.approvalStatus === "pending" && newProduct.status !== "draft") {
+      try {
+        const shop = await prisma.vendor.findUnique({ where: { id: newProduct.vendorId }, select: { businessName: true } });
+        const message = `Vendor "${shop?.businessName || "Shop"}" submitted "${newProduct.name}" for approval.`;
+        await prisma.adminNotification.create({
+          data: {
+            title: "New Product Awaiting Approval",
+            message,
+            type: "new_order",
+            link: "/admin/product-approvals",
+            metadata: { productId: newProduct.id, vendorId: newProduct.vendorId, vendorName: shop?.businessName },
+          },
+        });
+        const { notifyAdminPush } = await import("@/lib/push-notifications");
+        await notifyAdminPush({
+          title: "Item waiting for approval",
+          body: message,
+          data: { productId: newProduct.id, type: "product_approval" },
+        });
+      } catch (e) {
+        console.error("Could not tell the admins about a new item:", e);
+      }
+    }
 
     if (isAdmin || isCpo) {
       try {
@@ -1453,6 +1484,7 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
     if (input.piecesPerUnit !== undefined) updateData.piecesPerUnit = input.piecesPerUnit !== null ? Number(input.piecesPerUnit) : null;
     if (input.lengthPerUnit !== undefined) updateData.lengthPerUnit = input.lengthPerUnit !== null ? Number(input.lengthPerUnit) : null;
     if (input.weightKg !== undefined) updateData.weightKg = input.weightKg !== null ? Number(input.weightKg) : null;
+    else if (packedWeight(input) !== null) updateData.weightKg = packedWeight(input);
     if (input.isBulky !== undefined) updateData.isBulky = Boolean(input.isBulky);
     if (input.minOrderQuantity !== undefined) updateData.minOrderQuantity = Number(input.minOrderQuantity);
     if (input.maxOrderQuantity !== undefined) updateData.maxOrderQuantity = input.maxOrderQuantity !== null ? Number(input.maxOrderQuantity) : null;
@@ -1596,7 +1628,7 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
             attributes: v.attributes || saved?.attributes || undefined,
             variantSpecs: { ...((saved?.variantSpecs as Record<string, any>) || {}), ...(v.variantSpecs || {}) } as Record<string, any>,
             mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : null,
-            weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : 2.5,
+            weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : packedWeight(input) ?? 2.5,
             price: v.price !== undefined && v.price !== null ? Number(v.price) : Number(v.pricePerBox || 0),
             pricePerBox: Number(v.pricePerBox || v.price || 0),
             pricePerSqft: Number(v.pricePerSqft || 0),

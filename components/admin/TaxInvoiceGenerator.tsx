@@ -9,7 +9,6 @@ import {
   Plus,
   Trash2,
   RotateCcw,
-  Sparkles,
   Copy,
   Check,
   CheckCircle2,
@@ -159,46 +158,25 @@ const INITIAL_INVOICE: InvoiceData = {
   paymentStatus: "Paid",
 
   sellerName: "IntriHub Pvt Ltd",
-  sellerGstin: "29AAAAA0000A1Z5",
+  sellerGstin: "", // printed only once the real number is filled here
   sellerPhone: "+91 7090120211",
   sellerEmail: "support@intrihub.com",
   sellerAddress: "Begur, Bommanahalli, Bengaluru, Karnataka - 560068",
 
-  customerName: "Karthik Builders & Developers",
-  customerPhone: "+91 9845012345",
-  customerEmail: "procurement@karthikbuilders.in",
-  customerGstin: "29AABCK1234F1Z9",
-  deliveryAddress: "Site #42, Green Glen Layout, Bellandur, Bengaluru, Karnataka - 560103",
+  customerName: "",
+  customerPhone: "",
+  customerEmail: "",
+  customerGstin: "",
+  deliveryAddress: "",
 
-  items: [
-    {
-      id: "item-1",
-      name: "600x1200mm Glazed Vitrified Tiles (Statuario White)",
-      variant: "High Gloss • 2 Pcs/Box • 15.5 Sq.Ft Coverage",
-      hsn: "6907",
-      quantity: 45,
-      unit: "Box",
-      rate: 850,
-      taxRate: 18,
-    },
-    {
-      id: "item-2",
-      name: "IntriHub Premium Polymer Modified Tile Adhesive (Type 2)",
-      variant: "20 Kg Multi-Surface Heavy Duty Bag",
-      hsn: "3824",
-      quantity: 12,
-      unit: "Bags",
-      rate: 420,
-      taxRate: 18,
-    },
-  ],
+  items: [{ id: "item-1", name: "", variant: "", hsn: "", quantity: 1, unit: "Pcs", rate: 0, taxRate: 18 }],
   deliveryFee: 0,
-  discount: 1500,
+  discount: 0,
   taxMode: "exclusive",
   isInterState: false,
 
   terms: "1. Computer-generated official tax invoice verified by IntriHub Pvt Ltd.\n2. Goods once delivered cannot be returned without physical QC verification.\n3. All disputes subject to Bengaluru jurisdiction.\n4. Every Material. Every Space. • www.intrihub.com\n5. Issued under Rule 46 of the CGST Rules, 2017.",
-  notes: "Direct-to-site express delivery completed via IntriHub heavy cargo fleet.",
+  notes: "",
   showSignature: true,
 };
 
@@ -434,7 +412,7 @@ function InvoiceGeneratorContent({
           setLoadingOrder(false);
         }
 
-        const saved = localStorage.getItem("intrihub_manual_invoice_draft");
+        const saved = localStorage.getItem("intrihub_bill_draft");
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
@@ -477,7 +455,7 @@ function InvoiceGeneratorContent({
   useEffect(() => {
     if (!mounted) return;
     try {
-      localStorage.setItem("intrihub_manual_invoice_draft", JSON.stringify(invoice));
+      localStorage.setItem("intrihub_bill_draft", JSON.stringify(invoice));
     } catch {}
   }, [invoice, mounted]);
 
@@ -633,43 +611,25 @@ function InvoiceGeneratorContent({
             id: `item-${Date.now()}`,
             name: "",
             variant: "",
-            hsn: "6907",
+            hsn: "",
             quantity: 1,
-            unit: "Box",
+            unit: "Pcs",
             rate: 0,
             taxRate: 18,
           },
         ],
         deliveryFee: 0,
         discount: 0,
-        notes: "IntriHub verified direct delivery",
+        notes: "",
       };
       setInvoice(fresh);
       setSelectedOrderPicker("");
       setIsManualNumberUnlocked(false);
-      localStorage.removeItem("intrihub_manual_invoice_draft");
+      localStorage.removeItem("intrihub_bill_draft");
       toast.info(`Created new manual bill template with Serial #${seqRes.invoiceNumber}`);
     } catch {
       toast.error("Failed to reset invoice");
     }
-  };
-
-  // Load sample demo
-  const handleLoadSample = async () => {
-    const seqRes = await getNextSequentialInvoiceNumber({ increment: false }).catch(() => ({
-      invoiceNumber: "IH-INV-2026-0001",
-      serialNumber: 1,
-    }));
-    const sample: InvoiceData = {
-      ...INITIAL_INVOICE,
-      invoiceNumber: seqRes.invoiceNumber,
-      serialNumber: seqRes.serialNumber,
-      invoiceDate: new Date().toISOString().slice(0, 10),
-      dueDate: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
-    };
-    setInvoice(sample);
-    setSelectedOrderPicker("");
-    toast.success("Sample invoice loaded! You can preview or print right away.");
   };
 
   // Trigger print & commit serial to DB
@@ -808,22 +768,14 @@ Every Material. Every Space. • www.intrihub.com`;
               <ArrowLeft size={13} />
               <span>{backLabel}</span>
             </Link>
-            <span className="text-gray-300">/</span>
-            <span className="text-xs font-black text-[#F26522] uppercase tracking-wider">
-              GST Tax Invoicing
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <CheckCircle2 size={11} className="text-emerald-600" />
-              <span>Auto Sequential Bill #</span>
-            </span>
           </div>
 
           <h1 className="text-xl md:text-2xl font-black text-[#052a51] mt-1.5 flex items-center gap-2.5">
             <FileText className="text-[#F26522]" size={26} />
-            <span>Tax Invoice Generator</span>
+            <span>Bills</span>
           </h1>
           <p className="text-xs text-gray-500 mt-1 max-w-xl">
-            Auto-calculates continuous serial bill numbers for both online orders and manual bills. No manual numbering needed.
+            Bill numbers follow each other on their own.
           </p>
         </div>
 
@@ -839,7 +791,7 @@ Every Material. Every Space. • www.intrihub.com`;
               }`}
             >
               <Columns size={13} />
-              <span>Split View</span>
+              <span>Both</span>
             </button>
             <button
               type="button"
@@ -849,7 +801,7 @@ Every Material. Every Space. • www.intrihub.com`;
               }`}
             >
               <Edit3 size={13} />
-              <span>Editor Only</span>
+              <span>Form</span>
             </button>
             <button
               type="button"
@@ -859,20 +811,9 @@ Every Material. Every Space. • www.intrihub.com`;
               }`}
             >
               <Eye size={13} />
-              <span>Preview Only</span>
+              <span>Bill</span>
             </button>
           </div>
-
-          {/* Sample Demo Button */}
-          <button
-            type="button"
-            onClick={handleLoadSample}
-            className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
-            title="Pre-populate with sample construction materials"
-          >
-            <Sparkles size={14} className="text-amber-600" />
-            <span>Load Sample</span>
-          </button>
 
           {/* Reset To Blank Manual Bill */}
           <button
@@ -882,7 +823,7 @@ Every Material. Every Space. • www.intrihub.com`;
             title="Clear and create a fresh manual bill with next serial"
           >
             <RotateCcw size={13} />
-            <span>New Manual Bill</span>
+            <span>New bill</span>
           </button>
 
           {/* Copy Summary */}
@@ -902,7 +843,7 @@ Every Material. Every Space. • www.intrihub.com`;
             className="px-4 py-2 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-black rounded-xl transition-all flex items-center gap-2 shadow-md active:scale-95 cursor-pointer"
           >
             <Printer size={15} />
-            <span>Print / Save PDF (A4)</span>
+            <span>Print or save PDF</span>
           </button>
         </div>
       </div>
@@ -942,14 +883,11 @@ Every Material. Every Space. • www.intrihub.com`;
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-black text-[#052a51]">
-                Quick Load from Online Orders
+                Make a bill from an order
               </h3>
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">
-                1-Click Bill
-              </span>
             </div>
             <p className="text-xs text-gray-600 mt-0.5">
-              Select any recent customer order to auto-populate items, customer details & assign continuous serial bill #.
+              Pick an order and its items and customer are filled in.
             </p>
           </div>
         </div>
@@ -962,7 +900,7 @@ Every Material. Every Space. • www.intrihub.com`;
               disabled={loadingOrder}
               className="w-full h-10 px-3 pr-8 bg-white text-xs font-bold text-[#052a51] rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-[#F26522] cursor-pointer shadow-2xs"
             >
-              <option value="">⚡ Pick an Online Order to Generate Bill...</option>
+              <option value="">Pick an order</option>
               {recentOrders.map((ord) => (
                 <option key={ord.id} value={ord.id}>
                   #{ord.id} • {ord.customerName} (₹{ord.total.toLocaleString("en-IN")}) • {ord.orderStatus}
@@ -976,7 +914,7 @@ Every Material. Every Space. • www.intrihub.com`;
             onClick={handleResetToNewManualBill}
             className="h-10 px-3.5 bg-white hover:bg-gray-50 border border-gray-300 rounded-xl text-xs font-bold text-gray-700 whitespace-nowrap shadow-2xs active:scale-95 transition-all"
           >
-            Clear / New Bill
+            New bill
           </button>
         </div>
       </div>
@@ -1168,7 +1106,7 @@ Every Material. Every Space. • www.intrihub.com`;
                     type="text"
                     value={invoice.customerName}
                     onChange={(e) => updateField("customerName", e.target.value)}
-                    placeholder="e.g. Karthik Builders / Priya Sharma"
+                    placeholder="Customer or business name"
                     className="w-full h-10 px-3 text-xs font-bold text-[#052a51] rounded-xl border border-gray-200 focus:border-[#F26522] focus:ring-1 focus:ring-[#F26522] focus:outline-none"
                   />
                 </div>
@@ -1541,7 +1479,7 @@ Every Material. Every Space. • www.intrihub.com`;
                   type="text"
                   value={invoice.notes}
                   onChange={(e) => updateField("notes", e.target.value)}
-                  placeholder="e.g. 60-min Express Bengaluru dispatch via IntriHub heavy cargo fleet"
+                  placeholder="Anything to print on the bill"
                   className="w-full h-10 px-3 text-xs text-gray-800 rounded-xl border border-gray-200 focus:border-[#F26522] focus:outline-none"
                 />
               </div>
@@ -1618,7 +1556,7 @@ Every Material. Every Space. • www.intrihub.com`;
                     />
                     <div className="text-[11px] text-slate-700 font-semibold leading-relaxed">
                       <p className="font-black text-xs text-[#052a51]">{invoice.sellerName}</p>
-                      <div>GSTIN: <b className="font-mono">{invoice.sellerGstin}</b></div>
+                      {invoice.sellerGstin && <div>GSTIN: <b className="font-mono">{invoice.sellerGstin}</b></div>}
                       <div>Phone: <b>{invoice.sellerPhone}</b> • Email: <b>{invoice.sellerEmail}</b></div>
                       <div>Central Hub: <span className="text-gray-600">{invoice.sellerAddress}</span></div>
                     </div>

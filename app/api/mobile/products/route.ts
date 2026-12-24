@@ -1,3 +1,4 @@
+import { forCustomers } from "@/lib/mobile-product";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
@@ -105,6 +106,9 @@ export async function GET(req: NextRequest) {
     else if (sortBy === "rating") orderBy = { rating: "desc" };
     else if (sortBy === "popular") orderBy = [{ isTrending: "desc" }, { isBestseller: "desc" }, { rating: "desc" }];
 
+    // Many items tie on these fields; without a last word on the order, pages repeat some items and miss others.
+    orderBy = [...(Array.isArray(orderBy) ? orderBy : [orderBy]), { id: "asc" }];
+
     // Nearest-first distance ordering activates when coordinates are provided and no explicit price/rating sort is chosen
     const shouldSortNearest = hasCoordinates && sortBy === "popular";
 
@@ -129,7 +133,10 @@ export async function GET(req: NextRequest) {
                 longitude: true,
               },
             },
+            priceTiers: true,
             variants: {
+              where: { active: true },
+              orderBy: [{ createdAt: "asc" }, { id: "asc" }],
               take: 10,
             },
           },
@@ -183,7 +190,10 @@ export async function GET(req: NextRequest) {
                 longitude: true,
               },
             },
+            priceTiers: true,
             variants: {
+              where: { active: true },
+              orderBy: [{ createdAt: "asc" }, { id: "asc" }],
               take: 10,
             },
           },
@@ -222,7 +232,10 @@ export async function GET(req: NextRequest) {
               logo: true,
             },
           },
+          priceTiers: true,
           variants: {
+            where: { active: true },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
             take: 10,
           },
         },
@@ -233,7 +246,7 @@ export async function GET(req: NextRequest) {
 
     return mobileApiResponse({
       success: true,
-      products,
+      products: await forCustomers(products),
       isFallback,
       pagination: {
         total: totalCount,

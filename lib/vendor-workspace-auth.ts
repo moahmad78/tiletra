@@ -63,10 +63,11 @@ async function getClientMetadata(): Promise<{ ip?: string; userAgent?: string }>
  * CENTRAL HELPER: Resolves the effective vendor context for Route Handlers and Server Actions.
  *
  * Evaluation Order:
- * 1. Valid authentic vendor session -> actor: VENDOR (existing vendor self-service).
- * 2. Valid, unexpired DB ImpersonationSession for the authenticated admin with "vendor:act_as"
+ * 1. The shop a CPO (or admin) picked in the CPO panel -> actor: CPO.
+ * 2. Valid authentic vendor session -> actor: VENDOR (existing vendor self-service).
+ * 3. Valid, unexpired DB ImpersonationSession for the authenticated admin with "vendor:act_as"
  *    -> actor: ADMIN, vendorId: session.vendorId (workspace session).
- * 3. Otherwise -> null / throws unauthorized.
+ * 4. Otherwise -> null / throws unauthorized.
  */
 export async function resolveVendorContext(req?: any): Promise<VendorContext | null> {
   let cookieStore: any = null;
@@ -76,18 +77,7 @@ export async function resolveVendorContext(req?: any): Promise<VendorContext | n
     // Called outside React server context (e.g. edge or standalone handler)
   }
 
-  // 1. Direct Vendor Session check
-  const vendorAuth = await getAuthenticatedVendor();
-  if (vendorAuth && vendorAuth.vendorId) {
-    return {
-      vendorId: vendorAuth.vendorId,
-      actor: {
-        type: "VENDOR",
-      },
-    };
-  }
-
-  // 2. CPO Impersonation Workspace Session check
+  // 1. A shop the CPO picked to work for. It comes first: the same browser may also be logged in as another shop.
   let cpoWorkspaceId = cookieStore?.get("intrihub_cpo_workspace_session")?.value;
   if (!cpoWorkspaceId && req) {
     if (typeof req.cookies?.get === "function") {
@@ -160,6 +150,7 @@ export async function resolveVendorContext(req?: any): Promise<VendorContext | n
         cpoSession &&
         !cpoSession.endedAt &&
         cpoSession.adminId === authorizedCpoUserId &&
+        ["cpo", "admin", "superadmin"].includes(cpoSession.admin.role.toLowerCase()) &&
         cpoSession.expiresAt.getTime() > Date.now()
       ) {
         return {
@@ -173,6 +164,17 @@ export async function resolveVendorContext(req?: any): Promise<VendorContext | n
         };
       }
     }
+  }
+
+  // 2. Direct Vendor Session check
+  const vendorAuth = await getAuthenticatedVendor();
+  if (vendorAuth && vendorAuth.vendorId) {
+    return {
+      vendorId: vendorAuth.vendorId,
+      actor: {
+        type: "VENDOR",
+      },
+    };
   }
 
   // 3. Admin Impersonation Workspace Session check

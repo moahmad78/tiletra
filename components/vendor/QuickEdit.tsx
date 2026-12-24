@@ -12,7 +12,7 @@ import { optionName, rupees } from "@/components/vendor/parts";
 type Row = { id: string; name: string; hex?: string | null; price: number; rate: string; mrp: string; stock: string };
 
 /** Rate, MRP and stock of every option in one box. Everything else is on the full edit page. */
-export default function QuickEdit({ vendorId, product, onClose, onSaved }: { vendorId: string; product: Product; onClose: () => void; onSaved: () => void }) {
+export default function QuickEdit({ vendorId, product, editHref, rateLabel = "Your rate", onClose, onSaved }: { vendorId: string; product: Product; editHref?: string; rateLabel?: string; onClose: () => void; onSaved: () => void }) {
   const first = (): Row[] =>
     product.variants.map((v) => ({
       id: v.id,
@@ -71,7 +71,7 @@ export default function QuickEdit({ vendorId, product, onClose, onSaved }: { ven
           {rows.map((r, i) => (
             <fieldset key={r.id}>
               {rows.length > 1 && <legend>{r.hex && <i className="v-dot" style={{ background: r.hex }} />}{r.name}</legend>}
-              <label className="v-field">Your rate<input inputMode="decimal" type="number" min="0" step="any" value={r.rate} onChange={(e) => set(r.id, { rate: e.target.value })} /></label>
+              <label className="v-field">{rateLabel}<input inputMode="decimal" type="number" min="0" step="any" value={r.rate} onChange={(e) => set(r.id, { rate: e.target.value })} /></label>
               <label className="v-field">MRP<input inputMode="decimal" type="number" min="0" step="any" value={r.mrp} onChange={(e) => set(r.id, { mrp: e.target.value })} /></label>
               <label className="v-field">Stock<input inputMode="numeric" value={r.stock} onChange={(e) => set(r.id, { stock: e.target.value })} /></label>
               <p>Customer pays<b>{priceOf(r, i) > 0 ? rupees(priceOf(r, i)) : "–"}</b></p>
@@ -79,7 +79,7 @@ export default function QuickEdit({ vendorId, product, onClose, onSaved }: { ven
           ))}
         </div>
         <div className="v-row justify-between mt-5">
-          <Link href={`/vendor/products/${product.id}/edit`} className="v-link">Edit photos, options and details</Link>
+          <Link href={editHref || `/vendor/products/${product.id}/edit`} className="v-link">Edit photos, options and details</Link>
           <div className="v-row">
             <button type="button" className="v-btn" onClick={onClose}>Cancel</button>
             <button type="submit" className="v-btn main" disabled={saving}>{saving ? "Saving" : "Save"}</button>

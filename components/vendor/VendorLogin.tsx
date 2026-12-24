@@ -32,7 +32,7 @@ export default function VendorLogin() {
   const [portalMode, setPortalMode] = useState<"vendor" | "cpo">("vendor");
 
   useEffect(() => {
-    if (isAuthenticated) router.push("/vendor");
+    if (isAuthenticated && new URLSearchParams(window.location.search).get("portal") !== "cpo") router.push("/vendor");
   }, [isAuthenticated, router]);
 
   useEffect(() => {

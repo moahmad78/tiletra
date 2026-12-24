@@ -36,6 +36,17 @@ import {
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/formatters";
 
+/** Saved by the item form for its own use; the options table above already shows the same facts. */
+const INTERNAL_ATTRIBUTES = new Set(["Color", "ColorHex", "SelectedColours", "colorImages", "colorRates", "colorDescriptions"]);
+
+/** The vendor's own rate is what is paid; the percentage is only for old items that have no rate. */
+function vendorShareOf(variant: any, commissionRate: number): number {
+  const rate = Number(variant?.vendorRate);
+  if (rate > 0) return rate;
+  const price = Number(variant?.pricePerBox) || 0;
+  return Math.round(price - (price * commissionRate) / 100);
+}
+
 export default function AdminProductApprovalsPage() {
   const [pendingProducts, setPendingProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +88,7 @@ export default function AdminProductApprovalsPage() {
       broadcastLiveEvent("product:updated", { productId, approvalStatus: "approved" });
       toast.success(res.message);
       setInspectingProduct(null);
-      setPendingProducts((prev) => prev.filter((p) => p.id !== productId));
+      setPendingProducts((prev) => prev.filter((p) => p.id !== productId)); window.dispatchEvent(new Event("cpo:changed"));
     } else {
       toast.error(res.error || "Failed to approve product");
     }
@@ -97,7 +108,7 @@ export default function AdminProductApprovalsPage() {
       setRejectingProduct(null);
       setInspectingProduct(null);
       setRejectionReason("");
-      setPendingProducts((prev) => prev.filter((p) => p.id !== productId));
+      setPendingProducts((prev) => prev.filter((p) => p.id !== productId)); window.dispatchEvent(new Event("cpo:changed"));
     } else {
       toast.error(res.error || "Failed to reject product");
     }
@@ -118,10 +129,10 @@ export default function AdminProductApprovalsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl md:text-2xl font-black text-[#052a51] tracking-tight">
-            Product Listing Approvals Queue
+            Items to approve{pendingProducts.length > 0 ? ` (${pendingProducts.length})` : ""}
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Review full specs, pricing, and platform commission split before pushing vendor listings live.
+            Check the item and its price. It goes on sale as soon as you approve it.
           </p>
         </div>
 
@@ -129,25 +140,8 @@ export default function AdminProductApprovalsPage() {
           onClick={loadPending}
           className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#052a51] text-xs font-bold transition-colors"
         >
-          Refresh Queue
+          Refresh
         </button>
-      </div>
-
-      {/* Overview Stats */}
-      <div className="bg-white rounded-3xl p-5 border border-gray-200/80 shadow-xs flex items-center justify-between">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            <Clock size={24} />
-          </div>
-          <div>
-            <h3 className="text-lg font-black text-gray-900">
-              {pendingProducts.length} Listings Awaiting Review
-            </h3>
-            <p className="text-xs text-gray-500">
-              Once approved, products will immediately sync with the live customer catalog.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Main Container */}
@@ -159,7 +153,7 @@ export default function AdminProductApprovalsPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by product name, category, or submitting vendor shop..."
+            placeholder="Search item, category or vendor"
             className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium focus:bg-white focus:border-[#052a51] focus:outline-hidden transition-all"
           />
         </div>
@@ -168,24 +162,27 @@ export default function AdminProductApprovalsPage() {
         {loading ? (
           <div className="py-16 text-center text-gray-400 flex flex-col items-center justify-center gap-2">
             <Loader2 className="animate-spin text-[#F26522]" size={28} />
-            <p className="text-xs font-medium">Checking pending queue...</p>
+            <p className="text-xs font-medium">Loading</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center rounded-2xl bg-gray-50 border border-dashed border-gray-200">
             <CheckCircle2 size={40} className="mx-auto text-emerald-400 mb-2" />
             <h3 className="text-sm font-bold text-gray-700">All caught up!</h3>
             <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
-              There are no vendor products currently waiting for approval.
+              No item is waiting for approval.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filtered.map((p) => {
               const primaryVariant = p.variants[0];
-              const unitPrice = primaryVariant?.pricePerBox || 1000;
+              const unitPrice = primaryVariant?.pricePerBox || 0;
               const commissionRate = p.vendorCommissionRate || 15.0;
-              const platformShare = (unitPrice * commissionRate) / 100;
-              const vendorShare = unitPrice - platformShare;
+              const vendorShare = vendorShareOf(primaryVariant, commissionRate);
+              const platformShare = unitPrice - vendorShare;
+              const prices = p.variants.map((v) => v.pricePerBox);
+              const lowest = Math.min(...prices);
+              const highest = Math.max(...prices);
               const totalStock = p.variants.reduce((acc, v) => acc + (v.stockBoxes || 0), 0);
 
               return (
@@ -200,7 +197,7 @@ export default function AdminProductApprovalsPage() {
                         <Store size={13} className="text-[#F26522]" /> {p.vendorName || "Vendor Shop"}
                       </span>
                       <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        {commissionRate}% Fee
+                        {commissionRate}% commission
                       </span>
                     </div>
 
@@ -222,7 +219,7 @@ export default function AdminProductApprovalsPage() {
                           {p.categoryName} • Unit: <span className="font-semibold text-gray-700">{p.unitOfSale || "box"}</span> • Stock: <span className="font-bold text-gray-900">{totalStock}</span>
                         </p>
                         <p className="text-xs font-black text-gray-900 mt-1">
-                          Price: ₹{unitPrice.toLocaleString("en-IN")} / {p.unitOfSale || "box"}
+                          Price: ₹{lowest.toLocaleString("en-IN")}{highest > lowest ? ` to ₹${highest.toLocaleString("en-IN")}` : ""} / {p.unitOfSale || "box"}
                         </p>
                       </div>
                     </div>
@@ -230,11 +227,11 @@ export default function AdminProductApprovalsPage() {
                     {/* Commission Split Highlight Box */}
                     <div className="p-2.5 bg-white rounded-xl border border-gray-200 text-[11px] space-y-1">
                       <div className="flex justify-between items-center text-gray-600">
-                        <span>Commission ({commissionRate}%):</span>
-                        <strong className="text-[#F26522]">+₹{platformShare.toFixed(0)} platform earn</strong>
+                        <span>Our commission</span>
+                        <strong className="text-[#F26522]">₹{platformShare.toFixed(0)}</strong>
                       </div>
                       <div className="flex justify-between items-center text-gray-600">
-                        <span>Vendor Receives:</span>
+                        <span>Vendor gets</span>
                         <strong className="text-emerald-700">₹{vendorShare.toFixed(0)} per {p.unitOfSale || "box"}</strong>
                       </div>
                     </div>
@@ -256,7 +253,7 @@ export default function AdminProductApprovalsPage() {
                       }}
                       className="px-3 py-1.5 text-xs font-bold text-[#052a51] hover:bg-blue-50 rounded-xl transition-colors flex items-center gap-1"
                     >
-                      <Eye size={13} /> Full Specs
+                      <Eye size={13} /> Details
                     </button>
 
                     <div className="flex items-center gap-2">
@@ -292,11 +289,11 @@ export default function AdminProductApprovalsPage() {
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-gray-100">
               <div>
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                  Detailed Product Review & Pricing
+                  Check this item
                 </span>
                 <h2 className="text-xl font-black text-[#052a51] mt-0.5">{inspectingProduct.name}</h2>
                 <p className="text-xs text-gray-500">
-                  Submitting Vendor: <strong className="text-gray-800">{inspectingProduct.vendorName}</strong>
+                  Vendor: <strong className="text-gray-800">{inspectingProduct.vendorName}</strong>
                 </p>
               </div>
               <button
@@ -344,15 +341,15 @@ export default function AdminProductApprovalsPage() {
             {/* Calculated Commission & Pricing Box */}
             {(() => {
               const primaryVariant = inspectingProduct.variants[0];
-              const unitPrice = primaryVariant?.pricePerBox || 1000;
+              const unitPrice = primaryVariant?.pricePerBox || 0;
               const rate = inspectingProduct.vendorCommissionRate || 15.0;
-              const platformAmount = (unitPrice * rate) / 100;
-              const vendorAmount = unitPrice - platformAmount;
+              const vendorAmount = vendorShareOf(primaryVariant, rate);
+              const platformAmount = unitPrice - vendorAmount;
 
               return (
                 <div className="p-4 bg-gradient-to-r from-blue-50 to-emerald-50 rounded-2xl border border-blue-200/80 space-y-2">
                   <h4 className="text-xs font-black uppercase text-[#052a51] tracking-wider flex items-center gap-1.5">
-                    <Percent size={14} className="text-[#F26522]" /> Pricing & Commission Split Calculation
+                    <Percent size={14} className="text-[#F26522]" /> Price
                   </h4>
                   <div className="grid grid-cols-3 gap-3 text-center pt-1">
                     <div className="p-2.5 bg-white rounded-xl border border-gray-200">
@@ -361,14 +358,14 @@ export default function AdminProductApprovalsPage() {
                       <p className="text-[10px] text-gray-400">per {inspectingProduct.unitOfSale || "box"}</p>
                     </div>
                     <div className="p-2.5 bg-white rounded-xl border border-blue-200">
-                      <p className="text-[10px] text-[#052a51] font-bold uppercase">Platform ({rate}%)</p>
-                      <p className="text-base font-black text-[#F26522] mt-0.5">+₹{platformAmount.toFixed(0)}</p>
-                      <p className="text-[10px] text-blue-700">Platform earnings</p>
+                      <p className="text-[10px] text-[#052a51] font-bold uppercase">Our commission ({rate}%)</p>
+                      <p className="text-base font-black text-[#F26522] mt-0.5">₹{platformAmount.toFixed(0)}</p>
+                      <p className="text-[10px] text-blue-700">per piece sold</p>
                     </div>
                     <div className="p-2.5 bg-white rounded-xl border border-emerald-200">
-                      <p className="text-[10px] text-emerald-800 font-bold uppercase">Vendor Receives</p>
+                      <p className="text-[10px] text-emerald-800 font-bold uppercase">Vendor gets</p>
                       <p className="text-base font-black text-emerald-700 mt-0.5">₹{vendorAmount.toFixed(0)}</p>
-                      <p className="text-[10px] text-emerald-600">Net payout/unit</p>
+                      <p className="text-[10px] text-emerald-600">per piece sold</p>
                     </div>
                   </div>
                 </div>
@@ -377,7 +374,7 @@ export default function AdminProductApprovalsPage() {
 
             {/* Complete Description (Full Text, Untruncated) */}
             <div>
-              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Full Description</h4>
+              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">About the item</h4>
               <p className="text-xs text-gray-700 bg-gray-50 p-3 rounded-2xl border border-gray-200 leading-relaxed">
                 {inspectingProduct.description || "No description provided."}
               </p>
@@ -385,7 +382,7 @@ export default function AdminProductApprovalsPage() {
 
             {/* Variants Table */}
             <div>
-              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Variants & Inventory</h4>
+              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Options and stock</h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
@@ -394,6 +391,7 @@ export default function AdminProductApprovalsPage() {
                       <th className="py-2 px-2">Finish</th>
                       <th className="py-2 px-2">Color</th>
                       <th className="py-2 px-2">Price</th>
+                      <th className="py-2 px-2">Vendor gets</th>
                       <th className="py-2 px-2">Stock</th>
                     </tr>
                   </thead>
@@ -404,6 +402,9 @@ export default function AdminProductApprovalsPage() {
                         <td className="py-2 px-2 text-gray-600">{v.finish}</td>
                         <td className="py-2 px-2 text-gray-600">{v.color}</td>
                         <td className="py-2 px-2 font-bold text-gray-900">₹{v.pricePerBox}</td>
+                        <td className="py-2 px-2 font-bold text-emerald-700">
+                          ₹{vendorShareOf(v, inspectingProduct.vendorCommissionRate || 15.0).toLocaleString("en-IN")}
+                        </td>
                         <td className="py-2 px-2 font-bold text-[#052a51]">{v.stockBoxes} units</td>
                       </tr>
                     ))}
@@ -415,9 +416,9 @@ export default function AdminProductApprovalsPage() {
             {/* Attributes / Specs */}
             {inspectingProduct.attributes && inspectingProduct.attributes.length > 0 && (
               <div>
-                <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Specifications & Attributes</h4>
+                <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Features</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {inspectingProduct.attributes.map((a, i) => (
+                  {inspectingProduct.attributes.filter((a) => !INTERNAL_ATTRIBUTES.has(a.key)).map((a, i) => (
                     <div key={i} className="p-2 bg-gray-50 rounded-xl border border-gray-200 text-xs">
                       <span className="text-[10px] text-gray-400 uppercase font-bold block">{a.key}</span>
                       <strong className="text-gray-800">{a.value}</strong>
@@ -436,7 +437,7 @@ export default function AdminProductApprovalsPage() {
                 }}
                 className="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors"
               >
-                Reject with Feedback
+                Reject
               </button>
               <button
                 disabled={actionLoading}

@@ -13,7 +13,7 @@ import {
   Loader2,
 } from "lucide-react";
 import StatCard from "@/components/admin/StatCard";
-import SalesChart from "@/components/admin/SalesChart";
+import SalesChart, { isSale } from "@/components/admin/SalesChart";
 import { getOrders, updateOrderStatus } from "@/lib/actions/orders";
 import { getProducts } from "@/lib/actions/products";
 import { useLiveSync, broadcastLiveEvent } from "@/lib/live-sync";
@@ -54,11 +54,20 @@ export default function AdminDashboardPage() {
   });
 
   // Computations
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
-  const todayRevenue =
-    orders
-      .filter((o) => new Date(o.createdAt).toDateString() === new Date().toDateString())
-      .reduce((sum, o) => sum + (o.total || 0), 0) || (totalRevenue > 0 ? Math.round(totalRevenue * 0.15) : 18000);
+  const daySales = (daysAgo: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    const day = d.toDateString();
+    return orders
+      .filter((o) => isSale(o) && new Date(o.createdAt).toDateString() === day)
+      .reduce((sum, o) => sum + (o.total || 0), 0);
+  };
+  const todayRevenue = daySales(0);
+  const yesterdayRevenue = daySales(1);
+  const revenueChange =
+    yesterdayRevenue > 0 ? Math.round(((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100) : null;
+  const weekStart = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const ordersThisWeek = orders.filter((o) => new Date(o.createdAt).getTime() >= weekStart).length;
 
   const pendingOrders = orders.filter(
     (o) => o.orderStatus === "Processing" || o.orderStatus === "Confirmed"
@@ -121,8 +130,12 @@ export default function AdminDashboardPage() {
           value={formatPrice(todayRevenue)}
           icon={IndianRupee}
           color="orange"
-          trend={{ value: "+22%", isPositive: true }}
-          subtitle="vs yesterday"
+          trend={
+            revenueChange === null
+              ? undefined
+              : { value: `${revenueChange > 0 ? "+" : ""}${revenueChange}%`, isPositive: revenueChange >= 0 }
+          }
+          subtitle={revenueChange === null ? "No sales yesterday" : "vs yesterday"}
         />
 
         <StatCard
@@ -130,8 +143,7 @@ export default function AdminDashboardPage() {
           value={orders.length.toString()}
           icon={ShoppingBag}
           color="navy"
-          trend={{ value: "+4 this week", isPositive: true }}
-          subtitle="lifetime"
+          subtitle={`${ordersThisWeek} in the last 7 days`}
         />
 
         <StatCard
@@ -154,7 +166,7 @@ export default function AdminDashboardPage() {
       {/* ── Sales Chart & Quick Actions ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <SalesChart />
+          <SalesChart orders={orders} />
         </div>
 
         {/* Low Stock Alert Sidebar Widget */}

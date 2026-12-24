@@ -569,10 +569,10 @@ export default function AdminOrdersPage() {
 
                       <td className="py-3.5 px-4">
                         <p className="font-bold text-[#052a51]">
-                          {order.items?.length || 0} tile design(s)
+                          {order.items?.length || 0} {order.items?.length === 1 ? "item" : "items"}
                         </p>
                         <p className="text-[10px] text-gray-400 truncate max-w-[200px]">
-                          {order.items?.map((i: any) => `${i.productName} (${i.boxQuantity}bx)`).join(", ")}
+                          {order.items?.map((i: any) => `${i.productName} × ${i.boxQuantity}`).join(", ")}
                         </p>
                       </td>
 

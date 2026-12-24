@@ -52,7 +52,11 @@ export async function GET(
         "Content-Type": mimeType,
         "Cache-Control": filename.startsWith("kyc-") ? "private, no-store" : isStaticPlaceholder ? "public, max-age=86400" : "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": isSafeImage ? "inline" : "attachment",
+        "Content-Disposition": isSafeImage
+          ? "inline"
+          : mimeType === "application/pdf"
+          ? `attachment; filename="${filename.replace(/\.[a-z0-9]+$/i, "")}.pdf"`
+          : "attachment",
       };
 
       if (!isSafeImage) {
@@ -66,8 +70,11 @@ export async function GET(
     try {
       const fileBuffer = await readFile(localFilePath);
       const ext = path.extname(filename).toLowerCase();
-      const mimeType =
-        ext === ".webp"
+      // Papers sent before 24 Dec 2026 were saved with a .webp name even when they were PDFs.
+      const isPdf = fileBuffer.subarray(0, 5).toString("latin1") === "%PDF-";
+      const mimeType = isPdf
+        ? "application/pdf"
+        : ext === ".webp"
           ? "image/webp"
           : ext === ".png"
           ? "image/png"

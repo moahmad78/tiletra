@@ -11,7 +11,7 @@ import LanguageSelector from "@/components/translate/LanguageSelector";
 import { useSocket } from "@/lib/socket";
 import { toast } from "sonner";
 import { broadcastLiveEvent, useLiveSync } from "@/lib/live-sync";
-import { getVendorOnlineStatus, toggleVendorOnlineStatus, getVendorOrderAlertSnapshot, updateVendorFulfillmentStatus } from "@/lib/actions/vendor";
+import { getVendorOnlineStatus, toggleVendorOnlineStatus, getVendorOrderAlertSnapshot, markVendorOrdersSeen, updateVendorFulfillmentStatus } from "@/lib/actions/vendor";
 import { orderState } from "@/components/vendor/order-state";
 import VendorOrderAlert, { useVendorOrderAlerts } from "@/components/vendor/VendorOrderAlert";
 
@@ -117,7 +117,8 @@ export default function VendorHeader({ nav = true }: { nav?: boolean }) {
   useEffect(() => {
     if (!vendor?.id) return;
     let cancelled = false;
-    const poll = async () => {
+    // cameBack: a person just opened the panel or returned to its tab.
+    const poll = async (cameBack = false) => {
       const res = await getVendorOrderAlertSnapshot(vendor.id).catch(() => null);
       if (cancelled || !res?.success) return;
       const alerts = useVendorOrderAlerts.getState();
@@ -138,12 +139,18 @@ export default function VendorHeader({ nav = true }: { nav?: boolean }) {
         broadcastLiveEvent("order:new", { orderId: o.orderId, total: o.subtotal });
         alerts.push({ orderId: o.orderId, splitId: o.splitId, amount: o.subtotal, needsApproval: waiting(o), createdAt: o.createdAt });
       }
+      // Accepted orders on the list count as seen, except the ones an alert is still showing.
+      if (cameBack) {
+        const showing = new Set(useVendorOrderAlerts.getState().queue.map((q) => q.orderId));
+        const seen = res.orders.filter((o) => !waiting(o) && !showing.has(o.orderId)).map((o) => o.orderId);
+        if (seen.length) markVendorOrdersSeen(seen, vendor.id).catch(() => {});
+      }
     };
-    pollRef.current = poll;
-    poll();
+    pollRef.current = () => poll();
+    poll(document.visibilityState === "visible");
     const timer = setInterval(poll, 30000);
     const onVisible = () => {
-      if (document.visibilityState === "visible") poll();
+      if (document.visibilityState === "visible") poll(true);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -217,6 +224,7 @@ export default function VendorHeader({ nav = true }: { nav?: boolean }) {
   return (
     <>
     <VendorOrderAlert
+      onSeen={(item) => { markVendorOrdersSeen([item.orderId], vendor?.id).catch(() => {}); }}
       onAccept={async (item) => {
         if (!item.splitId || !vendor?.id) return false;
         const r: any = await updateVendorFulfillmentStatus(item.splitId, vendor.id, "confirmed");

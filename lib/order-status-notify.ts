@@ -243,8 +243,19 @@ export async function syncParentOrderFromSplits(
 ): Promise<AdvanceOrderStatusResult | null> {
   const splits = await prisma.vendorOrderSplit.findMany({
     where: { orderId },
-    select: { fulfillmentStatus: true },
+    select: { fulfillmentStatus: true, paymentCollected: true },
   });
+
+  // Cash order: once every shop has delivered and taken its cash, the order itself is paid.
+  if (splits.length > 0 && splits.every((s) => s.fulfillmentStatus === "delivered" && s.paymentCollected)) {
+    await prisma.order
+      .updateMany({
+        where: { id: orderId, paymentStatus: "Pending", paymentMethod: { equals: "COD", mode: "insensitive" } },
+        data: { paymentStatus: "Paid", paymentCollected: true },
+      })
+      .catch((err) => console.warn("[order-status-notify] Could not mark the cash order paid:", err));
+  }
+
   const ranks = splits.map((s) => splitStatusRank(s.fulfillmentStatus)).filter((r) => r >= 0);
   if (ranks.length === 0) return null; // every share closed: the cancel/release path owns the order status
 

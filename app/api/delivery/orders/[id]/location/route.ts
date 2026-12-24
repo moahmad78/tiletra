@@ -47,6 +47,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         deliveryLocationSource: true,
         deliveryInstructions: true,
         deliveryPartnerId: true,
+        deliveryPartner: { select: { currentLatitude: true, currentLongitude: true, lastLocationAt: true } },
         deliveryAssignedAt: true,
         deliveryArrivedAt: true,
         deliveredAt: true,
@@ -93,6 +94,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         { status: 403 }
       );
     }
+
+    // The driver's place: only while this order is on the way, and only if it was sent in the last 10 minutes.
+    const { deliveryPartner, ...orderData } = order;
+    const status = (order.orderStatus || "").toLowerCase();
+    const onTheWay = /dispatch|ship|out[ _]for/.test(status) && !order.deliveredAt;
+    const seenAt = deliveryPartner?.lastLocationAt;
+    const driver =
+      onTheWay && seenAt && Date.now() - seenAt.getTime() < 10 * 60 * 1000 && deliveryPartner?.currentLatitude != null && deliveryPartner.currentLongitude != null
+        ? { lat: deliveryPartner.currentLatitude, lng: deliveryPartner.currentLongitude, seenAt }
+        : null;
 
     // Fallback coordinates from shippingAddress Json if legacy order
     const lat = order.deliveryLatitude ?? (order.shippingAddress as any)?.latitude ?? 12.9716;
@@ -148,13 +159,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({
       success: true,
       order: {
-        ...order,
+        ...orderData,
         latitude: lat,
         longitude: lng,
         googleMapsNavUrl: googleMapsUrl,
         appleMapsNavUrl: appleMapsUrl,
       },
       pickupPoint,
+      driver,
       dropPoint: {
         lat,
         lng,

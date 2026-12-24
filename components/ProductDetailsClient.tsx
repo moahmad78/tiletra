@@ -58,6 +58,8 @@ function Specs({ title, rows }: { title: string; rows: Row[] }) {
   );
 }
 
+const WARRANTY_FROM: Record<string, string> = { brand: " from the brand", seller: " from the shop" };
+
 const isPhoto = (x: unknown): x is string => typeof x === "string" && !!x && !x.includes("placeholder");
 
 export default function ProductDetailsClient({ product, relatedProducts, allProducts = [] }: Props) {
@@ -145,6 +147,13 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
   const pair = useMemo(() => getFrequentlyBoughtTogether(product, allProducts), [product, allProducts]);
 
   const dim = product.dimensions;
+  const sides = [dim?.lengthCm, dim?.widthCm, dim?.heightCm];
+  // A lone side says nothing without the others, so it is named.
+  const packedSize = sides.every(Boolean)
+    ? `${sides.join(" × ")} cm`
+    : ["long", "wide", "high"].map((side, i) => sides[i] && `${sides[i]} cm ${side}`).filter(Boolean).join(", ");
+  const days = product.dispatchTimeDays ?? 2;
+  const leaves = product.shippingMode === "instant" ? "60 to 90 minutes" : `Leaves in ${days} working ${days === 1 ? "day" : "days"}`;
   const chip = (o: Option, sw = false) => (
     <button key={o.label} type="button" role="radio" aria-checked={o.on} disabled={!o.target} className={sw ? "f-chip f-sw" : "f-chip"} onClick={() => choose(o)}>
       {sw && <i style={{ background: o.hex }} />}
@@ -226,7 +235,7 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
           </div>
           <div className="f-iextra">
           <ul className="f-facts">
-            <li><Truck className="f-i f-c-truck" />Leaves in {product.dispatchTimeDays ?? 2} business days</li>
+            <li><Truck className="f-i f-c-truck" />{leaves}</li>
             <li><BadgeCheck className="f-i f-c-down" />100% genuine</li>
             {product.returnPolicyDays ? <li><RotateCcw className="f-i f-c-ret" />{product.returnPolicyDays}-day return</li> : null}
             {product.allowCod !== false && <li><Wallet className="f-i f-c-star" />Cash on delivery</li>}
@@ -244,8 +253,8 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
           <p className="whitespace-pre-line">{product.description}</p>
           <div className="f-specs">
             <Specs title="Item" rows={[...specRows(product.attributes), ["Material", product.material], ["Thickness", product.specs?.thickness || product.thickness], ["One box covers", covers ? `${covers} sq ft` : null], ["Sold by", unit]]} />
-            <Specs title="Delivery" rows={[["Leaves in", `${product.dispatchTimeDays ?? 2} business days`], ["Cash on delivery", product.allowCod !== false ? "Yes" : "No"], ["Free delivery", product.freeDeliveryAbove ? `Above ${formatPrice(product.freeDeliveryAbove)}` : null], ["Size", dim?.lengthCm || dim?.widthCm || dim?.heightCm ? [dim.lengthCm, dim.widthCm, dim.heightCm].map((x) => x ?? "–").join(" × ") + " cm" : null], ["Weight", dim?.packedWeightKg ? `${dim.packedWeightKg} kg` : null], ["In the box", product.inTheBox]]} />
-            <Specs title="Returns" rows={[["Return in", product.returnPolicyDays ? `${product.returnPolicyDays} days` : "No returns"], ["Warranty", product.warrantyDuration ? `${product.warrantyDuration}${product.warrantyType ? `, ${product.warrantyType}` : ""}` : null], ["Broken on arrival", product.replacementAllowed ? "Free replacement" : null]]} />
+            <Specs title="Delivery" rows={[["Delivery time", leaves], ["Cash on delivery", product.allowCod !== false ? "Yes" : "No"], ["Free delivery", product.freeDeliveryAbove ? `Above ${formatPrice(product.freeDeliveryAbove)}` : null], ["Packed size", packedSize], ["Weight", dim?.packedWeightKg ? `${dim.packedWeightKg} kg` : null], ["In the box", product.inTheBox]]} />
+            <Specs title="Returns" rows={[["Return in", product.returnPolicyDays ? `${product.returnPolicyDays} days` : "No returns"], ["Warranty", product.warrantyDuration ? `${product.warrantyDuration}${WARRANTY_FROM[product.warrantyType || ""] || ""}` : null], ["Broken on arrival", product.replacementAllowed ? "Free replacement" : null]]} />
             <Specs title="Bill" rows={[["Made in", product.countryOfOrigin ?? "India"], ["HSN code", product.hsnCode], ["GST bill", `Yes, ${product.gstPercent ?? 18}%`]]} />
           </div>
         </details>

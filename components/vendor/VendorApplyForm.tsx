@@ -5,19 +5,8 @@ import Link from "next/link";
 import { CircleCheck, FileCheck, LoaderCircle, Package, Plus, Store, Users, Wallet, X } from "lucide-react";
 import { submitVendorApplication } from "@/lib/actions/vendor-application";
 import { Brand } from "@/components/fresh/parts";
+import { VENDOR_CATEGORIES } from "@/lib/vendor-categories";
 
-const CATEGORIES = [
-  "Tiles & Natural Stone",
-  "Electricals & Lighting",
-  "Plumbing, Pipes & Fittings",
-  "Sanitaryware & Bath Fittings",
-  "Hardware & Fasteners",
-  "Paints, Waterproofing & Adhesives",
-  "Plywood, Laminates & Timber",
-  "Doors, Windows & Glass",
-  "Tools & Construction Equipment",
-  "General Building Supplies",
-];
 const MAX_FILE_MB = 10;
 
 type Doc = "aadharDocUrl" | "panDocUrl" | "shopPhotoUrl";
@@ -37,7 +26,7 @@ export default function VendorApplyForm() {
   const [error, setError] = useState<{ text: string; at?: Field | "files" }>({ text: "" });
   const form = useRef<HTMLFormElement>(null);
 
-  const put = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((o) => ({ ...o, [k]: e.target.value }));
+  const put = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const value = e.target.value; setF((o) => ({ ...o, [k]: value })); };
   const bad = (k: Field) => (error.at === k ? { "aria-invalid": true, "aria-describedby": "sell-error" } : {});
   const stop = (text: string, at: Field) => {
     setError({ text, at });
@@ -122,12 +111,12 @@ export default function VendorApplyForm() {
         <h2 className="f-full">Your shop</h2>
         <label className="f-f"><span>Shop name</span><input name="businessName" value={f.businessName} onChange={put("businessName")} autoComplete="organization" {...bad("businessName")} /></label>
         <label className="f-f"><span>Owner name</span><input name="ownerName" value={f.ownerName} onChange={put("ownerName")} autoComplete="name" {...bad("ownerName")} /></label>
-        <label className="f-f"><span>WhatsApp number</span><input name="phone" value={f.phone} onChange={(e) => setF((o) => ({ ...o, phone: e.target.value.replace(/\D/g, "").slice(-10) }))} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Enter mobile number" {...bad("phone")} /></label>
+        <label className="f-f"><span>WhatsApp number</span><input name="phone" value={f.phone} onChange={(e) => { const phone = e.target.value.replace(/\D/g, "").slice(-10); setF((o) => ({ ...o, phone })); }} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Enter mobile number" {...bad("phone")} /></label>
         <label className="f-f"><span>Email</span><input name="email" value={f.email} onChange={put("email")} type="email" autoComplete="email" placeholder="Enter email" {...bad("email")} /></label>
         <label className="f-f f-full"><span>What do you sell?</span>
           <select name="category" value={f.category} onChange={put("category")} {...bad("category")}>
             <option value="" disabled>Choose</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            {VENDOR_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label className="f-f f-full"><span>Shop address with pincode</span><textarea name="address" rows={2} value={f.address} onChange={put("address")} autoComplete="street-address" {...bad("address")} /></label>

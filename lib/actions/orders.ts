@@ -591,6 +591,7 @@ export async function createOrder(input: CreateOrderInput) {
         select: {
           id: true,
           weightKg: true,
+          dimensions: true,
           isBulky: true,
           vendorId: true,
           vendor: {
@@ -633,7 +634,7 @@ export async function createOrder(input: CreateOrderInput) {
             commissionRate: p.vendor.commissionRate ?? 15,
             deliveryMethod: p.vendor.deliveryMethod || "self",
             autoAcceptOrders: p.vendor.autoAcceptOrders ?? true,
-            weightKg: p.weightKg || 2.5,
+            weightKg: p.weightKg || Number((p.dimensions as any)?.packedWeightKg) || 2.5,
             isBulky: Boolean(p.isBulky),
           });
         }

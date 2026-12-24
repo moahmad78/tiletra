@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, TrendingUp, Calendar } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 
 interface DataPoint {
   label: string;
@@ -9,33 +9,53 @@ interface DataPoint {
   orders: number;
 }
 
-const weeklyData: DataPoint[] = [
-  { label: "Mon", revenue: 24500, orders: 3 },
-  { label: "Tue", revenue: 38200, orders: 5 },
-  { label: "Wed", revenue: 19800, orders: 2 },
-  { label: "Thu", revenue: 45000, orders: 6 },
-  { label: "Fri", revenue: 52400, orders: 7 },
-  { label: "Sat", revenue: 68900, orders: 9 },
-  { label: "Sun", revenue: 41200, orders: 5 },
-];
+interface ChartOrder {
+  createdAt: string | Date;
+  total?: number | null;
+  orderStatus?: string | null;
+}
 
-const monthlyData: DataPoint[] = [
-  { label: "Jan", revenue: 320000, orders: 42 },
-  { label: "Feb", revenue: 410000, orders: 55 },
-  { label: "Mar", revenue: 480000, orders: 62 },
-  { label: "Apr", revenue: 390000, orders: 49 },
-  { label: "May", revenue: 520000, orders: 68 },
-  { label: "Jun", revenue: 610000, orders: 79 },
-  { label: "Jul", revenue: 590000, orders: 74 },
-  { label: "Aug (MTD)", revenue: 290000, orders: 38 },
-];
+/** Sums real orders into `buckets`; cancelled and refused orders are not sales. */
+function sumInto(orders: ChartOrder[], buckets: (DataPoint & { key: string })[], keyOf: (d: Date) => string) {
+  const byKey = new Map(buckets.map((b) => [b.key, b]));
+  for (const o of orders) {
+    if (!isSale(o)) continue;
+    const bucket = byKey.get(keyOf(new Date(o.createdAt)));
+    if (!bucket) continue;
+    bucket.revenue += Number(o.total) || 0;
+    bucket.orders += 1;
+  }
+  return buckets;
+}
 
-export default function SalesChart() {
+export function isSale(o: { orderStatus?: string | null }) {
+  return !/cancel|reject|refund|return/i.test(o.orderStatus || "");
+}
+
+function lastSevenDays(orders: ChartOrder[]): DataPoint[] {
+  const now = new Date();
+  const buckets = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i));
+    return { key: d.toDateString(), label: d.toLocaleDateString("en-IN", { weekday: "short" }), revenue: 0, orders: 0 };
+  });
+  return sumInto(orders, buckets, (d) => d.toDateString());
+}
+
+function lastEightMonths(orders: ChartOrder[]): DataPoint[] {
+  const now = new Date();
+  const buckets = Array.from({ length: 8 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (7 - i), 1);
+    return { key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-IN", { month: "short" }), revenue: 0, orders: 0 };
+  });
+  return sumInto(orders, buckets, (d) => `${d.getFullYear()}-${d.getMonth()}`);
+}
+
+export default function SalesChart({ orders }: { orders: ChartOrder[] }) {
   const [period, setPeriod] = useState<"week" | "month">("week");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const data = period === "week" ? weeklyData : monthlyData;
-  const maxRevenue = Math.max(...data.map((d) => d.revenue));
+  const data = period === "week" ? lastSevenDays(orders) : lastEightMonths(orders);
+  const maxRevenue = Math.max(1, ...data.map((d) => d.revenue));
   const totalRevenue = data.reduce((sum, d) => sum + d.revenue, 0);
 
   return (
@@ -47,7 +67,7 @@ export default function SalesChart() {
             <h3 className="font-black text-[#052a51] text-base">Revenue & Sales Trends</h3>
           </div>
           <p className="text-xs text-gray-400 mt-0.5">
-            Total {period === "week" ? "This Week" : "Year to Date"}:{" "}
+            Total {period === "week" ? "in the last 7 days" : "in the last 8 months"}:{" "}
             <strong className="text-[#052a51]">₹{totalRevenue.toLocaleString("en-IN")}</strong>
           </p>
         </div>
@@ -65,7 +85,7 @@ export default function SalesChart() {
                 : "text-gray-500 hover:text-[#052a51]"
             }`}
           >
-            This Week
+            Last 7 days
           </button>
           <button
             onClick={() => {
@@ -78,7 +98,7 @@ export default function SalesChart() {
                 : "text-gray-500 hover:text-[#052a51]"
             }`}
           >
-            Monthly Overview
+            Monthly
           </button>
         </div>
       </div>
@@ -130,10 +150,7 @@ export default function SalesChart() {
 
       <div className="flex items-center justify-between text-xs text-gray-400 pt-3 border-t border-gray-100">
         <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-2.5 h-2.5 rounded-sm bg-[#052a51]" /> Completed Tile Orders
-        </span>
-        <span className="flex items-center gap-1 font-bold text-emerald-600">
-          <TrendingUp size={13} /> +18.4% vs last period
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#052a51]" /> Orders, without cancelled ones
         </span>
       </div>
     </div>
