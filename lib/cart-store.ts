@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 import type { Product, ProductVariant } from "@/lib/data/products";
 import { useAuthStore } from "@/lib/auth-store";
 import { syncCartToDb } from "@/lib/actions/cart";
+import { markChanged, markSaved, savedMeta } from "@/lib/saved-meta";
 import { unitPriceForQty } from "@/lib/tier-pricing";
 
 export type CartItem = {
@@ -29,7 +30,6 @@ type CartState = {
   closeCart: () => void;
   toggleCart: () => void;
   setItems: (items: CartItem[]) => void;
-  syncWithDatabase: (userId?: string) => Promise<void>;
   /** Puts today's price, photo and stock on saved lines, so the shopper sees what the server will charge. */
   refreshLines: () => Promise<void>;
 
@@ -55,23 +55,34 @@ export function lineTotal(item: Pick<CartItem, "variant" | "quantity">): number 
   return lineUnitPrice(item) * item.quantity;
 }
 
+let waiting: CartItem[] | null = null;
+let sending = false;
+
+/** Saves the cart to the account, one request at a time and always the newest version. Guest carts stay here. */
 const triggerDbSync = async (items: CartItem[]) => {
+  const { isAuthenticated, user } = useAuthStore.getState();
+  if (!isAuthenticated || !user?.id || user.id.startsWith("usr-")) return;
+  let token = markChanged("cart");
+  if (savedMeta().owner !== user.id) {
+    // Not joined with the account yet: saving now would wipe what is kept there.
+    void import("@/lib/saved-sync").then((m) => m.syncSavedNow());
+    return;
+  }
+  waiting = items;
+  if (sending) return;
+  sending = true;
   try {
-    const authState = useAuthStore.getState();
-    const user = authState.user;
-    // Guest carts stay in localStorage only. Only sync to DB if authenticated with a real DB user id
-    if (authState.isAuthenticated && user?.id && !user.id.startsWith("usr-")) {
-      await syncCartToDb(
-        user.id,
-        items.map((i) => ({
-          productId: i.product.id,
-          variantId: i.variant.id,
-          quantity: i.quantity,
-        }))
-      );
+    while (waiting) {
+      const now: CartItem[] = waiting;
+      waiting = null;
+      token = savedMeta().cart || token;
+      const res = await syncCartToDb(user.id, now.map((i) => ({ productId: i.product.id, variantId: i.variant.id, quantity: i.quantity })));
+      if (res?.success) markSaved("cart", token);
     }
   } catch (err) {
     console.error("Failed to sync cart with database:", err);
+  } finally {
+    sending = false;
   }
 };
 
@@ -138,21 +149,6 @@ export const useCartStore = create<CartState>()(
       setItems: (items) => {
         set({ items });
         triggerDbSync(items);
-      },
-
-      syncWithDatabase: async (userId) => {
-        const authState = useAuthStore.getState();
-        const uid = userId || authState.user?.id;
-        if (!uid || uid.startsWith("usr-") || !authState.isAuthenticated) return;
-        const currentItems = get().items;
-        await syncCartToDb(
-          uid,
-          currentItems.map((i) => ({
-            productId: i.product.id,
-            variantId: i.variant.id,
-            quantity: i.quantity,
-          }))
-        );
       },
 
       refreshLines: async () => {

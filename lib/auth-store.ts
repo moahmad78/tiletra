@@ -571,6 +571,10 @@ export const useAuthStore = create<AuthState>()(
           // The login cookie is readable by the server only, so the server has to clear it.
           fetch("/api/auth/logout?scope=customer", { method: "POST", keepalive: true }).catch(() => {});
           try {
+            const { forgetSavedHere } = require("@/lib/saved-sync");
+            forgetSavedHere();
+          } catch {}
+          try {
             const { useNotificationsStore } = require("@/lib/notifications-store");
             useNotificationsStore.getState().reset();
           } catch {}

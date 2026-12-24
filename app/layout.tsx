@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import "./globals.css";
 import { QuoteModalProvider } from "@/components/QuoteModalProvider";
+import SavedSync from "@/components/SavedSync";
 import CartDrawer from "@/components/cart/CartDrawer";
 import BottomTabBar from "@/components/BottomTabBar";
 import LoginModal from "@/components/auth/LoginModal";
@@ -393,6 +394,7 @@ export default async function RootLayout({
           <QuoteModalProvider>
             {children}
             <RealtimeGlobalSync />
+            <SavedSync />
             <CartDrawer />
             <AddToCartToast />
             <BottomTabBar />
