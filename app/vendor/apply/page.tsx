@@ -1,6 +1,5 @@
 import { Metadata } from "next";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import ShopPage from "@/components/fresh/ShopPage";
 import VendorApplyForm from "@/components/vendor/VendorApplyForm";
 import { BASE_SITE_URL, getCanonicalUrl } from "@/lib/seo";
 
@@ -36,10 +35,8 @@ export const metadata: Metadata = {
 
 export default function VendorApplyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1F3F6]">
-      <Header />
+    <ShopPage page="sell">
       <VendorApplyForm />
-      <Footer />
-    </div>
+    </ShopPage>
   );
 }

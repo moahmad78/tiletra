@@ -156,7 +156,8 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
     <ShopPage page="item">
       <div className="f-item">
         <ItemGallery product={product} photos={photos} at={Math.min(photo, photos.length - 1)} onPick={setPhoto} />
-        <div>
+        <div className="f-idata">
+          <div className="f-iinfo">
           <Link className="f-lnk" href={`/shop/${resolveCanonicalCategorySlug(product.categorySlug)}`}>{product.categoryName}</Link>
           <h1 className="f-t">{product.name}</h1>
           <div className="f-price notranslate" translate="no">
@@ -170,6 +171,8 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
           {colour.length > 0 && <><h3>Colour <b>{variant.color}</b></h3><div className="f-chips" role="radiogroup" aria-label="Colour">{colour.map((o) => chip(o, true))}</div></>}
           {size.length > 0 && <><h3>{heading}</h3><div className="f-chips" role="radiogroup" aria-label={heading}>{size.map((o) => chip(o))}</div></>}
 
+          </div>
+          <div className="f-ibuy">
           {gone || soldOut ? (
             <div className="f-buy">
               {!gone && <button type="button" className="f-cta" onClick={notify} disabled={asked}><Bell className="f-i" />{asked ? "We will tell you" : "Notify me"}</button>}
@@ -219,6 +222,8 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
             </>
           )}
 
+          </div>
+          <div className="f-iextra">
           <ul className="f-facts">
             <li><Truck className="f-i f-c-truck" />Leaves in {product.dispatchTimeDays ?? 2} business days</li>
             <li><BadgeCheck className="f-i f-c-down" />100% genuine</li>
@@ -228,6 +233,7 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
           <a className="f-ask" href={`https://wa.me/917090120211?text=${encodeURIComponent(`Hi IntriHub, I need help with ${product.name}`)}`} target="_blank" rel="noopener noreferrer">
             <Brand name="whatsapp" /><b>Ask an expert</b><ArrowRight className="f-i" />
           </a>
+          </div>
         </div>
       </div>
 
