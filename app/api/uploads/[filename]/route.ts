@@ -4,12 +4,6 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { isValidSafeFilename } from "@/lib/sanitization";
 
-// 1x1 transparent WebP image buffer
-const FALLBACK_WEBP = Buffer.from(
-  "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAQAcJaQAA3AA/v39gA==",
-  "base64"
-);
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ filename: string }> }
@@ -18,12 +12,10 @@ export async function GET(
     const { filename } = await params;
 
     if (!filename) {
-      return new NextResponse(FALLBACK_WEBP, {
-        status: 200,
+      return new NextResponse(null, {
+        status: 404,
         headers: {
-          "Content-Type": "image/webp",
-          "Cache-Control": "public, max-age=86400",
-          "Content-Disposition": "inline",
+          "Cache-Control": "no-store",
         },
       });
     }
@@ -114,24 +106,20 @@ export async function GET(
       });
     }
 
-    // 3. Fallback to valid raster image if not found on disk/db
-    return new NextResponse(FALLBACK_WEBP, {
-      status: 200,
+    // 3. Not here: say so, so the page can show its placeholder or try again. An empty picture hid the problem.
+    return new NextResponse(null, {
+      status: 404,
       headers: {
-        "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=86400",
-        "Content-Disposition": "inline",
+        "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error: any) {
     console.error("[Media Route Error]:", error);
-    return new NextResponse(FALLBACK_WEBP, {
-      status: 200,
+    return new NextResponse(null, {
+      status: 404,
       headers: {
-        "Content-Type": "image/webp",
-        "Cache-Control": "public, max-age=86400",
-        "Content-Disposition": "inline",
+        "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
