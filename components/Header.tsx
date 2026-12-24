@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Heart, Mail, MapPin, Phone, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/lib/cart-store";
@@ -37,6 +38,8 @@ export default function Header() {
   const [wide, setWide] = useState(false);
   const [mounted, setMounted] = useState(false);
   const status = useAuthStatus();
+  // The customer login looks like the vendor one but takes any number: never offer it next to the vendor login.
+  const vendorLogin = usePathname() === "/vendor/login";
   const { user, openLoginModal } = useAuthStore();
   const inCart = useCartStore((s) => s.getTotalBoxes());
   const saved = useWishlistStore((s) => s.items.length);
@@ -89,7 +92,7 @@ export default function Header() {
                 <ShoppingCart className="f-i" />{cartCount > 0 && <i className="f-n">{cartCount > 99 ? "99+" : cartCount}</i>}
               </Link>
               <LanguageSelector variant="shop" />
-              {!mounted || status === "loading" ? (
+              {vendorLogin ? null : !mounted || status === "loading" ? (
                 <span className="f-login f-wait" aria-hidden="true" />
               ) : status === "authenticated" && user ? (
                 <Link className="f-login f-av" href="/account" aria-label={`Your account${user.name ? `, ${user.name}` : ""}`}>

@@ -8,7 +8,9 @@ function performLogout(req: NextRequest) {
 
   // The shop signs out the customer only: a vendor or admin login in another tab stays.
   const shopOnly = req.nextUrl.searchParams.get("scope") === "customer";
-  const cookiesToClear = [
+  // The vendor panel signs out the vendor only.
+  const vendorOnly = req.nextUrl.searchParams.get("scope") === "vendor";
+  const cookiesToClear = vendorOnly ? ["intrihub_vendor_token"] : [
     "intrihub_token",
     "next-auth.session-token",
     "__Secure-next-auth.session-token",

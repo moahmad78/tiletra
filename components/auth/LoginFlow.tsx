@@ -85,6 +85,27 @@ export default function LoginFlow({
   const phoneValid = /^[6-9]\d{9}$/.test(digits);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
+  // Vendor: the number is checked as soon as it is complete, before any code is sent.
+  const [checked, setChecked] = useState<{ phone: string; error: string } | null>(null);
+  useEffect(() => {
+    if (purpose !== "vendor" || method !== "phone" || !phoneValid) return;
+    const ctl = new AbortController();
+    fetch("/api/auth/phone-login/start", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ phone: digits, purpose, checkOnly: true }),
+      signal: ctl.signal,
+    })
+      .then(async (res) => {
+        const j = await res.json().catch(() => ({}));
+        setChecked({ phone: digits, error: res.status === 404 || res.status === 403 ? j.error || "This number does not exist." : "" });
+      })
+      .catch(() => {}); // The same check runs again before a code is sent.
+    return () => ctl.abort();
+  }, [purpose, method, phoneValid, digits]);
+  const phoneBlocked = method === "phone" && checked?.phone === digits ? checked.error : "";
+  const shownError = phoneBlocked || error;
+
   const setStep = (s: Step) => {
     setStepState(s);
     onStepChange?.(s);
@@ -248,7 +269,7 @@ export default function LoginFlow({
             {method === "phone" ? (
               <>
                 <FieldHeader label="Mobile number" action="Use email" onAction={() => { setMethod("email"); setError(""); }} />
-                <PhoneField value={phone} onChange={setPhone} autoFocus />
+                <PhoneField value={phone} onChange={(v) => { setPhone(v); if (error) setError(""); }} autoFocus />
               </>
             ) : (
               <>
@@ -261,9 +282,9 @@ export default function LoginFlow({
                 <EmailField value={email} onChange={setEmail} autoFocus />
               </>
             )}
-            {error ? <p className="mt-3 text-[15px] font-bold" style={{ color: AUTH_COLORS.error }}>{error}</p> : null}
+            {shownError ? <p role="alert" className="mt-3 text-[15px] font-bold" style={{ color: AUTH_COLORS.error }}>{shownError}</p> : null}
           </div>
-          <PrimaryButton whatsapp={method === "phone"} loading={loading} disabled={(method === "phone" ? !phoneValid : !emailValid) || resendLeft > 0}>
+          <PrimaryButton whatsapp={method === "phone"} loading={loading} disabled={(method === "phone" ? !phoneValid || Boolean(phoneBlocked) : !emailValid) || resendLeft > 0}>
             {method === "phone" ? "Get code on WhatsApp" : "Get code"}
             {resendLeft > 0 ? ` (${resendLeft}s)` : ""}
           </PrimaryButton>

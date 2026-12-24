@@ -20,7 +20,9 @@ export async function OPTIONS() {
 
 /**
  * Starts a mobile-number login: sends a 6-digit OTP to the number on WhatsApp.
- * Body: { phone, purpose: "customer" | "vendor" }
+ * Body: { phone, purpose: "customer" | "vendor", checkOnly? }
+ * A vendor number that is not an approved shop's login number is refused before any OTP is sent;
+ * checkOnly runs just that check, so the page can say so as soon as the number is typed.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -40,6 +42,30 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = clientIpFrom(req.headers);
+    if (purpose === "vendor") {
+      const checks = checkRateLimit(`phone-login:vendor-check:${ip}`, 30, 10 * 60 * 1000);
+      if (!checks.allowed) {
+        return mobileApiResponse(
+          { success: false, error: "Too many attempts. Please wait a few minutes and try again." },
+          429
+        );
+      }
+      const vendor = await findVendorByPhone(phone);
+      if (!vendor) {
+        return mobileApiResponse(
+          { success: false, status: "not_found", error: "This number does not exist. Use the number your shop was approved with." },
+          404
+        );
+      }
+      if (vendor.status !== "approved") {
+        return mobileApiResponse(
+          { success: false, status: "denied", vendorStatus: vendor.status, error: vendorStatusMessage(vendor.status, vendor.rejectionReason) },
+          403
+        );
+      }
+      if (body.checkOnly === true) return mobileApiResponse({ success: true });
+    }
+
     const byIp = checkRateLimit(`phone-login:ip:${ip}`, 10, 10 * 60 * 1000);
     const byPhone = checkRateLimit(`phone-login:phone:${phone}`, 5, 10 * 60 * 1000);
     if (!byIp.allowed || !byPhone.allowed) {
@@ -56,25 +82,6 @@ export async function POST(req: NextRequest) {
         { success: false, status: "cooldown", retryAfter, error: `Please wait ${retryAfter} seconds before requesting a new OTP.` },
         429
       );
-    }
-
-    if (purpose === "vendor") {
-      const vendor = await findVendorByPhone(phone);
-      if (!vendor) {
-        return mobileApiResponse(
-          {
-            success: false,
-            error: "This number is not registered with an IntriHub vendor account. Use the number your shop was approved with.",
-          },
-          404
-        );
-      }
-      if (vendor.status !== "approved") {
-        return mobileApiResponse(
-          { success: false, status: "denied", vendorStatus: vendor.status, error: vendorStatusMessage(vendor.status, vendor.rejectionReason) },
-          403
-        );
-      }
     }
 
     const started = await startPhoneLogin(phone, purpose);
