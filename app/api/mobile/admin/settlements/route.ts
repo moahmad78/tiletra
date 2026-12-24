@@ -1,3 +1,4 @@
+import { vendorSharePayout } from "@/lib/pricing";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedAdmin, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
@@ -51,8 +52,8 @@ export async function GET(req: NextRequest) {
 
       const pendingGross = v.splits.reduce((sum, s) => sum + (s.subtotal || 0), 0);
       const commissionRate = v.commissionRate || 10;
-      const totalCommission = Math.round((pendingGross * commissionRate) / 100);
-      const netPayable = Math.max(0, pendingGross - totalCommission);
+      const netPayable = Math.round(v.splits.reduce((sum, s) => sum + vendorSharePayout(s, commissionRate), 0) * 100) / 100;
+      const totalCommission = Math.round((pendingGross - netPayable) * 100) / 100;
 
       return {
         id: v.id,
@@ -196,8 +197,8 @@ export async function POST(req: NextRequest) {
 
     const pendingGross = vendor.splits.reduce((sum, s) => sum + (s.subtotal || 0), 0);
     const commRate = vendor.commissionRate || 10;
-    const commCut = Math.round((pendingGross * commRate) / 100);
-    const calculatedPayable = Math.max(0, pendingGross - commCut);
+    const calculatedPayable = Math.round(vendor.splits.reduce((sum, s) => sum + vendorSharePayout(s, commRate), 0) * 100) / 100;
+    const commCut = Math.round((pendingGross - calculatedPayable) * 100) / 100;
 
     const finalPayoutAmount = customAmount !== undefined ? Number(customAmount) : calculatedPayable;
 

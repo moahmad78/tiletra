@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Razorpay from "razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { calcSellingPrice } from "@/lib/pricing";
-import { getCategoryMarginPct, resolveLineVendorRate } from "@/lib/pricing-server";
+import { orderUnitPrice, shownUnitPrice } from "@/lib/pricing";
+import { couponFitsMargin, getCategoryMarginPct, resolveLineVendorRate } from "@/lib/pricing-server";
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
     // 2. Independently recalculate Cart Subtotal & Total Weight from Database
     let recalculatedSubtotal = 0;
     let totalWeightKg = 0;
+    let vendorTotal = 0;
     const verifiedItems: any[] = [];
 
     for (const item of items) {
@@ -72,7 +73,13 @@ export async function POST(request: NextRequest) {
           include: { product: true },
         });
 
-        if (variant) {
+        if (!variant) {
+          return NextResponse.json(
+            { error: "An item in your cart is no longer available. Please remove it and try again.", unavailable: true },
+            { status: 400 }
+          );
+        }
+        {
           if (variant.active === false) {
             return NextResponse.json(
               { error: `The selected variant for "${variant.product?.name || "item"}" is no longer available.`, unavailable: true },
@@ -105,7 +112,8 @@ export async function POST(request: NextRequest) {
               variant.product?.vendorId,
               variant.product?.commissionPct
             );
-            unitPrice = calcSellingPrice(vRate, marginPct);
+            const shown = shownUnitPrice(variant, variant.product);
+            unitPrice = orderUnitPrice({ shown, baseVendorRate: vRate, vendorRate: vRate, marginPct });
             const tiered = await resolveLineVendorRate(prisma, {
               productId: variant.productId,
               variantId: variant.id,
@@ -113,13 +121,10 @@ export async function POST(request: NextRequest) {
               productRefRate: variant.product?.vendorRate ? Number(variant.product.vendorRate) : null,
               qty: quantity,
             });
-            if (tiered.tierApplied) tierUnitPrice = calcSellingPrice(tiered.vendorRate, marginPct);
+            if (tiered.tierApplied) tierUnitPrice = orderUnitPrice({ shown, baseVendorRate: vRate, vendorRate: tiered.vendorRate, marginPct });
+            vendorTotal += tiered.vendorRate * quantity;
           } else {
-            unitPrice =
-              Number((variant as any).price || variant.pricePerBox || 0) ||
-              (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : 0) ||
-              variant.product?.pricePerSqft ||
-              0;
+            unitPrice = shownUnitPrice(variant, variant.product);
           }
           unitWeight = variant.weightKg || (variant.sqftPerBox ? (variant.sqftPerBox || 1) * 2 : 2.0);
           title = `${variant.product?.name || "Product"} - ${variant.attributeValue || variant.color || "Standard"}`;
@@ -155,7 +160,8 @@ export async function POST(request: NextRequest) {
               productRefRate: pRate,
               qty: quantity,
             });
-            unitPrice = calcSellingPrice(tiered.vendorRate, marginPct);
+            unitPrice = orderUnitPrice({ shown: shownUnitPrice(null, product), baseVendorRate: pRate, vendorRate: tiered.vendorRate, marginPct });
+            vendorTotal += tiered.vendorRate * quantity;
           } else {
             unitPrice = product.pricePerSqft || 0;
           }
@@ -207,7 +213,8 @@ export async function POST(request: NextRequest) {
             coupon.discountType === "percentage"
               ? Math.min(coupon.maxDiscountCap || Infinity, Math.round((recalculatedSubtotal * coupon.value) / 100))
               : Math.min(coupon.value, recalculatedSubtotal);
-          appliedCoupon = coupon.code;
+          if (await couponFitsMargin(prisma, { subtotal: recalculatedSubtotal, vendorTotal, discount })) appliedCoupon = coupon.code;
+          else discount = 0;
         }
       }
     }

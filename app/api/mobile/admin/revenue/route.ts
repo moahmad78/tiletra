@@ -1,3 +1,4 @@
+import { vendorSharePayout } from "@/lib/pricing";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedAdmin, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
@@ -130,9 +131,8 @@ export async function GET(req: NextRequest) {
         if (periodEnd && itemDate >= periodEnd) inPeriod = false;
 
         const subtotal = s.subtotal || 0;
-        const commRate = s.commissionRate || vendorMap[s.vendorId].commissionRate || 10;
-        const commAmt = s.commissionAmount > 0 ? s.commissionAmount : Math.round((subtotal * commRate) / 100);
-        const netPayout = s.vendorPayoutAmount > 0 ? s.vendorPayoutAmount : Math.max(0, subtotal - commAmt);
+        const netPayout = vendorSharePayout(s, s.commissionRate || vendorMap[s.vendorId].commissionRate || 10);
+        const commAmt = Math.max(0, Math.round((subtotal - netPayout) * 100) / 100);
 
         vendorMap[s.vendorId].totalRevenue += subtotal;
         vendorMap[s.vendorId].ourCommissionCut += commAmt;

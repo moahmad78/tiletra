@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import {
+  DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT,
   FREQUENT_RATE_CHANGE_LIMIT_24H,
   LARGE_RATE_JUMP_THRESHOLD_PCT,
   MIN_MARGIN_PCT,
@@ -245,6 +246,26 @@ export function buildOrderItemPricingSnapshot(params: {
     marginPctApplied: marginPct,
     pricingVersion: 2 as const,
   };
+}
+
+/** Whether a coupon still leaves the platform its minimum margin. Asked before payment and again for the order. */
+export async function couponFitsMargin(
+  db: DbClient,
+  params: { subtotal: number; vendorTotal: number; discount: number }
+): Promise<boolean> {
+  if (!(params.vendorTotal > 0) || !(params.discount > 0)) return true;
+  const settings = await db.storeSettings.findUnique({
+    where: { id: 'default-settings' },
+    select: { minMarginAfterCouponPct: true },
+  });
+  return checkCouponMarginFloor({
+    sellingPrice: params.subtotal,
+    vendorRate: params.vendorTotal,
+    couponDiscount: params.discount,
+    minMarginAfterCouponPct: settings?.minMarginAfterCouponPct
+      ? Number(settings.minMarginAfterCouponPct)
+      : DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT,
+  }).allowed;
 }
 
 export { checkCouponMarginFloor };

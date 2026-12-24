@@ -65,6 +65,36 @@ export function calcSellingPrice(vendorRate: number, marginPct = DEFAULT_MARGIN_
   return Math.floor((numerator + denom - 1) / denom);
 }
 
+/** The price a customer sees for one unit: what is saved on the option, else on the product. */
+export function shownUnitPrice(variant?: any, product?: any): number {
+  const own =
+    Number(variant?.sellingPrice || variant?.price || variant?.pricePerBox || 0) ||
+    Number(variant?.pricePerSqft || 0) * (Number(variant?.sqftPerBox) || 1);
+  return own || Number(product?.pricePerSqft || product?.sellingPrice || 0);
+}
+
+/**
+ * The price an order charges for one unit: the price that was shown, or less when a quantity tier applies.
+ * Only a saved price below the vendor's own rate is replaced by rate + margin, so an order never loses money.
+ */
+export function orderUnitPrice(params: { shown: number; baseVendorRate: number; vendorRate: number; marginPct: number }): number {
+  const { shown, baseVendorRate, vendorRate, marginPct } = params;
+  const fromRate = calcSellingPrice(vendorRate, marginPct);
+  if (!(shown > 0) || shown < baseVendorRate) return fromRate;
+  return vendorRate < baseVendorRate ? Math.min(shown, fromRate) : shown;
+}
+
+/** What a vendor is owed for their share of an order: the amount saved with the order, else worked out from a rate. */
+export function vendorSharePayout(
+  share: { subtotal?: number | null; vendorPayoutAmount?: number | null },
+  fallbackRatePct: number
+): number {
+  const saved = Number(share.vendorPayoutAmount || 0);
+  if (saved > 0) return saved;
+  const subtotal = Number(share.subtotal || 0);
+  return Math.max(0, Math.round(subtotal * (100 - fallbackRatePct)) / 100);
+}
+
 /**
  * Platform commission in rupees (exact to paise).
  */

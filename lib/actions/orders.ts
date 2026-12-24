@@ -7,10 +7,9 @@ import { requireAdminAction } from "@/lib/admin-guard";
 import { validateDeliverySchedule } from "@/lib/delivery-slots";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { isWithinOperatingHours } from "@/lib/delivery/operating-hours";
-import { calcSellingPrice, DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT } from "@/lib/pricing";
+import { calcCommission, orderUnitPrice, shownUnitPrice } from "@/lib/pricing";
 import {
-  buildOrderItemPricingSnapshot,
-  checkCouponMarginFloor,
+  couponFitsMargin,
   getCategoryMarginPct,
   resolveLineVendorRate,
 } from "@/lib/pricing-server";
@@ -202,6 +201,7 @@ export async function createOrder(input: CreateOrderInput) {
                   id: true,
                   images: true,
                   vendorId: true,
+                  pricePerSqft: true,
                   vendorRate: true,
                   sellingPrice: true,
                   mrp: true,
@@ -213,7 +213,9 @@ export async function createOrder(input: CreateOrderInput) {
             },
           });
 
-          if (variant) {
+          // Never price a line from what the browser sent.
+          if (!variant) throw new Error(`"${productName}" is no longer available. Please remove it from your cart.`);
+          {
             // Taken from the catalogue only; a vendorId sent by the browser is never trusted.
             itemVendorId = variant.product?.vendorId || null;
             if (!item.productId && variant.product?.id) {
@@ -250,21 +252,19 @@ export async function createOrder(input: CreateOrderInput) {
             if (vRateNum > 0) {
               itemVendorRate = vRateNum;
               itemMrp = variant.mrp ?? variant.product?.mrp ?? null;
-              pricePerBox = calcSellingPrice(vRateNum, itemMarginPct);
-              const snap = buildOrderItemPricingSnapshot({
+              pricePerBox = orderUnitPrice({
+                shown: shownUnitPrice(variant, variant.product),
+                baseVendorRate: baseVRate,
                 vendorRate: vRateNum,
-                mrp: itemMrp ?? pricePerBox,
                 marginPct: itemMarginPct,
-                qty: boxQty,
               });
-              itemCommissionAmount = snap.commissionAmount;
+              itemCommissionAmount = Math.round(calcCommission(pricePerBox, vRateNum) * boxQty * 100) / 100;
+              itemMarginPct = Math.round((1 - vRateNum / pricePerBox) * 10000) / 100;
               itemPricingVersion = 2;
               totalVendorRateForOrder += vRateNum * boxQty;
             } else {
               // Legacy v1 fallback
-              pricePerBox =
-                Number((variant as any).price || variant.pricePerBox || 0) ||
-                (variant.pricePerSqft ? variant.pricePerSqft * (variant.sqftPerBox || 1) : pricePerBox);
+              pricePerBox = shownUnitPrice(variant, variant.product) || pricePerBox;
             }
             if (variant.product?.name) productName = variant.product.name;
             variantDetails =
@@ -332,14 +332,14 @@ export async function createOrder(input: CreateOrderInput) {
             if (pRateNum > 0) {
               itemVendorRate = pRateNum;
               itemMrp = product.mrp ?? null;
-              pricePerBox = calcSellingPrice(pRateNum, itemMarginPct);
-              const snap = buildOrderItemPricingSnapshot({
+              pricePerBox = orderUnitPrice({
+                shown: shownUnitPrice(null, product),
+                baseVendorRate: baseRate,
                 vendorRate: pRateNum,
-                mrp: itemMrp ?? pricePerBox,
                 marginPct: itemMarginPct,
-                qty: boxQty,
               });
-              itemCommissionAmount = snap.commissionAmount;
+              itemCommissionAmount = Math.round(calcCommission(pricePerBox, pRateNum) * boxQty * 100) / 100;
+              itemMarginPct = Math.round((1 - pRateNum / pricePerBox) * 10000) / 100;
               itemPricingVersion = 2;
               totalVendorRateForOrder += pRateNum * boxQty;
             } else {
@@ -393,30 +393,19 @@ export async function createOrder(input: CreateOrderInput) {
               calculatedDiscount = coupon.value;
             }
 
-            if (totalVendorRateForOrder > 0) {
-              const marginSettings = await tx.storeSettings.findUnique({
-                where: { id: "default-settings" },
-                select: { minMarginAfterCouponPct: true },
-              });
-              const minMarginAfterPct = marginSettings?.minMarginAfterCouponPct
-                ? Number(marginSettings.minMarginAfterCouponPct)
-                : DEFAULT_MIN_MARGIN_AFTER_COUPON_PCT;
-              const couponCheck = checkCouponMarginFloor({
-                sellingPrice: calculatedSubtotal,
-                vendorRate: totalVendorRateForOrder,
-                couponDiscount: calculatedDiscount,
-                minMarginAfterCouponPct: minMarginAfterPct,
-              });
-              if (!couponCheck.allowed) {
-                throw new Error("Coupon cannot be applied because it exceeds platform margin floor.");
-              }
+            // Same answer as before payment (checkout-v2, createRazorpayOrder): a coupon that cuts too deep is
+            // left out. It must not stop the order, which may already be paid.
+            if (!(await couponFitsMargin(tx, { subtotal: calculatedSubtotal, vendorTotal: totalVendorRateForOrder, discount: calculatedDiscount }))) {
+              calculatedDiscount = 0;
             }
 
             // Atomically increment coupon usage count
-            await tx.coupon.update({
-              where: { id: coupon.id },
-              data: { usedCount: { increment: 1 } },
-            });
+            if (calculatedDiscount > 0) {
+              await tx.coupon.update({
+                where: { id: coupon.id },
+                data: { usedCount: { increment: 1 } },
+              });
+            }
           }
         }
       } else if (input.discount && input.discount > 0 && !(await isBrowserActionCall())) {
@@ -699,7 +688,7 @@ export async function createOrder(input: CreateOrderInput) {
             current.hasV2Items = true;
             current.v2VendorPayoutSubtotal += item.vendorRate * item.boxQuantity;
             current.v2CommissionAmount += item.commissionAmount || 0;
-            current.v2MarginPctSum += item.marginPctApplied || 10;
+            current.v2MarginPctSum += item.marginPctApplied ?? 10;
             current.v2ItemCount += 1;
           }
           vendorSubtotals.set(vInfo.vendorId, current);
@@ -1006,7 +995,7 @@ export async function createOrder(input: CreateOrderInput) {
 
         const isV2Split = vData.hasV2Items;
         const avgMarginPct = isV2Split && vData.v2ItemCount > 0 ? Number((vData.v2MarginPctSum / vData.v2ItemCount).toFixed(2)) : null;
-        const effectiveCommissionRate = isV2Split && avgMarginPct ? avgMarginPct : (vData.commissionRate || 15);
+        const effectiveCommissionRate = avgMarginPct !== null ? avgMarginPct : (vData.commissionRate || 15);
         const commissionAmount = isV2Split
           ? Number(vData.v2CommissionAmount.toFixed(2))
           : Number(((vData.subtotal * effectiveCommissionRate) / 100).toFixed(2));
@@ -1644,16 +1633,18 @@ export async function createRazorpayOrder({
     if (items && items.length > 0) {
       // 1. Recalculate price server-side from database
       let subtotal = 0;
+      let vendorTotal = 0;
       for (const item of items) {
         const boxQty = Math.max(1, parseInt(String(item.boxQuantity || (item as any).quantity || (item as any).boxes || 1), 10));
         let pricePerBox = item.pricePerBox || 0;
-        // Same pricing as createOrder(): vendor rate + category margin, with quantity tiers.
+        // Same pricing as createOrder(): the shown price, with quantity tiers.
         if (item.variantId && item.variantId !== "default") {
           const v = await prisma.productVariant.findUnique({
             where: { id: item.variantId },
-            include: { product: { select: { vendorRate: true, categoryId: true, categorySlug: true, vendorId: true, commissionPct: true } } },
+            include: { product: { select: { vendorRate: true, pricePerSqft: true, sellingPrice: true, categoryId: true, categorySlug: true, vendorId: true, commissionPct: true } } },
           });
-          if (v) {
+          if (!v) return { success: false, error: "An item in your cart is no longer available. Please remove it and try again." };
+          {
             const baseVRate = v.vendorRate
               ? Number(v.vendorRate)
               : v.product?.vendorRate
@@ -1668,11 +1659,10 @@ export async function createRazorpayOrder({
                 productRefRate: v.product?.vendorRate ? Number(v.product.vendorRate) : null,
                 qty: boxQty,
               });
-              pricePerBox = calcSellingPrice(vendorRate, marginPct);
+              pricePerBox = orderUnitPrice({ shown: shownUnitPrice(v, v.product), baseVendorRate: baseVRate, vendorRate, marginPct });
+              vendorTotal += vendorRate * boxQty;
             } else {
-              pricePerBox =
-                Number((v as any).price || v.pricePerBox || 0) ||
-                (v.pricePerSqft ? v.pricePerSqft * (v.sqftPerBox || 1) : pricePerBox);
+              pricePerBox = shownUnitPrice(v, v.product) || pricePerBox;
             }
           }
         } else if (item.productId) {
@@ -1687,7 +1677,8 @@ export async function createRazorpayOrder({
                 productRefRate: baseRate,
                 qty: boxQty,
               });
-              pricePerBox = calcSellingPrice(vendorRate, marginPct);
+              pricePerBox = orderUnitPrice({ shown: shownUnitPrice(null, p), baseVendorRate: baseRate, vendorRate, marginPct });
+              vendorTotal += vendorRate * boxQty;
             } else {
               pricePerBox = p.pricePerSqft || pricePerBox;
             }
@@ -1709,6 +1700,7 @@ export async function createRazorpayOrder({
               coupon.discountType === "percentage"
                 ? Math.min(coupon.maxDiscountCap || Infinity, Math.round((subtotal * coupon.value) / 100))
                 : coupon.value;
+            if (!(await couponFitsMargin(prisma, { subtotal, vendorTotal, discount }))) discount = 0;
           }
         }
       }

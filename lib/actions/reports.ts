@@ -220,7 +220,7 @@ export async function exportVendorSettlementReportCsv() {
         `"${s.fulfillmentStatus}"`,
         `"${o?.paymentStatus || "Pending"}"`,
         s.subtotal || 0,
-        s.commissionRate || 15,
+        s.commissionRate ?? 15,
         s.commissionAmount || 0,
         s.vendorPayoutAmount || 0,
         `"${v?.bankAccountNumber ? "XXXX" + v.bankAccountNumber.slice(-4) : "Not Configured"}"`,
