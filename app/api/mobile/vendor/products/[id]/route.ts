@@ -5,6 +5,50 @@ import { updateVendorProduct, deleteVendorProduct } from "@/lib/actions/vendor";
 import { formatProduct } from "@/lib/formatters";
 import { getAuthenticatedVendor } from "@/lib/mobile-auth";
 
+const OLD_APP_DEFAULTS: Record<string, string | number> = {
+  material: "Glazed Vitrified (GVT)",
+  finish: "Glossy",
+  size: "600x600 mm (2x2 ft)",
+  thickness: "9 mm",
+  hsnCode: "6907",
+  weightKg: 2.5,
+  piecesPerBox: 4,
+  coverageRate: 16,
+  warrantyDuration: "1 Year",
+};
+
+/**
+ * The edit page of app versions before 1.2.1 fills empty fields with tile details and always
+ * sends empty lists and starting values for fields it does not show. Keep what is saved instead.
+ */
+function dropOldAppMadeUpValues(body: any, saved: any) {
+  const isEmpty = (v: unknown) => v === null || v === undefined || v === "";
+
+  for (const [key, madeUp] of Object.entries(OLD_APP_DEFAULTS)) {
+    if (body[key] === madeUp && isEmpty(saved[key])) delete body[key];
+  }
+
+  for (const key of ["highlights", "keywords"]) {
+    if (!Array.isArray(body[key]) || body[key].filter(Boolean).length === 0) delete body[key];
+    else body[key] = [...new Set([...(Array.isArray(saved[key]) ? saved[key] : []), ...body[key].filter(Boolean)])];
+  }
+  if (body.condition === "New") delete body.condition;
+  if (body.isFragile === false) delete body.isFragile;
+  if (Number(body.minOrderQuantity) === 1) delete body.minOrderQuantity;
+  delete body.dispatchLeadTime;
+  delete body.warrantyType;
+
+  if (Array.isArray(body.variants)) {
+    for (const v of body.variants) {
+      const was: any = saved.variants.find((x: any) => x.id === v?.id);
+      if (!was) continue;
+      for (const key of ["size", "finish"]) {
+        if (v[key] === OLD_APP_DEFAULTS[key] && isEmpty(was[key]) && isEmpty(saved[key])) delete v[key];
+      }
+    }
+  }
+}
+
 export async function OPTIONS() {
   return handleMobileCorsOptions();
 }
@@ -68,6 +112,15 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await req.json().catch(() => ({}));
+
+    // Only the edit page of app versions before 1.2.1 sends highlights.
+    if (Array.isArray(body.highlights)) {
+      const saved = await prisma.product.findFirst({
+        where: { id, vendorId: auth.vendor.id },
+        include: { variants: true },
+      });
+      if (saved) dropOldAppMadeUpValues(body, saved);
+    }
 
     const updateData: any = {};
     if (body.name !== undefined) updateData.name = body.name.trim();
