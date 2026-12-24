@@ -2,32 +2,11 @@
 
 import { useState, useEffect, useId } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Download,
-  Upload,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
-  FileSpreadsheet,
-  Layers,
-  Zap,
-  Cable,
-  Paintbrush,
-  Boxes,
-  Eye,
-  Check,
-  AlertTriangle,
-  RefreshCw,
-  Info,
-  ShieldCheck,
-} from "lucide-react";
+import { Boxes, Cable, Download, FileSpreadsheet, Layers, Paintbrush, Upload, Zap } from "lucide-react";
+import { resolveColorHex } from "@/lib/catalog";
 import { createProductsBulk } from "@/lib/actions/products";
-import { getCategories } from "@/lib/actions/categories";
-import { getVendorProfile } from "@/lib/actions/vendor";
-import type { Category } from "@/lib/data/categories";
+import { getVendorPricingMargin, getVendorProfile } from "@/lib/actions/vendor";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
 import { toast } from "sonner";
 import { calcSellingPrice } from "@/lib/pricing";
@@ -203,6 +182,30 @@ function formatPrice(n: number) {
   return "₹" + n.toLocaleString("en-IN");
 }
 
+/** The sheets gain a Colour column, so one item can be sold in several colours. */
+const withColour = (csv: string) =>
+  csv.split("\n").map((line, i) => line + (i === 0 ? ",Colour" : ",")).join("\n");
+
+/** Rows with the same category, brand and name are one item with several options. */
+function groupRows(list: any[]): Array<{ first: any; rows: any[] }> {
+  const map = new Map<string, any[]>();
+  for (const p of list) {
+    const key = [p.categorySlug, p.brand, p.name].join("|").toLowerCase();
+    map.set(key, [...(map.get(key) || []), p]);
+  }
+  return [...map.values()].map((rows) => ({ first: rows[0], rows }));
+}
+
+/** What tells this row apart from the item's other rows. */
+function optionOf(row: any, rows: any[]): Record<string, string> {
+  if (rows.length < 2) return {};
+  const out: Record<string, string> = {};
+  for (const [label, key] of [["Size", "size"], ["Thickness", "thickness"], ["Colour", "colour"], ["Finish", "finish"]] as const) {
+    if (new Set(rows.map((r) => r[key] || "")).size > 1) out[label] = row[key] || "Standard";
+  }
+  return out;
+}
+
 export default function VendorBulkProductImportPage() {
   const router = useRouter();
   const fileInputId = useId();
@@ -218,28 +221,22 @@ export default function VendorBulkProductImportPage() {
   const autoPublishOn = liveAutoPublish ?? Boolean(vendor?.autoPublishEnabled);
 
   const [selectedTemplateCategory, setSelectedTemplateCategory] = useState<string>("all");
-  const [csvText, setCsvText] = useState<string>(CATEGORY_TEMPLATES[0].csvContent);
+  const [csvText, setCsvText] = useState<string>("");
   const [parsedProducts, setParsedProducts] = useState<any[]>([]);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  const [hasValidated, setHasValidated] = useState<boolean>(false);
   const [isImporting, setIsImporting] = useState<boolean>(false);
   const [importProgress, setImportProgress] = useState<number>(0);
   const [showManualEditor, setShowManualEditor] = useState<boolean>(false);
 
+  const [margin, setMargin] = useState<number | undefined>(undefined);
   useEffect(() => {
-    validateAndTransformCSV(csvText);
-  }, []);
-
-  const handleSelectTemplate = (templateId: string) => {
-    setSelectedTemplateCategory(templateId);
-    const tmpl = CATEGORY_TEMPLATES.find((t) => t.id === templateId) || CATEGORY_TEMPLATES[0];
-    setCsvText(tmpl.csvContent);
-    validateAndTransformCSV(tmpl.csvContent);
-  };
+    if (vendor?.id) getVendorPricingMargin(vendor.id).then(setMargin).catch(() => {});
+  }, [vendor?.id]);
+  const customerPrice = (rate: number) => calcSellingPrice(rate, margin);
 
   const handleDownloadTemplate = (templateId: string) => {
     const tmpl = CATEGORY_TEMPLATES.find((t) => t.id === templateId) || CATEGORY_TEMPLATES[0];
-    const blob = new Blob(["\uFEFF" + tmpl.csvContent], {
+    const blob = new Blob(["\uFEFF" + withColour(tmpl.csvContent)], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -250,15 +247,15 @@ export default function VendorBulkProductImportPage() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success(`Downloaded template: ${tmpl.filename}`);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // the same file can be chosen again after a correction
     if (!file) return;
 
-    if (!file.name.endsWith(".csv")) {
-      toast.error("Please upload a valid .csv spreadsheet file.");
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      toast.error("Save your sheet as CSV first, then choose it here.");
       return;
     }
 
@@ -268,7 +265,6 @@ export default function VendorBulkProductImportPage() {
       if (content) {
         setCsvText(content);
         validateAndTransformCSV(content);
-        toast.success(`Loaded "${file.name}" with ${content.split("\n").length - 1} rows.`);
       }
     };
     reader.readAsText(file);
@@ -281,7 +277,6 @@ export default function VendorBulkProductImportPage() {
     if (parsed.error) {
       setValidationErrors([parsed.error]);
       setParsedProducts([]);
-      setHasValidated(true);
       return;
     }
 
@@ -318,8 +313,8 @@ export default function VendorBulkProductImportPage() {
       }
       if (isNaN(mrpPrice) || mrpPrice <= 0) {
         errors.push(`Row ${rowNum} (${name}): MRP is required.`);
-      } else if (vendorRate > 0 && calcSellingPrice(vendorRate) > mrpPrice) {
-        errors.push(`Row ${rowNum} (${name}): Customer price ${formatPrice(calcSellingPrice(vendorRate))} would be above MRP ${formatPrice(mrpPrice)}.`);
+      } else if (vendorRate > 0 && customerPrice(vendorRate) > mrpPrice) {
+        errors.push(`Row ${rowNum} (${name}): Customer price ${formatPrice(customerPrice(vendorRate))} would be above MRP ${formatPrice(mrpPrice)}.`);
       }
       if (isNaN(stockQty) || stockQty < 0) {
         errors.push(`Row ${rowNum} (${name}): Stock Qty is required.`);
@@ -345,6 +340,10 @@ export default function VendorBulkProductImportPage() {
       if (row.wiregaugesqmm || row.wire_gauge_sqmm) specsObj["Gauge"] = row.wiregaugesqmm || row.wire_gauge_sqmm;
       if (row.grade) specsObj["Grade"] = row.grade;
       if (row.look) specsObj["Look"] = row.look;
+      if (row.coillengthm) specsObj["Length"] = row.coillengthm;
+      if (row.voltagerating) specsObj["Voltage"] = row.voltagerating;
+      if (row.woodcore) specsObj["Core"] = row.woodcore;
+      if (row.usagearea) specsObj["Use"] = row.usagearea;
 
       products.push({
         _rowNum: rowNum,
@@ -354,9 +353,9 @@ export default function VendorBulkProductImportPage() {
         brand: brand.trim(),
         caption: row.captiontagline || row.caption_tagline || "",
         vendorRate,
-        price: calcSellingPrice(vendorRate),
-        pricePerBox: calcSellingPrice(vendorRate),
-        pricePerSqft: calcSellingPrice(vendorRate),
+        price: customerPrice(vendorRate),
+        pricePerBox: customerPrice(vendorRate),
+        pricePerSqft: customerPrice(vendorRate),
         sqftPerBox,
         piecesPerBox,
         mrp: mrpPrice,
@@ -364,18 +363,23 @@ export default function VendorBulkProductImportPage() {
         stockBoxes: stockQty,
         unitOfSale: unit,
         material: row.material || "Standard",
-        finish: row.finish || "Glossy",
-        size: row.dimensionshwd || row.dimensions_h_w_d || row.size || "Standard",
-        thickness: row.thicknessmm || row.thickness_mm || undefined,
+        finish: row.finish || row.sheenfinish || "Standard",
+        size: row.size || row.dimensionshwd || row.dimensionslw || row.volumelitres || row.wiregaugesqmm || "Standard",
+        colour: (row.colour || row.color || "").trim(),
+        thickness: row.thicknessmm || undefined,
         description: row.description || `High quality ${name.trim()} supplied by certified vendor.`,
         images,
         specs: specsObj,
       });
     });
 
+    for (const { first, rows } of groupRows(products)) {
+      const names = rows.map((r) => JSON.stringify(optionOf(r, rows)));
+      if (rows.length > 1 && new Set(names).size < names.length) errors.push(`${first.name}: two rows are the same option. Give each row its own size, thickness or colour.`);
+    }
+
     setValidationErrors(errors);
     setParsedProducts(products);
-    setHasValidated(true);
   }
 
   const handleExecuteImport = async () => {
@@ -399,7 +403,7 @@ export default function VendorBulkProductImportPage() {
 
     try {
 
-      const inputs = parsedProducts.map((p) => ({
+      const inputs = groupRows(parsedProducts).map(({ first: p, rows }) => ({
         name: p.name,
         categorySlug: p.categorySlug,
         categoryName: p.categoryName,
@@ -409,7 +413,8 @@ export default function VendorBulkProductImportPage() {
         mrp: p.mrp,
         unitOfSale: p.unitOfSale,
         description: p.description,
-        images: p.images,
+        images: Array.from(new Set(rows.flatMap((r) => r.images as string[]))).filter((x, _i, all) => all.length === 1 || !x.includes("placeholder")),
+        hasVariants: rows.length > 1,
         stockBoxes: p.stockBoxes,
         material: p.material,
         finish: p.finish,
@@ -419,20 +424,27 @@ export default function VendorBulkProductImportPage() {
         status: "active" as const,
         vendorRate: p.vendorRate,
         specs: p.specs,
-        variants: [
-          {
-            size: p.size || "Standard",
-            finish: p.finish || "Standard",
-            color: "Standard",
-            pricePerBox: p.pricePerBox,
-            pricePerSqft: p.pricePerSqft,
-            vendorRate: p.vendorRate,
-            sqftPerBox: p.sqftPerBox || 1,
-            piecesPerBox: p.piecesPerBox,
-            stockBoxes: p.stockBoxes,
-            mrp: p.mrp,
-          },
-        ],
+        variants: rows.map((r, i) => {
+          const attributes = optionOf(r, rows);
+          const name = Object.values(attributes).join(" / ");
+          return {
+            variantName: name || undefined,
+            size: Object.entries(attributes).filter(([k]) => k !== "Colour").map(([, x]) => x).join(" / ") || r.size || "Standard",
+            finish: r.finish || "Standard",
+            color: r.colour || "Standard",
+            colorHex: r.colour ? resolveColorHex(r.colour) : null,
+            image: r.images[0]?.includes("placeholder") ? null : r.images[0],
+            attributes: rows.length > 1 ? attributes : null,
+            pricePerBox: r.pricePerBox,
+            pricePerSqft: r.pricePerSqft,
+            vendorRate: r.vendorRate,
+            sqftPerBox: r.sqftPerBox || 1,
+            piecesPerBox: r.piecesPerBox,
+            stockBoxes: r.stockBoxes,
+            mrp: r.mrp,
+            isDefault: i === 0,
+          };
+        }),
       }));
 
       setImportProgress(40);
@@ -459,268 +471,59 @@ export default function VendorBulkProductImportPage() {
     }
   };
 
-  const isAutoPublish = autoPublishOn;
-
+  const groups = groupRows(parsedProducts);
   return (
-    <div className="w-full space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/vendor/products"
-              className="p-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight">
-                  Vendor Bulk CSV Catalog Upload
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-700 border border-orange-200">
-                  CPO Engine
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Import dozens of materials simultaneously via standardized spreadsheet format
-              </p>
-            </div>
+    <div className="v-gap">
+      <div className="v-top"><h1>Upload a sheet</h1><Link href="/vendor/products" className="v-btn">Back to items</Link></div>
+      <section className="v-card v-pad">
+        <h2>Download the sheet</h2>
+        <p className="text-[#5b6b82] mb-4">Choose what you sell, fill the sheet and save it as CSV. Delete the example rows. For more sizes or colours of one item, repeat its name in a new row.</p>
+        <div className="v-row justify-between">
+          <div className="v-chips">
+            {CATEGORY_TEMPLATES.map((t) => <button key={t.id} type="button" aria-pressed={selectedTemplateCategory === t.id} onClick={() => setSelectedTemplateCategory(t.id)}>{t.id === "all" ? "Everything" : t.name}</button>)}
+          </div>
+          <button type="button" className="v-btn" onClick={() => handleDownloadTemplate(selectedTemplateCategory)}><Download size={17} /> Download</button>
+        </div>
+      </section>
+      <section className="v-card">
+        <div className="v-pad v-row justify-between">
+          <h2>Upload your sheet</h2>
+          <div className="v-row">
+            <button type="button" className="v-link" onClick={() => setShowManualEditor(!showManualEditor)}>{showManualEditor ? "Hide the text" : "Paste as text"}</button>
+            <label htmlFor={fileInputId} className="v-btn"><Upload size={17} /> Choose file</label>
+            <input id={fileInputId} type="file" accept=".csv" className="sr-only" onChange={handleFileUpload} />
           </div>
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor={fileInputId}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 hover:border-[#F26522] hover:text-[#F26522] text-gray-800 text-xs font-bold rounded-xl shadow-2xs transition-colors cursor-pointer"
-          >
-            <Upload className="w-4 h-4 text-[#F26522]" />
-            <span>Upload CSV File</span>
-          </label>
-          <input
-            id={fileInputId}
-            type="file"
-            accept=".csv"
-            className="hidden"
-            onChange={handleFileUpload}
-          />
-
-          <button
-            type="button"
-            disabled={isImporting || parsedProducts.length === 0 || validationErrors.length > 0}
-            onClick={handleExecuteImport}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-black rounded-xl text-white shadow-md transition-all cursor-pointer ${
-              isImporting || parsedProducts.length === 0 || validationErrors.length > 0
-                ? "bg-gray-400 cursor-not-allowed opacity-60"
-                : "bg-[#F26522] hover:bg-[#d95517] shadow-orange-500/20 active:scale-95"
-            }`}
-          >
-            {isImporting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Importing ({importProgress}%)...</span>
-              </>
-            ) : (
-              <>
-                <Check className="w-4 h-4" />
-                <span>{autoPublishOn ? "Publish" : "Submit"} {parsedProducts.length} Items{autoPublishOn ? "" : " for Approval"}</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Auto-Publish Status Notice */}
-      <div className={`p-4 rounded-2xl border flex items-center justify-between text-xs ${
-        isAutoPublish
-          ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-          : "bg-amber-50 border-amber-200 text-amber-900"
-      }`}>
-        <div className="flex items-center gap-2.5">
-          <Zap className={`w-4 h-4 ${isAutoPublish ? "text-emerald-600" : "text-amber-600"}`} />
-          <span>
-            {isAutoPublish ? (
-              <><strong>⚡ Direct Live Mode Active:</strong> Imported products will go live immediately on Intrihub storefront upon upload.</>
-            ) : (
-              <><strong>⏳ Admin Approval Mode:</strong> Imported items will be submitted for review by Super Admin before going live.</>
-            )}
-          </span>
-        </div>
-        <span className="font-bold text-gray-600">Store: {vendor?.businessName || "Authorized Vendor"}</span>
-      </div>
-
-      {/* Category Template Downloader Row */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-black text-gray-900">1. Download Category CSV Templates</h2>
-            <p className="text-xs text-gray-500">
-              Select your product category to get pre-configured columns with example industry data
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleDownloadTemplate(selectedTemplateCategory)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download Selected</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2">
-          {CATEGORY_TEMPLATES.map((tmpl) => {
-            const isSel = selectedTemplateCategory === tmpl.id;
-            const Icon = tmpl.icon;
-            return (
-              <button
-                key={tmpl.id}
-                type="button"
-                onClick={() => handleSelectTemplate(tmpl.id)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  isSel
-                    ? "bg-[#052a51] text-white border-[#052a51] shadow-xs"
-                    : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <Icon className={`w-4 h-4 ${isSel ? "text-[#F26522]" : "text-gray-500"}`} />
-                  <span className="text-xs font-black truncate">{tmpl.name}</span>
-                </div>
-                <p className={`text-[10px] line-clamp-1 ${isSel ? "text-gray-300" : "text-gray-400"}`}>
-                  {tmpl.filename}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Validation Summary */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-black text-gray-900">2. Batch Validation & Live Preview</h2>
-            <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-700">
-              {parsedProducts.length} Items Detected
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowManualEditor(!showManualEditor)}
-            className="text-xs font-bold text-[#F26522] hover:underline cursor-pointer"
-          >
-            {showManualEditor ? "Hide Raw CSV Editor" : "View / Paste Raw CSV"}
-          </button>
-        </div>
-
-        {/* Validation Errors Box (if any) */}
-        {validationErrors.length > 0 && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl space-y-1.5 text-xs text-red-800">
-            <div className="flex items-center gap-2 font-black text-red-900">
-              <AlertCircle className="w-4 h-4 text-red-600" />
-              <span>Found {validationErrors.length} Issue(s) in CSV:</span>
-            </div>
-            <ul className="list-disc list-inside space-y-0.5 pl-2 text-[11px]">
-              {validationErrors.slice(0, 5).map((err, idx) => (
-                <li key={idx}>{err}</li>
-              ))}
-              {validationErrors.length > 5 && (
-                <li>...and {validationErrors.length - 5} more issues.</li>
-              )}
-            </ul>
-          </div>
-        )}
-
-        {/* Optional Manual CSV Text Editor */}
         {showManualEditor && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-gray-500">
-              <span>Edit raw CSV spreadsheet data directly:</span>
-              <button
-                type="button"
-                onClick={() => validateAndTransformCSV(csvText)}
-                className="text-xs font-bold text-[#F26522] hover:underline"
-              >
-                Re-validate CSV
-              </button>
+          <div className="px-[22px] pb-5"><label className="v-field">Sheet as text<textarea className="!h-[180px] py-3" value={csvText} onChange={(e) => { setCsvText(e.target.value); validateAndTransformCSV(e.target.value); }} /></label></div>
+        )}
+        {validationErrors.length > 0 && csvText.trim() && (
+          <div className="mx-[22px] mb-5 p-4 rounded-[14px] bg-[#fdeeee] text-[#b91c1c]" role="alert">
+            {validationErrors.slice(0, 6).map((x) => <p key={x}>{x}</p>)}
+            {validationErrors.length > 6 && <p>{validationErrors.length - 6} more to correct</p>}
+          </div>
+        )}
+        {groups.map(({ first: p, rows }) => (
+          <div key={p._rowNum} className="border-t border-[#e3e9f2] pb-1">
+            <div className="v-item !border-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="v-pic" src={p.images[0] || "/placeholders/product.svg"} alt="" />
+              <div className="v-name"><b>{p.name}</b><span>{p.categoryName}, {p.brand}{rows.length > 1 ? `, ${rows.length} options` : ""}</span></div>
+              {rows.length === 1 && <div className="v-price">{formatPrice(p.price)}<small>your rate {formatPrice(p.vendorRate)}</small></div>}
+              {rows.length === 1 && <span className="v-pill">{p.stock} in stock</span>}
             </div>
-            <textarea
-              rows={8}
-              value={csvText}
-              onChange={(e) => {
-                setCsvText(e.target.value);
-                validateAndTransformCSV(e.target.value);
-              }}
-              className="w-full p-3 font-mono text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:border-[#F26522]"
-            />
+            {rows.length > 1 && rows.map((r) => (
+              <div key={r._rowNum} className="v-sub"><span>{Object.values(optionOf(r, rows)).join(" / ")}</span><b className="font-semibold">{formatPrice(r.price)}</b><span className="v-pill">{r.stock} in stock</span></div>
+            ))}
+          </div>
+        ))}
+        {parsedProducts.length > 0 && (
+          <div className="v-pad border-t border-[#e3e9f2] v-row justify-between">
+            <span className="text-[#5b6b82]">{autoPublishOn ? "They go on sale at once." : "They go on sale after IntriHub checks them."}</span>
+            <button type="button" className="v-btn main" disabled={isImporting || validationErrors.length > 0} onClick={handleExecuteImport}>{isImporting ? `Adding ${importProgress}%` : `Add ${groups.length} ${groups.length === 1 ? "item" : "items"}`}</button>
           </div>
         )}
-
-        {/* Products Table Preview */}
-        {parsedProducts.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-gray-100">
-            <table className="w-full text-left text-xs text-gray-700">
-              <thead className="bg-gray-50 text-gray-500 font-bold uppercase text-[10px] tracking-wider border-b border-gray-100">
-                <tr>
-                  <th className="py-2.5 px-3">#</th>
-                  <th className="py-2.5 px-3">Preview</th>
-                  <th className="py-2.5 px-3">Product Name</th>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3">Brand</th>
-                  <th className="py-2.5 px-3">Your Rate → Customer Price</th>
-                  <th className="py-2.5 px-3">MRP</th>
-                  <th className="py-2.5 px-3">Stock</th>
-                  <th className="py-2.5 px-3">Unit</th>
-                  <th className="py-2.5 px-3">Dimensions / Specs</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 font-medium">
-                {parsedProducts.map((p, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="py-2 px-3 text-gray-400 text-[11px] font-mono">{idx + 1}</td>
-                    <td className="py-2 px-3">
-                      <div className="w-9 h-9 rounded-lg border border-gray-200 overflow-hidden bg-gray-100 relative shrink-0">
-                        <Image
-                          src={p.images[0] || "/placeholders/product.svg"}
-                          alt={p.name}
-                          fill
-                          className="object-cover"
-                          unoptimized
-                        />
-                      </div>
-                    </td>
-                    <td className="py-2 px-3 font-bold text-gray-900 max-w-[200px] truncate">
-                      {p.name}
-                    </td>
-                    <td className="py-2 px-3">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
-                        {p.categoryName}
-                      </span>
-                    </td>
-                    <td className="py-2 px-3 text-gray-600">{p.brand}</td>
-                    <td className="py-2 px-3 font-bold text-emerald-600">
-                      {formatPrice(p.vendorRate)} <span className="text-gray-400 font-medium">→ {formatPrice(p.price)}</span>
-                    </td>
-                    <td className="py-2 px-3 text-gray-400 line-through text-[11px]">{formatPrice(p.mrp)}</td>
-                    <td className="py-2 px-3 font-bold text-gray-900">{p.stock}</td>
-                    <td className="py-2 px-3 uppercase text-[10px] text-gray-500 font-bold">{p.unitOfSale}</td>
-                    <td className="py-2 px-3 text-[11px] text-gray-500 max-w-[160px] truncate">
-                      {p.size} • {p.finish}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-8 text-center text-gray-400 text-xs">
-            No products parsed yet. Select a template or upload your CSV file above.
-          </div>
-        )}
-      </div>
+      </section>
     </div>
   );
 }

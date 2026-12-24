@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useEffectiveVendor } from "@/hooks/useEffectiveVendor";
-import { getProductById } from "@/lib/actions/products";
-import { updateVendorProduct, getVendorProfile, getVendorProductPriceTiers, getVendorPricingMargin } from "@/lib/actions/vendor";
+import { getVendorProduct, updateVendorProduct, getVendorProfile, getVendorProductPriceTiers, getVendorPricingMargin } from "@/lib/actions/vendor";
 import PriceTierEditor, { type EditableTier } from "@/components/vendor/PriceTierEditor";
 import { getCategories } from "@/lib/actions/categories";
 import type { Category } from "@/lib/data/categories";
@@ -19,11 +18,9 @@ import {
   Trash2,
   Image as ImageIcon,
   CheckCircle2,
-  Clock,
   Layers,
   Info,
   Loader2,
-  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -99,7 +96,7 @@ export default function VendorEditProductPage() {
         setLoading(true);
         const [cats, prod] = await Promise.all([
           getCategories(),
-          getProductById(productId),
+          getVendorProduct(vendor?.id || "", productId),
         ]);
         setCategories(cats);
 
@@ -142,7 +139,7 @@ export default function VendorEditProductPage() {
                 sku: v.sku || null,
                 variantName: v.variantName || v.attributeValue || v.size || "Standard",
                 size: v.size || "Standard",
-                finish: v.finish || "Glossy",
+                finish: v.finish || "Standard",
                 color: v.color || "Standard",
                 colorHex: v.colorHex || null,
                 swatchImage: v.swatchImage || null,
@@ -152,13 +149,16 @@ export default function VendorEditProductPage() {
                 attributeLabel: v.attributeLabel || null,
                 attributeValue: v.attributeValue || null,
                 attributes: (v as any).attributes || null,
+                variantSpecs: v.variantSpecs || null,
+                costPrice: (v as any).costPrice ?? null,
                 mrp: v.mrp ? Number(v.mrp) : null,
                 weightKg: v.weightKg ? Number(v.weightKg) : 2.5,
                 price: v.price !== null && v.price !== undefined ? Number(v.price) : Number(v.pricePerBox),
                 pricePerBox: v.pricePerBox,
                 pricePerSqft: v.pricePerSqft,
                 sqftPerBox: v.sqftPerBox,
-                stockBoxes: v.stockBoxes ?? 50,
+                piecesPerBox: v.piecesPerBox ?? null,
+                stockBoxes: v.stockBoxes ?? 0,
                 active: v.active !== false,
                 lowStockAlert: v.lowStockAlert ?? 10,
                 minOrderQuantity: v.minOrderQuantity ?? 1,
@@ -182,10 +182,11 @@ export default function VendorEditProductPage() {
       }
     }
 
-    if (productId) {
+    if (productId && vendor?.id) {
       init();
     }
-  }, [productId, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the item or the shop changes
+  }, [productId, vendor?.id]);
 
   const handleCategoryChange = (slug: string) => {
     setCategorySlug(slug);
@@ -224,18 +225,18 @@ export default function VendorEditProductPage() {
     // Validate Variants
     const activeVariants = variants.filter((v) => v.active !== false);
     if (activeVariants.length === 0) {
-      toast.error("At least one active variant is required");
+      toast.error("Keep at least one option on sale");
       return;
     }
 
     for (const v of activeVariants) {
       const priceVal = Number(v.price ?? v.pricePerBox ?? 0);
       if (isNaN(priceVal) || priceVal <= 0) {
-        toast.error(`Variant "${v.variantName || v.size || "Unnamed"}" must have a valid selling price (> 0)`);
+        toast.error(`${v.variantName || v.size || "One option"}: write your rate`);
         return;
       }
       if (v.mrp && Number(v.mrp) < priceVal) {
-        toast.error(`Selling price for "${v.variantName || v.size}" cannot exceed MRP (₹${v.mrp})`);
+        toast.error(`${v.variantName || v.size}: the price is above the MRP`);
         return;
       }
     }
@@ -254,7 +255,7 @@ export default function VendorEditProductPage() {
         id: v.id,
         variantName: v.variantName || v.size || `Variant ${index + 1}`,
         size: v.size || "Standard",
-        finish: v.finish || "Glossy",
+        finish: v.finish || "Standard",
         color: v.color || "Standard",
         colorHex: v.colorHex || null,
         swatchImage: v.swatchImage || null,
@@ -264,6 +265,9 @@ export default function VendorEditProductPage() {
         attributeLabel: v.attributeLabel || null,
         attributeValue: v.attributeValue || null,
         attributes: v.attributes || null,
+        variantSpecs: v.variantSpecs || undefined,
+        costPrice: Number(v.costPrice) > 0 ? Number(v.costPrice) : null,
+        piecesPerBox: v.piecesPerBox || undefined,
         sku: v.sku || null,
         barcode: v.barcode || null,
         price,
@@ -295,7 +299,7 @@ export default function VendorEditProductPage() {
       attributes: cleanAttributes,
       coverageRate: !isNaN(parseFloat(coverageRate)) && parseFloat(coverageRate) > 0 ? parseFloat(coverageRate) : null,
       piecesPerBox: !isNaN(parseInt(piecesPerBox, 10)) && parseInt(piecesPerBox, 10) > 0 ? parseInt(piecesPerBox, 10) : null,
-      wastageFactor: (parseFloat(wastagePercent) || 10) / 100 + 1.0,
+      wastageFactor: (Number.isFinite(parseFloat(wastagePercent)) ? parseFloat(wastagePercent) : 10) / 100 + 1.0,
       hasVariants: hasVariants && mappedVariants.length > 0,
       variants: mappedVariants,
       brand: brand.trim() || null,
@@ -325,13 +329,13 @@ export default function VendorEditProductPage() {
     return (
       <div className="py-24 text-center text-gray-400">
         <Loader2 className="animate-spin inline-block mb-3 text-emerald-600" size={32} />
-        <p className="text-sm font-medium">Loading product details...</p>
+        <p className="text-sm font-medium">Loading</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -343,7 +347,7 @@ export default function VendorEditProductPage() {
           </Link>
           <div>
             <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight">
-              Edit Product Listing
+              Edit item
             </h1>
             <p className="text-xs text-gray-500">
               {vendorProfile?.autoPublishEnabled
@@ -354,38 +358,15 @@ export default function VendorEditProductPage() {
         </div>
       </div>
 
-      {/* Auto-Publish or Approval Notice */}
-      {vendorProfile?.autoPublishEnabled ? (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-emerald-950">
-          <Zap size={18} className="text-emerald-600 shrink-0 mt-0.5" />
-          <div>
-            <strong className="font-bold">✓ Auto-Publish Active (Trusted Seller):</strong>
-            <p className="mt-0.5 text-emerald-800">
-              Saving changes will update this listing instantly on the storefront without waiting in the approval queue.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-blue-900">
-          <Clock size={18} className="text-blue-600 shrink-0 mt-0.5" />
-          <div>
-            <strong className="font-bold">Quality & Catalog Review:</strong>
-            <p className="mt-0.5 text-blue-800">
-              Saving changes will resubmit this listing to the Super Admin queue for quick quality verification before going live.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Jump to a section */}
-      <nav aria-label="Sections" className="sticky top-[60px] z-20 -mx-1 px-1 py-2 bg-gray-50/95 backdrop-blur">
+      <nav aria-label="Sections" className="sticky top-[72px] max-md:top-[62px] z-20 py-2 bg-[#f3f7fc]">
         <div className="flex gap-2 overflow-x-auto">
           {[
-            { id: "sec-basic", label: "1. Basic Info" },
-            { id: "sec-photos", label: "2. Photos" },
-            { id: "sec-specs", label: "3. Specifications" },
-            { id: "sec-price", label: "4. Variants & Price" },
-            { id: "sec-tax", label: "5. Tax & Warranty" },
+            { id: "sec-basic", label: "Name and details" },
+            { id: "sec-photos", label: "Photos" },
+            { id: "sec-specs", label: "Features" },
+            { id: "sec-price", label: "Options and price" },
+            { id: "sec-tax", label: "Tax and warranty" },
           ].map((sec) => (
             <a
               key={sec.id}
@@ -406,18 +387,18 @@ export default function VendorEditProductPage() {
         {/* Basic Information */}
         <div id="sec-basic" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-            1. Basic Information
+            Name and details
           </h2>
 
           <div>
             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-              Product Title *
+              Item name
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter complete product title"
+              placeholder=""
               className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden transition-all"
               required
             />
@@ -426,7 +407,7 @@ export default function VendorEditProductPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Category *
+                Category
               </label>
               <select
                 value={categorySlug}
@@ -443,13 +424,13 @@ export default function VendorEditProductPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Material / Composition *
+                Material
               </label>
               <input
                 type="text"
                 value={material}
                 onChange={(e) => setMaterial(e.target.value)}
-                placeholder="Enter material types"
+                placeholder=""
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden transition-all"
                 required
               />
@@ -457,7 +438,7 @@ export default function VendorEditProductPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Unit of Sale *
+                Sold by
               </label>
               <select
                 required
@@ -478,7 +459,7 @@ export default function VendorEditProductPage() {
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-3 border-t border-gray-100">
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Brand / Manufacturer
+                Brand
               </label>
               <input
                 type="text"
@@ -491,7 +472,7 @@ export default function VendorEditProductPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Model Number / Code
+                Model number
               </label>
               <input
                 type="text"
@@ -517,7 +498,7 @@ export default function VendorEditProductPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                Surface Finish
+                Finish
               </label>
               <input
                 type="text"
@@ -531,13 +512,13 @@ export default function VendorEditProductPage() {
 
           <div>
             <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-              Description & Specifications
+              Description
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="Describe key features, technical standards (IS/BIS), warranty, and installation guidance..."
+              placeholder=""
               className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden transition-all"
             />
           </div>
@@ -548,14 +529,14 @@ export default function VendorEditProductPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-                2. Product Photos & Media
+                Photos
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Upload image files or paste direct URLs (CDN/S3/Imgur). First image will be the primary storefront cover.
+                The first photo is the one customers see in the list.
               </p>
             </div>
             <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2.5 py-1 rounded-lg">
-              {images.filter((img) => img !== "/placeholders/product.svg").length} photo(s)
+              {images.filter((img) => img !== "/placeholders/product.svg").length} photos
             </span>
           </div>
           <ImageUploadManager images={images} onChange={setImages} vendorId={vendor?.id || null} />
@@ -566,10 +547,10 @@ export default function VendorEditProductPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-                3. Technical Specifications & Attributes
+                Features
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
-                Add item properties (e.g., Gauge, Current Rating, Voltage, Water Absorption, ISI Mark)
+                For example gauge, voltage, water absorption or ISI mark.
               </p>
             </div>
             <button
@@ -577,7 +558,7 @@ export default function VendorEditProductPage() {
               onClick={handleAddAttribute}
               className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-xl cursor-pointer"
             >
-              <Plus size={14} /> Add Property
+              <Plus size={14} /> Add
             </button>
           </div>
 
@@ -613,7 +594,7 @@ export default function VendorEditProductPage() {
         {/* Variants & Pricing */}
         <div id="sec-price" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-            4. Variants &amp; Price
+            Options and price
           </h2>
           <UnifiedVariantManager
             hasVariants={hasVariants}
@@ -621,8 +602,21 @@ export default function VendorEditProductPage() {
             variants={variants}
             onChange={setVariants}
             unitOfSale={unitOfSale}
+            defaultStock={0}
             vendorId={vendor?.id}
             marginPct={vendorMarginPct}
+            baseImages={images.filter((x) => x && !x.includes("placeholder"))}
+            defaultSellingPrice={Number(variants[0]?.price) || undefined}
+            defaultMrp={Number(variants[0]?.mrp) || undefined}
+            defaultCostPrice={Number(variants[0]?.costPrice) || undefined}
+            onColorImagesChange={(imgs) => {
+              // A colour's own photo must be in the item's photos too, or the shop cannot show it.
+              const extra = Object.values(imgs).filter(Boolean);
+              setImages((prev) => {
+                const missing = extra.filter((x) => !prev.includes(x));
+                return missing.length ? [...prev.filter((x) => !x.includes("placeholder")), ...missing] : prev;
+              });
+            }}
           />
 
           {priceTiers !== null && (
@@ -630,6 +624,7 @@ export default function VendorEditProductPage() {
               tiers={priceTiers}
               onChange={setPriceTiers}
               baseVendorRate={tierBaseRate}
+              marginPct={vendorMarginPct}
               unitLabel={unitOfSale || "unit"}
             />
           )}
@@ -640,20 +635,19 @@ export default function VendorEditProductPage() {
               <label className="text-xs font-bold text-gray-800 uppercase tracking-wider block mb-1.5 flex justify-between">
                 <span>
                   {unitOfSale === "box"
-                    ? "Coverage Rate (sq.ft / box)"
+                    ? "Square feet in one box"
                     : unitOfSale === "litre" || unitOfSale === "can" || unitOfSale === "bucket" || unitOfSale === "bottle"
-                    ? "Coverage Rate (sq.ft / litre / coat)"
+                    ? "Square feet from one litre"
                     : unitOfSale === "meter" || unitOfSale === "coil"
-                    ? "Length (meters / coil or unit)"
+                    ? "Metres in one coil"
                     : unitOfSale === "roll"
-                    ? "Coverage Rate (sq.ft / roll)"
+                    ? "Square feet in one roll"
                     : unitOfSale === "kg"
-                    ? "Coverage Rate (sq.ft / kg)"
+                    ? "Square feet from one kg"
                     : unitOfSale === "sqft"
-                    ? "Direct Area Unit (1:1 sq.ft)"
-                    : "Coverage / Yield per Unit"}
+                    ? "Square feet"
+                    : "What one unit covers"}
                 </span>
-                <span className="text-[10px] text-gray-400 font-normal">Packaging Specs</span>
               </label>
               <input
                 type="number"
@@ -678,16 +672,16 @@ export default function VendorEditProductPage() {
               />
               <p className="text-[10px] text-gray-400 mt-1">
                 {unitOfSale === "box"
-                  ? "Sq.ft covered per box (e.g. 16 for standard 600x600 tiles)"
+                  ? "About 16 for 600x600 tiles"
                   : unitOfSale === "litre" || unitOfSale === "can" || unitOfSale === "bucket"
-                  ? "Sq.ft covered per litre per coat (e.g. 120 for emulsion)"
+                  ? "About 120 for one coat of emulsion"
                   : unitOfSale === "meter" || unitOfSale === "coil"
-                  ? "Meters in one coil/unit (e.g. 90m for wire coils)"
+                  ? "90 for most wire coils"
                   : unitOfSale === "roll"
-                  ? "Sq.ft covered per roll (e.g. 57 for wallpaper)"
+                  ? "About 57 for wallpaper"
                   : unitOfSale === "kg"
-                  ? "Sq.ft covered per kg (e.g. 20 for tile adhesive/putty)"
-                  : "Leave empty if not applicable"}
+                  ? "About 20 for tile adhesive"
+                  : "Leave empty if it does not apply"}
               </p>
             </div>
 
@@ -695,8 +689,7 @@ export default function VendorEditProductPage() {
             {unitOfSale === "box" && (
               <div>
                 <label className="text-xs font-bold text-gray-800 uppercase tracking-wider block mb-1.5 flex justify-between">
-                  <span>Pieces per Box</span>
-                  <span className="text-[10px] text-gray-400 font-normal">Optional</span>
+                  <span>Pieces in one box</span>
                 </label>
                 <input
                   type="number"
@@ -704,19 +697,15 @@ export default function VendorEditProductPage() {
                   min={1}
                   value={piecesPerBox}
                   onChange={(e) => setPiecesPerBox(e.target.value)}
-                  placeholder="Enter pieces per box"
+                  placeholder=""
                   className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:bg-white focus:outline-none focus:border-emerald-600"
                 />
-                <p className="text-[10px] text-gray-400 mt-1">
-                  Pieces per retail box (allows piece-count estimation)
-                </p>
               </div>
             )}
 
             <div>
               <label className="text-xs font-bold text-gray-800 uppercase tracking-wider block mb-1.5 flex justify-between">
-                <span>Wastage Buffer Margin (%)</span>
-                <span className="text-[10px] text-gray-400 font-normal">Default: 10%</span>
+                <span>Extra for cutting (%)</span>
               </label>
               <div className="relative">
                 <input
@@ -733,7 +722,7 @@ export default function VendorEditProductPage() {
                 </span>
               </div>
               <p className="text-[10px] text-gray-400 mt-1">
-                Cutting/application buffer added automatically before rounding
+                Added when a customer works out how much to buy
               </p>
             </div>
           </div>
@@ -742,12 +731,12 @@ export default function VendorEditProductPage() {
         {/* ── Tax, Compliance & Warranty ── */}
         <div id="sec-tax" className="scroll-mt-32 bg-white rounded-3xl p-6 border border-gray-200/80 shadow-xs space-y-4">
           <h2 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-            5. Tax, Compliance &amp; Warranty
+            Tax and warranty
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                HSN Code
+                HSN code
               </label>
               <input
                 type="text"
@@ -760,18 +749,18 @@ export default function VendorEditProductPage() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                GST Rate (%)
+                GST
               </label>
               <select
                 value={gstPercent}
                 onChange={(e) => setGstPercent(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-hidden transition-all cursor-pointer"
               >
-                <option value="0">0% (Nil)</option>
-                <option value="5">5% (Essential)</option>
-                <option value="12">12% (Standard)</option>
-                <option value="18">18% (Standard / Construction &amp; Tiles)</option>
-                <option value="28">28% (Luxury)</option>
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18">18%</option>
+                <option value="28">28%</option>
               </select>
             </div>
 
@@ -806,12 +795,12 @@ export default function VendorEditProductPage() {
             {saving ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>Updating Listing...</span>
+                <span>Saving</span>
               </>
             ) : (
               <>
                 <CheckCircle2 size={16} />
-                <span>{vendorProfile?.autoPublishEnabled ? "Save Changes" : "Save & Send for Approval"}</span>
+                <span>{vendorProfile?.autoPublishEnabled ? "Save" : "Save and send for approval"}</span>
               </>
             )}
           </button>

@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { create } from "zustand";
-import { Bell, Clock, Package, Volume2, VolumeX, X } from "lucide-react";
+import { Bell, Volume2, VolumeX, X } from "lucide-react";
 import { toast } from "sonner";
 
 export interface VendorOrderAlertItem {
@@ -104,12 +104,12 @@ export default function VendorOrderAlert({
         return;
       }
       on = !on;
-      document.title = on ? `🔔 New order #${current.orderId}` : original;
+      document.title = on ? `New order #${current.orderId}` : original;
     }, 1000);
     try {
       if (document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
         const n = new Notification(`New order #${current.orderId}`, {
-          body: current.needsApproval ? `${rupees(current.amount)}: please accept it` : `${rupees(current.amount)}: auto-accepted, start packing`,
+          body: current.needsApproval ? `${rupees(current.amount)}: please accept it` : `${rupees(current.amount)}: accepted for you`,
           tag: `order-${current.orderId}`,
           requireInteraction: current.needsApproval,
         });
@@ -145,10 +145,10 @@ export default function VendorOrderAlert({
     const ok = await onAccept(current).catch(() => false);
     setBusy(false);
     if (ok) {
-      toast.success(`Order #${current.orderId} accepted. Start packing.`);
+      toast.success(`${current.orderId}: Accepted`);
       remove(current.orderId);
     } else {
-      toast.error("Could not accept the order. Open it to try again.");
+      toast.error("Could not accept it. Please try again.");
     }
   };
 
@@ -170,99 +170,49 @@ export default function VendorOrderAlert({
       aria-modal="true"
       aria-labelledby="vendor-order-alert-title"
     >
-      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-200">
-        <div className={`relative px-6 pt-6 pb-5 text-white ${current.needsApproval ? "bg-gradient-to-br from-[#F26522] to-[#d9480f]" : "bg-gradient-to-br from-emerald-600 to-emerald-700"}`}>
-          <button
-            type="button"
-            onClick={later}
-            className="absolute right-4 top-4 p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors"
-            aria-label="Remind me later"
-          >
-            <X size={18} />
-          </button>
-          <div className="flex items-center gap-3">
-            <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20">
-              {current.needsApproval && <span className="absolute inset-0 rounded-2xl bg-white/30 animate-ping" />}
-              <Bell size={26} className="relative" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[11px] font-black uppercase tracking-widest text-white/80">
-                {current.needsApproval ? "Accept this order" : "Auto-accepted"}
-              </p>
-              <h2 id="vendor-order-alert-title" className="text-2xl font-black leading-tight">
-                New order!
-              </h2>
-              <p className="text-sm font-semibold text-white/90 truncate">#{current.orderId}</p>
-            </div>
+      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 text-[#0b2447] animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-200">
+        <div className="flex items-start gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff1ea] text-[#f26522]">
+            <Bell size={24} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="vendor-order-alert-title" className="text-xl font-semibold">New order</h2>
+            <p className="truncate text-[15px] text-[#5b6b82]">{current.orderId}</p>
           </div>
-          {more > 0 && (
-            <span className="mt-4 inline-flex items-center rounded-full bg-[#052a51] px-3 py-1 text-xs font-black">
-              +{more} more {more === 1 ? "order" : "orders"} waiting
-            </span>
+          <button type="button" onClick={later} className="vp-icon" aria-label="Remind me later" title="Remind me later">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#e3e9f2] pt-5">
+          <div>
+            <p className="text-2xl font-semibold">{rupees(current.amount)}</p>
+            <p className="text-[15px] text-[#5b6b82]">Order value{current.customerName ? ` · ${current.customerName}` : ""}</p>
+          </div>
+          <span className="text-[15px] text-[#5b6b82]">{minutesAgo(current.createdAt)}</span>
+        </div>
+        {!current.needsApproval && <p className="mt-3 text-[15px] text-[#0b7a4b]">Accepted for you</p>}
+        {more > 0 && <p className="mt-3 text-[15px] font-medium text-[#c2410c]">{more} more {more === 1 ? "order is" : "orders are"} waiting</p>}
+
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          {current.needsApproval && current.splitId ? (
+            <>
+              <button type="button" onClick={view} className="v-btn">See order</button>
+              <button type="button" onClick={accept} disabled={busy} className="v-btn main">Accept</button>
+            </>
+          ) : (
+            <button type="button" onClick={view} className="v-btn main col-span-2">See order</button>
           )}
         </div>
 
-        <div className="px-6 py-5 space-y-4">
-          <div className="flex items-center justify-between rounded-2xl bg-orange-50/70 border border-orange-100 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <Package size={20} className="text-[#F26522]" />
-              <div>
-                <p className="text-lg font-black text-[#052a51]">{rupees(current.amount)}</p>
-                {current.customerName && <p className="text-xs font-semibold text-gray-500">{current.customerName}</p>}
-              </div>
-            </div>
-            <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
-              <Clock size={13} /> {minutesAgo(current.createdAt)}
-            </span>
-          </div>
-
-          {soundBlocked && !muted && (
-            <button
-              type="button"
-              onClick={enableSound}
-              className="w-full rounded-2xl border-2 border-dashed border-[#F26522] py-2.5 text-sm font-bold text-[#F26522] hover:bg-orange-50"
-            >
-              Tap to turn on the order sound
-            </button>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={view}
-              className="h-12 rounded-2xl border border-gray-200 text-sm font-bold text-[#052a51] hover:bg-gray-50"
-            >
-              View order
-            </button>
-            {current.needsApproval && current.splitId ? (
-              <button
-                type="button"
-                onClick={accept}
-                disabled={busy}
-                className="h-12 rounded-2xl bg-emerald-600 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-60"
-              >
-                {busy ? "Accepting..." : "Accept order"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={view}
-                className="h-12 rounded-2xl bg-[#052a51] text-sm font-black text-white hover:bg-[#031d38]"
-              >
-                Start packing
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setMuted((m) => !m)}
-            className="mx-auto flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600"
-          >
-            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-            {muted ? "Sound off for this order" : "Mute sound"}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={soundBlocked && !muted ? enableSound : () => setMuted((m) => !m)}
+          className="mx-auto mt-4 flex items-center gap-1.5 text-[15px] text-[#5b6b82]"
+        >
+          {muted || soundBlocked ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          {muted || soundBlocked ? "Turn sound on" : "Turn sound off"}
+        </button>
       </div>
     </div>
   );

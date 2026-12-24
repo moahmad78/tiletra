@@ -220,7 +220,7 @@ export default function ColorRadioSelector({
     setManualUrlInput("");
 
     emitChange(selectedList, updatedImages, updatedRates, updatedDescs);
-    toast.success(`Details saved for "${colName}"!`);
+    
   };
 
   // Upload photo handler for a specific colour
@@ -244,29 +244,25 @@ export default function ColorRadioSelector({
           }
         }
       } catch (err) {
-        console.warn("Upload fetch error, using local fallback:", err);
+        console.warn("Upload fetch error, the photo was not added:", err);
       }
 
       if (!finalUrl) {
-        finalUrl = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(file);
-        });
+        toast.error("Could not add the photo. Please try again.");
+        return;
       }
 
+      // The box stays open: a rate typed next to the photo is saved with it.
       const updatedMap = {
         ...colorImages,
         [colorName]: finalUrl,
       };
       setColorImages(updatedMap);
-      setPendingColorForImage(null);
       setManualUrlInput("");
       emitChange(selectedList, updatedMap);
-      toast.success(`Photo attached for "${colorName}"!`);
     } catch (e) {
       console.error(e);
-      toast.error("Failed to upload image");
+      toast.error("Could not add the photo");
     } finally {
       setIsUploadingImage(false);
     }
@@ -281,10 +277,8 @@ export default function ColorRadioSelector({
       [colorName]: trimmed,
     };
     setColorImages(updatedMap);
-    setPendingColorForImage(null);
     setManualUrlInput("");
     emitChange(selectedList, updatedMap);
-    toast.success(`Photo attached for "${colorName}"!`);
   };
 
   // Remove photo from a colour
@@ -294,7 +288,7 @@ export default function ColorRadioSelector({
     delete updatedMap[colorName];
     setColorImages(updatedMap);
     emitChange(selectedList, updatedMap, colorRates, colorDescriptions);
-    toast.info(`Photo removed for "${colorName}"`);
+    toast.info(`Photo removed for ${colorName}`);
   };
 
   // Handle single click selection
@@ -405,10 +399,7 @@ export default function ColorRadioSelector({
                   : "text-gray-500 hover:text-gray-900"
               }`}
             >
-              <span>Multi-Select</span>
-              <span className="text-[9px] px-1 py-0.2 rounded bg-amber-400 text-gray-900 font-extrabold uppercase">
-                New
-              </span>
+              <span>Many</span>
             </button>
           </div>
 
@@ -443,10 +434,7 @@ export default function ColorRadioSelector({
       {selectedList.length > 0 && (
         <div className="p-3 rounded-2xl bg-orange-50/60 border border-orange-200/80 space-y-2.5">
           <div className="flex items-center justify-between text-[11px] font-bold text-gray-600">
-            <span>Selected Colours &amp; Configurations:</span>
-            <span className="text-[10px] text-gray-400 font-medium">
-              Click &quot;Edit / Details&quot; to configure image, rate or description
-            </span>
+            <span>Chosen colours</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -488,7 +476,7 @@ export default function ColorRadioSelector({
                       className="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-medium max-w-[110px] truncate"
                       title={`Description: ${descVal}`}
                     >
-                      📝 {descVal}
+                      {descVal}
                     </span>
                   )}
 
@@ -512,7 +500,7 @@ export default function ColorRadioSelector({
                     title={`Edit image, rate or description for ${colName}`}
                   >
                     <Camera size={10} />
-                    <span>{hasImage || rateVal || descVal ? "Edit" : "+ Details"}</span>
+                    <span>{hasImage || rateVal || descVal ? "Edit" : "Photo and rate"}</span>
                   </button>
 
                   {/* Remove this color button */}
@@ -588,13 +576,13 @@ export default function ColorRadioSelector({
                 </span>
                 <div className="flex items-center gap-0.5 shrink-0">
                   {hasRate && (
-                    <span className="text-[9px] text-emerald-700 font-mono font-bold" title="Custom Rate Set">
+                    <span className="text-[9px] text-emerald-700 font-mono font-bold" title="Own rate">
                       ₹
                     </span>
                   )}
                   {hasImage && (
-                    <span className="text-[9px] text-emerald-600 font-bold" title="Photo attached">
-                      📸
+                    <span className="text-[9px] text-emerald-600 font-bold" title="Has a photo">
+                     
                     </span>
                   )}
                 </div>
@@ -611,7 +599,7 @@ export default function ColorRadioSelector({
             <div className="flex items-center gap-2">
               <Sparkles size={14} className="text-[#F26522]" />
               <span className="text-xs font-bold text-gray-900">
-                Custom Shade / Special Colour
+                Another colour
               </span>
             </div>
 
@@ -624,7 +612,7 @@ export default function ColorRadioSelector({
                   value={customHex}
                   onChange={(e) => setCustomHex(e.target.value)}
                   className="w-5 h-5 rounded-md cursor-pointer border-0 p-0 bg-transparent"
-                  title="Pick RGB / Hex Colour"
+                  title="Choose the colour"
                 />
                 <span className="text-[10px] font-mono text-gray-500 font-bold uppercase">
                   {customHex}
@@ -634,7 +622,7 @@ export default function ColorRadioSelector({
               {/* Custom Shade Name Input */}
               <input
                 type="text"
-                placeholder="e.g. Italian Calacatta Gold, Teak Finish..."
+                placeholder="Colour name"
                 value={customColorName}
                 onChange={(e) => setCustomColorName(e.target.value)}
                 onKeyDown={(e) => {
@@ -660,7 +648,7 @@ export default function ColorRadioSelector({
         </div>
       )}
 
-      {/* ── 📸 COLOUR-WISE IMAGE, RATE & DESCRIPTION MODAL (ALL OPTIONAL) ── */}
+      {/* ── COLOUR-WISE IMAGE, RATE & DESCRIPTION MODAL (ALL OPTIONAL) ── */}
       {pendingColorForImage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -678,10 +666,10 @@ export default function ColorRadioSelector({
                 />
                 <div>
                   <h3 className="text-sm font-black text-[#052a51]">
-                    Customize &quot;{pendingColorForImage}&quot;
+                    {pendingColorForImage}
                   </h3>
                   <p className="text-[11px] text-gray-500">
-                    Optional Photo, Specific Rate &amp; Description
+                    All optional
                   </p>
                 </div>
               </div>
@@ -691,17 +679,10 @@ export default function ColorRadioSelector({
                 type="button"
                 onClick={handleCloseModal}
                 className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-                title="Close / Cut Modal"
+                title="Close"
               >
                 <X size={18} />
               </button>
-            </div>
-
-            {/* Instruction Notice */}
-            <div className="bg-orange-50/70 p-3 rounded-2xl border border-orange-200/80 text-xs text-gray-700 leading-relaxed">
-              <p>
-                Multi-colour select karne par aap <strong>&quot;{pendingColorForImage}&quot;</strong> ke liye specific image upload kar sakte hain, aur agar iska rate ya description alag hai to wo bhi enter kar sakte hain. <span className="font-bold text-[#F26522]">Ye sabhi fields optional hain</span> — aap bina bhare bhi <strong>&quot;Skip&quot;</strong> kar sakte hain.
-              </p>
             </div>
 
             {/* 1. PHOTO SECTION */}
@@ -709,9 +690,8 @@ export default function ColorRadioSelector({
               <label className="text-xs font-bold text-gray-800 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Camera size={13} className="text-[#F26522]" />
-                  <span>1. Colour Photo (Optional)</span>
+                  <span>Photo</span>
                 </span>
-                <span className="text-[10px] text-gray-400 font-normal">Upload or paste URL</span>
               </label>
 
               {/* Existing photo if any */}
@@ -725,8 +705,7 @@ export default function ColorRadioSelector({
                       className="w-12 h-12 rounded-xl object-cover border border-emerald-400"
                     />
                     <div>
-                      <span className="text-xs font-bold text-gray-900 block">Photo Attached</span>
-                      <span className="text-[10px] text-emerald-700 font-semibold block">✓ Ready for this colour</span>
+                      <span className="text-xs font-bold text-gray-900 block">Photo added</span>
                     </div>
                   </div>
                   <button
@@ -750,7 +729,7 @@ export default function ColorRadioSelector({
                 {isUploadingImage ? (
                   <>
                     <Loader2 size={22} className="animate-spin text-[#F26522]" />
-                    <span className="text-xs font-bold text-gray-600">Uploading photo...</span>
+                    <span className="text-xs font-bold text-gray-600">Adding photo</span>
                   </>
                 ) : (
                   <>
@@ -759,10 +738,10 @@ export default function ColorRadioSelector({
                     </div>
                     <div className="text-center">
                       <span className="text-xs font-bold text-gray-900 block">
-                        Click to Upload {pendingColorForImage} Photo
+                        Choose a photo
                       </span>
                       <span className="text-[10px] text-gray-500 block">
-                        PNG, JPG, WEBP up to 5MB (Optional)
+                        Up to 5 MB
                       </span>
                     </div>
                   </>
@@ -784,7 +763,7 @@ export default function ColorRadioSelector({
               <div className="flex items-center gap-2">
                 <input
                   type="url"
-                  placeholder="Or paste direct image URL (https://...)"
+                  placeholder="Or a link to the photo"
                   value={manualUrlInput}
                   onChange={(e) => setManualUrlInput(e.target.value)}
                   className="flex-1 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:border-[#F26522]"
@@ -795,7 +774,7 @@ export default function ColorRadioSelector({
                   disabled={!manualUrlInput.trim()}
                   className="px-3 py-1.5 bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-40 cursor-pointer"
                 >
-                  Save URL
+                  Use it
                 </button>
               </div>
             </div>
@@ -803,10 +782,7 @@ export default function ColorRadioSelector({
             {/* 2. RATE (PRICE) SECTION */}
             <div className="space-y-1.5 pt-1">
               <label className="text-xs font-bold text-gray-800 flex items-center justify-between">
-                <span>2. Your Rate for this Colour (₹) (Optional)</span>
-                <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Optional
-                </span>
+                <span>Your rate for this colour (₹)</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">
@@ -816,35 +792,26 @@ export default function ColorRadioSelector({
                   type="number"
                   min="0"
                   step="0.01"
-                  placeholder="e.g. 599 (Khali chhodne par standard product rate use hoga)"
+                  placeholder="Leave empty if it is the same"
                   value={modalRateInput}
                   onChange={(e) => setModalRateInput(e.target.value)}
                   className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono font-bold text-gray-900 focus:bg-white focus:outline-none focus:border-[#F26522]"
                 />
               </div>
-              <p className="text-[10px] text-gray-500">
-                Agar is colour ka rate baaki colours se alag hai to yahan rate enter karein.
-              </p>
             </div>
 
             {/* 3. DESCRIPTION SECTION */}
             <div className="space-y-1.5 pt-1">
               <label className="text-xs font-bold text-gray-800 flex items-center justify-between">
-                <span>3. Colour Description / Shade Details (Optional)</span>
-                <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                  Optional
-                </span>
+                <span>About this shade</span>
               </label>
               <textarea
                 rows={2}
-                placeholder="e.g. Glossy marble finish with golden veining, high durability coat..."
+                placeholder=""
                 value={modalDescInput}
                 onChange={(e) => setModalDescInput(e.target.value)}
                 className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-900 focus:bg-white focus:outline-none focus:border-[#F26522] resize-none"
               />
-              <p className="text-[10px] text-gray-500">
-                Is shade ki texture, finish ya specific description likhein.
-              </p>
             </div>
 
             {/* Modal Bottom Actions: Skip / Cut vs Save */}
@@ -854,16 +821,17 @@ export default function ColorRadioSelector({
                 onClick={handleCloseModal}
                 className="px-4 py-2 rounded-xl border border-gray-200 hover:bg-gray-100 text-xs font-bold text-gray-700 transition-colors cursor-pointer"
               >
-                ✕ Skip / Cancel
+                Cancel
               </button>
 
               <button
                 type="button"
                 onClick={handleSaveModalDetails}
+                disabled={isUploadingImage}
                 className="px-5 py-2 rounded-xl bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-black transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
               >
                 <Check size={14} strokeWidth={3} />
-                <span>Save Details</span>
+                <span>Save</span>
               </button>
             </div>
           </div>

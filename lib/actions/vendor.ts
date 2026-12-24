@@ -393,11 +393,126 @@ export async function getVendorProducts(
       orderBy: { createdAt: "desc" },
     });
 
-    return dbProducts.map(formatProduct);
+    return dbProducts.map(withOwnRates);
   } catch (error) {
     console.error("Error fetching vendor products:", error);
     return [];
   }
+}
+
+/** A shop's own item, with the rates only the shop itself may see. */
+function withOwnRates(row: any): Product {
+  const p: any = formatProduct(row, { includeVendorFields: true });
+  p.costPrice = p.vendorRate ?? null;
+  p.approvalStatus = row.approvalStatus;
+  p.rejectionReason = row.rejectionReason;
+  p.variants = p.variants.map((v: any) => ({ ...v, costPrice: v.vendorRate ?? v.costPrice ?? null }));
+  return p;
+}
+
+/** One of the shop's own items for the edit screen, whatever its approval state. */
+export async function getVendorProduct(vendorId: string, productId: string): Promise<Product | null> {
+  const context = await resolveVendorContext();
+  const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+  if (!effectiveVendorId || !productId) return null;
+  const row = await prisma.product.findFirst({
+    where: { id: productId, vendorId: effectiveVendorId, status: { not: "discontinued" } },
+    include: { variants: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] }, attributes: true, priceTiers: true },
+  });
+  return row ? withOwnRates(row) : null;
+}
+
+/** Changes stock only: no price is touched and nothing goes back for approval. */
+export async function updateVendorStock(vendorId: string, productId: string, stock: Record<string, number>) {
+  try {
+    const context = await resolveVendorContext();
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+    if (!effectiveVendorId) return { success: false as const, error: "Please log in again" };
+    const product = await prisma.product.findFirst({
+      where: { id: productId, vendorId: effectiveVendorId, status: { not: "discontinued" } },
+      include: { variants: true },
+    });
+    if (!product) return { success: false as const, error: "Item not found in your shop" };
+    const rows = product.variants.filter((v) => stock[v.id] !== undefined).map((v) => ({ v, left: Number(stock[v.id]) }));
+    if (rows.length === 0) return { success: false as const, error: "Nothing to save" };
+    if (rows.some((r) => !Number.isInteger(r.left) || r.left < 0 || r.left > 1000000)) {
+      return { success: false as const, error: "Stock must be a whole number, 0 or more" };
+    }
+    const sells = (list: Array<{ stockBoxes: number; active: boolean }>) => product.inStock && list.some((v) => v.active && v.stockBoxes > 0);
+    const before = sells(product.variants);
+    const after = product.variants.map((v) => ({ ...v, stockBoxes: rows.find((r) => r.v.id === v.id)?.left ?? v.stockBoxes }));
+    const anyLeft = after.some((v) => v.active && (v.stockBoxes > 0 || v.allowBackorders));
+    await prisma.$transaction([
+      ...rows.map((r) =>
+        prisma.productVariant.update({ where: { id: r.v.id }, data: { stockBoxes: r.left, inStock: r.left > 0 || r.v.allowBackorders } })
+      ),
+      prisma.product.update({ where: { id: product.id }, data: { inStock: anyLeft } }),
+    ]);
+    if (context?.actor.type === "ADMIN" || context?.actor.type === "CPO") {
+      await logAdminAuditAction({
+        sessionId: context.sessionId,
+        adminId: (context.actor.type === "CPO" ? context.actor.cpoId : context.actor.adminId)!,
+        vendorId: effectiveVendorId,
+        actorRole: context.actor.type,
+        action: "ITEM_UPDATED",
+        entity: "Product",
+        entityId: product.id,
+        before: Object.fromEntries(rows.map((r) => [r.v.id, r.v.stockBoxes])),
+        after: Object.fromEntries(rows.map((r) => [r.v.id, r.left])),
+      });
+    }
+    // Customers waiting for this item hear about it, as with every other way of adding stock.
+    if (!before && after.some((v) => v.active && v.stockBoxes > 0) && product.status === "active" && product.approvalStatus === "approved") {
+      const price = Math.min(...after.map((v) => Number(v.sellingPrice ?? v.price ?? v.pricePerBox)).filter((x) => x > 0), Infinity);
+      const { checkAndDispatchProductAutomations } = await import("@/lib/product-automation-triggers");
+      checkAndDispatchProductAutomations({
+        productId: product.id,
+        productName: product.name,
+        productSlug: product.slug,
+        productImage: product.images?.[0] || null,
+        vendorId: product.vendorId,
+        previousInStock: false,
+        previousPrice: Number.isFinite(price) ? price : 0,
+        newInStock: true,
+        newPrice: Number.isFinite(price) ? price : 0,
+      }).catch((err) => console.error("[updateVendorStock] alert error:", err));
+    }
+    safeRevalidate("/shop");
+    safeRevalidate(`/product/${product.slug}`);
+    return { success: true as const };
+  } catch (error) {
+    console.error("updateVendorStock error:", error);
+    return { success: false as const, error: "Stock could not be saved. Please try again." };
+  }
+}
+
+/** Published reviews on the shop's own items, newest first. */
+export async function getVendorReviews(vendorId: string) {
+  const context = await resolveVendorContext();
+  const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+  if (!effectiveVendorId) return [];
+  const rows = await prisma.review.findMany({
+    where: { status: "PUBLISHED", product: { vendorId: effectiveVendorId } },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    include: {
+      user: { select: { name: true } },
+      product: { select: { name: true, slug: true, images: true } },
+      media: { select: { id: true, type: true, url: true, thumbnailUrl: true } },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    title: r.title,
+    body: r.body,
+    createdAt: r.createdAt,
+    name: r.user?.name || "Customer",
+    item: r.product.name,
+    slug: r.product.slug,
+    photo: r.product.images?.[0] || null,
+    photos: r.media.filter((m) => m.type === "IMAGE").map((m) => m.thumbnailUrl || m.url),
+  }));
 }
 
 // Helper to ensure demo/registered vendor exists in DB
@@ -876,7 +991,7 @@ export async function getVendorDashboardStats(vendorId?: string) {
 
     const [allProducts, lowStockVariants, splits, pastPayouts] = await Promise.all([
       prisma.product.findMany({
-        where: { vendorId: effectiveVendorId },
+        where: { vendorId: effectiveVendorId, status: { not: "discontinued" } },
         select: {
           id: true,
           status: true,
@@ -885,7 +1000,8 @@ export async function getVendorDashboardStats(vendorId?: string) {
       }),
       prisma.productVariant.count({
         where: {
-          product: { vendorId: effectiveVendorId },
+          product: { vendorId: effectiveVendorId, status: { not: "discontinued" } },
+          active: true,
           stockBoxes: { lt: 15 },
         },
       }),
@@ -909,7 +1025,7 @@ export async function getVendorDashboardStats(vendorId?: string) {
     const activeProducts = allProducts.filter((p) => {
       const st = (p.status || "").toLowerCase();
       const ap = (p.approvalStatus || "").toLowerCase();
-      return st !== "archived" && st !== "deleted" && (ap === "approved" || !p.approvalStatus);
+      return (st === "active" || !st) && (ap === "approved" || !ap);
     }).length;
     const pausedProducts = allProducts.filter((p) => p.status === "paused").length;
     const pendingApprovals = allProducts.filter((p) => p.approvalStatus === "pending").length;
@@ -1387,6 +1503,10 @@ export async function getVendorOrders(vendorId?: string) {
         commissionAmount,
         vendorPayoutAmount,
         fulfillmentStatus: split.fulfillmentStatus,
+        deliveryMethod: split.deliveryMethod,
+        paymentCollected: split.paymentCollected,
+        readyBy: split.readyBy,
+        cancelReason: split.cancelReason,
         paymentStatus: parent?.paymentStatus || "Confirmed",
         paymentMethod: parent?.paymentMethod || "COD",
         trackingNumber: split.trackingNumber || parent?.trackingNumber || null,
@@ -1417,6 +1537,8 @@ export async function getVendorOrders(vendorId?: string) {
               paymentStatus: parent.paymentStatus,
               paymentMethod: parent.paymentMethod,
               orderStatus: parent.orderStatus,
+              isScheduled: parent.isScheduled,
+              deliverySlot: parent.deliverySlot,
               items: formattedItems,
             }
           : null,
@@ -1704,6 +1826,34 @@ export async function updateVendorFulfillmentStatus(
   } catch (error: any) {
     console.error("updateVendorFulfillmentStatus error:", error);
     return { success: false, error: error?.message || "Failed to update fulfillment status" };
+  }
+}
+
+/** The shop says no to an order it has not accepted yet. Same steps as the Business app. */
+export async function rejectVendorOrder(splitId: string, vendorId: string, reason: string) {
+  try {
+    const context = await resolveVendorContext();
+    const effectiveVendorId = context ? context.vendorId : await resolveActingVendorId(vendorId);
+    if (!effectiveVendorId) return { success: false as const, error: "Please log in again" };
+    const split = await prisma.vendorOrderSplit.findFirst({ where: { id: splitId, vendorId: effectiveVendorId } });
+    if (!split) return { success: false as const, error: "Order not found" };
+    if (!["pending_vendor_approval", "pending", "processing"].includes(split.fulfillmentStatus.toLowerCase())) {
+      return { success: false as const, error: "This order is already accepted. Call IntriHub to cancel it." };
+    }
+    const why = reason.trim().slice(0, 200) || "Not available";
+    const { releaseVendorShare } = await import("@/lib/vendor-order-release");
+    const { otherVendorsActive } = await releaseVendorShare({ orderId: split.orderId, vendorId: effectiveVendorId, status: "rejected", reason: why });
+    if (!otherVendorsActive) {
+      const { cancelOrder } = await import("./orders");
+      const cancelled = await cancelOrder({ orderId: split.orderId, reason: `Rejected by vendor: ${why}`, cancelledBy: "vendor", vendorId: effectiveVendorId });
+      if (!cancelled.success) console.error("rejectVendorOrder: order not cancelled", split.orderId, (cancelled as any).error);
+    }
+    safeRevalidate("/vendor/orders");
+    safeRevalidate("/admin/orders");
+    return { success: true as const };
+  } catch (error) {
+    console.error("rejectVendorOrder error:", error);
+    return { success: false as const, error: "Could not reject the order. Please try again." };
   }
 }
 

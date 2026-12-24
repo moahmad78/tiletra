@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Layers, Plus, Trash2 } from "lucide-react";
-import { calcSellingPrice } from "@/lib/pricing";
+import { calcSellingPrice, DEFAULT_MARGIN_PCT } from "@/lib/pricing";
 import { MAX_TIER_DISCOUNT_PCT, pluralUnit, validateTierInput } from "@/lib/tier-pricing";
 
 export type EditableTier = { minQuantity: number; price: number; variantId?: string | null };
@@ -10,18 +10,20 @@ export type EditableTier = { minQuantity: number; price: number; variantId?: str
 /**
  * Vendor/admin editor for product-level quantity tiers.
  * Rates are entered as the VENDOR rate per unit; the customer price shown is a preview
- * at the default margin (checkout uses the category margin).
+ * at the shop's own margin when it is passed in.
  */
 export default function PriceTierEditor({
   tiers,
   onChange,
   baseVendorRate,
   unitLabel = "unit",
+  marginPct = DEFAULT_MARGIN_PCT,
 }: {
   tiers: EditableTier[];
   onChange: (tiers: EditableTier[]) => void;
   baseVendorRate: number | null;
   unitLabel?: string;
+  marginPct?: number;
 }) {
   const [qty, setQty] = useState("");
   const [rate, setRate] = useState("");
@@ -34,7 +36,7 @@ export default function PriceTierEditor({
   const add = () => {
     const next = [...productTiers, { minQuantity: Number(qty), price: Number(rate) }];
     if (!(base > 0)) {
-      setError("Enter your base rate first, then add quantity tiers.");
+      setError("Write your rate first");
       return;
     }
     const err = validateTierInput(next, base);
@@ -60,11 +62,10 @@ export default function PriceTierEditor({
     <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3" data-testid="price-tier-editor">
       <div>
         <p className="text-xs font-black text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
-          <Layers size={14} /> Quantity pricing (optional)
+          <Layers size={14} /> Lower rate for bigger orders (optional)
         </p>
         <p className="text-[11px] text-gray-600 mt-0.5">
-          Give a lower rate for bigger orders, e.g. 10+ {pluralUnit(unitLabel, 10)} at a lower rate. Enter <strong>your rate</strong> per {unitLabel};
-          the customer price updates automatically. Applies to all variants by the same %.
+          Every option gets the same % off.
         </p>
       </div>
 
@@ -75,7 +76,7 @@ export default function PriceTierEditor({
               <tr>
                 <th className="text-left px-3 py-2 font-bold">Min qty</th>
                 <th className="text-left px-3 py-2 font-bold">Your rate</th>
-                <th className="text-left px-3 py-2 font-bold">Customer price*</th>
+                <th className="text-left px-3 py-2 font-bold">Customer price</th>
                 <th className="text-left px-3 py-2 font-bold">Off</th>
                 <th className="px-3 py-2" />
               </tr>
@@ -87,14 +88,14 @@ export default function PriceTierEditor({
                   <tr key={t.minQuantity} className="border-t border-gray-100">
                     <td className="px-3 py-2 font-bold">{t.minQuantity}+ {pluralUnit(unitLabel, t.minQuantity)}</td>
                     <td className="px-3 py-2 font-mono">₹{t.price}</td>
-                    <td className="px-3 py-2 font-mono font-bold text-[#052a51]">₹{calcSellingPrice(t.price)}</td>
+                    <td className="px-3 py-2 font-mono font-bold text-[#052a51]">₹{calcSellingPrice(t.price, marginPct)}</td>
                     <td className="px-3 py-2 text-emerald-700 font-bold">{off > 0 ? `${off}%` : "—"}</td>
                     <td className="px-3 py-2 text-right">
                       <button
                         type="button"
                         onClick={() => remove(t.minQuantity)}
                         className="p-1 text-gray-400 hover:text-red-500"
-                        aria-label={`Remove ${t.minQuantity}+ tier`}
+                        aria-label={`Remove ${t.minQuantity}+ rate`}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -109,7 +110,7 @@ export default function PriceTierEditor({
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="space-y-1">
-          <span className="text-[11px] font-bold text-gray-700 block">Min quantity</span>
+          <span className="text-[11px] font-bold text-gray-700 block">From how many</span>
           <input
             type="number"
             inputMode="numeric"
@@ -130,7 +131,7 @@ export default function PriceTierEditor({
             step="0.01"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
-            placeholder={base > 0 ? `less than ${base}` : "base rate first"}
+            placeholder={base > 0 ? `less than ${base}` : ""}
             className="w-36 px-3 py-2 rounded-xl border border-gray-200 text-xs font-mono focus:outline-none focus:border-[#F26522] bg-white"
           />
         </label>
@@ -140,13 +141,13 @@ export default function PriceTierEditor({
           disabled={!qty || !rate}
           className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold disabled:opacity-40 hover:bg-emerald-700"
         >
-          <Plus size={13} /> Add tier
+          <Plus size={13} /> Add
         </button>
       </div>
 
       {(error || staleError) && <p className="text-[11px] font-bold text-red-600">{error || staleError}</p>}
       <p className="text-[10px] text-gray-500">
-        *Preview at the standard 10% platform margin. Max {MAX_TIER_DISCOUNT_PCT}% below your base rate.
+        Up to {MAX_TIER_DISCOUNT_PCT}% below your rate.
       </p>
     </div>
   );

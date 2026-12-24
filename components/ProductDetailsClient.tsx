@@ -14,7 +14,7 @@ import { getFrequentlyBoughtTogether, trackProductView } from "@/lib/recommendat
 import { formatPrice, formatUnitName, getProductPriceInfo } from "@/lib/formatters";
 import { pluralUnit, unitPriceForQty } from "@/lib/tier-pricing";
 import { useVariantOptions, type Option } from "@/lib/use-variant-options";
-import { HURRY, isLowStock, isSoldOut } from "@/lib/stock";
+import { HURRY, firstChoice, isLowStock, isSoldOut } from "@/lib/stock";
 import { resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import ShopPage from "@/components/fresh/ShopPage";
 import { Brand, Rail } from "@/components/fresh/parts";
@@ -47,7 +47,8 @@ function specRows(attrs: { key: string; value: unknown }[] = []): Row[] {
 }
 
 function Specs({ title, rows }: { title: string; rows: Row[] }) {
-  const shown = rows.filter(([, v]) => v || v === 0);
+  // Each fact once, and no filler such as "Standard".
+  const shown = rows.filter(([k, v], i) => (v || v === 0) && !/^(standard|default)$/i.test(String(v).trim()) && rows.findIndex(([x, y]) => (y || y === 0) && String(x).toLowerCase() === String(k).toLowerCase()) === i);
   if (!shown.length) return null;
   return (
     <div>
@@ -65,7 +66,7 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
   const setBuyNowItem = useCartStore((s) => s.setBuyNowItem);
   const { isAuthenticated, openLoginModal } = useAuthStore();
 
-  const [variant, setVariant] = useState<ProductVariant>(() => product.variants.find((v) => v.active !== false) || product.variants[0] || {
+  const [variant, setVariant] = useState<ProductVariant>(() => firstChoice(product.variants) || {
     id: "v-default", size: "Standard", finish: "", color: "", pricePerBox: product.pricePerBox || 0, pricePerSqft: 0, sqftPerBox: 0, stockBoxes: 0,
   });
   const [qty, setQty] = useState(1);
@@ -258,8 +259,8 @@ export default function ProductDetailsClient({ product, relatedProducts, allProd
             <i>+</i>
             <Link href={`/product/${pair.slug}`} className="f-th2" aria-label={pair.name}><SafeImage src={photoOf(pair)} variantSize={400} alt="" fill sizes="92px" className="object-cover" /></Link>
             <div className="f-g"><b>{product.name}</b><b>{pair.name}</b></div>
-            <strong className="notranslate" translate="no">{formatPrice(base + pair.variants[0].pricePerBox)}</strong>
-            <button type="button" className="f-cta" onClick={() => { addItem(product, variant, 1); addItem(pair, pair.variants[0], 1); showCartToast(product.name, 2, "Both added to cart", photoOf(product, variant)); }}>Add both</button>
+            <strong className="notranslate" translate="no">{formatPrice(base + firstChoice(pair.variants)!.pricePerBox)}</strong>
+            <button type="button" className="f-cta" onClick={() => { addItem(product, variant, 1); addItem(pair, firstChoice(pair.variants)!, 1); showCartToast(product.name, 2, "Both added to cart", photoOf(product, variant)); }}>Add both</button>
           </div>
         </section>
       )}

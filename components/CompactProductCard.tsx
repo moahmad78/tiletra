@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import type { Product } from "@/lib/data/products";
 import { getProductPriceInfo } from "@/lib/formatters";
 import { useWishlistStore } from "@/lib/wishlist-store";
-import { isLowStock, isSoldOut } from "@/lib/stock";
+import { firstChoice, isLowStock, isSoldOut } from "@/lib/stock";
 import { SafeImage } from "@/components/ui/SafeImage";
 import CartControl, { useMounted } from "@/components/fresh/CartControl";
 import { cn } from "@/lib/utils";
@@ -15,10 +15,10 @@ export default function CompactProductCard({ product, className, priority = fals
   const mounted = useMounted();
   const saved = useWishlistStore((s) => s.items.some((p) => p.id === product.id));
   const toggle = useWishlistStore((s) => s.toggleWishlist);
-  const variant = product.variants[0];
+  const variant = firstChoice(product.variants);
   const price = getProductPriceInfo(product, null);
   const href = `/product/${product.slug}`;
-  const soldOut = product.variants.length > 0 && product.variants.every(isSoldOut);
+  const soldOut = isSoldOut(variant);
   const on = mounted && saved;
 
   return (

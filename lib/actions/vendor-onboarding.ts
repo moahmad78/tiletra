@@ -30,6 +30,7 @@ export async function getVendorOnboardingProgress(
           where: { id: vendorId },
           select: {
             logo: true,
+            shopPhotoUrl: true,
             description: true,
             bankAccountNumber: true,
           },
@@ -52,7 +53,7 @@ export async function getVendorOnboardingProgress(
 
     return {
       hasProfile:
-        !!vendor.logo?.trim() && !!vendor.description?.trim(),
+        !!(vendor.logo?.trim() || vendor.shopPhotoUrl?.trim()) && !!vendor.description?.trim(),
       hasBankDetails: !!vendor.bankAccountNumber?.trim(),
       hasFirstProduct: !!firstProduct,
       hasApprovedProduct: !!approvedProduct,

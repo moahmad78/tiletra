@@ -80,11 +80,11 @@ export default function ImageUploadManager({
     }
     const cleanUrl = primaryUrlInput.trim();
     if (!cleanUrl) {
-      toast.error("Please enter a valid image link");
+      toast.error("Check the photo link");
       return;
     }
     if (!isValidUrl(cleanUrl)) {
-      toast.error("Invalid URL. Please enter an http:// or https:// image link");
+      toast.error("The link must start with https://");
       return;
     }
 
@@ -92,16 +92,13 @@ export default function ImageUploadManager({
     onChange([cleanUrl, ...currentGallery]);
     setPrimaryUrlInput("");
     setUploadError(null);
-    toast.success("Primary cover image set!");
   };
 
   const handleRemovePrimary = () => {
     if (galleryImages.length > 0) {
       onChange(galleryImages);
-      toast.info("First gallery image promoted to primary cover photo.");
     } else {
       onChange([]);
-      toast.info("Primary image removed.");
     }
   };
 
@@ -113,24 +110,22 @@ export default function ImageUploadManager({
     }
     const cleanUrl = galleryUrlInput.trim();
     if (!cleanUrl) {
-      toast.error("Please enter a valid image link");
+      toast.error("Check the photo link");
       return;
     }
     if (!isValidUrl(cleanUrl)) {
-      toast.error("Invalid URL. Please enter an http:// or https:// image link");
+      toast.error("The link must start with https://");
       return;
     }
     if (cleanImages.includes(cleanUrl)) {
-      toast.error("This image link is already added");
+      toast.error("This photo is already added");
       return;
     }
 
     if (!primaryImage) {
       onChange([cleanUrl]);
-      toast.success("Set as Primary cover image!");
     } else {
       onChange([primaryImage, ...galleryImages, cleanUrl]);
-      toast.success("Added to gallery images!");
     }
     setGalleryUrlInput("");
     setUploadError(null);
@@ -143,7 +138,6 @@ export default function ImageUploadManager({
     } else {
       onChange(updatedGallery);
     }
-    toast.info("Gallery photo removed.");
   };
 
   const handlePromoteToPrimary = (galleryIdx: number) => {
@@ -151,7 +145,6 @@ export default function ImageUploadManager({
     const restGallery = galleryImages.filter((_, i) => i !== galleryIdx);
     const newGallery = primaryImage ? [primaryImage, ...restGallery] : restGallery;
     onChange([selected, ...newGallery]);
-    toast.success("Promoted to primary cover photo!");
   };
 
   // ── Resilient File Upload Handler ──
@@ -184,14 +177,12 @@ export default function ImageUploadManager({
             const newPrimary = data.urls[0];
             const extra = data.urls.slice(1);
             onChange([newPrimary, ...galleryImages, ...extra]);
-            toast.success("Primary cover image uploaded!");
           } else {
             if (!primaryImage) {
               onChange(data.urls);
             } else {
               onChange([primaryImage, ...galleryImages, ...data.urls]);
             }
-            toast.success(`Uploaded ${data.urls.length} gallery photo(s)!`);
           }
           return;
         } else if (data.error) {
@@ -217,14 +208,12 @@ export default function ImageUploadManager({
         const newPrimary = dataUrls[0];
         const extra = dataUrls.slice(1);
         onChange([newPrimary, ...galleryImages, ...extra]);
-        toast.success("Primary photo loaded!");
       } else {
         if (!primaryImage) {
           onChange(dataUrls);
         } else {
           onChange([primaryImage, ...galleryImages, ...dataUrls]);
         }
-        toast.success(`Loaded ${dataUrls.length} gallery photo(s)!`);
       }
     } catch (err: any) {
       console.warn("Upload fallback triggered:", err);
@@ -244,14 +233,12 @@ export default function ImageUploadManager({
           const newPrimary = dataUrls[0];
           const extra = dataUrls.slice(1);
           onChange([newPrimary, ...galleryImages, ...extra]);
-          toast.success("Primary photo loaded!");
         } else {
           if (!primaryImage) {
             onChange(dataUrls);
           } else {
             onChange([primaryImage, ...galleryImages, ...dataUrls]);
           }
-          toast.success(`Loaded ${dataUrls.length} gallery photo(s)!`);
         }
       } catch (fallbackErr: any) {
         const errMsg = "Upload failed: " + (fallbackErr?.message || "Check file");
@@ -316,10 +303,9 @@ export default function ImageUploadManager({
         watermarkedList.push(res);
       }
       onChange(watermarkedList);
-      toast.success(`Official IntriHub logo watermark applied to ${watermarkedList.length} image(s)!`);
     } catch (err) {
       console.error("Watermark error:", err);
-      toast.error("Failed to apply watermark to some images.");
+      toast.error("Could not mark some photos");
     } finally {
       setIsWatermarking(false);
     }
@@ -342,10 +328,8 @@ export default function ImageUploadManager({
         e.preventDefault();
         if (!primaryImage) {
           onChange([text, ...galleryImages]);
-          toast.success("Pasted as Primary cover photo!");
         } else {
           onChange([primaryImage, ...galleryImages, text]);
-          toast.success("Pasted as Gallery photo!");
         }
       }
     };
@@ -359,7 +343,7 @@ export default function ImageUploadManager({
       {isUploading && (
         <div className="p-3.5 bg-orange-50 border border-orange-200 rounded-2xl flex items-center gap-3 text-xs font-bold text-[#F26522] animate-pulse">
           <Loader2 className="animate-spin shrink-0" size={16} />
-          <span>Uploading and processing images... Please wait.</span>
+          <span>Adding photos</span>
         </div>
       )}
 
@@ -388,7 +372,7 @@ export default function ImageUploadManager({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-black text-[#052a51] tracking-wide">
-                IntriHub Trademark Watermark Protection
+                IntriHub mark on photos
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
@@ -397,11 +381,11 @@ export default function ImageUploadManager({
                     : "bg-gray-100 text-gray-600 border border-gray-200"
                 }`}
               >
-                {applyWatermark ? "🛡️ WATERMARK ON" : "OFF"}
+                {applyWatermark ? "On" : "Off"}
               </span>
             </div>
             <p className="text-[11px] text-gray-600 mt-0.5">
-              Automatically stamps the official IntriHub logo watermark on uploaded product photos to prevent competitors &amp; unauthorized buyers from copying your listing images.
+              Stops others from copying your photos.
             </p>
           </div>
         </div>
@@ -413,18 +397,15 @@ export default function ImageUploadManager({
               onClick={handleApplyWatermarkToExisting}
               disabled={isWatermarking}
               className="px-3 py-1.5 rounded-xl border border-orange-300 bg-white hover:bg-orange-50 text-[#F26522] text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
-              title="Apply watermark immediately to all current images"
+              title="Add the mark to these photos"
             >
               {isWatermarking ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-              <span>Watermark Current Photos</span>
+              <span>Mark these photos</span>
             </button>
           )}
 
           {/* Toggle Switch */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-gray-500 hidden sm:inline">
-              {applyWatermark ? "Enabled" : "Disabled"}
-            </span>
             <button
               type="button"
               role="switch"
@@ -432,16 +413,11 @@ export default function ImageUploadManager({
               onClick={() => {
                 const nextState = !applyWatermark;
                 setApplyWatermark(nextState);
-                if (nextState) {
-                  toast.success("IntriHub watermark enabled: all new uploads will have official branding.");
-                } else {
-                  toast.info("IntriHub watermark disabled.");
-                }
               }}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                 applyWatermark ? "bg-[#F26522]" : "bg-gray-300"
               }`}
-              title="Toggle watermark ON or OFF"
+              title="Mark on or off"
             >
               <span
                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
@@ -459,16 +435,13 @@ export default function ImageUploadManager({
           <div className="flex items-center justify-between">
             <label className="text-xs font-black text-gray-900 flex items-center gap-1.5 uppercase tracking-wide">
               <ImageIcon className="text-[#F26522]" size={16} />
-              <span>Primary Image</span>
+              <span>Main photo</span>
               <span className="text-red-500">*</span>
             </label>
-            <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#F26522] text-white font-black uppercase">
-              Main Cover
-            </span>
           </div>
 
           <p className="text-[11px] text-gray-500">
-            This is the main thumbnail displayed on search, catalog &amp; checkout.
+            Customers see this one first.
           </p>
 
           {primaryImage ? (
@@ -483,15 +456,12 @@ export default function ImageUploadManager({
                     (e.target as HTMLImageElement).src = "/placeholders/product.svg";
                   }}
                 />
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-[#F26522] text-white text-[10px] font-black rounded-lg uppercase tracking-wider shadow-sm z-10">
-                  Cover Photo
-                </span>
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 z-20 gap-2">
                   <button
                     type="button"
                     onClick={handleRemovePrimary}
                     className="p-2.5 bg-red-600 text-white rounded-xl hover:bg-red-700 shadow-lg cursor-pointer transition-transform active:scale-95 flex items-center gap-1 text-xs font-bold"
-                    title="Remove primary cover"
+                    title="Remove"
                   >
                     <Trash2 size={15} />
                     <span>Remove</span>
@@ -506,7 +476,7 @@ export default function ImageUploadManager({
                   onClick={handleRemovePrimary}
                   className="text-red-600 font-bold hover:underline cursor-pointer flex items-center gap-1 shrink-0"
                 >
-                  <Trash2 size={12} /> Change / Remove
+                  <Trash2 size={12} /> Change
                 </button>
               </div>
             </div>
@@ -525,7 +495,7 @@ export default function ImageUploadManager({
                   }`}
                 >
                   <Upload size={13} />
-                  <span>Upload File</span>
+                  <span>From this device</span>
                 </button>
                 <button
                   type="button"
@@ -537,7 +507,7 @@ export default function ImageUploadManager({
                   }`}
                 >
                   <LinkIcon size={13} />
-                  <span>Image Link</span>
+                  <span>From a link</span>
                 </button>
               </div>
 
@@ -566,7 +536,7 @@ export default function ImageUploadManager({
                   {isUploading ? (
                     <div className="flex flex-col items-center gap-2">
                       <Loader2 size={32} className="text-[#F26522] animate-spin" />
-                      <span className="text-xs font-bold text-gray-700">Uploading cover...</span>
+                      <span className="text-xs font-bold text-gray-700">Adding photo</span>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-2">
@@ -574,12 +544,9 @@ export default function ImageUploadManager({
                         <Upload size={22} />
                       </div>
                       <span className="text-xs font-black text-[#052a51]">
-                        Upload Primary Cover
+                        Choose a photo
                       </span>
-                      <span className="text-[11px] text-gray-400">
-                        Drag &amp; drop or click to browse
-                      </span>
-                      <span className="text-[10px] text-gray-400 mt-1">PNG, JPG, WebP up to 10MB</span>
+                      <span className="text-[10px] text-gray-400 mt-1">Up to 10 MB</span>
                     </div>
                   )}
                   <input
@@ -597,7 +564,7 @@ export default function ImageUploadManager({
                 /* Primary Image Link Input */
                 <div className="space-y-2 pt-1">
                   <label className="text-[11px] font-bold text-gray-600 block">
-                    Paste Direct Image Link (URL):
+                    Link to the photo
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -607,7 +574,7 @@ export default function ImageUploadManager({
                       onKeyDown={(e) => {
                         if (e.key === "Enter") handleSetPrimaryUrl(e);
                       }}
-                      placeholder="Link to your own product photo (https://...)"
+                      placeholder=""
                       className="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#F26522] font-mono bg-white"
                       autoFocus
                     />
@@ -616,11 +583,11 @@ export default function ImageUploadManager({
                       onClick={handleSetPrimaryUrl}
                       className="px-4 py-2 bg-[#F26522] hover:bg-[#d95a1e] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 shadow-xs"
                     >
-                      Set Primary
+                      Use it
                     </button>
                   </div>
                   <p className="text-[10px] text-gray-400">
-                    Supports Google images, CDN links, Unsplash &amp; external product URLs.
+                    Use a photo of your own item.
                   </p>
                 </div>
               )}
@@ -633,8 +600,8 @@ export default function ImageUploadManager({
           <div className="flex items-center justify-between">
             <label className="text-xs font-black text-gray-900 flex items-center gap-1.5 uppercase tracking-wide">
               <Star className="text-amber-500 fill-amber-500" size={16} />
-              <span>Gallery Images</span>
-              <span className="text-[11px] font-normal text-gray-400 normal-case">(Optional)</span>
+              <span>More photos</span>
+              <span className="text-[11px] font-normal text-gray-400 normal-case">(optional)</span>
             </label>
             <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-bold">
               {galleryImages.length} Photo{galleryImages.length === 1 ? "" : "s"}
@@ -642,7 +609,7 @@ export default function ImageUploadManager({
           </div>
 
           <p className="text-[11px] text-gray-500">
-            Add multiple angles, packaging photos, back views, and application mockups.
+            Other sides, the box, or how it looks in a room.
           </p>
 
           {/* Gallery Top Action Controls (File vs Link) */}
@@ -659,7 +626,7 @@ export default function ImageUploadManager({
                   }`}
                 >
                   <Upload size={13} />
-                  <span>Upload Files</span>
+                  <span>From this device</span>
                 </button>
                 <button
                   type="button"
@@ -671,13 +638,10 @@ export default function ImageUploadManager({
                   }`}
                 >
                   <LinkIcon size={13} />
-                  <span>Add by Link</span>
+                  <span>From a link</span>
                 </button>
               </div>
 
-              <span className="text-[10px] text-gray-400">
-                You can also Ctrl+V paste anywhere
-              </span>
             </div>
 
             {galleryMode === "upload" ? (
@@ -704,7 +668,7 @@ export default function ImageUploadManager({
               >
                 <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-700">
                   <Upload size={15} className="text-[#F26522]" />
-                  <span>Click to choose multiple gallery photos (or drag &amp; drop)</span>
+                  <span>Choose photos</span>
                 </div>
                 <input
                   ref={galleryFileInputRef}
@@ -728,7 +692,7 @@ export default function ImageUploadManager({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleAddGalleryUrl(e);
                   }}
-                  placeholder="Paste gallery image link (https://...)"
+                  placeholder="Link to the photo"
                   className="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:border-[#F26522] font-mono bg-white"
                 />
                 <button
@@ -737,7 +701,7 @@ export default function ImageUploadManager({
                   className="px-4 py-2 bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 shadow-xs flex items-center gap-1.5"
                 >
                   <Plus size={14} />
-                  <span>Add to Gallery</span>
+                  <span>Add</span>
                 </button>
               </div>
             )}
@@ -766,7 +730,7 @@ export default function ImageUploadManager({
                       type="button"
                       onClick={() => handlePromoteToPrimary(idx)}
                       className="p-2 bg-white text-[#052a51] rounded-xl hover:bg-orange-50 hover:text-[#F26522] text-xs font-bold shadow-md cursor-pointer transition-transform active:scale-95"
-                      title="Make Primary Cover Photo"
+                      title="Show first"
                     >
                       <Star size={14} className="fill-amber-500 text-amber-500" />
                     </button>
@@ -774,7 +738,7 @@ export default function ImageUploadManager({
                       type="button"
                       onClick={() => handleRemoveGallery(idx)}
                       className="p-2 bg-red-600 text-white rounded-xl hover:bg-red-700 shadow-md cursor-pointer transition-transform active:scale-95"
-                      title="Remove from gallery"
+                      title="Remove"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -785,10 +749,7 @@ export default function ImageUploadManager({
           ) : (
             <div className="py-8 text-center border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50/40">
               <p className="text-xs text-gray-500 font-medium">
-                No additional gallery photos added yet.
-              </p>
-              <p className="text-[10px] text-gray-400 mt-0.5">
-                Upload files or paste links above to showcase different angles.
+                No more photos yet
               </p>
             </div>
           )}

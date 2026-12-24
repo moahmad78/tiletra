@@ -331,7 +331,7 @@ export default function SharedProductUploadWizard({
   const [customSubcategoryWidth, setCustomSubcategoryWidth] = useState<string>("");
   const [customSubcategoryHeight, setCustomSubcategoryHeight] = useState<string>("");
   const [customSubcategoryWeight, setCustomSubcategoryWeight] = useState<string>("");
-  const [customSubcategoryThickness, setCustomSubcategoryThickness] = useState<string>("9mm");
+  const [customSubcategoryThickness, setCustomSubcategoryThickness] = useState<string>("");
   const [customSubcategoryDimensionUnit, setCustomSubcategoryDimensionUnit] = useState<"mm" | "cm" | "inch" | "feet">("cm");
   const [isSavingSubcategory, setIsSavingSubcategory] = useState<boolean>(false);
   const [colorImages, setColorImages] = useState<Record<string, string>>({});
@@ -351,7 +351,7 @@ export default function SharedProductUploadWizard({
   const [rawLength, setRawLength] = useState<string>("");
   const [rawWidth, setRawWidth] = useState<string>("");
   const [rawHeight, setRawHeight] = useState<string>("");
-  const [thickness, setThickness] = useState<string>("9mm");
+  const [thickness, setThickness] = useState<string>("");
   const [thicknessUnit, setThicknessUnit] = useState<string>("mm");
   const [packedWeightKg, setPackedWeightKg] = useState<string>("");
   const [inTheBox, setInTheBox] = useState<string>("");
@@ -474,7 +474,7 @@ export default function SharedProductUploadWizard({
 
   const handleTogglePinCategory = () => {
     if (!selectedCategoryId) {
-      toast.error("Please select a Category before pinning as default");
+      toast.error("Choose a category first");
       return;
     }
     if (isCategoryPinned) {
@@ -482,7 +482,7 @@ export default function SharedProductUploadWizard({
       localStorage.removeItem("intrihub_vendor_upload_pref");
       localStorage.removeItem(PINNED_CAT_KEY);
       setIsCategoryPinned(false);
-      toast.info("Category unpinned from defaults");
+      toast.info("Removed");
     } else {
       const prefPayload = {
         categoryId: selectedCategoryId,
@@ -497,7 +497,7 @@ export default function SharedProductUploadWizard({
       localStorage.setItem("intrihub_vendor_upload_pref", JSON.stringify(prefPayload));
       localStorage.setItem(PINNED_CAT_KEY, JSON.stringify(prefPayload));
       setIsCategoryPinned(true);
-      toast.success("📌 Pinned as Default Category for fast repeat uploads!");
+      toast.success("New items will start here");
     }
   };
 
@@ -515,7 +515,7 @@ export default function SharedProductUploadWizard({
       localStorage.removeItem("intrihub_vendor_upload_pref");
       localStorage.removeItem(PINNED_CAT_KEY);
       setIsCategoryPinned(false);
-      toast.info(`"${targetCat.name}" unpinned from default category`);
+      toast.info("Removed");
     } else {
       setSelectedCategoryId(catId);
       setSelectedSubcategoryId("");
@@ -532,7 +532,7 @@ export default function SharedProductUploadWizard({
       localStorage.setItem("intrihub_vendor_upload_pref", JSON.stringify(prefPayload));
       localStorage.setItem(PINNED_CAT_KEY, JSON.stringify(prefPayload));
       setIsCategoryPinned(true);
-      toast.success(`📌 "${targetCat.name}" pinned as Default Category for fast uploads!`);
+      toast.success(`New items will start in ${targetCat.name}`);
     }
   };
 
@@ -540,14 +540,14 @@ export default function SharedProductUploadWizard({
     if (isLogisticsPinned) {
       localStorage.removeItem(PINNED_LOGISTICS_KEY);
       setIsLogisticsPinned(false);
-      toast.info("Logistics preference unpinned");
+      toast.info("Removed");
     } else {
       localStorage.setItem(
         PINNED_LOGISTICS_KEY,
         JSON.stringify({ shippingMode, dispatchTimeDays, deliveryCharge })
       );
       setIsLogisticsPinned(true);
-      toast.success("📌 Pinned as Default Delivery Preference!");
+      toast.success("Used for new items");
     }
   };
 
@@ -555,14 +555,14 @@ export default function SharedProductUploadWizard({
     if (isReturnPinned) {
       localStorage.removeItem(PINNED_RETURNS_KEY);
       setIsReturnPinned(false);
-      toast.info("Return policy unpinned");
+      toast.info("Removed");
     } else {
       localStorage.setItem(
         PINNED_RETURNS_KEY,
         JSON.stringify({ hasReturnPolicy, returnPolicyDays, returnType, returnConditions })
       );
       setIsReturnPinned(true);
-      toast.success("📌 Pinned as Default Return Policy!");
+      toast.success("Used for new items");
     }
   };
 
@@ -570,14 +570,14 @@ export default function SharedProductUploadWizard({
     if (isBadgePinned) {
       localStorage.removeItem(PINNED_BADGES_KEY);
       setIsBadgePinned(false);
-      toast.info("Promotional badges unpinned from defaults");
+      toast.info("Removed");
     } else {
       localStorage.setItem(
         PINNED_BADGES_KEY,
         JSON.stringify({ showAutoDiscount, selectedTags, customBadgeText, badgeColor })
       );
       setIsBadgePinned(true);
-      toast.success("📌 Pinned as Default Promotional Badges!");
+      toast.success("Used for new items");
     }
   };
 
@@ -821,16 +821,16 @@ export default function SharedProductUploadWizard({
       }
 
       setSavedDraftAvailable(false);
-      toast.success("Saved draft restored successfully!");
+      toast.success("You can continue now");
     } catch {
-      toast.error("Failed to restore draft");
+      toast.error("Could not open the saved item");
     }
   };
 
   const handleDiscardDraft = () => {
     localStorage.removeItem(AUTOSAVE_KEY);
     setSavedDraftAvailable(false);
-    toast.info("Draft discarded");
+    toast.info("Removed");
   };
 
   const handleSaveDraftManual = () => {
@@ -838,9 +838,9 @@ export default function SharedProductUploadWizard({
       const payload = buildDraftPayload();
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
       setLastSavedTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      toast.success("💾 Draft progress saved to local storage!");
+      toast.success("Saved on this device");
     } catch {
-      toast.error("Failed to save draft progress");
+      toast.error("Could not save");
     }
   };
 
@@ -978,11 +978,11 @@ export default function SharedProductUploadWizard({
       if (addedUrls.length > 0) {
         setSubcategoryGallery((prev) => [...prev, ...addedUrls]);
         setImages((prev) => [...prev.filter((img) => img !== "/placeholders/product.svg"), ...addedUrls]);
-        toast.success(`Added ${addedUrls.length} photo(s) to sub-category gallery & product gallery!`);
+        toast.success("Photos added");
       }
     } catch (err) {
       console.error("Subcategory gallery upload error:", err);
-      toast.error("Failed to process sub-category gallery photos");
+      toast.error("Could not add the photos");
     } finally {
       setIsUploadingSubcatGallery(false);
     }
@@ -991,29 +991,29 @@ export default function SharedProductUploadWizard({
   const handleAddSubcatGalleryUrl = () => {
     const trimmed = subcatGalleryUrlInput.trim();
     if (!trimmed) {
-      toast.error("Please enter a valid image URL");
+      toast.error("Check the photo link");
       return;
     }
     setSubcategoryGallery((prev) => [...prev, trimmed]);
     setImages((prev) => [...prev.filter((img) => img !== "/placeholders/product.svg"), trimmed]);
     setSubcatGalleryUrlInput("");
-    toast.success("Photo added to sub-category gallery!");
+    toast.success("Photo added");
   };
 
   const handleRemoveSubcatGalleryImage = (indexToRemove: number) => {
     setSubcategoryGallery((prev) => prev.filter((_, idx) => idx !== indexToRemove));
-    toast.info("Photo removed from sub-category gallery");
+    toast.info("Photo removed");
   };
 
   const handleSetSubcatCover = (imgUrl: string) => {
     setSubcategoryGallery((prev) => [imgUrl, ...prev.filter((u) => u !== imgUrl)]);
     setImages((prev) => [imgUrl, ...prev.filter((u) => u !== imgUrl)]);
-    toast.success("Set as primary cover photo!");
+    toast.success("Shown first now");
   };
 
   const handleSyncSubcatToMain = () => {
     if (subcategoryGallery.length === 0) {
-      toast.error("No photos in sub-category gallery to sync");
+      toast.error("Add a photo first");
       return;
     }
     setImages((prev) => {
@@ -1023,7 +1023,7 @@ export default function SharedProductUploadWizard({
       });
       return combined;
     });
-    toast.success("All sub-category photos synced to primary product gallery!");
+    toast.success("Photos added to the item");
   };
 
   const activeAttributeSchema = useMemo(() => {
@@ -1070,11 +1070,11 @@ export default function SharedProductUploadWizard({
   const handleUploadCategoryImage = async (file: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image file (PNG, JPG, WebP)");
+      toast.error("Choose a photo file");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Image file size should be less than 10MB");
+      toast.error("The photo must be under 10 MB");
       return;
     }
 
@@ -1118,9 +1118,9 @@ export default function SharedProductUploadWizard({
     if (finalUrl) {
       setCustomCategoryImage(finalUrl);
       setCustomCategoryUrlInput(finalUrl);
-      toast.success("Category photo loaded successfully!");
+      toast.success("Photo added");
     } else {
-      toast.error("Failed to load category photo");
+      toast.error("Could not add the photo");
     }
     setIsUploadingCategoryImage(false);
   };
@@ -1129,11 +1129,11 @@ export default function SharedProductUploadWizard({
   const handleUploadSubcategoryImage = async (file: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image file (PNG, JPG, WebP)");
+      toast.error("Choose a photo file");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Image file size should be less than 10MB");
+      toast.error("The photo must be under 10 MB");
       return;
     }
 
@@ -1177,9 +1177,9 @@ export default function SharedProductUploadWizard({
     if (finalUrl) {
       setCustomSubcategoryImage(finalUrl);
       setCustomSubcategoryUrlInput(finalUrl);
-      toast.success("Sub-category photo loaded successfully!");
+      toast.success("Photo added");
     } else {
-      toast.error("Failed to load sub-category photo");
+      toast.error("Could not add the photo");
     }
     setIsUploadingSubcategoryImage(false);
   };
@@ -1191,7 +1191,7 @@ export default function SharedProductUploadWizard({
       e.stopPropagation();
     }
     if (!customCategoryName.trim()) {
-      toast.error("Please enter a category name");
+      toast.error("Write a name");
       return;
     }
     setIsSavingCategory(true);
@@ -1203,7 +1203,7 @@ export default function SharedProductUploadWizard({
         image: finalImage,
       });
       if (res.success && res.category) {
-        toast.success(`Category "${res.category.name}" created and added to categories!`);
+        toast.success(`${res.category.name} added`);
         
         const newCatFormatted: CategoryWithChildren = {
           id: res.category.id,
@@ -1248,7 +1248,7 @@ export default function SharedProductUploadWizard({
       }
     } catch (err: any) {
       const isHtmlErr = err?.message?.includes("<!DOCTYPE") || err?.message?.includes("Unexpected token '<'");
-      toast.error(isHtmlErr ? "Server communication issue. Please reload page or check session." : (err?.message || "Failed to create custom category"));
+      toast.error(isHtmlErr ? "Could not reach IntriHub. Reload the page and try again." : (err?.message || "Failed to create custom category"));
     } finally {
       setIsSavingCategory(false);
     }
@@ -1257,11 +1257,11 @@ export default function SharedProductUploadWizard({
   const handleSaveCustomSubcategory = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!customSubcategoryName.trim()) {
-      toast.error("Please enter a sub-category name");
+      toast.error("Write a name");
       return;
     }
     if (!selectedCategoryId) {
-      toast.error("Please select a parent category first");
+      toast.error("Choose a category first");
       return;
     }
     setIsSavingSubcategory(true);
@@ -1274,7 +1274,7 @@ export default function SharedProductUploadWizard({
         image: finalSubImage,
       });
       if (res.success && res.category) {
-        toast.success(`Sub-category "${res.category.name}" created and configured!`);
+        toast.success(`${res.category.name} added`);
         
         const newChild: any = {
           id: res.category.id,
@@ -1400,7 +1400,7 @@ export default function SharedProductUploadWizard({
       }
     } catch (err: any) {
       const isHtmlErr = err?.message?.includes("<!DOCTYPE") || err?.message?.includes("Unexpected token '<'");
-      toast.error(isHtmlErr ? "Server communication issue. Please reload page or check session." : (err?.message || "Failed to create custom sub-category"));
+      toast.error(isHtmlErr ? "Could not reach IntriHub. Reload the page and try again." : (err?.message || "Failed to create custom sub-category"));
     } finally {
       setIsSavingSubcategory(false);
     }
@@ -1472,11 +1472,11 @@ export default function SharedProductUploadWizard({
   const validateStep = (step: number): boolean => {
     if (step === 1) {
       if (isAdminOrCpo && !activeVendorId) {
-        toast.error("Please assign a Target Vendor before proceeding *");
+        toast.error("Choose the shop");
         return false;
       }
       if (!selectedCategoryId) {
-        toast.error("Please select a Category from the list *");
+        toast.error("Choose a category");
         return false;
       }
       return true;
@@ -1484,34 +1484,34 @@ export default function SharedProductUploadWizard({
 
     if (step === 2) {
       if (!title.trim()) {
-        toast.error("Product Title is mandatory *");
+        toast.error("Write the item name");
         return false;
       }
       if (title.length > 150) {
-        toast.error("Product Title exceeds 150 characters limit");
+        toast.error("The name is too long, keep it under 150 letters");
         return false;
       }
       const activeBrand = brand === "other" ? customBrandInput.trim() : brand.trim();
       if (!activeBrand) {
-        toast.error("Please provide a Brand name *");
+        toast.error("Write the brand");
         return false;
       }
       if (!description.trim()) {
-        toast.error("Please provide a Product Description *");
+        toast.error("Write a short description");
         return false;
       }
       if (!isMultiVariety) {
         if (!sellingPrice || sellingNum <= 0) {
-          toast.error("Please enter a valid Selling Price greater than ₹0 *");
+          toast.error(isAdminOrCpo ? "Write the selling price" : "Write your rate");
           return false;
         }
         if (mrpNum > 0 && sellingNum > mrpNum) {
-          toast.error("Selling Price cannot exceed MRP Price *");
+          toast.error(`The customer price ₹${sellingNum} is above the MRP. Raise the MRP or lower the rate.`);
           return false;
         }
         const stockNum = parseInt(stockQuantity, 10);
         if (isNaN(stockNum) || stockNum < 0) {
-          toast.error("Please enter a valid Stock quantity *");
+          toast.error("Write how many you have");
           return false;
         }
       }
@@ -1520,14 +1520,14 @@ export default function SharedProductUploadWizard({
 
     if (step === 3) {
       if (isImageUploading) {
-        toast.error("Images are currently uploading. Please wait for upload to complete before proceeding.");
+        toast.error("Photos are still being added");
         return false;
       }
       const validImages = images.filter(
         (img) => img && img.trim() && img !== "/placeholders/product.svg" && !img.includes("placeholder")
       );
       if (validImages.length === 0) {
-        toast.error("At least 1 product image is mandatory *");
+        toast.error("Add at least one photo");
         return false;
       }
       return true;
@@ -1536,22 +1536,23 @@ export default function SharedProductUploadWizard({
     if (step === 4) {
       if (isMultiVariety) {
         if (variants.length === 0) {
-          toast.error("Please generate or add at least 1 variant row *");
+          toast.error("Make at least one option");
           return false;
         }
         const activeCount = variants.filter((v) => v.active !== false).length;
         if (activeCount === 0) {
-          toast.error("At least 1 variant must be marked as Active *");
+          toast.error("Keep at least one option on sale");
           return false;
         }
         for (const v of variants) {
+          if (v.active === false) continue;
           const vPrice = Number(v.price || v.pricePerBox || 0);
           if (vPrice <= 0) {
-            toast.error(`Variant "${v.variantName || v.size}" must have a price greater than ₹0 *`);
+            toast.error(`Write a rate for ${v.variantName || v.size}`);
             return false;
           }
           if (v.mrp && Number(v.mrp) < vPrice) {
-            toast.error(`Variant "${v.variantName || v.size}" selling price cannot exceed MRP *`);
+            toast.error(`${v.variantName || v.size}: the price is above its MRP`);
             return false;
           }
         }
@@ -1562,7 +1563,7 @@ export default function SharedProductUploadWizard({
     if (step === 5) {
       const dispatchDays = parseInt(dispatchTimeDays, 10);
       if (isNaN(dispatchDays) || dispatchDays < 1) {
-        toast.error("Please enter a valid dispatch time in days (min 1 day) *");
+        toast.error("Write how many days you need, at least 1");
         return false;
       }
       return true;
@@ -1570,7 +1571,7 @@ export default function SharedProductUploadWizard({
 
     if (step === 6) {
       if (!vendorDeclaration) {
-        toast.error("Please accept the vendor declaration to confirm item accuracy *");
+        toast.error("Tick the box to confirm the details are true");
         return false;
       }
       return true;
@@ -1620,7 +1621,7 @@ export default function SharedProductUploadWizard({
     const val = newHighlightInput.trim();
     if (val && !highlights.includes(val)) {
       if (highlights.length >= 8) {
-        toast.error("Maximum 8 highlights allowed");
+        toast.error("8 is the most");
         return;
       }
       setHighlights([...highlights, val]);
@@ -1636,7 +1637,7 @@ export default function SharedProductUploadWizard({
     const val = newKeywordInput.trim();
     if (val && !keywords.includes(val)) {
       if (keywords.length >= 15) {
-        toast.error("Maximum 15 search keywords allowed");
+        toast.error("15 is the most");
         return;
       }
       setKeywords([...keywords, val]);
@@ -1650,7 +1651,7 @@ export default function SharedProductUploadWizard({
 
   const handleAddCustomSpec = () => {
     if (!newSpecKey.trim() || !newSpecValue.trim()) {
-      toast.error("Please provide both specification label and value");
+      toast.error("Write both the name and the value");
       return;
     }
     setCustomSpecs([...customSpecs, { key: newSpecKey.trim(), value: newSpecValue.trim() }]);
@@ -1675,25 +1676,25 @@ export default function SharedProductUploadWizard({
     const action = actionOverride ?? submitAction;
 
     if (isAdminOrCpo && !activeVendorId) {
-      toast.error("Please select a Target Vendor in Step 1 *");
+      toast.error("Choose the shop");
       setCurrentStep(1);
       return;
     }
 
     if (!selectedCategoryId) {
-      toast.error("Please select a Category in Step 1 *");
+      toast.error("Choose a category");
       setCurrentStep(1);
       return;
     }
 
     if (!title.trim() || !brand.trim() || !description.trim()) {
-      toast.error("Please complete mandatory Basic Details in Step 2 *");
+      toast.error("Name, brand and description are needed");
       setCurrentStep(2);
       return;
     }
 
     if (isImageUploading) {
-      toast.error("Images are still uploading. Please wait for upload to complete.");
+      toast.error("Photos are still being added");
       setCurrentStep(3);
       return;
     }
@@ -1702,13 +1703,13 @@ export default function SharedProductUploadWizard({
       (img) => img && img.trim() && img !== "/placeholders/product.svg" && !img.includes("placeholder")
     );
     if (validImages.length === 0) {
-      toast.error("At least 1 product image is required in Step 3 *");
+      toast.error("Add at least one photo");
       setCurrentStep(3);
       return;
     }
 
     if (isMultiVariety && variants.length === 0) {
-      toast.error("Please configure at least 1 variant in Step 5 or disable the variants toggle *");
+      toast.error("Make at least one option");
       setCurrentStep(5);
       return;
     }
@@ -1772,6 +1773,7 @@ export default function SharedProductUploadWizard({
             unit: v.unit || unitOfSale,
             attributeLabel: v.attributeLabel || "Option",
             attributeValue: v.attributeValue || v.size || "Standard",
+            attributes: v.attributes || null,
             variantSpecs: {
               ...(v.variantSpecs || {}),
               ...(customColorDesc ? { colorDescription: customColorDesc } : {}),
@@ -1785,7 +1787,7 @@ export default function SharedProductUploadWizard({
             pricePerSqft: finalPrice,
             sqftPerBox: Number(v.sqftPerBox || packSqftPerBox),
             piecesPerBox: v.piecesPerBox ?? packPiecesPerBox,
-            stockBoxes: Number(v.stockBoxes || 50),
+            stockBoxes: Math.max(0, Number(v.stockBoxes ?? stockQuantity) || 0),
             active: v.active !== undefined ? Boolean(v.active) : true,
             lowStockAlert: v.lowStockAlert !== undefined && v.lowStockAlert !== null ? Number(v.lowStockAlert) : 10,
             minOrderQuantity: v.minOrderQuantity ? Number(v.minOrderQuantity) : 1,
@@ -1915,7 +1917,7 @@ export default function SharedProductUploadWizard({
         sku: sku || null,
         // Plywood and boards describe their make-up as core wood / grade rather than "Material".
         material: dynamicAttributes["Material"] || dynamicAttributes["Core Wood"] || "Standard",
-        thickness: thickness || dynamicAttributes["Thickness"] || "Standard",
+        thickness: thickness || dynamicAttributes["Thickness"] || undefined,
         description: description.trim(),
         images,
         videos: videoUrl ? [videoUrl] : [],
@@ -1988,14 +1990,14 @@ export default function SharedProductUploadWizard({
         const awaitingApproval = (res as any).product?.approvalStatus === "pending";
         toast.success(
           action === "draft"
-            ? `Draft saved: "${title}"`
+            ? "Saved for later"
             : awaitingApproval
-              ? `"${title}" sent for approval. It goes live once IntriHub approves it.`
-              : `🎉 Product "${title}" is now LIVE on store!`
+              ? "Sent. It goes on sale after IntriHub checks it."
+              : "Your item is on sale"
         );
         router.push(onSuccessRedirectUrl);
       } else {
-        toast.error(res.error || "Failed to create product listing");
+        toast.error(res.error || "Could not add the item");
       }
     } catch (err: any) {
       setLoading(false);
@@ -2004,9 +2006,9 @@ export default function SharedProductUploadWizard({
       const isHtmlErr = errMsg.includes("<!DOCTYPE") || errMsg.includes("Unexpected token '<'");
       const isUnexpected = errMsg.includes("unexpected response was received");
       
-      let userFacingError = errMsg || "Failed to create product listing";
+      let userFacingError = errMsg || "Could not add the item";
       if (isHtmlErr) {
-        userFacingError = "Server communication issue. Please reload page or check session.";
+        userFacingError = "Could not reach IntriHub. Reload the page and try again.";
       } else if (isUnexpected) {
         userFacingError = "Server communication error. Please retry or check server connection.";
       }
@@ -2016,12 +2018,12 @@ export default function SharedProductUploadWizard({
 
   const stepsList = [
     { num: 1, label: "Category", short: "Category", icon: Sliders },
-    { num: 2, label: "Basic Details & Rate", short: "Details & Rate", icon: Info },
-    { num: 3, label: "Photos & Specifications", short: "Photos & Specs", icon: ImageIcon },
-    { num: 4, label: "Variants & Badges", short: "Variants", icon: Tag },
-    { num: 5, label: "Shipping & Delivery", short: "Delivery", icon: Truck },
-    { num: 6, label: "Returns & Warranty", short: "Returns", icon: FileCheck2 },
-    { num: 7, label: "Review & Publish", short: "Publish", icon: Eye },
+    { num: 2, label: "Name and rate", short: "Name and rate", icon: Info },
+    { num: 3, label: "Photos and details", short: "Photos", icon: ImageIcon },
+    { num: 4, label: "Sizes and colours", short: "Options", icon: Tag },
+    { num: 5, label: "Delivery", short: "Delivery", icon: Truck },
+    { num: 6, label: "Returns and warranty", short: "Returns", icon: FileCheck2 },
+    { num: 7, label: "Finish", short: "Finish", icon: Eye },
   ];
 
   return (
@@ -2042,9 +2044,9 @@ export default function SharedProductUploadWizard({
               <History size={16} />
             </div>
             <div>
-              <p className="text-xs font-bold text-amber-900">Unsaved listing draft found in your browser</p>
+              <p className="text-xs font-bold text-amber-900">You have an unfinished item</p>
               <p className="text-[11px] text-amber-700">
-                Last autosaved at {lastSavedTime || "earlier"}. Would you like to restore your progress?
+                Saved at {lastSavedTime || "earlier"}. Do you want to continue it?
               </p>
             </div>
           </div>
@@ -2054,7 +2056,7 @@ export default function SharedProductUploadWizard({
               onClick={handleRestoreDraft}
               className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
             >
-              Restore Progress
+              Continue
             </button>
             <button
               type="button"
@@ -2080,7 +2082,7 @@ export default function SharedProductUploadWizard({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="text-lg sm:text-xl font-black text-[#052a51] truncate">
-                {headerTitle || (isAdminOrCpo ? "Add New Catalog Product" : "Add New Product")}
+                {headerTitle || (isAdminOrCpo ? "Add item" : "Add item")}
               </h1>
               {headerBadge && (
                 <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
@@ -2092,7 +2094,7 @@ export default function SharedProductUploadWizard({
               {headerSubtitle ||
                 (isAdminOrCpo && vendorProfile?.businessName
                   ? `For vendor: ${vendorProfile.businessName}`
-                  : "7 short steps. Your progress is saved automatically.")}
+                  : "Saved as you type.")}
             </p>
           </div>
         </div>
@@ -2103,7 +2105,7 @@ export default function SharedProductUploadWizard({
             type="button"
             onClick={() => setIsPreviewOpen(true)}
             className="px-3.5 py-2 bg-white border border-gray-300 hover:border-[#F26522] hover:text-[#F26522] text-gray-700 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-            title="See how customers will see this product"
+            title="See how customers will see it"
           >
             <Eye size={15} className="text-[#F26522]" />
             <span>Preview</span>
@@ -2118,7 +2120,7 @@ export default function SharedProductUploadWizard({
             className="px-3.5 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {loading && submitAction === "draft" ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-            <span>Save Draft</span>
+            <span>Save for later</span>
           </button>
         </div>
       </div>
@@ -2136,7 +2138,7 @@ export default function SharedProductUploadWizard({
               </span>
             )}
             <span className="text-gray-500">
-              Listing {completeness.score}% complete
+               {completeness.score}% filled
             </span>
           </div>
         </div>
@@ -2199,10 +2201,10 @@ export default function SharedProductUploadWizard({
                 <div>
                   <label className="text-xs font-black uppercase tracking-wider text-[#052a51] flex items-center gap-1.5">
                     <Store size={15} className="text-[#F26522]" />
-                    Target Vendor Assignment (Order Routing Mapping) <span className="text-red-500">*</span>
+                    Which shop sells it <span className="text-red-500">*</span>
                   </label>
                   <p className="text-[11px] text-gray-600 mt-0.5">
-                    Select the target merchant account. Customer orders for this item will route directly to this vendor&apos;s Business App.
+                    Orders for this item go to this shop.
                   </p>
                 </div>
                 <Link
@@ -2211,7 +2213,7 @@ export default function SharedProductUploadWizard({
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#F26522] hover:underline shrink-0"
                 >
                   <Plus size={13} />
-                  <span>+ Add New Vendor</span>
+                  <span>Add shop</span>
                 </Link>
               </div>
 
@@ -2223,7 +2225,7 @@ export default function SharedProductUploadWizard({
                     onChange={(e) => setActiveVendorId(e.target.value)}
                     className="w-full h-12 px-3.5 rounded-2xl border border-gray-300 bg-white text-xs font-bold text-[#052a51] focus:outline-none focus:border-[#F26522] shadow-2xs cursor-pointer"
                   >
-                    <option value="">-- Select Target Vendor (Required) --</option>
+                    <option value="">Choose a shop</option>
                     {vendorList.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.businessName} {v.contactPhone ? `(${v.contactPhone})` : ""} {v.category ? `• ${v.category}` : ""}
@@ -2233,9 +2235,9 @@ export default function SharedProductUploadWizard({
                 </div>
 
                 <div className="h-12 px-3.5 rounded-2xl bg-white/90 border border-blue-200 flex items-center justify-between text-xs">
-                  <span className="text-gray-500 font-medium">Mapped Vendor ID:</span>
+                  <span className="text-gray-500 font-medium">Shop ID:</span>
                   <span className="font-mono font-bold text-[#052a51] truncate max-w-[200px]">
-                    {activeVendorId ? activeVendorId : <span className="text-amber-600 font-sans">None selected</span>}
+                    {activeVendorId ? activeVendorId : <span className="text-amber-600 font-sans">Not chosen</span>}
                   </span>
                 </div>
               </div>
@@ -2246,10 +2248,10 @@ export default function SharedProductUploadWizard({
             <div>
               <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
                 <Sliders size={20} className="text-[#F26522]" />
-                1. Select Product Category <span className="text-red-500">*</span>
+                Choose a category <span className="text-red-500">*</span>
               </h2>
               <p className="text-xs text-gray-500 mt-1">
-                Pick the category your item belongs to. The next steps adjust to it.
+                The next steps change with it.
               </p>
             </div>
             <button
@@ -2258,11 +2260,11 @@ export default function SharedProductUploadWizard({
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-50 border border-orange-200 text-[#F26522] hover:bg-[#F26522] hover:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-2xs"
             >
               <Plus size={14} />
-              <span>+ Add Custom Category</span>
+              <span>New category</span>
             </button>
           </div>
 
-          {/* 📌 Fast-Upload Pinned Category Banner (BUG-01 Fix) */}
+          {/* Fast-Upload Pinned Category Banner (BUG-01 Fix) */}
           {isCategoryPinned && selectedCategory && (
             <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-amber-900 shadow-2xs animate-in fade-in">
               <div className="flex items-center gap-2.5">
@@ -2271,14 +2273,14 @@ export default function SharedProductUploadWizard({
                 </div>
                 <div>
                   <div className="font-black text-gray-900 flex items-center gap-1.5">
-                    <span>⭐ Default Upload Category Active</span>
+                    <span>Your usual category</span>
                     <span className="text-[10px] bg-amber-200/80 text-amber-900 font-extrabold px-1.5 py-0.2 rounded uppercase">
-                      Pinned Default
+                      Saved
                     </span>
                   </div>
                   <p className="text-[11px] text-amber-800/90 mt-0.5">
-                    Default Selection: <strong>{selectedCategory.name}</strong>
-                    {selectedSubcategory && <span> ➔ <strong>{selectedSubcategory.name}</strong></span>}. Fast upload mode active.
+                     <strong>{selectedCategory.name}</strong>
+                    {selectedSubcategory && <span> › <strong>{selectedSubcategory.name}</strong></span>}
                   </p>
                 </div>
               </div>
@@ -2287,18 +2289,18 @@ export default function SharedProductUploadWizard({
                   type="button"
                   onClick={() => setCurrentStep(2)}
                   className="px-3 py-1.5 rounded-xl bg-[#052a51] text-white text-[11px] font-bold hover:bg-[#093d75] transition-all cursor-pointer flex items-center gap-1 shadow-xs active:scale-95"
-                  title="Skip Step 1 and proceed directly to Product Title & Rate details"
+                  title="Go to the next step"
                 >
-                  <span>Skip to Step 2</span>
+                  <span>Next step</span>
                   <ArrowRight size={13} />
                 </button>
                 <button
                   type="button"
                   onClick={handleTogglePinCategory}
                   className="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-800 text-[11px] font-bold hover:bg-amber-100 hover:text-rose-600 transition-colors cursor-pointer active:scale-95"
-                  title="Unpin / Reset Default category preference"
+                  title="Stop starting here"
                 >
-                  Unpin Default
+                  Remove
                 </button>
               </div>
             </div>
@@ -2309,7 +2311,7 @@ export default function SharedProductUploadWizard({
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Filter categories (e.g. Tiles, Electrical, Hardware, Paints)..."
+              placeholder="Search categories"
               value={categorySearch}
               onChange={(e) => setCategorySearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-[#F26522] bg-gray-50/50"
@@ -2320,18 +2322,18 @@ export default function SharedProductUploadWizard({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-3.5 max-h-[420px] overflow-y-auto p-2 border border-gray-100 rounded-2xl bg-gray-50/40">
             {!categoriesLoaded && categories.length === 0 ? (
               <div className="col-span-full py-12 text-center text-gray-500 text-xs font-bold" role="status">
-                Loading categories...
+                Loading
               </div>
             ) : filteredCategoryList.length === 0 ? (
               <div className="col-span-full py-12 text-center text-gray-400">
                 <ImageIcon size={32} className="mx-auto mb-2 text-gray-300" />
-                <p className="text-xs font-bold text-gray-600">No categories found matching &quot;{categorySearch}&quot;</p>
+                <p className="text-xs font-bold text-gray-600">Nothing found for &quot;{categorySearch}&quot;</p>
                 <button
                   type="button"
                   onClick={() => setIsAddingCustomCategory(true)}
                   className="mt-3 px-3.5 py-1.5 bg-[#F26522] text-white text-xs font-bold rounded-xl hover:bg-[#d95517] transition-colors cursor-pointer"
                 >
-                  + Create &quot;{categorySearch}&quot; as New Category
+                  Add &quot;{categorySearch}&quot;
                 </button>
               </div>
             ) : (
@@ -2379,11 +2381,11 @@ export default function SharedProductUploadWizard({
                         }}
                       />
 
-                      {/* 📌 Quick 1-Click Pin / Default Button on Card */}
+                      {/* Quick 1-Click Pin / Default Button on Card */}
                       <button
                         type="button"
                         onClick={(e) => handleTogglePinCategoryFor(cat.id, e)}
-                        title={isThisPinned ? "Unpin default category" : "Pin as my default category"}
+                        title={isThisPinned ? "Stop starting new items here" : "Start new items here"}
                         aria-label={isThisPinned ? `Unpin ${cat.name} as default` : `Pin ${cat.name} as default`}
                         className={`absolute top-1.5 left-1.5 w-7 h-7 rounded-full flex items-center justify-center shadow-sm transition-opacity cursor-pointer z-10 ${
                           isThisPinned
@@ -2439,7 +2441,7 @@ export default function SharedProductUploadWizard({
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
                     <span className="font-bold text-gray-900">
-                      Active: <strong className="text-emerald-800">{selectedCategory.name}</strong>
+                      Chosen: <strong className="text-emerald-800">{selectedCategory.name}</strong>
                     </span>
                     {selectedSubcategory && (
                       <span className="text-[11px] bg-emerald-200/80 text-emerald-900 font-bold px-2 py-0.5 rounded-md">
@@ -2448,7 +2450,7 @@ export default function SharedProductUploadWizard({
                     )}
                   </div>
                   <p className="text-[11px] text-emerald-700/80 mt-0.5 line-clamp-1">
-                    {selectedCategory.description || `${selectedCategory.name} products & catalog materials`}
+                    {selectedCategory.description}
                   </p>
                 </div>
               </div>
@@ -2462,14 +2464,11 @@ export default function SharedProductUploadWizard({
                       ? "bg-emerald-600 text-white border-emerald-600"
                       : "bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                   }`}
-                  title="Pin this category as default for future product listings"
+                  title="Start new items in this category"
                 >
                   <Pin size={13} className={isCategoryPinned ? "fill-white" : ""} />
-                  <span>{isCategoryPinned ? "✓ Pinned Default Category" : "📌 Pin as Default"}</span>
+                  <span>{isCategoryPinned ? "My usual category" : "Make it my usual"}</span>
                 </button>
-                <span className="text-[11px] font-mono text-emerald-700 bg-emerald-100/80 px-2 py-1 rounded-md shrink-0">
-                  slug: {selectedCategory.slug}
-                </span>
               </div>
             </div>
           )}
@@ -2481,7 +2480,7 @@ export default function SharedProductUploadWizard({
                 <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                   <h3 className="text-base font-black text-gray-900 flex items-center gap-2">
                     <Sliders size={18} className="text-[#F26522]" />
-                    Add Custom Category
+                    New category
                   </h3>
                   <button
                     type="button"
@@ -2499,11 +2498,11 @@ export default function SharedProductUploadWizard({
                 <div className="space-y-4">
                   <div>
                     <label className="text-xs font-bold text-gray-700 block mb-1">
-                      Category Name <span className="text-red-500">*</span>
+                      Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Acoustic Wall Panels, EV Chargers"
+                      placeholder=""
                       value={customCategoryName}
                       onChange={(e) => setCustomCategoryName(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#F26522]"
@@ -2512,10 +2511,10 @@ export default function SharedProductUploadWizard({
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-gray-700 block mb-1">Description (Optional)</label>
+                    <label className="text-xs font-bold text-gray-700 block mb-1">Description (optional)</label>
                     <textarea
                       rows={2}
-                      placeholder="Brief description of materials in this category..."
+                      placeholder=""
                       value={customCategoryDesc}
                       onChange={(e) => setCustomCategoryDesc(e.target.value)}
                       className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:border-[#F26522]"
@@ -2527,9 +2526,8 @@ export default function SharedProductUploadWizard({
                     <label className="text-xs font-bold text-gray-700 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
                         <ImageIcon size={14} className="text-[#F26522]" />
-                        <span>Category Image</span>
+                        <span>Photo</span>
                       </span>
-                      <span className="text-[10px] font-normal text-gray-500">Upload from device or paste link</span>
                     </label>
 
                     {/* Image Mode Switcher */}
@@ -2544,7 +2542,7 @@ export default function SharedProductUploadWizard({
                         }`}
                       >
                         <Upload size={13} />
-                        <span>Upload File</span>
+                        <span>From this device</span>
                       </button>
                       <button
                         type="button"
@@ -2556,7 +2554,7 @@ export default function SharedProductUploadWizard({
                         }`}
                       >
                         <LinkIcon size={13} />
-                        <span>Image Link</span>
+                        <span>From a link</span>
                       </button>
                     </div>
 
@@ -2576,7 +2574,7 @@ export default function SharedProductUploadWizard({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <CheckCircle2 size={13} className="text-emerald-600" />
-                            <p className="text-xs font-bold text-gray-900 truncate">Image Attached</p>
+                            <p className="text-xs font-bold text-gray-900 truncate">Photo added</p>
                           </div>
                           <p className="text-[10px] text-gray-500 truncate mt-0.5 font-mono">{customCategoryImage}</p>
                           <button
@@ -2587,7 +2585,7 @@ export default function SharedProductUploadWizard({
                             }}
                             className="mt-1.5 text-[11px] font-bold text-red-600 hover:text-red-700 hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <Trash2 size={12} /> Remove / Change Image
+                            <Trash2 size={12} /> Remove
                           </button>
                         </div>
                       </div>
@@ -2616,7 +2614,7 @@ export default function SharedProductUploadWizard({
                               {isUploadingCategoryImage ? (
                                 <div className="py-2 flex flex-col items-center justify-center gap-2">
                                   <Loader2 size={22} className="animate-spin text-[#F26522]" />
-                                  <span className="text-xs font-bold text-gray-700">Uploading category photo...</span>
+                                  <span className="text-xs font-bold text-gray-700">Adding photo</span>
                                 </div>
                               ) : (
                                 <div className="py-1 flex flex-col items-center justify-center gap-1.5">
@@ -2624,10 +2622,10 @@ export default function SharedProductUploadWizard({
                                     <Upload size={18} />
                                   </div>
                                   <p className="text-xs font-bold text-gray-800">
-                                    Click to choose photo from device or drag &amp; drop
+                                    Choose a photo
                                   </p>
                                   <p className="text-[10px] text-gray-400">
-                                    PNG, JPG, WebP, SVG up to 10MB
+                                    Up to 10 MB
                                   </p>
                                 </div>
                               )}
@@ -2640,7 +2638,7 @@ export default function SharedProductUploadWizard({
                             <div className="flex gap-2">
                               <input
                                 type="url"
-                                placeholder="Paste image URL (https://... or /images/...)"
+                                placeholder="Link to the photo"
                                 value={customCategoryUrlInput}
                                 onChange={(e) => {
                                   const val = e.target.value;
@@ -2660,7 +2658,7 @@ export default function SharedProductUploadWizard({
                                     e.stopPropagation();
                                     const trimmed = customCategoryUrlInput.trim();
                                     if (!trimmed) {
-                                      toast.error("Please enter a valid image URL");
+                                      toast.error("Check the photo link");
                                       return;
                                     }
                                     setCustomCategoryImage(trimmed);
@@ -2675,22 +2673,22 @@ export default function SharedProductUploadWizard({
                                   e.stopPropagation();
                                   const trimmed = customCategoryUrlInput.trim();
                                   if (!trimmed) {
-                                    toast.error("Please enter a valid image URL");
+                                    toast.error("Check the photo link");
                                     return;
                                   }
                                   setCustomCategoryImage(trimmed);
-                                  toast.success("Image link attached!");
+                                  toast.success("Photo added");
                                 }}
                                 className="px-4 py-2 bg-[#052a51] hover:bg-[#031d38] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0"
                               >
-                                Apply Link
+                                Use it
                               </button>
                             </div>
 
                             {/* Quick Preset Chips */}
                             <div className="pt-1">
                               <span className="text-[10px] font-bold text-gray-400 block mb-1">
-                                Quick Preset Photos:
+                                Or pick one:
                               </span>
                               <div className="flex flex-wrap gap-1.5">
                                 {[
@@ -2709,7 +2707,7 @@ export default function SharedProductUploadWizard({
                                       e.stopPropagation();
                                       setCustomCategoryUrlInput(preset.url);
                                       setCustomCategoryImage(preset.url);
-                                      toast.success(`Selected "${preset.label}" photo`);
+                                      void 0;
                                     }}
                                     className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-[#F26522] border border-gray-200 hover:border-orange-300 text-[10px] font-bold transition-colors cursor-pointer"
                                   >
@@ -2748,7 +2746,7 @@ export default function SharedProductUploadWizard({
                     ) : (
                       <Plus size={14} strokeWidth={2.5} />
                     )}
-                    <span>+ Add Category</span>
+                    <span>Add</span>
                   </button>
                 </div>
               </div>
@@ -2763,11 +2761,8 @@ export default function SharedProductUploadWizard({
           <div>
             <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
               <Info size={20} className="text-[#F26522]" />
-              2. Basic Details &amp; Rate Details
+              Name and rate
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
-              Name, brand, description, your rate and how much stock you have.
-            </p>
           </div>
 
           {/* Duplicate Listing Warning Banner */}
@@ -2783,7 +2778,7 @@ export default function SharedProductUploadWizard({
             <div className="sm:col-span-2 space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-gray-700">
-                  Product Title / Name <span className="text-red-500">*</span>
+                  Item name <span className="text-red-500">*</span>
                 </label>
                 <span className="text-[10px] text-gray-400">{title.length}/150</span>
               </div>
@@ -2799,7 +2794,7 @@ export default function SharedProductUploadWizard({
                 <div className="flex items-center gap-1.5 pt-1 text-[11px] text-gray-500 font-mono">
                   <span className="inline-flex items-center gap-1 text-[#052a51] font-bold text-[10px]">
                     <Zap size={11} className="text-[#F26522] fill-[#F26522]" />
-                    Auto Slug:
+                    Page address:
                   </span>
                   <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-700 font-bold border border-gray-200 truncate">
                     /product/{currentSlug}
@@ -2809,7 +2804,7 @@ export default function SharedProductUploadWizard({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Heading / Subtitle / Model Code</label>
+              <label className="text-xs font-bold text-gray-700">Model number</label>
               <input
                 type="text"
                 placeholder="e.g. KAJ-RS-6012"
@@ -2825,9 +2820,8 @@ export default function SharedProductUploadWizard({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-gray-700">
-                  Brand Name <span className="text-red-500">*</span>
+                  Brand <span className="text-red-500">*</span>
                 </label>
-                <span className="text-[10px] text-gray-400">Select or type custom brand</span>
               </div>
               <input
                 type="text"
@@ -2849,7 +2843,7 @@ export default function SharedProductUploadWizard({
                     onClick={() => {
                       setBrand("other");
                       setCustomBrandInput(bName);
-                      toast.info(`Selected brand: ${bName}`);
+                      void 0;
                     }}
                     className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
                       (brand === "other" ? customBrandInput : brand) === bName
@@ -2864,7 +2858,7 @@ export default function SharedProductUploadWizard({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Manufacturer / Brand Owner</label>
+              <label className="text-xs font-bold text-gray-700">Made by</label>
               <input
                 type="text"
                 placeholder="e.g. Kajaria Ceramics Ltd."
@@ -2878,11 +2872,11 @@ export default function SharedProductUploadWizard({
           {/* Description */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-gray-700">
-              Product Description <span className="text-red-500">*</span>
+              Description <span className="text-red-500">*</span>
             </label>
             <textarea
               rows={4}
-              placeholder="Detailed description of features, technical standards, and applications..."
+              placeholder="What it is, where it is used, what makes it good"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs focus:outline-none focus:border-[#F26522]"
@@ -2893,7 +2887,7 @@ export default function SharedProductUploadWizard({
           <div className="p-5 rounded-3xl bg-gray-50/70 border border-gray-200 space-y-4">
             <h3 className="text-xs font-black text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
               <IndianRupee size={15} className="text-[#F26522]" />
-              Rate Details &amp; Base Inventory
+              Rate and stock
             </h3>
 
             {/* 3-Tier Financial Pricing Grid: MRP, BUY Rate, SALE Rate */}
@@ -2918,8 +2912,7 @@ export default function SharedProductUploadWizard({
                 <>
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700 flex items-center justify-between">
-                  <span>1. MRP (Max Retail) ₹</span>
-                  <span className="text-[10px] text-gray-400 font-semibold">Printed Price</span>
+                  <span>MRP (₹)</span>
                 </label>
                 <input
                   type="number"
@@ -2935,8 +2928,7 @@ export default function SharedProductUploadWizard({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-amber-800 flex items-center justify-between">
-                  <span>2. BUY Rate ₹</span>
-                  <span className="text-[10px] text-amber-600 font-semibold">Cost Price</span>
+                  <span>Buying rate (₹)</span>
                 </label>
                 <input
                   type="number"
@@ -2947,17 +2939,16 @@ export default function SharedProductUploadWizard({
                   value={costPrice}
                   onChange={(e) => setCostPrice(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl border border-amber-300 text-xs font-mono font-bold text-amber-950 focus:outline-none focus:border-[#F26522] bg-amber-50/30"
-                  title="Sourcing / landing cost from supplier"
+                  title="What we pay the shop"
                 />
                 <span className="text-[10px] text-amber-700 font-medium block">
-                  Supplier cost
+                  What we pay the shop
                 </span>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[#052a51] flex items-center justify-between">
-                  <span>3. SALE Rate ₹ <span className="text-red-500">*</span></span>
-                  <span className="text-[10px] text-blue-600 font-semibold">Selling Price</span>
+                  <span>Selling price (₹) <span className="text-red-500">*</span></span>
                 </label>
                 <input
                   type="number"
@@ -2970,7 +2961,7 @@ export default function SharedProductUploadWizard({
                   className="w-full px-3.5 py-2.5 rounded-2xl border border-blue-300 text-xs font-mono font-black text-[#052a51] focus:outline-none focus:border-[#F26522] bg-blue-50/20"
                 />
                 {discountPercent > 0 && (
-                  <span className="text-[10px] text-emerald-600 font-bold block">{discountPercent}% OFF MRP</span>
+                  <span className="text-[10px] text-emerald-600 font-bold block">{discountPercent}% off</span>
                 )}
               </div>
                 </>
@@ -2979,7 +2970,7 @@ export default function SharedProductUploadWizard({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-gray-700">
-                    Unit of Sale <span className="text-red-500">*</span>
+                    Sold by <span className="text-red-500">*</span>
                   </label>
                   {isCustomUnit && (
                     <button
@@ -2990,7 +2981,7 @@ export default function SharedProductUploadWizard({
                       }}
                       className="text-[10px] text-[#F26522] hover:underline font-bold cursor-pointer"
                     >
-                      Choose from presets
+                      Choose from the list
                     </button>
                   )}
                 </div>
@@ -3013,12 +3004,12 @@ export default function SharedProductUploadWizard({
                         {u.label}
                       </option>
                     ))}
-                    <option value="__custom__">✏️ Custom / Type your own unit...</option>
+                    <option value="__custom__">Something else</option>
                   </select>
                 ) : (
                   <input
                     type="text"
-                    placeholder="e.g. Roll, Bundle, Ton, Drum, Pallet..."
+                    placeholder="Roll, bundle or drum"
                     value={customUnitText}
                     onChange={(e) => {
                       setCustomUnitText(e.target.value);
@@ -3032,7 +3023,7 @@ export default function SharedProductUploadWizard({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">
-                  Stock Quantity <span className="text-red-500">*</span>
+                  Stock <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -3049,6 +3040,7 @@ export default function SharedProductUploadWizard({
               tiers={priceTiers}
               onChange={(next) => setPriceTiers(next.map((t) => ({ minQuantity: t.minQuantity, price: t.price })))}
               baseVendorRate={costNum > 0 ? costNum : null}
+              marginPct={vendorMarginPct}
               unitLabel={unitOfSale || "unit"}
             />
 
@@ -3057,43 +3049,43 @@ export default function SharedProductUploadWizard({
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider">
-                    ⚡ Admin Profit Engine
+                    Profit
                   </span>
                   <span className="text-emerald-900 font-bold">
-                    Net Profit: <strong className="font-mono text-emerald-700">₹{netProfit.toFixed(2)}</strong>
+                    Profit: <strong className="font-mono text-emerald-700">₹{netProfit.toFixed(2)}</strong>
                   </span>
                   <span className="text-emerald-300">|</span>
                   <span className="text-emerald-900 font-bold">
-                    Profit Margin: <strong className="font-mono text-emerald-700">{profitMarginPercent}%</strong>
+                    Margin: <strong className="font-mono text-emerald-700">{profitMarginPercent}%</strong>
                   </span>
                   {discountPercent > 0 && (
                     <>
                       <span className="text-emerald-300">|</span>
                       <span className="text-emerald-900 font-bold">
-                        Customer Discount: <strong className="font-mono text-emerald-700">{discountPercent}%</strong>
+                        Customer saves: <strong className="font-mono text-emerald-700">{discountPercent}%</strong>
                       </span>
                     </>
                   )}
                 </div>
                 <span className="text-[10px] text-emerald-700 italic">
-                  (Confidential: Margin metrics are hidden from Vendors)
+                  Shops do not see this
                 </span>
               </div>
             ) : !isAdminOrCpo && mrpNum > 0 && sellingNum > 0 ? (
               <div className="p-2.5 bg-gray-50 border border-gray-200 rounded-2xl flex items-center justify-between text-xs">
-                <span className="text-gray-600 font-medium">Customer Pricing Offer:</span>
+                <span className="text-gray-600 font-medium">Customer sees</span>
                 <span className="font-bold text-emerald-700">
-                  {discountPercent > 0 ? `${discountPercent}% Customer Discount vs MRP` : "Selling at MRP"}
+                  {discountPercent > 0 ? `${discountPercent}% off` : "Same as MRP"}
                 </span>
               </div>
             ) : null}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">SKU</label>
+                <label className="text-xs font-bold text-gray-700">Your code (SKU)</label>
                 <input
                   type="text"
-                  placeholder="e.g. IH-TILE-001"
+                  placeholder=""
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-mono bg-white"
@@ -3101,7 +3093,7 @@ export default function SharedProductUploadWizard({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">GST Slab</label>
+                <label className="text-xs font-bold text-gray-700">GST</label>
                 <select
                   value={gstRate}
                   onChange={(e) => setGstRate(Number(e.target.value))}
@@ -3116,7 +3108,7 @@ export default function SharedProductUploadWizard({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">HSN Code</label>
+                <label className="text-xs font-bold text-gray-700">HSN code</label>
                 <input
                   type="text"
                   placeholder="e.g. 6907, 8544"
@@ -3127,7 +3119,7 @@ export default function SharedProductUploadWizard({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">Low Stock Alert</label>
+                <label className="text-xs font-bold text-gray-700">Tell me when stock is below</label>
                 <input
                   type="number"
                   min="1"
@@ -3143,10 +3135,7 @@ export default function SharedProductUploadWizard({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <label className="text-xs font-black text-gray-800 flex items-center gap-1.5">
                   <Sliders size={14} className="text-[#F26522]" />
-                  <span>Item Thickness (Primary)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">
-                    (Standard or custom material thickness)
-                  </span>
+                  <span>Thickness</span>
                 </label>
                 <div className="flex items-center gap-1">
                   <span className="text-[10px] font-bold text-gray-400">Unit:</span>
@@ -3208,7 +3197,7 @@ export default function SharedProductUploadWizard({
               <div className="flex items-center gap-2 max-w-sm pt-0.5">
                 <input
                   type="text"
-                  placeholder="Or type custom thickness (e.g. 14 mm, 1.25 inch)..."
+                  placeholder="Or type it, like 14 mm"
                   value={thickness}
                   onChange={(e) => {
                     setThickness(e.target.value);
@@ -3226,11 +3215,11 @@ export default function SharedProductUploadWizard({
           {/* Highlights & Keywords */}
           <div className="space-y-4 pt-2">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-700 block">Product Highlights</label>
+              <label className="text-xs font-bold text-gray-700 block">Good points</label>
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Add a bullet point..."
+                  placeholder='Like "Scratch free"'
                   value={newHighlightInput}
                   onChange={(e) => setNewHighlightInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -3265,11 +3254,11 @@ export default function SharedProductUploadWizard({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-700 block">Search Keywords</label>
+              <label className="text-xs font-bold text-gray-700 block">Words customers search for</label>
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Add search keyword tag..."
+                  placeholder='Like "floor tile"'
                   value={newKeywordInput}
                   onChange={(e) => setNewKeywordInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -3285,7 +3274,7 @@ export default function SharedProductUploadWizard({
                   onClick={handleAddKeyword}
                   className="px-4 py-2 bg-[#052a51] text-white text-xs font-bold rounded-2xl cursor-pointer"
                 >
-                  Add Tag
+                  Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -3312,10 +3301,10 @@ export default function SharedProductUploadWizard({
           <div>
             <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
               <ImageIcon size={20} className="text-[#F26522]" />
-              3. Image Gallery &amp; Sub-category
+              Photos and details
             </h2>
             <p className="text-xs text-gray-500 mt-1">
-              Upload photos directly or drag to reorder. Save is blocked until uploads complete.
+              The first photo is the one customers see in the list.
             </p>
           </div>
 
@@ -3329,11 +3318,11 @@ export default function SharedProductUploadWizard({
           <div className="space-y-1.5 pt-4 border-t border-gray-100">
             <label className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
               <Video size={14} className="text-[#F26522]" />
-              Product Video Walkthrough (Optional YouTube or MP4 URL)
+              Video link (optional)
             </label>
             <input
               type="url"
-              placeholder="https://www.youtube.com/watch?v=..."
+              placeholder="YouTube link"
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs focus:outline-none focus:border-[#F26522]"
@@ -3346,8 +3335,8 @@ export default function SharedProductUploadWizard({
               <ColorRadioSelector
                 value={dynamicAttributes["Colour"] || dynamicAttributes["Color"] || ""}
                 defaultMulti={true}
-                label="Primary Product Colours (Multi-Colour Selection Supported)"
-                helperText="Choose one or multiple colours for this product. You can bind specific photos, rates, and descriptions to each colour."
+                label="Colours"
+                helperText="Choose every colour you have. Each colour can have its own photo and rate."
                 initialColorImages={colorImages}
                 onColorImagesChange={(imgs) => {
                   setColorImages(imgs);
@@ -3412,10 +3401,10 @@ export default function SharedProductUploadWizard({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <strong className="text-xs font-black text-gray-900 uppercase tracking-wider block">
-                  Sub-category Selection
+                  Type
                 </strong>
                 <p className="text-xs text-gray-500">
-                  {selectedCategory ? `Belongs to: ${selectedCategory.name}` : "Pick a category in Step 1 first"}
+                  {selectedCategory ? `Belongs to: ${selectedCategory.name}` : "Choose a category first"}
                 </p>
               </div>
 
@@ -3427,7 +3416,7 @@ export default function SharedProductUploadWizard({
                     className="px-4 py-2 bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold rounded-xl shadow-2xs cursor-pointer flex items-center gap-1.5"
                   >
                     <Plus size={14} />
-                    <span>+ Add Sub-category</span>
+                    <span>New type</span>
                   </button>
                 )}
                 <button
@@ -3436,7 +3425,7 @@ export default function SharedProductUploadWizard({
                   className="px-3.5 py-2 bg-orange-50 border border-orange-200 text-[#F26522] hover:bg-[#F26522] hover:text-white text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Plus size={13} />
-                  <span>+ Add Custom Sub-category</span>
+                  <span>New type</span>
                 </button>
               </div>
             </div>
@@ -3445,7 +3434,7 @@ export default function SharedProductUploadWizard({
             {selectedCategory?.children && selectedCategory.children.length > 0 && (
               <div className="space-y-2 pt-1 animate-in fade-in">
                 <span className="text-[11px] font-bold text-gray-600 block">
-                  Quick Select Sub-category (Click to pick):
+                  Choose one:
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {selectedCategory.children.map((ch: any) => {
@@ -3491,13 +3480,13 @@ export default function SharedProductUploadWizard({
             {(isSubcategoryRevealed || selectedSubcategoryId) && (
               <div className="pt-2 animate-in fade-in space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-gray-700 block mb-1">Choose Sub-category Dropdown</label>
+                  <label className="text-xs font-bold text-gray-700 block mb-1">Or from the list</label>
                   <select
                     value={selectedSubcategoryId}
                     onChange={(e) => setSelectedSubcategoryId(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-900 bg-white focus:outline-none focus:border-[#F26522] cursor-pointer"
                   >
-                    <option value="">-- No specific sub-category --</option>
+                    <option value="">No type</option>
                     {selectedCategory?.children?.map((ch: any) => (
                       <option key={ch.id} value={ch.id}>
                         {ch.name}
@@ -3532,7 +3521,7 @@ export default function SharedProductUploadWizard({
                               {selectedSubcategory.name}
                             </h4>
                             <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#F26522] text-white font-black uppercase">
-                              Active Sub-category
+                              Chosen
                             </span>
                           </div>
                           <p className="text-[11px] text-gray-500 mt-0.5">
@@ -3547,7 +3536,7 @@ export default function SharedProductUploadWizard({
                         className="px-3 py-1.5 rounded-xl border border-orange-200 bg-orange-50 text-[#F26522] hover:bg-[#F26522] hover:text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                       >
                         <Plus size={12} />
-                        <span>+ Add New Sub-type</span>
+                        <span>New type</span>
                       </button>
                     </div>
 
@@ -3556,18 +3545,18 @@ export default function SharedProductUploadWizard({
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-black text-gray-900 flex items-center gap-1.5">
                           <IndianRupee size={15} className="text-[#F26522]" />
-                          <span>Sub-category Rate &amp; Pricing</span>
+                          <span>Rate</span>
                         </label>
                         {discountPercent > 0 && (
                           <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
-                            {discountPercent}% OFF
+                            {discountPercent}% off
                           </span>
                         )}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                           <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                            1. MRP (Max Retail ₹)
+                            MRP (₹)
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">₹</span>
@@ -3585,7 +3574,7 @@ export default function SharedProductUploadWizard({
                         </div>
                         <div>
                           <label className="text-[11px] font-bold text-amber-800 block mb-1">
-                            2. BUY Rate (Cost ₹)
+                            Buying rate (₹)
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-amber-600 font-bold text-xs">₹</span>
@@ -3598,13 +3587,13 @@ export default function SharedProductUploadWizard({
                               value={costPrice}
                               onChange={(e) => setCostPrice(e.target.value)}
                               className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-amber-300 text-xs font-mono font-bold text-amber-950 bg-amber-50/30 focus:outline-none focus:border-[#F26522]"
-                              title="Purchase rate from vendor"
+                              title="What we pay the shop"
                             />
                           </div>
                         </div>
                         <div>
                           <label className="text-[11px] font-bold text-[#052a51] block mb-1">
-                            3. SALE Rate (₹) <span className="text-red-500">*</span>
+                            Selling price (₹) <span className="text-red-500">*</span>
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-500 font-bold text-xs">₹</span>
@@ -3626,7 +3615,7 @@ export default function SharedProductUploadWizard({
                       {(sellingNum > 0 || costNum > 0) && (
                         <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-orange-200/60">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-gray-700">Procurement Margin:</span>
+                            <span className="font-bold text-gray-700">Margin:</span>
                             {costNum > 0 && sellingNum > 0 ? (
                               <span
                                 className={`px-2.5 py-0.5 rounded-full font-black font-mono text-[11px] ${
@@ -3637,15 +3626,15 @@ export default function SharedProductUploadWizard({
                               >
                                 {sellingNum >= costNum
                                   ? `+₹${(sellingNum - costNum).toFixed(2)} Profit (${profitMarginPercent}% Margin)`
-                                  : `⚠️ -₹${(costNum - sellingNum).toFixed(2)} Loss!`}
+                                  : `-₹${(costNum - sellingNum).toFixed(2)} Loss!`}
                               </span>
                             ) : (
-                              <span className="text-gray-400 text-[11px]">Enter both Buy Rate &amp; Sale Rate</span>
+                              <span className="text-gray-400 text-[11px]">Add both rates</span>
                             )}
                           </div>
                           {mrpNum > sellingNum && (
                             <span className="text-[11px] text-emerald-700 font-semibold">
-                              Customer Saves: ₹{(mrpNum - sellingNum).toFixed(2)} ({discountPercent}% OFF)
+                              Customer saves ₹{(mrpNum - sellingNum).toFixed(2)} ({discountPercent}% off)
                             </span>
                           )}
                         </div>
@@ -3710,15 +3699,15 @@ export default function SharedProductUploadWizard({
                             ...(dataMap?.descriptions ? { colorDescriptions: JSON.stringify(dataMap.descriptions) } : {}),
                           }));
                         }}
-                        label="Sub-category Colour (Multi-Select & Standard Radio Buttons)"
-                        helperText="Select one or multiple standard colours, or enter custom shade"
+                        label="Colours"
+                        helperText="Choose every colour you have"
                         allowCustom={true}
                         nameGroup="subcategory-colour-selector"
                       />
 
                       <div>
                         <label className="text-[11px] font-bold text-gray-600 block mb-1">
-                          Surface Finish
+                          Finish
                         </label>
                         <select
                           value={dynamicAttributes["Surface Finish"] || ""}
@@ -3730,13 +3719,13 @@ export default function SharedProductUploadWizard({
                           }
                           className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-900 bg-white focus:outline-none focus:border-[#F26522] cursor-pointer"
                         >
-                          <option value="">Select Surface Finish...</option>
-                          <option value="Glossy / Polished">Glossy / Polished</option>
-                          <option value="Matt / Matte">Matt / Matte</option>
-                          <option value="Satin / Silk">Satin / Silk</option>
-                          <option value="Carving / Textured">Carving / Textured</option>
-                          <option value="Rustic / Anti-Skid">Rustic / Anti-Skid</option>
-                          <option value="High Gloss">High Gloss</option>
+                          <option value="">Choose a finish</option>
+                          <option value="Glossy">Glossy</option>
+                          <option value="Matt">Matt</option>
+                          <option value="Satin">Satin</option>
+                          <option value="Textured">Textured</option>
+                          <option value="Anti-skid">Anti-skid</option>
+                          <option value="High gloss">High gloss</option>
                         </select>
                       </div>
                     </div>
@@ -3746,7 +3735,7 @@ export default function SharedProductUploadWizard({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                         <label className="text-xs font-black text-gray-900 flex items-center gap-1.5">
                           <Package size={15} className="text-[#F26522]" />
-                          <span>Sub-category Dimensions &amp; Packaging</span>
+                          <span>Size and weight</span>
                         </label>
                         <div className="flex items-center gap-1">
                           <span className="text-[10px] font-bold text-gray-400">Unit:</span>
@@ -3817,7 +3806,7 @@ export default function SharedProductUploadWizard({
                         </div>
                         <div>
                           <label className="text-[10px] font-bold text-gray-500 block mb-1">
-                            Height/Thick ({dimensionUnit})
+                            Height ({dimensionUnit})
                           </label>
                           <input
                             type="number"
@@ -3861,13 +3850,13 @@ export default function SharedProductUploadWizard({
                         <div>
                           <label className="text-xs font-black text-gray-900 flex items-center gap-1.5">
                             <ImageIcon size={15} className="text-[#F26522]" />
-                            <span>Sub-category Image Gallery</span>
+                            <span>Photos of this type</span>
                             <span className="text-[10px] bg-[#F26522] text-white font-extrabold px-1.5 py-0.2 rounded uppercase">
                               {subcategoryGallery.length} {subcategoryGallery.length === 1 ? "Photo" : "Photos"}
                             </span>
                           </label>
                           <p className="text-[11px] text-gray-500 mt-0.5">
-                            Upload multiple photos dedicated to {selectedSubcategory.name}. All photos sync to the storefront product gallery.
+                            Photos of {selectedSubcategory.name}
                           </p>
                         </div>
 
@@ -3876,10 +3865,10 @@ export default function SharedProductUploadWizard({
                             type="button"
                             onClick={handleSyncSubcatToMain}
                             className="px-3 py-1.5 rounded-xl bg-[#052a51] hover:bg-[#073666] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs self-start sm:self-auto"
-                            title="Sync all sub-category photos to primary product gallery"
+                            title="Show these with the item"
                           >
                             <Zap size={12} className="text-[#F26522] fill-[#F26522]" />
-                            <span>Sync to Product Gallery</span>
+                            <span>Show with the item</span>
                           </button>
                         )}
                       </div>
@@ -3908,7 +3897,7 @@ export default function SharedProductUploadWizard({
                                 {/* Badge */}
                                 {isPrimary ? (
                                   <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-[#F26522] text-white text-[9px] font-black rounded-md shadow-xs">
-                                    Primary Cover
+                                    First
                                   </span>
                                 ) : (
                                   <button
@@ -3916,7 +3905,7 @@ export default function SharedProductUploadWizard({
                                     onClick={() => handleSetSubcatCover(imgUrl)}
                                     className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-black/60 hover:bg-[#F26522] text-white text-[9px] font-bold rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                   >
-                                    Make Cover
+                                    Show first
                                   </button>
                                 )}
 
@@ -3936,8 +3925,7 @@ export default function SharedProductUploadWizard({
                       ) : (
                         <div className="p-4 bg-white rounded-2xl border border-dashed border-gray-300 text-center">
                           <ImageIcon size={24} className="mx-auto text-gray-300 mb-1" />
-                          <p className="text-xs font-bold text-gray-600">No photos in sub-category gallery yet</p>
-                          <p className="text-[10px] text-gray-400">Upload multiple photos or paste image links below</p>
+                          <p className="text-xs font-bold text-gray-600">No photos yet</p>
                         </div>
                       )}
 
@@ -3965,14 +3953,14 @@ export default function SharedProductUploadWizard({
                             ) : (
                               <Upload size={14} />
                             )}
-                            <span>+ Upload Sub-category Photos</span>
+                            <span>Add photos</span>
                           </button>
 
                           {/* URL Paste */}
                           <div className="flex-1 flex gap-1.5">
                             <input
                               type="url"
-                              placeholder="Or paste photo URL (https://... or /images/...)"
+                              placeholder="Or a link to the photo"
                               value={subcatGalleryUrlInput}
                               onChange={(e) => setSubcatGalleryUrlInput(e.target.value)}
                               onKeyDown={(e) => {
@@ -3995,7 +3983,7 @@ export default function SharedProductUploadWizard({
 
                         {/* Quick preset tiles */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[10px] font-bold text-gray-400">Presets:</span>
+                          <span className="text-[10px] font-bold text-gray-400">Or pick one:</span>
                           {[
                             { name: "Glossy White", url: "/images/categories/cat-tiles-stone.jpg" },
                             { name: "Marble Texture", url: "/images/categories/cat-floor-tiles.jpg" },
@@ -4008,7 +3996,7 @@ export default function SharedProductUploadWizard({
                               onClick={() => {
                                 setSubcategoryGallery((prev) => [...prev, pre.url]);
                                 setImages((prev) => [...prev.filter((i) => i !== "/placeholders/product.svg"), pre.url]);
-                                toast.success(`Added ${pre.name} photo`);
+                                void 0;
                               }}
                               className="px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-[10px] font-medium text-gray-700 hover:border-orange-300 hover:text-[#F26522] cursor-pointer"
                             >
@@ -4034,10 +4022,10 @@ export default function SharedProductUploadWizard({
                       </div>
                       <div>
                         <h3 className="text-base font-black text-gray-900">
-                          Add Custom Sub-category
+                          New type
                         </h3>
                         <p className="text-[11px] text-gray-500">
-                          Under category: <strong className="text-gray-700">{selectedCategory?.name || "General"}</strong>
+                          In <strong className="text-gray-700">{selectedCategory?.name || "General"}</strong>
                         </p>
                       </div>
                     </div>
@@ -4058,7 +4046,7 @@ export default function SharedProductUploadWizard({
                     {/* Sub-category Name */}
                     <div>
                       <label className="text-xs font-bold text-gray-700 block mb-1">
-                        Sub-category Name <span className="text-red-500">*</span>
+                        Name <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -4075,9 +4063,8 @@ export default function SharedProductUploadWizard({
                       <label className="text-xs font-bold text-gray-700 flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
                           <ImageIcon size={14} className="text-[#F26522]" />
-                          Sub-category Image
+                          Photo
                         </span>
-                        <span className="text-[10px] text-gray-400">Photo specific to this sub-category</span>
                       </label>
 
                       {/* Mode Switcher */}
@@ -4092,7 +4079,7 @@ export default function SharedProductUploadWizard({
                           }`}
                         >
                           <Upload size={12} />
-                          <span>Upload Photo</span>
+                          <span>From this device</span>
                         </button>
                         <button
                           type="button"
@@ -4104,7 +4091,7 @@ export default function SharedProductUploadWizard({
                           }`}
                         >
                           <LinkIcon size={12} />
-                          <span>Image Link</span>
+                          <span>From a link</span>
                         </button>
                       </div>
 
@@ -4120,7 +4107,7 @@ export default function SharedProductUploadWizard({
                             }}
                           />
                           <div className="min-w-0 flex-1">
-                            <span className="text-xs font-bold text-gray-900 truncate block">Image Attached</span>
+                            <span className="text-xs font-bold text-gray-900 truncate block">Photo added</span>
                             <span className="text-[10px] text-gray-400 truncate block font-mono">{customSubcategoryImage}</span>
                             <button
                               type="button"
@@ -4159,12 +4146,12 @@ export default function SharedProductUploadWizard({
                                 {isUploadingSubcategoryImage ? (
                                   <div className="flex items-center justify-center gap-2 py-1 text-xs font-bold text-gray-600">
                                     <Loader2 size={16} className="animate-spin text-[#F26522]" />
-                                    <span>Uploading photo...</span>
+                                    <span>Adding photo</span>
                                   </div>
                                 ) : (
                                   <div className="flex items-center justify-center gap-2 py-1 text-xs text-gray-600 font-bold">
                                     <Upload size={14} className="text-[#F26522]" />
-                                    <span>Click to upload sub-category image</span>
+                                    <span>Choose a photo</span>
                                   </div>
                                 )}
                               </div>
@@ -4175,7 +4162,7 @@ export default function SharedProductUploadWizard({
                             <div className="flex gap-2">
                               <input
                                 type="url"
-                                placeholder="Paste image link (https://... or /images/...)"
+                                placeholder="Link to the photo"
                                 value={customSubcategoryUrlInput}
                                 onChange={(e) => setCustomSubcategoryUrlInput(e.target.value)}
                                 onKeyDown={(e) => {
@@ -4184,7 +4171,7 @@ export default function SharedProductUploadWizard({
                                     e.stopPropagation();
                                     const trimmed = customSubcategoryUrlInput.trim();
                                     if (!trimmed) {
-                                      toast.error("Please enter a valid image URL");
+                                      toast.error("Check the photo link");
                                       return;
                                     }
                                     setCustomSubcategoryImage(trimmed);
@@ -4199,14 +4186,14 @@ export default function SharedProductUploadWizard({
                                   e.stopPropagation();
                                   const trimmed = customSubcategoryUrlInput.trim();
                                   if (!trimmed) {
-                                    toast.error("Please enter a valid image URL");
+                                    toast.error("Check the photo link");
                                     return;
                                   }
                                   setCustomSubcategoryImage(trimmed);
                                 }}
                                 className="px-3 py-1.5 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition-colors cursor-pointer shrink-0"
                               >
-                                Apply
+                                Use it
                               </button>
                             </div>
                           )}
@@ -4219,7 +4206,7 @@ export default function SharedProductUploadWizard({
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
                           <IndianRupee size={14} className="text-[#F26522]" />
-                          <span>Sub-category Financial Rates &amp; Profit</span>
+                          <span>Rate</span>
                         </label>
                         {parseFloat(customSubcategoryPrice) > 0 && parseFloat(customSubcategoryCostPrice) > 0 && (
                           <span
@@ -4231,13 +4218,13 @@ export default function SharedProductUploadWizard({
                           >
                             {parseFloat(customSubcategoryPrice) >= parseFloat(customSubcategoryCostPrice)
                               ? `+₹${(parseFloat(customSubcategoryPrice) - parseFloat(customSubcategoryCostPrice)).toFixed(2)} Profit`
-                              : `⚠️ -₹${(parseFloat(customSubcategoryCostPrice) - parseFloat(customSubcategoryPrice)).toFixed(2)} Loss`}
+                              : `-₹${(parseFloat(customSubcategoryCostPrice) - parseFloat(customSubcategoryPrice)).toFixed(2)} Loss`}
                           </span>
                         )}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-[11px] font-bold text-gray-600 block mb-1">1. MRP (Max Retail ₹)</label>
+                          <label className="text-[11px] font-bold text-gray-600 block mb-1">MRP (₹)</label>
                           <input
                             type="number"
                             min="0"
@@ -4249,7 +4236,7 @@ export default function SharedProductUploadWizard({
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-bold text-amber-800 block mb-1">2. BUY Rate (Cost ₹)</label>
+                          <label className="text-[11px] font-bold text-amber-800 block mb-1">Buying rate (₹)</label>
                           <input
                             type="number"
                             min="0"
@@ -4258,11 +4245,11 @@ export default function SharedProductUploadWizard({
                             value={customSubcategoryCostPrice}
                             onChange={(e) => setCustomSubcategoryCostPrice(e.target.value)}
                             className="w-full px-3 py-2 rounded-xl border border-amber-300 text-xs font-mono font-bold text-amber-950 bg-amber-50/30 focus:outline-none focus:border-[#F26522]"
-                            title="Hame kitne me mil rha hai (Purchase rate from vendor)"
+                            title="What we pay the shop"
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-bold text-[#052a51] block mb-1">3. SALE Rate (₹) *</label>
+                          <label className="text-[11px] font-bold text-[#052a51] block mb-1">Selling price (₹)</label>
                           <input
                             type="number"
                             min="0"
@@ -4299,8 +4286,8 @@ export default function SharedProductUploadWizard({
                             setCustomSubcategoryColorDescriptions(dataMap.descriptions);
                           }
                         }}
-                        label="Sub-category Colour (Standard & Multi-Select Colours)"
-                        helperText="Select one or multiple standard colours, or enter custom shade"
+                        label="Colours"
+                        helperText="Choose every colour you have"
                         allowCustom={true}
                         nameGroup="modal-subcat-colour-selector"
                       />
@@ -4309,7 +4296,7 @@ export default function SharedProductUploadWizard({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1">
                         <label className="text-[11px] font-bold text-gray-700 flex items-center gap-1">
                           <Package size={13} className="text-[#F26522]" />
-                          <span>Sub-category Dimensions &amp; Packaging</span>
+                          <span>Size and weight</span>
                         </label>
                         <div className="flex items-center gap-1">
                           <span className="text-[10px] font-bold text-gray-400">Unit:</span>
@@ -4362,7 +4349,7 @@ export default function SharedProductUploadWizard({
                         </div>
                         <div>
                           <label className="text-[10px] font-bold text-gray-500 block mb-1">
-                            Height/Thick ({customSubcategoryDimensionUnit})
+                            Height ({customSubcategoryDimensionUnit})
                           </label>
                           <input
                             type="number"
@@ -4389,9 +4376,9 @@ export default function SharedProductUploadWizard({
                         <div className="flex items-center justify-between">
                           <label className="text-[10px] font-bold text-gray-700 flex items-center gap-1">
                             <Sliders size={11} className="text-[#F26522]" />
-                            <span>Sub-category Thickness</span>
+                            <span>Thickness</span>
                           </label>
-                          <span className="text-[10px] text-gray-400 font-mono">Current: {customSubcategoryThickness || "Standard"}</span>
+                          <span className="text-[10px] text-gray-400 font-mono">Now: {customSubcategoryThickness || "Standard"}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1">
                           {["4 mm", "6 mm", "8 mm", "9 mm", "10 mm", "12 mm", "15 mm", "18 mm", "20 mm", "25 mm", "0.5 inch", "0.75 inch", "1.0 inch"].map((thk) => {
@@ -4415,7 +4402,7 @@ export default function SharedProductUploadWizard({
                         <div className="pt-0.5">
                           <input
                             type="text"
-                            placeholder="Or type custom thickness (e.g. 14 mm, 1.25 inch)"
+                            placeholder="Or type it, like 14 mm"
                             value={customSubcategoryThickness}
                             onChange={(e) => setCustomSubcategoryThickness(e.target.value)}
                             className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:border-[#F26522]"
@@ -4426,10 +4413,10 @@ export default function SharedProductUploadWizard({
 
                     {/* Description */}
                     <div>
-                      <label className="text-xs font-bold text-gray-700 block mb-1">Description (Optional)</label>
+                      <label className="text-xs font-bold text-gray-700 block mb-1">Description (optional)</label>
                       <textarea
                         rows={2}
-                        placeholder="Brief technical notes for this sub-category..."
+                        placeholder=""
                         value={customSubcategoryDesc}
                         onChange={(e) => setCustomSubcategoryDesc(e.target.value)}
                         className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs text-gray-800 focus:outline-none focus:border-[#F26522]"
@@ -4456,7 +4443,7 @@ export default function SharedProductUploadWizard({
                       className="px-5 py-2 bg-[#F26522] hover:bg-[#d95517] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
                     >
                       {isSavingSubcategory ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-                      <span>Save &amp; Select</span>
+                      <span>Save</span>
                     </button>
                   </div>
                 </div>
@@ -4468,7 +4455,7 @@ export default function SharedProductUploadWizard({
           {activeAttributeSchema.length > 0 && (
             <div className="space-y-4 pt-2">
               <label className="text-xs font-black text-gray-800 uppercase tracking-wider block">
-                Category Technical Specifications
+                Details customers ask for
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {activeAttributeSchema.map((field: any) => (
@@ -4511,19 +4498,19 @@ export default function SharedProductUploadWizard({
           {/* Custom Specifications Key-Value */}
           <div className="space-y-3 pt-4 border-t border-gray-100">
             <label className="text-xs font-black text-gray-800 uppercase tracking-wider block">
-              Custom Technical Specifications
+              Other details
             </label>
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="Spec Label (e.g. Tensile Strength)"
+                placeholder="Name, like Strength"
                 value={newSpecKey}
                 onChange={(e) => setNewSpecKey(e.target.value)}
                 className="w-48 px-3.5 py-2 rounded-2xl border border-gray-200 text-xs"
               />
               <input
                 type="text"
-                placeholder="Spec Value (e.g. 450 N/mm²)"
+                placeholder="Value, like 450 N/mm²"
                 value={newSpecValue}
                 onChange={(e) => setNewSpecValue(e.target.value)}
                 className="flex-1 px-3.5 py-2 rounded-2xl border border-gray-200 text-xs"
@@ -4533,7 +4520,7 @@ export default function SharedProductUploadWizard({
                 onClick={handleAddCustomSpec}
                 className="px-4 py-2 bg-[#052a51] text-white text-xs font-bold rounded-2xl cursor-pointer"
               >
-                Add Spec
+                Add
               </button>
             </div>
             {customSpecs.length > 0 && (
@@ -4557,10 +4544,10 @@ export default function SharedProductUploadWizard({
           <div className="space-y-3 pt-4 border-t border-gray-100">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <label className="text-xs font-black text-gray-800 uppercase tracking-wider block">
-                Item Dimensions, Thickness &amp; Packaging
+                Packed size and weight
               </label>
               <div className="flex items-center gap-1">
-                <span className="text-[10px] font-bold text-gray-400">Dimension Unit:</span>
+                <span className="text-[10px] font-bold text-gray-400">In:</span>
                 <div className="inline-flex rounded-lg bg-gray-100 p-0.5 border border-gray-200">
                   {(["mm", "cm", "inch", "feet"] as const).map((u) => (
                     <button
@@ -4630,7 +4617,7 @@ export default function SharedProductUploadWizard({
               </div>
               <div className="space-y-1">
                 <label className="text-[11px] text-gray-500">
-                  Height/Thick ({dimensionUnit})
+                  Height ({dimensionUnit})
                 </label>
                 <input
                   type="number"
@@ -4665,9 +4652,9 @@ export default function SharedProductUploadWizard({
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold text-gray-700 flex items-center gap-1">
                   <Sliders size={12} className="text-[#F26522]" />
-                  <span>Item Thickness</span>
+                  <span>Thickness</span>
                 </label>
-                <span className="text-[10px] text-gray-400 font-mono">Current: {thickness || "Standard"}</span>
+                <span className="text-[10px] text-gray-400 font-mono">Now: {thickness || "Standard"}</span>
               </div>
               <div className="flex flex-wrap items-center gap-1">
                 {["4 mm", "6 mm", "8 mm", "9 mm", "10 mm", "12 mm", "15 mm", "18 mm", "20 mm", "25 mm", "0.5 inch", "0.75 inch", "1.0 inch"].map((thk) => {
@@ -4703,11 +4690,8 @@ export default function SharedProductUploadWizard({
             <div>
               <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
                 <Layers size={20} className="text-[#F26522]" />
-                4. Product Variants &amp; Matrix
+                Sizes, colours and options
               </h2>
-              <p className="text-xs text-gray-500 mt-1">
-                Add variants for multiple colours, sizes, or weight packs. The item type is decided by this toggle.
-              </p>
             </div>
           </div>
 
@@ -4718,9 +4702,9 @@ export default function SharedProductUploadWizard({
                 <Layers size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-black text-gray-900">Add variants (colour, size, weight...)</h3>
+                <h3 className="text-sm font-black text-gray-900">This item comes in more than one size, colour or type</h3>
                 <p className="text-xs text-gray-500">
-                  Enable to create multiple variant rows with independent prices, stock, and photos.
+                  Each one gets its own rate, stock and photo.
                 </p>
               </div>
             </div>
@@ -4741,13 +4725,16 @@ export default function SharedProductUploadWizard({
               <div className="w-12 h-12 rounded-2xl bg-gray-200/60 text-gray-700 flex items-center justify-center mx-auto">
                 <Package size={24} />
               </div>
-              <p className="text-sm font-black text-gray-800">Single Standalone Item Active</p>
+              <p className="text-sm font-black text-gray-800">One option only</p>
               <p className="text-xs text-gray-500 max-w-md mx-auto">
-                This item will sell as a single standalone product using the rate details (Selling Price: <strong>₹{sellingPrice || "0"}</strong>, MRP: <strong>₹{mrp || "0"}</strong>, Cost: <strong>₹{costPrice || "0"}</strong>, Stock: <strong>{stockQuantity || "0"} {unitOfSale}</strong>) configured in Step 2.
+                Customers pay <strong>₹{sellingPrice || "0"}</strong>, MRP <strong>₹{mrp || "0"}</strong>, your rate <strong>₹{costPrice || "0"}</strong>, stock <strong>{stockQuantity || "0"} {unitOfSale}</strong>.
               </p>
             </div>
           ) : (
             <UnifiedVariantManager
+              hideToggle
+              defaultSqftPerBox={parseFloat(String(dynamicAttributes["Coverage per Box"] || "").replace(/[^0-9.]/g, "")) || 1}
+              defaultPiecesPerBox={parseInt(String(dynamicAttributes["Pieces per Box"] || "").replace(/[^0-9]/g, ""), 10) || undefined}
               hasVariants={isMultiVariety}
               onHasVariantsChange={setIsMultiVariety}
               variants={variants}
@@ -4759,7 +4746,7 @@ export default function SharedProductUploadWizard({
               defaultMrp={mrpNum > 0 ? mrpNum : 699}
               defaultCostPrice={costNum > 0 ? costNum : undefined}
               isAdminOrCpo={isAdminOrCpo}
-              defaultStock={parseInt(stockQuantity, 10) || 50}
+              defaultStock={Math.max(0, parseInt(stockQuantity, 10) || 0)}
               unitOfSale={unitOfSale}
               initialColorImages={colorImages}
               onColorImagesChange={setColorImages}
@@ -4770,7 +4757,7 @@ export default function SharedProductUploadWizard({
             />
           )}
 
-          {/* 🏷️ STEP 4: PROMOTIONAL BADGES & MARKETING LABELS (PRD Specification) */}
+          {/* STEP 4: PROMOTIONAL BADGES & MARKETING LABELS (PRD Specification) */}
           <div className="p-6 rounded-3xl bg-linear-to-br from-amber-50/50 via-white to-orange-50/40 border border-orange-200/80 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-orange-100">
               <div className="flex items-center gap-2.5">
@@ -4779,15 +4766,12 @@ export default function SharedProductUploadWizard({
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-gray-900 flex items-center gap-1.5">
-                    Promotional Badges &amp; Marketing Labels
+                    Labels on the photo
                   </h3>
-                  <p className="text-[11px] text-gray-500">
-                    Drive higher conversion with automated discount savings, marketplace pills, and custom promotional tags.
-                  </p>
                 </div>
               </div>
 
-              {/* 📌 Pin Badge Preferences Default */}
+              {/* Pin Badge Preferences Default */}
               <button
                 type="button"
                 onClick={handleTogglePinBadges}
@@ -4796,25 +4780,25 @@ export default function SharedProductUploadWizard({
                     ? "bg-amber-100/80 border-amber-400 text-amber-900 shadow-xs"
                     : "bg-white border-gray-200 text-gray-600 hover:border-amber-300 hover:text-amber-800"
                 }`}
-                title="Pin your promotional badge settings as default for future listings"
+                title="Use these for new items too"
               >
-                <span>{isBadgePinned ? "📌 Badges Pinned" : "📌 Pin Badges as Default"}</span>
+                <span>{isBadgePinned ? "Used for new items" : "Use for new items"}</span>
               </button>
             </div>
 
-            {/* 1. ⚡ Auto Discount Badge Toggle */}
+            {/* 1. Auto Discount Badge Toggle */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-gray-200 shadow-2xs">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-gray-900">⚡ Auto Discount Savings Badge</span>
+                  <span className="text-xs font-black text-gray-900">Show the discount</span>
                   {showAutoDiscount && discountPercent > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white shadow-2xs animate-in fade-in">
-                      {discountPercent}% OFF LIVE
+                      {discountPercent}% off
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-gray-500">
-                  Automatically calculates &amp; displays customer savings badge on storefront cards when Selling Price &lt; MRP.
+                  Shown when the price is below MRP.
                 </p>
               </div>
 
@@ -4832,17 +4816,17 @@ export default function SharedProductUploadWizard({
             {/* 2. Select Marketplace Tags */}
             <div className="space-y-2.5">
               <label className="text-xs font-black text-gray-800 uppercase tracking-wider block">
-                Select Promotional Marketplace Tags:
+                Labels
               </label>
               <div className="flex flex-wrap gap-2">
                 {[
                   // "Best Seller" and "Top Rated" describe sales and reviews, so only IntriHub may set them.
-                  ...(isAdminOrCpo ? [{ id: "BEST_SELLER", label: "🔥 Best Seller" }] : []),
-                  { id: "FACTORY_PRICE", label: "🏬 Factory Price" },
-                  { id: "QUICK_DISPATCH", label: "⚡ Quick Dispatch" },
-                  ...(isAdminOrCpo ? [{ id: "TOP_RATED", label: "⭐ Top Rated" }] : []),
-                  { id: "PREMIUM_QUALITY", label: "🏆 Premium Quality" },
-                  { id: "ECO_FRIENDLY", label: "🌿 Eco Friendly" },
+                  ...(isAdminOrCpo ? [{ id: "BEST_SELLER", label: "Best Seller" }] : []),
+                  { id: "FACTORY_PRICE", label: "Factory Price" },
+                  { id: "QUICK_DISPATCH", label: "Quick Dispatch" },
+                  ...(isAdminOrCpo ? [{ id: "TOP_RATED", label: "Top Rated" }] : []),
+                  { id: "PREMIUM_QUALITY", label: "Premium Quality" },
+                  { id: "ECO_FRIENDLY", label: "Eco Friendly" },
                 ].map((tag) => {
                   const isSelected = selectedTags.includes(tag.id);
                   return (
@@ -4872,11 +4856,11 @@ export default function SharedProductUploadWizard({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">
-                  Custom Badge Text (Optional):
+                  Your own label (optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Buy 10 Get 1 Free, Contractor Deal"
+                  placeholder="Like Buy 10 get 1 free"
                   value={customBadgeText}
                   onChange={(e) => setCustomBadgeText(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-gray-900 bg-white focus:outline-none focus:border-[#F26522]"
@@ -4885,15 +4869,15 @@ export default function SharedProductUploadWizard({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700">
-                  Badge Color Style:
+                  Label colour
                 </label>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {[
-                    { id: "RED", label: "🔴 Red", bg: "bg-red-50 border-red-300 text-red-700" },
-                    { id: "GREEN", label: "🟢 Green", bg: "bg-emerald-50 border-emerald-300 text-emerald-700" },
-                    { id: "GOLD", label: "🟡 Gold", bg: "bg-amber-50 border-amber-300 text-amber-800" },
-                    { id: "BLUE", label: "🔵 Blue", bg: "bg-blue-50 border-blue-300 text-blue-700" },
-                    { id: "PURPLE", label: "🟣 Purple", bg: "bg-purple-50 border-purple-300 text-purple-700" },
+                    { id: "RED", label: "Red", bg: "bg-red-50 border-red-300 text-red-700" },
+                    { id: "GREEN", label: "Green", bg: "bg-emerald-50 border-emerald-300 text-emerald-700" },
+                    { id: "GOLD", label: "Gold", bg: "bg-amber-50 border-amber-300 text-amber-800" },
+                    { id: "BLUE", label: "Blue", bg: "bg-blue-50 border-blue-300 text-blue-700" },
+                    { id: "PURPLE", label: "Purple", bg: "bg-purple-50 border-purple-300 text-purple-700" },
                   ].map((color) => {
                     const isSelected = badgeColor === color.id;
                     return (
@@ -4918,7 +4902,7 @@ export default function SharedProductUploadWizard({
             {/* Live Custom Badge Demonstration */}
             {customBadgeText.trim() && (
               <div className="p-3 bg-white border border-gray-200 rounded-2xl flex items-center gap-3">
-                <span className="text-xs font-bold text-gray-500">Live Custom Badge Preview:</span>
+                <span className="text-xs font-bold text-gray-500">It will look like</span>
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-black tracking-wide shadow-xs ${
                     badgeColor === "GREEN"
@@ -4932,7 +4916,7 @@ export default function SharedProductUploadWizard({
                       : "bg-red-600 text-white"
                   }`}
                 >
-                  🏷️ {customBadgeText}
+                  {customBadgeText}
                 </span>
               </div>
             )}
@@ -4946,14 +4930,11 @@ export default function SharedProductUploadWizard({
           <div>
             <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
               <Truck size={20} className="text-[#F26522]" />
-              5. Shipping, Delivery &amp; Logistics
+              Delivery
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
-              Configure dispatch timelines, regional delivery rules, cash on delivery, and fragile flags.
-            </p>
           </div>
 
-          {/* ⚡ Instant Delivery vs 🚛 Heavy Bulky Dispatch Selection Cards (PRD Req) */}
+          {/* Instant Delivery vs Heavy Bulky Dispatch Selection Cards (PRD Req) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label
               className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 ${
@@ -4976,14 +4957,11 @@ export default function SharedProductUploadWizard({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-black text-gray-900 flex items-center gap-1.5">
-                    ⚡ Instant Delivery (60–90 Mins)
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
-                    Default Fast
+                    Instant, 60 to 90 minutes
                   </span>
                 </div>
                 <p className="text-xs text-gray-500">
-                  Ideal for standard hardware, adhesives, tools, and lightweight materials dispatched via local riders or bike fleet.
+                  For small items a bike can carry.
                 </p>
               </div>
             </label>
@@ -5009,29 +4987,26 @@ export default function SharedProductUploadWizard({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-black text-gray-900 flex items-center gap-1.5">
-                    🚛 Custom Heavy / Bulky Dispatch
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-black uppercase">
-                    ETA Window
+                    Heavy, by truck
                   </span>
                 </div>
                 <p className="text-xs text-gray-500">
-                  For bulk pallets, cement, tiles, marble, sanitaryware, and construction truckloads with estimated 24–72 hour delivery window.
+                  For tiles, cement and big loads. 1 to 3 days.
                 </p>
               </div>
             </label>
           </div>
 
-          {/* 📌 Pin Selected Option as Default (PRD Req) */}
+          {/* Pin Selected Option as Default (PRD Req) */}
           <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Pin size={16} className={isLogisticsPinned ? "text-[#F26522] fill-[#F26522]" : "text-gray-400"} />
               <div>
                 <strong className="text-xs font-bold text-gray-800 block">
-                  {isLogisticsPinned ? "📌 Logistics Preference Pinned as Default" : "Pin Selected Option as Default"}
+                  {isLogisticsPinned ? "Used for new items" : "Use for new items"}
                 </strong>
                 <p className="text-[11px] text-gray-400">
-                  Automatically pre-selects this delivery mode for subsequent product uploads.
+                  New items will start with this delivery.
                 </p>
               </div>
             </div>
@@ -5044,7 +5019,7 @@ export default function SharedProductUploadWizard({
                   : "bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
               }`}
             >
-              {isLogisticsPinned ? "✓ Pinned Default" : "Pin as Default"}
+              {isLogisticsPinned ? "Saved" : "Make it my usual"}
             </button>
           </div>
 
@@ -5052,14 +5027,14 @@ export default function SharedProductUploadWizard({
             {shippingMode === "instant" ? (
               // Instant delivery has a fixed 60–90 minute window, so there are no days to choose.
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-gray-700 block">Delivery Time</span>
+                <span className="text-xs font-bold text-gray-700 block">Delivery time</span>
                 <div className="w-full px-4 py-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-800">
-                  ⚡ 60–90 mins (same day)
+                  60 to 90 minutes
                 </div>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">Dispatch Time (Days)</label>
+                <label className="text-xs font-bold text-gray-700">Days to send it out</label>
                 <input
                   type="number"
                   min="1"
@@ -5071,11 +5046,11 @@ export default function SharedProductUploadWizard({
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Standard Delivery Charge ₹</label>
+              <label className="text-xs font-bold text-gray-700">Delivery charge (₹)</label>
               <input
                 type="number"
                 min="0"
-                placeholder="0 (Free Delivery)"
+                placeholder="0 for free"
                 value={deliveryCharge}
                 onChange={(e) => setDeliveryCharge(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs"
@@ -5083,7 +5058,7 @@ export default function SharedProductUploadWizard({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Free Delivery on Orders Above ₹</label>
+              <label className="text-xs font-bold text-gray-700">Free for orders above (₹)</label>
               <input
                 type="number"
                 min="0"
@@ -5097,14 +5072,14 @@ export default function SharedProductUploadWizard({
 
           <div className="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
             <div>
-              <strong className="text-xs font-bold text-gray-800 block">Fragile / Handle with Care</strong>
-              <p className="text-[11px] text-gray-400">Breakable items (tiles, glass, sanitaryware) get careful packing and handling.</p>
+              <strong className="text-xs font-bold text-gray-800 block">Breaks easily</strong>
+              <p className="text-[11px] text-gray-400">Tiles, glass and basins are packed with extra care.</p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={isFragile}
-              aria-label="Fragile item"
+              aria-label="Breaks easily"
               onClick={() => {
                 fragileTouchedRef.current = true;
                 setIsFragile(!isFragile);
@@ -5123,8 +5098,8 @@ export default function SharedProductUploadWizard({
 
           <div className="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
             <div>
-              <strong className="text-xs font-bold text-gray-800 block">Cash on Delivery (COD)</strong>
-              <p className="text-[11px] text-gray-400">Allow customers to pay via cash upon site delivery.</p>
+              <strong className="text-xs font-bold text-gray-800 block">Cash on delivery</strong>
+              <p className="text-[11px] text-gray-400">Customers can pay when it arrives.</p>
             </div>
             <button
               type="button"
@@ -5149,11 +5124,8 @@ export default function SharedProductUploadWizard({
           <div>
             <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
               <FileCheck2 size={20} className="text-[#F26522]" />
-              6. Returns, Warranty &amp; Compliance
+              Returns and warranty
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
-              Specify buyer return windows, manufacturer warranty coverage, and vendor legal compliance.
-            </p>
           </div>
 
           {/* Return Toggle: [ ON / OFF ] (PRD Req) */}
@@ -5164,9 +5136,9 @@ export default function SharedProductUploadWizard({
                   <RotateCcw size={20} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-gray-900">Return &amp; Replacement Acceptance</h3>
+                  <h3 className="text-sm font-black text-gray-900">Customers can return it</h3>
                   <p className="text-xs text-gray-500">
-                    Enable if buyer is allowed to return or replace items due to damage, mismatch, or transit defects.
+                    For damaged or wrong items.
                   </p>
                 </div>
               </div>
@@ -5187,55 +5159,55 @@ export default function SharedProductUploadWizard({
               <div className="pt-3 border-t border-gray-200/80 space-y-4 animate-in fade-in">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">Return Window</label>
+                    <label className="text-xs font-bold text-gray-700">Return within</label>
                     <select
                       value={returnPolicyDays}
                       onChange={(e) => setReturnPolicyDays(e.target.value)}
                       className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs bg-white cursor-pointer"
                     >
-                      <option value="3">3 Days Return Window</option>
-                      <option value="7">7 Days Return / Replacement (Standard)</option>
-                      <option value="10">10 Days Return / Replacement</option>
-                      <option value="15">15 Days Return / Replacement</option>
+                      <option value="3">3 days</option>
+                      <option value="7">7 days</option>
+                      <option value="10">10 days</option>
+                      <option value="15">15 days</option>
                     </select>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">Resolution Type</label>
+                    <label className="text-xs font-bold text-gray-700">What we do</label>
                     <select
                       value={returnType}
                       onChange={(e) => setReturnType(e.target.value as any)}
                       className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs bg-white cursor-pointer"
                     >
-                      <option value="replacement">Replacement Only (Damaged / Defective piece swapped)</option>
-                      <option value="refund_replacement">Refund or Replacement (Buyer can choose)</option>
+                      <option value="replacement">Replace it</option>
+                      <option value="refund_replacement">Refund or replace, customer chooses</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">Condition Notes</label>
+                  <label className="text-xs font-bold text-gray-700">Note for customers</label>
                   <textarea
                     rows={2}
                     value={returnConditions}
                     onChange={(e) => setReturnConditions(e.target.value)}
-                    placeholder="e.g. Item must be returned unused in original packaging with all tags and inserts intact."
+                    placeholder="Like: unused and in its box"
                     className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs bg-white"
                   />
                 </div>
               </div>
             ) : (
               <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-200/80 text-[11px] text-amber-800">
-                <strong>Non-Returnable Item (Final Sale):</strong> Buyers will be notified that this product is sold on a strict final-sale basis except for transit breakages reported within 24 hours.
+                <strong>No returns.</strong> Breakage on the way can still be reported within 24 hours.
               </div>
             )}
 
-            {/* 📌 Pin Return Policy Toggle */}
+            {/* Pin Return Policy Toggle */}
             <div className="p-3.5 rounded-2xl bg-white border border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Pin size={15} className={isReturnPinned ? "text-[#F26522] fill-[#F26522]" : "text-gray-400"} />
                 <span className="text-xs font-bold text-gray-700">
-                  {isReturnPinned ? "📌 Return Policy Pinned as Default" : "Pin this Return Policy as Default"}
+                  {isReturnPinned ? "Used for new items" : "Use for new items"}
                 </span>
               </div>
               <button
@@ -5247,7 +5219,7 @@ export default function SharedProductUploadWizard({
                     : "bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
                 }`}
               >
-                {isReturnPinned ? "✓ Pinned Default" : "Pin as Default"}
+                {isReturnPinned ? "Saved" : "Make it my usual"}
               </button>
             </div>
           </div>
@@ -5255,23 +5227,23 @@ export default function SharedProductUploadWizard({
           {/* Warranty & Certificates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Warranty Type</label>
+              <label className="text-xs font-bold text-gray-700">Warranty</label>
               <select
                 value={warrantyType}
                 onChange={(e) => setWarrantyType(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs bg-white cursor-pointer"
               >
-                <option value="brand">Manufacturer / Brand Warranty</option>
-                <option value="seller">Seller / Vendor Warranty</option>
-                <option value="none">No Warranty</option>
+                <option value="brand">From the brand</option>
+                <option value="seller">From the shop</option>
+                <option value="none">No warranty</option>
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700">Warranty Duration</label>
+              <label className="text-xs font-bold text-gray-700">How long</label>
               <input
                 type="text"
-                placeholder="e.g. 10 Years, 1 Year"
+                placeholder="Like 1 year"
                 value={warrantyDuration}
                 onChange={(e) => setWarrantyDuration(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs"
@@ -5288,7 +5260,7 @@ export default function SharedProductUploadWizard({
               className="mt-1 w-4 h-4 accent-[#F26522] rounded cursor-pointer"
             />
             <label htmlFor="vendorDeclaration" className="text-xs text-amber-900 cursor-pointer">
-              <strong>Vendor Truthfulness &amp; Authenticity Declaration:</strong> I certify that all pricing, specifications, branding, and images provided are genuine, compliant with Indian Consumer Protection Laws, and authorized for commercial distribution.
+ The price, details, brand and photos are true, and I am allowed to sell this item.
             </label>
           </div>
         </div>
@@ -5300,10 +5272,10 @@ export default function SharedProductUploadWizard({
           <div>
             <h2 className="text-lg font-black text-[#052a51] flex items-center gap-2">
               <Globe size={20} className="text-[#F26522]" />
-              7. SEO, Search Snippet &amp; Live Publish
+              Google and finish
             </h2>
             <p className="text-xs text-gray-500 mt-1">
-              Automatic SEO indexing and Google Search Snippet preview. URL slug is generated automatically by backend.
+              Filled in for you. Change it only if you want to.
             </p>
           </div>
 
@@ -5312,9 +5284,9 @@ export default function SharedProductUploadWizard({
             <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center gap-3 text-xs text-emerald-900">
               <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
               <div>
-                <p className="font-bold">Automatic Clean URL (Backend Managed)</p>
+                <p className="font-bold">Page address</p>
                 <p className="text-[11px] text-emerald-700 mt-0.5">
-                  URL slug is generated automatically by backend:{" "}
+                  {" "}
                   <span className="font-mono font-bold bg-white/80 px-2 py-0.5 rounded border border-emerald-200 text-emerald-800">
                     /product/{currentSlug || "item-name"}
                   </span>
@@ -5324,13 +5296,13 @@ export default function SharedProductUploadWizard({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-gray-700">Meta Title</label>
+                <label className="text-xs font-bold text-gray-700">Title on Google</label>
                 <span
                   className={`text-[11px] font-mono font-bold ${
                     metaTitle.length > 60 ? "text-amber-600" : "text-gray-400"
                   }`}
                 >
-                  {metaTitle.length}/60 characters
+                  {metaTitle.length}/60
                 </span>
               </div>
               <input
@@ -5340,20 +5312,17 @@ export default function SharedProductUploadWizard({
                 onChange={(e) => { metaTitleEdited.current = true; setMetaTitle(e.target.value); }}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-[#F26522]"
               />
-              <p className="text-[11px] text-gray-400">
-                Recommended 50–60 characters. Suffix &quot;| Buy Online at IntriHub&quot; will be automatically added in search engines.
-              </p>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-gray-700">Meta Description</label>
+                <label className="text-xs font-bold text-gray-700">Text on Google</label>
                 <span
                   className={`text-[11px] font-mono font-bold ${
                     metaDescription.length > 160 ? "text-amber-600" : "text-gray-400"
                   }`}
                 >
-                  {metaDescription.length}/160 characters
+                  {metaDescription.length}/160
                 </span>
               </div>
               <textarea
@@ -5366,9 +5335,6 @@ export default function SharedProductUploadWizard({
                 onChange={(e) => { metaDescriptionEdited.current = true; setMetaDescription(e.target.value); }}
                 className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-[#F26522]"
               />
-              <p className="text-[11px] text-gray-400">
-                Recommended 120–160 characters for maximum Google click-through rate.
-              </p>
             </div>
           </div>
 
@@ -5376,7 +5342,7 @@ export default function SharedProductUploadWizard({
           <div className="p-5 rounded-3xl bg-gray-50 border border-gray-200 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-gray-800 uppercase tracking-wider">
-                Google Search Snippet Preview
+                How it looks on Google
               </span>
               <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200">
                 <button
@@ -5419,7 +5385,7 @@ export default function SharedProductUploadWizard({
           {/* Completeness Checklist Summary */}
           <div className="p-5 rounded-3xl bg-[#052a51] text-white space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider">Listing Health Score</span>
+              <span className="text-xs font-black uppercase tracking-wider">Filled in</span>
               <span className="text-sm font-black font-mono text-[#F26522]">{completeness.score}% / 100%</span>
             </div>
             <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
@@ -5450,7 +5416,7 @@ export default function SharedProductUploadWizard({
             className="px-4 py-2.5 rounded-2xl border border-gray-300 hover:border-[#F26522] hover:text-[#F26522] text-gray-700 bg-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
           >
             <Eye size={15} className="text-[#F26522]" />
-            <span>Preview on Website</span>
+            <span>See how it looks</span>
           </button>
 
           {/* Distinct keys stop React reusing the Next button as the submit button,
@@ -5473,14 +5439,14 @@ export default function SharedProductUploadWizard({
               className="px-7 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} className="fill-white" />}
-              {!isAdminOrCpo && !vendorProfile?.autoPublishEnabled ? "Submit for Approval" : "Make Product Live Now 🚀"}
+              {!isAdminOrCpo && !vendorProfile?.autoPublishEnabled ? "Send for checking" : "Put it on sale"}
             </button>
           )}
         </div>
       </div>
       </div>
 
-      {/* 📱 Sticky Mobile Bottom Navigation Bar (PRD Section 2 & 5 - BUG-02 Fix) */}
+      {/* Sticky Mobile Bottom Navigation Bar (PRD Section 2 & 5 - BUG-02 Fix) */}
       <div className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-gray-200 px-3 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl flex items-center justify-between gap-2 lg:hidden">
         <button
           type="button"
@@ -5496,7 +5462,7 @@ export default function SharedProductUploadWizard({
           type="button"
           onClick={handleSaveDraftManual}
           className="h-12 min-h-[48px] px-3.5 rounded-xl border border-gray-300 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform shrink-0"
-          title="Save Draft to Device"
+          title="Save for later"
         >
           <Save size={15} className="text-gray-500" />
           <span className="hidden xs:inline">Draft</span>
@@ -5506,7 +5472,7 @@ export default function SharedProductUploadWizard({
           type="button"
           onClick={() => setIsPreviewOpen(true)}
           className="h-12 min-h-[48px] px-3.5 rounded-xl border border-orange-200 bg-orange-50 text-[#F26522] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-transform shrink-0"
-          title="Open Storefront Preview"
+          title="See how it looks"
         >
           <Eye size={16} />
           <span>Preview</span>
@@ -5531,7 +5497,7 @@ export default function SharedProductUploadWizard({
             className="h-12 min-h-[48px] flex-1 px-4 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
           >
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} className="fill-white" />}
-            <span>Publish Live 🚀</span>
+            <span>Finish</span>
           </button>
         )}
       </div>

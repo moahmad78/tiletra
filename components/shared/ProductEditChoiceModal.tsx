@@ -281,7 +281,7 @@ export default function ProductEditChoiceModal({
                     <Zap size={24} />
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-wider bg-orange-100 text-[#F26522] px-2.5 py-1 rounded-full">
-                    ⚡ Instant (Fast)
+                    Instant (Fast)
                   </span>
                 </div>
 
@@ -312,7 +312,7 @@ export default function ProductEditChoiceModal({
                     <Sliders size={24} />
                   </div>
                   <span className="text-[10px] font-black uppercase tracking-wider bg-blue-100 text-[#052a51] px-2.5 py-1 rounded-full">
-                    🛠️ Full Customize
+                    Full Customize
                   </span>
                 </div>
 

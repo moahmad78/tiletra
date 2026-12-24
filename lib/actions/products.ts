@@ -2,7 +2,7 @@
 import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
-import { resolveActingVendorId } from "@/lib/vendor-acting";
+import { isAdminCaller, resolveActingVendorId } from "@/lib/vendor-acting";
 import type { Product } from "@/lib/data/products";
 import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { recordHardDeleteRedirect } from "@/lib/redirects";
@@ -632,6 +632,12 @@ function stripPlatformOnlyTags(input: any) {
   }
 }
 
+/** The message for the first option that would sell above its MRP, or null. */
+function variantAboveMrp(rows: Array<{ name?: string | null; price: number; mrp: number }>): string | null {
+  const bad = rows.find((r) => r.mrp > 0 && r.price > r.mrp);
+  return bad ? `${bad.name || "This item"}: the customer price ₹${bad.price} is above the MRP ₹${bad.mrp}` : null;
+}
+
 export async function createProduct(input: CreateProductInput) {
   try {
     const { resolveVendorContext } = await import("@/lib/vendor-workspace-auth");
@@ -795,6 +801,25 @@ export async function createProduct(input: CreateProductInput) {
     } else if (isVendor) {
       return { success: false, error: "Your rate is required" };
     }
+
+    if (isVendor && resolvedPricing) {
+      const over = variantAboveMrp(
+        (input.variants || []).map((v: any) => ({
+          name: v.variantName || v.size,
+          price: calcSellingPrice(Number(v.vendorRate || resolvedPricing!.vendorRate), resolvedPricing!.marginPct),
+          mrp: Number(v.mrp ?? resolvedPricing!.mrp ?? 0),
+        }))
+      );
+      if (over) return { success: false, error: over };
+    }
+    // The shop shows an option's photo only when it is also in the product's gallery.
+    const gallery = (input.images || []).filter((x) => x && !x.includes("placeholder"));
+    for (const v of input.variants || []) {
+      for (const x of [v.image, ...(Array.isArray(v.images) ? v.images : [])]) {
+        if (x && !x.includes("placeholder") && !gallery.includes(x)) gallery.push(x);
+      }
+    }
+    if (gallery.length > 0) input.images = gallery;
 
     if (input.priceTiers && input.priceTiers.length > 0) {
       const tierError = validateTierInput(
@@ -1012,7 +1037,7 @@ export async function createProduct(input: CreateProductInput) {
             saleStartDate: v.saleStartDate ? new Date(v.saleStartDate) : null,
             saleEndDate: v.saleEndDate ? new Date(v.saleEndDate) : null,
             allowBackorders: Boolean(v.allowBackorders),
-            inStock: true,
+            inStock: Number(v.stockBoxes ?? 50) > 0 || Boolean(v.allowBackorders),
           })),
         },
         attributes: input.attributes && input.attributes.length > 0 ? {
@@ -1521,10 +1546,25 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
       : (Array.isArray(existing.images) ? (existing.images as string[]).filter((img) => typeof img === "string" && img.trim() !== "" && !img.includes("placeholder")) : []);
     const validProductImagesSet = new Set(productImages);
 
+    // Options are changed in place. Deleting and adding them again would empty customers' carts
+    // and put every option back on the product's own rate.
+    const savedVariants = input.variants?.length ? await prisma.productVariant.findMany({ where: { productId: id } }) : [];
+    const variantWrites: Array<{ saved: (typeof savedVariants)[number] | null; sent: any; data: any }> = [];
+
     if (input.variants && input.variants.length > 0) {
-      await prisma.productVariant.deleteMany({ where: { productId: id } });
-      updateData.variants = {
-        create: input.variants.map((v, vIdx) => {
+      const taken = new Set<string>();
+      const text = (x: unknown) => String(x || "").trim().toLowerCase();
+      const findSaved = (v: any) => {
+        const free = savedVariants.filter((x) => !taken.has(x.id));
+        const hit =
+          free.find((x) => v.id && x.id === v.id) ||
+          (v.id && savedVariants.some((x) => x.id === v.id) ? undefined : free.find((x) => v.sku && x.sku === v.sku)) ||
+          free.find((x) => text(x.variantName) === text(v.variantName) && text(x.size) === text(v.size) && text(x.color) === text(v.color));
+        if (hit) taken.add(hit.id);
+        return hit || null;
+      };
+      input.variants.forEach((v: any, vIdx) => {
+          const saved = findSaved(v);
           let varImage = v.image || (Array.isArray(v.images) && v.images[0] ? v.images[0] : null);
           let varImagesList = Array.isArray(v.images) && v.images.length > 0 ? v.images : (varImage ? [varImage] : []);
 
@@ -1532,13 +1572,13 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
             if (!varImage || !validProductImagesSet.has(varImage)) {
               varImage = productImages[0];
             }
-            varImagesList = varImagesList.filter((img) => validProductImagesSet.has(img));
+            varImagesList = varImagesList.filter((img: string) => validProductImagesSet.has(img));
             if (varImagesList.length === 0 && varImage) {
               varImagesList = [varImage];
             }
           }
 
-          return {
+          const data = {
             sku: v.sku || null,
             variantName: v.variantName || null,
             size: v.size || "Standard",
@@ -1551,8 +1591,8 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
             unit: v.unit || input.sellingUnit || input.unitOfSale || "box",
             attributeLabel: v.attributeLabel || null,
             attributeValue: v.attributeValue || null,
-            attributes: v.attributes || null,
-            variantSpecs: v.variantSpecs || null,
+            attributes: v.attributes || saved?.attributes || undefined,
+            variantSpecs: { ...((saved?.variantSpecs as Record<string, any>) || {}), ...(v.variantSpecs || {}) } as Record<string, any>,
             mrp: v.mrp !== undefined && v.mrp !== null ? Number(v.mrp) : null,
             weightKg: v.weightKg !== undefined && v.weightKg !== null ? Number(v.weightKg) : 2.5,
             price: v.price !== undefined && v.price !== null ? Number(v.price) : Number(v.pricePerBox || 0),
@@ -1570,11 +1610,11 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
             salePrice: v.salePrice !== undefined && v.salePrice !== null ? Number(v.salePrice) : null,
             saleStartDate: v.saleStartDate ? new Date(v.saleStartDate) : null,
             saleEndDate: v.saleEndDate ? new Date(v.saleEndDate) : null,
-            allowBackorders: Boolean(v.allowBackorders),
-            inStock: true,
+            allowBackorders: Boolean(v.allowBackorders ?? saved?.allowBackorders),
+            inStock: Number(v.stockBoxes ?? 50) > 0 || Boolean(v.allowBackorders ?? saved?.allowBackorders),
           };
-        }),
-      };
+          variantWrites.push({ saved, sent: v, data });
+      });
       updateData.finish = input.variants[0].finish || "Standard";
       updateData.size = input.variants[0].size || "Standard";
       updateData.pricePerSqft = input.variants[0].pricePerSqft || 0;
@@ -1650,20 +1690,53 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
     };
     updateData.editHistory = [...currentHistory.slice(-20), historyEntry];
 
-    const incomingVendorRate =
+    const statedRate =
       (input as any).vendorRate !== undefined
         ? Number((input as any).vendorRate)
         : (input as any).buyRate !== undefined
           ? Number((input as any).buyRate)
           : input.costPrice !== undefined && input.costPrice !== null
             ? Number(input.costPrice)
-            : existing.vendorRate !== null
-              ? Number(existing.vendorRate)
-              : null;
+            : null;
+    const oldProductRate = existing.vendorRate !== null ? Number(existing.vendorRate) : null;
+
+    // Each option's own rate. Whichever box was changed (rate or customer price) decides it.
+    const variantRates: Array<number | null> = [];
+    if (variantWrites.length > 0) {
+      const margin = await getCategoryMarginPct(
+        prisma,
+        updateData.categoryId ?? existing.categoryId,
+        updateData.categorySlug ?? existing.categorySlug,
+        existing.vendorId,
+        (existing as any).commissionPct
+      );
+      const near = (a: number, b: number | null) => b !== null && Math.abs(a - b) < 0.005;
+      for (const w of variantWrites) {
+        const specs = (w.saved?.variantSpecs as Record<string, any>) || {};
+        const curRate = Number(w.saved?.vendorRate ?? 0) || Number(specs.costPrice ?? specs.buyRate ?? 0) || oldProductRate;
+        const curSale = w.saved ? Number(w.saved.sellingPrice ?? w.saved.price ?? w.saved.pricePerBox ?? 0) || null : null;
+        const inRate = Number(w.sent.vendorRate ?? w.sent.costPrice ?? 0) || 0;
+        const inSale = Number(w.sent.price ?? w.sent.pricePerBox ?? 0) || 0;
+        const rateChanged = inRate > 0 && !near(inRate, curRate) && !near(inRate, Number(specs.costPrice ?? 0) || null);
+        let rate = curRate;
+        if (rateChanged || (!w.saved && inRate > 0)) rate = inRate;
+        else if (inSale > 0 && !near(inSale, curSale) && (oldProductRate !== null || statedRate !== null)) rate = rateFromTargetPrice(inSale, margin);
+        else if (statedRate && near(curRate ?? 0, oldProductRate)) rate = statedRate;
+        variantRates.push(rate && rate > 0 ? rate : null);
+      }
+    }
+    // The product's own rate follows its main option, unless the caller states it.
+    let incomingVendorRate = statedRate ?? oldProductRate;
+    if (statedRate === null && variantWrites.length > 0) {
+      const main = Math.max(0, variantWrites.findIndex((w) => w.data.isDefault));
+      const before = Number(variantWrites[main].saved?.vendorRate ?? 0) || oldProductRate;
+      if (variantRates[main] && (variantWrites.length === 1 || before === oldProductRate)) incomingVendorRate = variantRates[main];
+    }
     const incomingMrp =
       input.mrp !== undefined && input.mrp !== null
         ? Number(input.mrp)
-        : existing.mrp ?? null;
+        : // Not stated: the MRP follows the main option, as the rate does.
+          Number((variantWrites.find((w) => w.data.isDefault) || variantWrites[0])?.data.mrp ?? 0) || (existing.mrp ?? null);
 
     let updatePricingResolved: Awaited<ReturnType<typeof resolveAndValidateProductPricing>> | null = null;
     if (incomingVendorRate !== null && incomingVendorRate > 0) {
@@ -1686,24 +1759,35 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
       if (updatePricingResolved.pendingReview && !isSuperRole) {
         updateData.approvalStatus = "pending";
       }
-      if (updateData.variants?.create && Array.isArray(updateData.variants.create)) {
-        updateData.variants.create = updateData.variants.create.map((v: any) => {
-          const vRate = Number(v.vendorRate || updatePricingResolved!.vendorRate);
-          const vSell = calcSellingPrice(vRate, updatePricingResolved!.marginPct);
-          return {
-            ...v,
-            vendorRate: vRate,
-            sellingPrice: vSell,
-            price: vSell,
-            pricePerBox: vSell,
-            pricePerSqft: vSell,
-            mrp: v.mrp ?? updatePricingResolved!.mrp,
-          };
+      variantWrites.forEach((w, i) => {
+        const vRate = variantRates[i] || updatePricingResolved!.vendorRate;
+        const vSell = calcSellingPrice(vRate, updatePricingResolved!.marginPct);
+        Object.assign(w.data, {
+          vendorRate: vRate,
+          sellingPrice: vSell,
+          price: vSell,
+          pricePerBox: vSell,
+          pricePerSqft: vSell,
+          mrp: w.data.mrp ?? updatePricingResolved!.mrp,
+          variantSpecs: { ...w.data.variantSpecs, costPrice: vRate, buyRate: vRate },
         });
+      });
+      if (!isSuperRole) {
+        const over = variantAboveMrp(variantWrites.map((w) => ({ name: w.data.variantName || w.data.size, price: w.data.price, mrp: Number(w.data.mrp || 0) })));
+        if (over) return { success: false, error: over };
       }
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      if (variantWrites.length > 0) {
+        await tx.productVariant.deleteMany({
+          where: { productId: id, id: { notIn: variantWrites.flatMap((w) => (w.saved ? [w.saved.id] : [])) } },
+        });
+        for (const w of variantWrites) {
+          if (w.saved) await tx.productVariant.update({ where: { id: w.saved.id }, data: w.data });
+          else await tx.productVariant.create({ data: { ...w.data, productId: id } });
+        }
+      }
       const saved = await tx.product.update({
         where: { id },
         data: updateData,
@@ -2504,6 +2588,10 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
       include: { variants: true },
     });
     if (!product) return { success: false, error: "Product not found" };
+    // Callable from any browser: only the shop that owns the item, or IntriHub staff, may change it.
+    const ownsIt = Boolean(product.vendorId && (await resolveActingVendorId(product.vendorId)) === product.vendorId);
+    if (!ownsIt && !(await isAdminCaller())) return { success: false, error: "You can only change your own items" };
+    if (input.variants) input.variants = input.variants.filter((v) => product.variants.some((x) => x.id === v.id));
 
     const prevInStock = Boolean(
       product.inStock &&
@@ -2560,12 +2648,16 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
         const item: QuickRateVariantItem = { id: raw.id, mrp: num(raw.mrp) ?? undefined, stock };
         const saleChanged = sale !== undefined && sale > 0 && !sameMoney(sale, curSale);
         const pSpecs = (product.specs as Record<string, any>) || {};
-        const knownBuys = [curBuy, num((existingV as any)?.costPrice) ?? null, product.vendorRate !== null ? Number(product.vendorRate) : null, num(pSpecs.buyRate) ?? null, num(pSpecs.costPrice) ?? null];
+        // This option's own rate. The product's rate stands in only when the option has none, otherwise
+        // setting an option to the same rate as another one would look like "no change".
+        const own = [existingV?.vendorRate != null ? Number(existingV.vendorRate) : null, curBuy].filter((v) => v !== null);
+        const knownBuys = own.length ? own : [product.vendorRate !== null ? Number(product.vendorRate) : null, num(pSpecs.buyRate) ?? null, num(pSpecs.costPrice) ?? null];
         const buyChanged = buy !== undefined && buy > 0 && !knownBuys.some((v) => sameMoney(buy, v));
         if (saleChanged && !buyChanged) {
           item.saleRate = sale;
           item.buyRate = rateFromTargetPrice(sale!, quickMargin);
-        } else if (buyChanged && !saleChanged) {
+        } else if (buyChanged) {
+          // Both changed: the rate decides, so the price always keeps the commission.
           item.buyRate = buy;
           item.saleRate = calcSellingPrice(buy!, quickMargin);
         } else {
@@ -2574,6 +2666,15 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
         }
         return item;
       });
+      if (!(await isAdminCaller())) {
+        const over = variantAboveMrp(
+          input.variants.map((v) => {
+            const was = product.variants.find((x) => x.id === v.id)!;
+            return { name: was.variantName || was.size, price: Number(v.saleRate ?? was.sellingPrice ?? was.price ?? 0), mrp: Number(v.mrp ?? was.mrp ?? 0) };
+          })
+        );
+        if (over) return { success: false, error: over };
+      }
       // Single-variant product: the master boxes are the only rate the vendor sees,
       // so a master change must reach that variant even if its row was left as is.
       if (product.variants.length === 1 && input.variants.length === 1) {
@@ -2691,7 +2792,9 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
             varUpdateData.price = num;
             varUpdateData.pricePerBox = num;
             varUpdateData.pricePerSqft = num;
+            varUpdateData.sellingPrice = num; // the price customers see and pay
           }
+          if (vItem.buyRate) varUpdateData.vendorRate = Number(vItem.buyRate);
           if (vItem.stock !== undefined) {
             const sNum = Number(vItem.stock);
             varUpdateData.stockBoxes = sNum;
@@ -2722,7 +2825,9 @@ export async function quickUpdateProductRatesAndStock(input: QuickUpdateRatesAnd
           varUpdateData.price = num;
           varUpdateData.pricePerBox = num;
           varUpdateData.pricePerSqft = num;
+          varUpdateData.sellingPrice = num;
         }
+        if (input.buyRate) varUpdateData.vendorRate = Number(input.buyRate);
         if (input.stock !== undefined) {
           const sNum = Number(input.stock);
           varUpdateData.stockBoxes = sNum;

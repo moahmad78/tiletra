@@ -52,7 +52,7 @@ export const STANDARD_DELIVERY_SLOTS: DeliverySlotDefinition[] = DEFAULT_DELIVER
  */
 export function formatSlotLabel(startHour: number, endHour: number): string {
   const formatAmPm = (h: number) => {
-    const period = h >= 12 ? "PM" : "AM";
+    const period = h >= 12 && h < 24 ? "PM" : "AM";
     const displayHour = h % 12 === 0 ? 12 : h % 12;
     return `${displayHour < 10 ? "0" + displayHour : displayHour}:00 ${period}`;
   };
@@ -327,7 +327,7 @@ export function formatDeliverySlotDisplay(
   const endHour = (hours + 2) % 24;
 
   const formatAmPm = (h: number) => {
-    const period = h >= 12 ? "PM" : "AM";
+    const period = h >= 12 && h < 24 ? "PM" : "AM";
     const displayHour = h % 12 === 0 ? 12 : h % 12;
     return `${pad2(displayHour)}:00 ${period}`;
   };

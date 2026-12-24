@@ -155,10 +155,10 @@ export default function WeightSelectorInput({
             onChange={(e) => handlePresetSelect(e.target.value)}
             disabled={disabled}
             className="w-full sm:w-1/2 px-1.5 py-1.5 rounded-xl border border-gray-200 text-[11px] font-bold text-gray-700 bg-white focus:outline-none focus:border-[#F26522] cursor-pointer truncate"
-            title="Choose from common weight presets"
+            title="Choose a weight"
           >
             <option value="">Choose ▾</option>
-            <option value="custom">Type Custom...</option>
+            <option value="custom">Type it</option>
             {COMMON_WEIGHT_PRESETS.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
@@ -200,7 +200,6 @@ export default function WeightSelectorInput({
             </span>
           )}
         </label>
-        <span className="text-[10px] text-gray-400 font-medium">Dropdown se choose krein ya type krein</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -213,9 +212,9 @@ export default function WeightSelectorInput({
             disabled={disabled}
             className="w-full px-3 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-800 bg-white focus:outline-none focus:border-[#F26522] cursor-pointer appearance-none pr-8"
           >
-            <option value="">▾ Choose Weight Preset...</option>
-            <option value="custom">✏️ Type Custom Weight (Vendor Input)</option>
-            <optgroup label="Standard Pack Sizes">
+            <option value="">Choose</option>
+            <option value="custom">Type it</option>
+            <optgroup label="Usual sizes">
               {COMMON_WEIGHT_PRESETS.map((p) => (
                 <option key={p.value} value={p.value}>
                   {p.label}
@@ -248,7 +247,7 @@ export default function WeightSelectorInput({
             onChange={(e) => handleUnitChange(e.target.value)}
             disabled={disabled}
             className="px-2.5 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-700 bg-gray-50 hover:bg-white focus:outline-none focus:border-[#F26522] cursor-pointer"
-            title="Weight measurement unit"
+            title="Unit"
           >
             {WEIGHT_UNIT_OPTIONS.map((u) => (
               <option key={u.value} value={u.value}>
@@ -264,7 +263,7 @@ export default function WeightSelectorInput({
       ) : (
         value && (
           <p className="text-[10px] text-gray-400">
-            Standard Net Packed Weight: <strong className="text-gray-700">{value} kg</strong> (used for automated logistics &amp; parcel rates)
+            Packed weight: <strong className="text-gray-700">{value} kg</strong> 
           </p>
         )
       )}

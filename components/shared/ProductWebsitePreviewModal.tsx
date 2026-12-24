@@ -6,7 +6,6 @@ import {
   ExternalLink,
   Smartphone,
   Monitor,
-  Star,
   Package,
   Truck,
   Shield,
@@ -45,7 +44,7 @@ export interface ProductPreviewData {
   warrantyDuration?: string;
   allowCod?: boolean;
   slug?: string;
-  // 🏷️ Badges & Marketing Labels
+  // Badges & Marketing Labels
   tags?: string[];
   customBadgeText?: string | null;
   badgeColor?: string | null;
@@ -87,19 +86,10 @@ export default function ProductWebsitePreviewModal({
         {/* Top Header / Mode Switcher */}
         <div className="bg-[#052a51] text-white px-5 py-3.5 flex items-center justify-between shrink-0 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <span className="w-8 h-8 rounded-xl bg-[#F26522] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-              👁️
-            </span>
             <div>
               <h3 className="text-sm font-black tracking-tight text-white flex items-center gap-2">
-                <span>Storefront Live Preview</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Live View Simulation
-                </span>
+                <span>How customers see it</span>
               </h3>
-              <p className="text-[11px] text-white/70">
-                Check how customers will see and experience this product on IntriHub.
-              </p>
             </div>
           </div>
 
@@ -116,7 +106,7 @@ export default function ProductWebsitePreviewModal({
                 }`}
               >
                 <Monitor size={13} />
-                <span className="hidden sm:inline">Desktop</span>
+                <span className="hidden sm:inline">Computer</span>
               </button>
               <button
                 type="button"
@@ -139,9 +129,9 @@ export default function ProductWebsitePreviewModal({
                 target="_blank"
                 rel="noreferrer"
                 className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors"
-                title="Open live URL on customer website"
+                title="Open in the shop"
               >
-                <span>Live Page</span>
+                <span>Open page</span>
                 <ExternalLink size={12} />
               </a>
             )}
@@ -246,18 +236,17 @@ export default function ProductWebsitePreviewModal({
                       <div className="flex flex-wrap items-center gap-1.5 mb-2">
                         {data.showAutoDiscount !== false && discount > 0 && (
                           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white shadow-xs flex items-center gap-1">
-                            <span>⚡</span>
                             <span>{discount}% OFF</span>
                           </span>
                         )}
                         {data.tags?.map((t) => {
                           const tagLabels: Record<string, { label: string; bg: string }> = {
-                            BEST_SELLER: { label: "🔥 Best Seller", bg: "bg-red-500 text-white" },
-                            FACTORY_PRICE: { label: "🏬 Factory Price", bg: "bg-amber-600 text-white" },
-                            QUICK_DISPATCH: { label: "⚡ Quick Dispatch", bg: "bg-blue-600 text-white" },
-                            TOP_RATED: { label: "⭐ Top Rated", bg: "bg-purple-600 text-white" },
-                            PREMIUM_QUALITY: { label: "🏆 Premium Quality", bg: "bg-emerald-700 text-white" },
-                            ECO_FRIENDLY: { label: "🌿 Eco Friendly", bg: "bg-teal-600 text-white" },
+                            BEST_SELLER: { label: "Best Seller", bg: "bg-red-500 text-white" },
+                            FACTORY_PRICE: { label: "Factory Price", bg: "bg-amber-600 text-white" },
+                            QUICK_DISPATCH: { label: "Quick Dispatch", bg: "bg-blue-600 text-white" },
+                            TOP_RATED: { label: "Top Rated", bg: "bg-purple-600 text-white" },
+                            PREMIUM_QUALITY: { label: "Premium Quality", bg: "bg-emerald-700 text-white" },
+                            ECO_FRIENDLY: { label: "Eco Friendly", bg: "bg-teal-600 text-white" },
                           };
                           const conf = tagLabels[t] || { label: t, bg: "bg-gray-800 text-white" };
                           return (
@@ -280,7 +269,7 @@ export default function ProductWebsitePreviewModal({
                                 : "bg-red-600 text-white"
                             }`}
                           >
-                            🏷️ {data.customBadgeText}
+                            {data.customBadgeText}
                           </span>
                         )}
                       </div>
@@ -297,13 +286,9 @@ export default function ProductWebsitePreviewModal({
 
                   {/* Rating & Stock */}
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-bold">
-                      <Star size={13} className="fill-amber-400 text-amber-500" />
-                      <span>4.8 (Verified)</span>
-                    </div>
                     <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
                       <CheckCircle2 size={13} />
-                      <span>In Stock • Ready to Dispatch</span>
+                      <span>In stock</span>
                     </span>
                   </div>
 
@@ -325,7 +310,7 @@ export default function ProductWebsitePreviewModal({
                       )}
                     </div>
                     <p className="text-[11px] text-gray-500 font-medium">
-                      Sold per <strong>{data.unitOfSale || "box"}</strong> • Inclusive of all GST taxes
+                      Sold per <strong>{data.unitOfSale || "box"}</strong> • All taxes included
                     </p>
                   </div>
 
@@ -378,7 +363,7 @@ export default function ProductWebsitePreviewModal({
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
                     <div className="flex items-center gap-2">
                       <Truck size={14} className="text-[#F26522]" />
-                      <span>Dispatch: ~{data.dispatchTimeDays || 2} Days</span>
+                      <span>Leaves in {data.dispatchTimeDays || 2} Days</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <RotateCcw size={14} className="text-[#F26522]" />
@@ -390,7 +375,7 @@ export default function ProductWebsitePreviewModal({
                     </div>
                     <div className="flex items-center gap-2">
                       <BadgeCheck size={14} className="text-[#F26522]" />
-                      <span>{data.allowCod ? "Cash on Delivery Available" : "Online Payment"}</span>
+                      <span>{data.allowCod ? "Cash on delivery" : "Pay online"}</span>
                     </div>
                   </div>
                 </div>
@@ -399,7 +384,7 @@ export default function ProductWebsitePreviewModal({
               {/* Highlights & Description */}
               <div className="pt-6 border-t border-gray-200 space-y-4">
                 <h3 className="text-sm font-black text-gray-900 uppercase tracking-wider">
-                  Product Overview &amp; Specifications
+                  Details
                 </h3>
                 <p className="text-xs text-gray-600 leading-relaxed whitespace-pre-line">
                   {data.description || "Detailed product description will appear here on the storefront."}
@@ -408,7 +393,7 @@ export default function ProductWebsitePreviewModal({
                 {/* Highlights List */}
                 {data.highlights && data.highlights.length > 0 && (
                   <div className="space-y-1.5">
-                    <span className="text-xs font-bold text-gray-800">Key Highlights:</span>
+                    <span className="text-xs font-bold text-gray-800">Good to know</span>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-gray-600">
                       {data.highlights.map((h, i) => (
                         <li key={i} className="flex items-start gap-2">
@@ -508,7 +493,7 @@ export default function ProductWebsitePreviewModal({
                     </span>
                   )}
                   <h2 className="text-base font-black text-gray-900 leading-snug">
-                    {data.name || "Product Title"}
+                    {data.name || "Item name"}
                   </h2>
                 </div>
 
@@ -550,9 +535,9 @@ export default function ProductWebsitePreviewModal({
 
                 {/* Delivery */}
                 <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-[11px] text-gray-600 space-y-1">
-                  <p>🚚 Dispatch within {data.dispatchTimeDays || 2} days</p>
-                  <p>🔄 {data.returnPolicyDays || 7} days return policy</p>
-                  <p>🛡️ {data.warrantyDuration || "1 Year"} warranty</p>
+                  <p>Dispatch within {data.dispatchTimeDays || 2} days</p>
+                  <p>{data.returnPolicyDays || 7} days return policy</p>
+                  <p>{data.warrantyDuration || "1 Year"} warranty</p>
                 </div>
               </div>
             </div>
@@ -562,7 +547,7 @@ export default function ProductWebsitePreviewModal({
         {/* Modal Bottom Action Bar */}
         <div className="bg-white border-t border-gray-200 px-6 py-3 flex items-center justify-between shrink-0">
           <p className="text-xs text-gray-500 font-medium hidden sm:block">
-            Preview is updated in real time as you fill out title, pricing, images, and colour.
+            Changes as you type.
           </p>
           <div className="flex items-center gap-2.5 ml-auto">
             <button
@@ -570,7 +555,7 @@ export default function ProductWebsitePreviewModal({
               onClick={onClose}
               className="px-5 py-2 bg-[#052a51] hover:bg-[#073666] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
             >
-              Close Preview
+              Close
             </button>
           </div>
         </div>

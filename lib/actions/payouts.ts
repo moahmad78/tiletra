@@ -39,7 +39,7 @@ export async function getVendorPayoutSummary(vendorId: string) {
       where: {
         vendorId,
         OR: [
-          { fulfillmentStatus: { notIn: ["delivered", "cancelled", "returned"] } },
+          { fulfillmentStatus: { notIn: ["delivered", "cancelled", "Cancelled", "returned", "rejected", "expired"] } },
           { fulfillmentStatus: "delivered", paymentCollected: false },
         ],
         payoutId: null,

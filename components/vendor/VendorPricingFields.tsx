@@ -64,10 +64,8 @@ export default function VendorPricingFields({
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-semibold text-slate-900">Pricing Setup</h4>
-          <p className="text-xs text-slate-500">
-            Enter Your Rate or the Customer Price (the other fills in automatically), plus Company MRP.
-          </p>
+          <h4 className="text-sm font-semibold text-slate-900">Rate</h4>
+          <p className="text-xs text-slate-500">Write your rate or the customer price. We fill the other.</p>
         </div>
         <span className="rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
           IntriHub commission: {marginPct}%
@@ -78,7 +76,7 @@ export default function VendorPricingFields({
         {/* Input 1: Your Rate */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Your Rate (₹) <span className="text-red-600">*</span>
+            Your rate (₹) <span className="text-red-600">*</span>
           </label>
           <input
             type="number"
@@ -114,8 +112,8 @@ export default function VendorPricingFields({
             </div>
           ) : result.valid ? (
             <p className="mt-1.5 text-xs font-medium text-emerald-700">
-              ✓ Customer Price: ₹{result.sellingPrice.toLocaleString("en-IN")}
-              {result.discountPercent > 0 ? ` (${result.discountPercent}% OFF)` : ""}
+              Customer price ₹{result.sellingPrice.toLocaleString("en-IN")}
+              {result.discountPercent > 0 ? ` (${result.discountPercent}% off)` : ""}
             </p>
           ) : null}
         </div>
@@ -123,7 +121,7 @@ export default function VendorPricingFields({
         {/* Input 2: Customer Price (two-way with Your Rate) */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Customer Price (₹)
+            Customer price (₹)
           </label>
           <input
             type="number"
@@ -139,14 +137,14 @@ export default function VendorPricingFields({
           <p className="mt-1.5 text-[11px] text-slate-500">
             {customerInput !== null && result.sellingPrice > 0 && Number(customerInput) !== result.sellingPrice
               ? `Rounded to ₹${result.sellingPrice.toLocaleString("en-IN")} so the ${marginPct}% commission is kept.`
-              : "Price the customer pays."}
+              : "What the customer pays"}
           </p>
         </div>
 
         {/* Input 3: Company MRP */}
         <div>
           <label className="block text-xs font-semibold text-slate-800 mb-1">
-            Company MRP (₹) <span className="text-red-600">*</span>
+            MRP (₹) <span className="text-red-600">*</span>
           </label>
           <input
             type="number"
@@ -201,7 +199,7 @@ export default function VendorPricingFields({
       {result.valid && (
         <div className="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-3 text-center">
           <div>
-            <div className="text-[11px] text-slate-500">Customer Price</div>
+            <div className="text-[11px] text-slate-500">Customer pays</div>
             <div className="text-sm font-bold text-slate-900">
               ₹{result.sellingPrice.toLocaleString("en-IN")}
             </div>
@@ -209,11 +207,11 @@ export default function VendorPricingFields({
           <div>
             <div className="text-[11px] text-slate-500">Discount</div>
             <div className="text-sm font-bold text-emerald-700">
-              {result.discountPercent > 0 ? `${result.discountPercent}% OFF` : "0%"}
+              {result.discountPercent > 0 ? `${result.discountPercent}% off` : "0%"}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Your Payout</div>
+            <div className="text-[11px] text-slate-500">You get</div>
             <div className="text-sm font-bold text-blue-700">
               ₹{result.vendorRate.toLocaleString("en-IN")} / {unitLabel}
             </div>

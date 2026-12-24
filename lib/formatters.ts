@@ -64,7 +64,9 @@ export function getProductPriceInfo(product: Product, variant?: ProductVariant |
   const minPrice = variantPrices.length > 0 ? Math.min(...variantPrices) : null;
   const maxPrice = variantPrices.length > 0 ? Math.max(...variantPrices) : null;
 
-  const v = variant || (activeVariants.length > 0 ? activeVariants[0] : null);
+  // "From ₹x" goes with the MRP of the option that costs x.
+  const cheapest = minPrice ? activeVariants.find((vr) => Number(vr.price || vr.pricePerBox || 0) === minPrice) : undefined;
+  const v = variant || (isMultiVariant ? cheapest : undefined) || (activeVariants.length > 0 ? activeVariants[0] : null);
   const basePrice =
     (v?.price !== undefined && v?.price !== null && Number(v.price) > 0 ? Number(v.price) : null) ||
     v?.pricePerBox ||
@@ -220,7 +222,11 @@ export function formatProduct(
   const productRefRate =
     dbProduct.vendorRate !== null && dbProduct.vendorRate !== undefined ? Number(dbProduct.vendorRate) : null;
 
-  const variants: ProductVariant[] = (dbProduct.variants || []).map((v: any) => {
+  // The database gives the options back in any order once one is changed: keep the order they were made in.
+  const inOrder: any = [...(dbProduct.variants || [])].sort(
+    (a: any, b: any) => (a.createdAt && b.createdAt ? +new Date(a.createdAt) - +new Date(b.createdAt) : 0) || String(a.id).localeCompare(String(b.id))
+  );
+  const variants: ProductVariant[] = inOrder.map((v: any) => {
     const rawVImg = v.image || (Array.isArray(v.images) && v.images.length > 0 ? v.images[0] : null);
     // If the product has explicit active photos, variants must not reference old deleted images
     const cleanVImage = rawProductImages.length > 0
@@ -331,7 +337,7 @@ export function formatProduct(
   const defaultSpecs = {
     waterAbsorption: "< 0.05% (Impervious)",
     slipResistance: "R10 / Class B",
-    thickness: dbProduct.thickness || "9mm",
+    thickness: dbProduct.thickness || "",
     surfaceFinish: dbProduct.finish || "Glossy",
     breakingStrength: "≥ 1300 N",
     frostResistance: "Resistant",
@@ -469,7 +475,7 @@ export function formatProduct(
     gstPercent: dbProduct.gstPercent ? Number(dbProduct.gstPercent) : (dbProduct.gstRate ? Number(dbProduct.gstRate) : 18),
     pricePerBox: variants[0]?.pricePerBox ?? (dbProduct.pricePerSqft ? Number(dbProduct.pricePerSqft) * (dbProduct.coverageRate || 16) : 0),
     stockBoxes: variants[0]?.stockBoxes ?? (dbProduct.inStock ? 50 : 0),
-    thickness: dbProduct.thickness || "9mm",
+    thickness: dbProduct.thickness || "",
     finish: dbProduct.finish || "Glossy",
     size: dbProduct.size || "Standard",
   };
