@@ -1,5 +1,7 @@
 # Google Business Profile (GBP) & Search Console Optimization Guide
 
+> **Purana guide (Oct 2026). Iski jagah [seo/gbp-kit.md](seo/gbp-kit.md) use karo.** Neeche ke "10,000+" aur "zero breakage" jaise claims ka source nahi hai.
+
 > **Strict Hard Constraint Compliance:** The term "wholesaler" is 100% prohibited. Always use **"Building Materials Store"**, **"Construction Material Supplier"**, or **"Material Procurement Platform"**.
 
 ---

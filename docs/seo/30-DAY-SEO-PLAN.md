@@ -56,8 +56,8 @@
 ## Week 2: Brand entity + GEO (24–30 Dec)
 
 ### Day 8 · 24 Dec (Wed): Google Business Profile
-- [ ] Claude: GBP ke liye description (750 chars), categories, services list, 5 starter posts (`docs/seo/gbp-kit.md`)
-- [ ] Aap: business.google.com par profile banao/claim karo (Begur address), verification shuru karo
+- [x] Claude: GBP ke liye description (750 chars), categories, services list, 5 starter posts (`docs/seo/gbp-kit.md`)
+- [ ] Aap: profile pehle se bana aur verified hai (24 Dec ko pata chala), naya mat banao. `docs/seo/gbp-kit.md` ki checklist karo (address, service area, hours, description, posts)
 
 ### Day 9 · 25 Dec (Thu): Social profiles + sameAs
 - [ ] Aap: LinkedIn company page, Instagram, Facebook, YouTube ke live links bhejo (jo hain)
@@ -155,3 +155,7 @@
 - **22 Dec (Search Console, Day 6 run):** Sitemap resubmit, Success, 229 discovered. Request indexing: daily quota khatam (subah 10 area hubs bheje the); `/online-hardware-dukan-bangalore` pehle se indexed. Pages: 1,014 indexed / 195 not indexed (data abhi bhi 18 Dec tak), naya bug nahi. Performance 7 din (14-20 Dec): 79 clicks, 19.1K impressions, CTR 0.4%, avg position 6.6; top queries: intrihub, adani acc cement price, cement price, kajaria tiles, m sand price in bangalore.
 - **23 Dec (Day 7):** Week 1 review: `docs/seo/week-1-report.md`. AEOTester 116/127 (17 Dec jitna hi); 230/230 sitemap URLs 200, canonical/noindex/schema error 0. Fix: `/about` ka 404 vendor link, 30 redirect wale category links, 9 lambi + 11 patli meta descriptions, seo-check mein description length check. Live check theek, 22 Dec ke changes live, IndexNow 230 URLs HTTP 200. **Owner ka faisla chahiye:** 22 keyword pages ka text abhi bhi homepage se 85-91% same hai kyunki neeche poora homepage render hota hai; un sections ko hatana hai ya nahi.
 - **23 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Sitemap resubmit aur Request indexing (22 Dec ke 8 keyword pages) agle run mein.
+- **24 Dec (Day 8):** `docs/seo/gbp-kit.md`: Google profile pehle se verified hai (3 reviews, 31 posts), isliye kit 6 gaps + description + services + 5 posts deta hai. Profile mein kuch badla nahi. **Bada bug fix:** products DB mein purane category slugs (`tiles-stone`, `adhesives-sealants-waterproofing`, `lighting`...) par hain aur category page sirf naya slug dhoondhta tha, isliye sitemap ke 49 products mein se sirf 8 category pages par dikhte the. Ab `getCategorySlugFamily()` purane slugs bhi dhoondhta hai (`lib/actions/products.ts`, `app/sitemap.ts`). Local DB nahi hai, isliye asar deploy ke baad live check karna hai: `/shop/waterproofing-adhesives` aur `/shop/lights-lighting` par products aur `index` hona chahiye.
+- **24 Dec (naya design):** 23 Dec raat ka shop redesign live. 230/230 sitemap URLs 200, canonical/noindex/schema/H1 error 0. Redesign se seo-check toot gaya tha aur category pages se 18 landing pages ke links hat gaye the; links wapas (`lib/data/category-links.ts`), seo-check mein 3 naye category checks, footer check naye wording par. IndexNow 230 URLs HTTP 200.
+- **24 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Baaki: sitemap resubmit, 22 Dec ke 8 keyword pages aur (deploy ke baad) adhesives + lights category pages ki Request indexing.
+- **24 Dec (Day 11 ke liye):** cement, M-sand aur Araldite products "tiles" category mein pade hain, unki sahi category admin mein set karni hai. Test product `live-pricing-test-tile-1796991627185` live `/shop` par dikh raha hai, hatana hai.

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { getCategoryBySlug } from "@/lib/actions/categories";
 import { getProducts } from "@/lib/actions/products";
 import ShopPage from "@/components/fresh/ShopPage";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
+import { CATEGORY_LINKS } from "@/lib/data/category-links";
 
 export const revalidate = 60;
 
@@ -132,6 +134,7 @@ export default async function CategoryPage({
   }
 
   const seo = getCategorySeo(categorySlug);
+  const links = CATEGORY_LINKS[category.slug] || [];
 
   const breadcrumbsSchema = generateBreadcrumbSchema([
     { name: "Home", url: "/" },
@@ -174,6 +177,9 @@ export default async function CategoryPage({
           </details>
           {seo.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
         </div>
+        {links.length > 0 && (
+          <nav className="f-lookups" aria-label={`More in ${category.name}`}>{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        )}
       </ShopPage>
     </>
   );

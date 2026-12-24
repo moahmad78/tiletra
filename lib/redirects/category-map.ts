@@ -92,6 +92,18 @@ export function resolveCanonicalCategorySlug(slug: string): string {
   return OLD_TO_FINAL_CATEGORY_SLUG[clean] || clean;
 }
 
+/**
+ * A final category slug plus every old slug that redirects to it. Products are
+ * still stored under old slugs (tiles-stone, lighting, ...), so a category page
+ * must look for all of them. Any other slug returns only itself.
+ */
+export function getCategorySlugFamily(slug: string): string[] {
+  const clean = (slug || "").trim().toLowerCase();
+  if (!isFinalCategorySlug(clean)) return [clean];
+  const old = Object.keys(OLD_TO_FINAL_CATEGORY_SLUG).filter((k) => OLD_TO_FINAL_CATEGORY_SLUG[k] === clean);
+  return [clean, ...old];
+}
+
 export function isFinalCategorySlug(slug: string): boolean {
   return FINAL_CATEGORY_SET.has((slug || "").trim().toLowerCase());
 }

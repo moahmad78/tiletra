@@ -9,6 +9,7 @@ import { KEYWORD_LANDING_CONTENT } from "../lib/seo-keyword-content";
 import { SEO_PAGES_BATCH2_DATA } from "../prisma/seed-seo-pages-batch2";
 import { categories as CATALOG_CATEGORIES } from "../lib/data/categories";
 import { SEO_LOCATIONS } from "../lib/data/seo-locations";
+import { FINAL_CATEGORY_SLUGS, OLD_TO_FINAL_CATEGORY_SLUG, getCategorySlugFamily } from "../lib/redirects/category-map";
 
 interface CheckResult {
   name: string;
@@ -241,7 +242,7 @@ if (fs.existsSync(orphansCsvPath)) {
   const hubContent = [
     fs.readFileSync(path.join(process.cwd(), "components/Header.tsx"), "utf-8"),
     fs.readFileSync(path.join(process.cwd(), "components/Footer.tsx"), "utf-8"),
-    fs.readFileSync(path.join(process.cwd(), "components/seo/CategorySeoBlock.tsx"), "utf-8"),
+    fs.readFileSync(path.join(process.cwd(), "lib/data/category-links.ts"), "utf-8"),
     fs.readFileSync(path.join(process.cwd(), "app/guides/page.tsx"), "utf-8"),
     fs.readFileSync(path.join(process.cwd(), "app/building-materials-online/page.tsx"), "utf-8"),
   ].join("\n");
@@ -269,9 +270,10 @@ const requiredDeliveryPhrase = "60-minute delivery in Bengaluru; 3-7 days Pan-In
 const footerText = fs.readFileSync(path.join(process.cwd(), "components/Footer.tsx"), "utf-8");
 const guideText = fs.readFileSync(vitrifiedGuidePath, "utf-8");
 
+// The Dec 2026 design words the same promise more simply in the footer.
 check(
-  "Exact delivery copy present in Footer",
-  footerText.includes(requiredDeliveryPhrase)
+  "Delivery promise present in Footer",
+  footerText.includes("60 minutes in Bengaluru, 3 to 7 days everywhere else.")
 );
 check(
   "Exact delivery copy present in Vitrified Tiles Guide",
@@ -358,6 +360,26 @@ check(
   draftIssues.length === 0,
   draftIssues.join(", ")
 );
+
+// -----------------------------------------------------------------------------
+// CHECK: OLD CATEGORY SLUGS: an old category URL redirects to its final page, so
+// that page must also list the products still stored under the old slug.
+// -----------------------------------------------------------------------------
+console.log("\n[Categories] Checking old slugs are covered by their final category...");
+{
+  const uncovered = Object.entries(OLD_TO_FINAL_CATEGORY_SLUG)
+    .filter(([old, final]) => !getCategorySlugFamily(final).includes(old))
+    .map(([old]) => old);
+  check("Every old category slug belongs to its final category", uncovered.length === 0, uncovered.join(", "));
+  const all = FINAL_CATEGORY_SLUGS.flatMap((s) => getCategorySlugFamily(s));
+  check("No category slug belongs to two final categories", new Set(all).size === all.length);
+  const productsSrc = fs.readFileSync(path.join(process.cwd(), "lib/actions/products.ts"), "utf-8");
+  check(
+    "Category product query uses the slug family",
+    productsSrc.includes("getCategorySlugFamily(options.categorySlug)"),
+    "getProducts() in lib/actions/products.ts must query getCategorySlugFamily()"
+  );
+}
 
 // -----------------------------------------------------------------------------
 // CHECK: AREA PAGES (Option A): hubs indexed, category x area pages noindex

@@ -6,6 +6,7 @@ import { resolveActingVendorId } from "@/lib/vendor-acting";
 import type { Product } from "@/lib/data/products";
 import { formatProduct, safeRevalidate } from "@/lib/formatters";
 import { recordHardDeleteRedirect } from "@/lib/redirects";
+import { getCategorySlugFamily } from "@/lib/redirects/category-map";
 import { haversineDistanceKm } from "@/lib/delivery/geo";
 import { safeSlugify } from "@/lib/validators";
 import { calcSellingPrice, rateFromTargetPrice } from "@/lib/pricing";
@@ -224,21 +225,21 @@ export async function getProducts(options?: {
     }
 
     if (options?.categorySlug && options.categorySlug !== "all") {
-      const slug = options.categorySlug;
-      // Find category and its nested children if any
-      const cat = await prisma.category.findUnique({
-        where: { slug },
+      // Products can still sit under an old slug that now redirects to this category
+      const family = getCategorySlugFamily(options.categorySlug);
+      const cats = await prisma.category.findMany({
+        where: { slug: { in: family } },
         include: { children: true },
       });
 
-      const matchingSlugs = cat
-        ? [cat.slug, ...cat.children.map((c) => c.slug)]
-        : [slug];
+      const matchingSlugs = [
+        ...new Set([...family, ...cats.flatMap((cat) => cat.children.map((c) => c.slug))]),
+      ];
 
       where.OR = [
         { categorySlug: { in: matchingSlugs } },
         { category: { slug: { in: matchingSlugs } } },
-        { category: { parent: { slug } } },
+        { category: { parent: { slug: { in: family } } } },
       ];
     }
     if (options?.isTrending) {
@@ -389,7 +390,7 @@ export async function getProducts(options?: {
   if (options?.categorySlug && options.categorySlug !== "all") {
     result = result.filter(
       (p) =>
-        p.categorySlug === options.categorySlug ||
+        getCategorySlugFamily(options.categorySlug!).includes(p.categorySlug) ||
         (options.categorySlug === "tiles-stone" &&
           ["floor-tiles", "wall-tiles", "bathroom-tiles", "kitchen-tiles", "outdoor-tiles", "designer-tiles", "granite"].includes(p.categorySlug))
     );

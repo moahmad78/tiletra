@@ -8,7 +8,7 @@ import { SEO_PAGES_SEED_DATA } from "@/prisma/seed-seo-pages";
 import { SEO_PAGES_BATCH2_DATA } from "@/prisma/seed-seo-pages-batch2";
 import { getIndexableAreaHubs } from "@/lib/area-hubs";
 import { getCategorySeo, isCategoryIndexable } from "@/lib/data/category-seo";
-import { isFinalCategorySlug } from "@/lib/redirects/category-map";
+import { isFinalCategorySlug, resolveCanonicalCategorySlug } from "@/lib/redirects/category-map";
 import { USP_ITEMS } from "@/lib/data/usps";
 import { SEO_KEYWORDS } from "@/lib/seo-keywords";
 import { getKeywordLandingContent } from "@/lib/seo-keyword-content";
@@ -265,7 +265,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           slug: true,
           name: true,
           updatedAt: true,
-          _count: { select: { products: true } },
         },
       }),
       prisma.product.findMany({
@@ -276,6 +275,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         select: {
           slug: true,
           updatedAt: true,
+          categorySlug: true,
+          vendorId: true,
+          vendor: { select: { isOnline: true } },
+          category: { select: { slug: true, parent: { select: { slug: true } } } },
         },
       }),
       ((prisma as any).guidePost?.findMany({
@@ -313,13 +316,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.85,
       }));
 
+    // Same rule as the category page (getProducts): items stored under an old slug
+    // count for the final category, and items of an offline shop do not.
+    const liveCounts = new Map<string, number>();
+    for (const p of products) {
+      if (p.vendorId && !p.vendor?.isOnline) continue;
+      const finals = new Set(
+        [p.categorySlug, p.category?.slug, p.category?.parent?.slug]
+          .filter((s): s is string => Boolean(s))
+          .map(resolveCanonicalCategorySlug)
+      );
+      for (const slug of finals) liveCounts.set(slug, (liveCounts.get(slug) || 0) + 1);
+    }
+
     const resolvedCategories =
       categories.length > 0
-        ? categories.map((c: { slug: string; name: string; updatedAt?: Date | null; _count?: { products: number } }) => ({
+        ? categories.map((c: { slug: string; name: string; updatedAt?: Date | null }) => ({
             slug: c.slug,
             name: c.name,
             updatedAt: c.updatedAt,
-            productCount: c._count?.products || 0,
+            productCount: liveCounts.get(c.slug) || 0,
           }))
         : defaultCategories.map((c: { slug: string; name: string; updatedAt?: Date | null; productCount?: number }) => ({
             slug: c.slug,
