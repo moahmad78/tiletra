@@ -36,7 +36,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
             isOnline: true,
           },
         },
-        variants: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+        variants: { where: { active: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
         attributes: true,
         reviews: {
           take: 10,
