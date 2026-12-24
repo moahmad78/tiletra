@@ -41,12 +41,12 @@ export const AnimatedSearchPlaceholder: React.FC<AnimatedSearchPlaceholderProps>
         Animated.timing(fadeAnim, {
           toValue: 0,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: true, isInteraction: false,
         }),
         Animated.timing(translateYAnim, {
           toValue: -8,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: true, isInteraction: false,
         }),
       ]).start(() => {
         // 2. Change text
@@ -58,12 +58,12 @@ export const AnimatedSearchPlaceholder: React.FC<AnimatedSearchPlaceholderProps>
           Animated.timing(fadeAnim, {
             toValue: 1,
             duration: 280,
-            useNativeDriver: true,
+            useNativeDriver: true, isInteraction: false,
           }),
           Animated.timing(translateYAnim, {
             toValue: 0,
             duration: 280,
-            useNativeDriver: true,
+            useNativeDriver: true, isInteraction: false,
           }),
         ]).start();
       });

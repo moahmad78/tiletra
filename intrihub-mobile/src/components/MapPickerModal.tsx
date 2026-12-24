@@ -14,7 +14,7 @@ import {
   Keyboard,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { WebView } from "react-native-webview";
+import { HtmlFrame, HtmlFrameHandle } from "./HtmlFrame";
 import { X, MapPin, Check, Crosshair, Search } from "lucide-react-native";
 import * as Location from "expo-location";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../constants/theme";
@@ -54,7 +54,9 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
   onConfirmLocation,
 }) => {
   const { tText } = useTranslation();
-  const webViewRef = useRef<any>(null);
+  const webViewRef = useRef<HtmlFrameHandle>(null);
+  // Where the map opens. Later moves go to the open map; putting them here would reload it on every drag.
+  const [startCoords, setStartCoords] = useState({ lat: initialLat, lng: initialLng });
   const [currentCoords, setCurrentCoords] = useState({ lat: initialLat, lng: initialLng });
   const [isReverseGeocoding, setIsReverseGeocoding] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -313,6 +315,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
       const cached = useLocationStore.getState().cachedLocation;
       if (cached) {
         setCurrentCoords({ lat: cached.latitude, lng: cached.longitude });
+        setStartCoords({ lat: cached.latitude, lng: cached.longitude });
         setAddressDetails(cached);
         if (webViewRef.current) {
           const js = `
@@ -415,7 +418,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
         <script>
           var map;
           function init() {
-            var initialPos = { lat: ${currentCoords.lat}, lng: ${currentCoords.lng} };
+            var initialPos = { lat: ${startCoords.lat}, lng: ${startCoords.lng} };
             map = new google.maps.Map(document.getElementById('map'), {
               center: initialPos,
               zoom: 17,
@@ -460,9 +463,9 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
 
         {/* Map Container with WebView */}
         <View style={styles.mapContainer}>
-          <WebView
+          <HtmlFrame
             ref={webViewRef}
-            source={{ html: mapHtml }}
+            html={mapHtml}
             style={styles.webView}
             javaScriptEnabled={true}
             domStorageEnabled={true}

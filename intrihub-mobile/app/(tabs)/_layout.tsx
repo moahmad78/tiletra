@@ -22,7 +22,7 @@ export default function TabLayout() {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: 56 + bottomInset,
+          height: 62 + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: 6,
         },

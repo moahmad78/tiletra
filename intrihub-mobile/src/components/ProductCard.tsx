@@ -1,12 +1,14 @@
+import { showCartToast } from "../store/cartToastStore";
+import { CartControl } from "./CartControl";
+import { firstVariant, unitPrice } from "../utils/unitPrice";
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Heart, Plus, Check, Star } from "lucide-react-native";
+import { Heart, Star } from "lucide-react-native";
 import { Product } from "../types";
 import { COLORS, SPACING, RADIUS } from "../constants/theme";
 import { getImageUrl } from "../constants/config";
-import { useCartStore } from "../store/cartStore";
 import { useWishlistStore } from "../store/wishlistStore";
 import { useTranslation } from "../store/i18nStore";
 import { useTranslatedText } from "../hooks/useDynamicTranslation";
@@ -48,20 +50,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
   const router = useRouter();
   const { t } = useTranslation();
   const translatedName = useTranslatedText(product.name);
-  const { items, addItem } = useCartStore();
   const { isWishlisted, toggleWishlist } = useWishlistStore();
 
-  const isAdded = items.some((i) => i.product.id === product.id);
   const wishlisted = isWishlisted(product.id);
   const mainImage = getImageUrl(product.images?.[0]);
 
   // Pricing calculation matching website getProductPriceInfo
-  const defaultVariant = product.variants?.[0];
-  const price =
-    defaultVariant?.pricePerBox ||
-    defaultVariant?.pricePerSqft ||
-    product.pricePerSqft ||
-    499;
+  const defaultVariant = firstVariant(product);
+  const price = unitPrice(product, defaultVariant);
 
   const existingMrp = defaultVariant?.mrp ?? product.mrp ?? null;
   let mrp: number | null = null;
@@ -81,14 +77,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
     router.push(`/product/${product.id}`);
   };
 
-  const handleAddToCart = (e: any) => {
-    e.stopPropagation?.();
-    addItem(product, defaultVariant || null, 1);
-  };
+  const cartControl = <CartControl product={product} name={translatedName} image={mainImage} />;
 
   const handleToggleWishlist = (e: any) => {
     e.stopPropagation?.();
     toggleWishlist(product);
+    showCartToast(translatedName, mainImage, wishlisted ? "wishlistRemoved" : "wishlist");
   };
 
   // Horizontal Card (e.g. Trending Carousel on Home)
@@ -123,11 +117,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
           <View style={styles.priceRow}>
             <Text style={styles.price}>{formattedPrice}</Text>
             {unitSuffix ? <Text style={styles.unit}>/{unitSuffix}</Text> : null}
-            {formattedMrp && <Text style={styles.mrp}>{formattedMrp}</Text>}
+            {formattedMrp && <Text style={[styles.mrp, { marginLeft: 6 }]}>{formattedMrp}</Text>}
             {discountPercent > 0 && (
               <Text style={styles.discountTextGreen}>{discountPercent}% {t("common.off") || "off"}</Text>
             )}
           </View>
+          <View style={styles.horizontalCart}>{cartControl}</View>
         </View>
       </TouchableOpacity>
     );
@@ -154,6 +149,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
             fill={wishlisted ? "#dc2626" : "transparent"}
           />
         </TouchableOpacity>
+
+        {/* On the picture, so − 1 + never squeezes the price */}
+        <View style={styles.cartOnImage}>{cartControl}</View>
       </View>
 
       {/* Info Content */}
@@ -188,17 +186,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, horizontal = 
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[styles.addButton, isAdded && styles.addedButton]}
-            onPress={handleAddToCart}
-            activeOpacity={0.8}
-          >
-            {isAdded ? (
-              <Check size={16} color={COLORS.textWhite} />
-            ) : (
-              <Plus size={16} color={COLORS.textWhite} />
-            )}
-          </TouchableOpacity>
         </View>
       </View>
     </TouchableOpacity>
@@ -305,17 +292,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: COLORS.accentGreen,
   },
-  addButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.full,
-    width: 34,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addedButton: {
-    backgroundColor: COLORS.accentGreen,
-  },
+  cartOnImage: { position: "absolute", right: 8, bottom: 8, zIndex: 2 },
+  horizontalCart: { alignItems: "flex-start", marginTop: 6 },
   horizontalContainer: {
     flexDirection: "row",
     backgroundColor: COLORS.surface,

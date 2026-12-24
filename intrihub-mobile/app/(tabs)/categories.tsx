@@ -1,3 +1,4 @@
+import { firstVariant, unitPrice } from "../../src/utils/unitPrice";
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import {
   View,
@@ -143,17 +144,17 @@ export default function CategoriesScreen() {
   } = useQuery({
     queryKey: [
       "mobile-browse-products",
-      searchQuery,
+      debouncedSearch,
       selectedCategory?.slug,
       activeSort,
     ],
     queryFn: () =>
       getProducts({
-        q: searchQuery.trim() || undefined,
+        q: debouncedSearch || undefined,
         // When searching with text, search globally across all categories
-        category: searchQuery.trim() ? undefined : selectedCategory?.slug,
+        category: debouncedSearch ? undefined : selectedCategory?.slug,
         sort: activeSort,
-        limit: 40,
+        limit: 250,
       }),
   });
 
@@ -320,11 +321,7 @@ export default function CategoriesScreen() {
                     const img = p.images?.[0]
                       ? getImageUrl(p.images[0])
                       : "/images/placeholder-product.svg";
-                    const price =
-                      p.variants?.[0]?.pricePerBox ||
-                      p.variants?.[0]?.pricePerSqft ||
-                      p.pricePerSqft ||
-                      499;
+                    const price = unitPrice(p, firstVariant(p));
                     const unit = p.unitOfSale || "sqft";
 
                     return (

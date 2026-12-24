@@ -1,3 +1,5 @@
+import { isCod } from "../../src/utils/payment";
+import { goBack } from "../../src/utils/goBack";
 import { useState, useEffect } from "react";
 import {
   View,
@@ -43,6 +45,8 @@ import { socketService } from "../../src/store/socketStore";
 import { COLORS, SPACING, RADIUS, SHADOWS } from "../../src/constants/theme";
 import { getImageUrl } from "../../src/constants/config";
 import { downloadInvoicePDFDirect, shareInvoicePDF } from "../../src/utils/pdfInvoiceGenerator";
+import { OrderMap } from "../../src/components/OrderMap";
+import { mapPoint } from "../../src/utils/orderMapHtml";
 import { WriteReviewModal } from "../../src/components/WriteReviewModal";
 import { useTranslation } from "../../src/store/i18nStore";
 
@@ -124,26 +128,33 @@ export default function OrderDetailScreen() {
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.errorTitle}>{tText("Order Not Found")}</Text>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backButton} onPress={() => goBack("/(tabs)/orders")}>
           <Text style={styles.backButtonText}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
+  const currentStatus = (order.orderStatus || "processing").toLowerCase();
+
   // Tracking Steps
   const statusSteps = [
     { key: "placed", label: "Order Placed", desc: "Order details received" },
     { key: "confirmed", label: "Confirmed", desc: "Stock verified & assigned" },
-    { key: "dispatched", label: "Dispatched", desc: "Handed to courier / transport" },
+    currentStatus.includes("out for") || currentStatus.includes("out_for")
+      ? { key: "dispatched", label: "Out for Delivery", desc: "On the way to you" }
+      : { key: "dispatched", label: "Dispatched", desc: "Handed to courier / transport" },
     { key: "delivered", label: "Delivered", desc: "Delivered at site" },
   ];
 
-  const currentStatus = (order.orderStatus || "processing").toLowerCase();
   let activeStepIndex = 0;
   if (currentStatus.includes("confirm") || currentStatus.includes("process")) activeStepIndex = 1;
   if (currentStatus.includes("dispatch") || currentStatus.includes("ship")) activeStepIndex = 2;
-  if (currentStatus.includes("deliver")) activeStepIndex = 3;
+  // "Out for Delivery" is still on the way, not delivered.
+  if (currentStatus.includes("out for") || currentStatus.includes("out_for")) activeStepIndex = 2;
+  else if (currentStatus.includes("delivered") || currentStatus.includes("return")) activeStepIndex = 3;
+  const isCancelled = currentStatus.includes("cancel");
+  const isClosed = isCancelled || currentStatus.includes("delivered") || currentStatus.includes("return");
 
   const handleShareInvoice = () => {
     Alert.alert(
@@ -190,7 +201,7 @@ ${itemsText}
 Subtotal: ₹${order.subtotal?.toLocaleString("en-IN")}
 Shipping & Handling: ${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
 Grand Total: ₹${order.total?.toLocaleString("en-IN")}
-Payment Mode: ${order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Paid)"}
+Payment Mode: ${isCod(order.paymentMethod) ? "Cash on Delivery" : "Online (Paid)"}
 Payment Status: ${order.paymentStatus || "Confirmed"}
 
 📍 *DELIVERY ADDRESS:*
@@ -245,13 +256,24 @@ IntriHub — Every Material. Every Space.`;
     <View style={styles.container}>
       {/* Navbar */}
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
-        <TouchableOpacity style={styles.navBackBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.navBackBtn} onPress={() => goBack("/(tabs)/orders")}>
           <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>{tText("Order #")}{order.id}</Text>
       </View>
 
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+        {!isClosed && (
+          <OrderMap
+            orderId={order.id}
+            home={mapPoint(
+              order.deliveryLatitude ?? order.shippingAddress?.latitude,
+              order.deliveryLongitude ?? order.shippingAddress?.longitude
+            )}
+            onTheWay={activeStepIndex === 2}
+          />
+        )}
+
         {/* Real-time Order Tracker Card */}
         <View style={[styles.card, SHADOWS.sm]}>
           <View style={styles.cardHeaderRow}>
@@ -266,7 +288,9 @@ IntriHub — Every Material. Every Space.`;
                 )}
               </View>
               <Text style={styles.estimatedDeliveryText}>
-                {order.isScheduled && order.deliverySlot
+                {isClosed
+                  ? tText(isCancelled ? "Cancelled" : currentStatus.includes("return") ? "Returned" : "Delivered")
+                  : order.isScheduled && order.deliverySlot
                   ? `Scheduled: ${order.deliverySlot}`
                   : `Estimated Delivery: ${order.estimatedDelivery || "Within 60 Minutes"}`}
               </Text>
@@ -283,7 +307,7 @@ IntriHub — Every Material. Every Space.`;
 
           {/* Timeline Visual */}
           <View style={styles.timelineContainer}>
-            {statusSteps.map((step, idx) => {
+            {(isCancelled ? [] : statusSteps).map((step, idx) => {
               const isCompleted = idx <= activeStepIndex;
               const isCurrent = idx === activeStepIndex;
 
@@ -538,7 +562,7 @@ IntriHub — Every Material. Every Space.`;
           <View style={styles.summaryRow}>
             <Text style={styles.summaryKey}>{tText("Payment Mode")}</Text>
             <Text style={styles.summaryVal}>
-              {order.paymentMethod === "cod" ? tText("Cash on Delivery") : tText("Online (Paid)")}
+              {isCod(order.paymentMethod) ? tText("Cash on Delivery") : tText("Online (Paid)")}
             </Text>
           </View>
 

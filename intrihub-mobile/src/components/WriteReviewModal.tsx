@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -31,6 +31,8 @@ interface WriteReviewModalProps {
   productId: string;
   productName: string;
   orderId?: string;
+  /** Stars the customer already tapped on the item page. */
+  initialRating?: number;
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -40,16 +42,21 @@ export function WriteReviewModal({
   productId,
   productName,
   orderId: initialOrderId,
+  initialRating = 0,
   onClose,
   onSuccess,
 }: WriteReviewModalProps) {
   const { tText } = useTranslation();
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(initialRating);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [mediaFiles, setMediaFiles] = useState<Array<{ uri: string; name: string; type: string; isVideo: boolean }>>([]);
   const [submitting, setSubmitting] = useState(false);
   const [statusText, setStatusText] = useState("");
+
+  useEffect(() => {
+    if (visible) setRating(initialRating);
+  }, [visible, initialRating]);
 
   const handlePickMedia = async () => {
     if (mediaFiles.length >= 5) {
@@ -138,8 +145,8 @@ export function WriteReviewModal({
   };
 
   const handleSubmit = async () => {
-    if (!body.trim()) {
-      Alert.alert(tText("Required"), tText("Please write a few words about the product."));
+    if (rating < 1) {
+      Alert.alert(tText("Required"), tText("Please choose a star rating."));
       return;
     }
 
@@ -217,7 +224,7 @@ export function WriteReviewModal({
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
           {/* Star Rating Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{tText("OVERALL RATING *")}</Text>
+            <Text style={styles.sectionLabel}>{tText("Your rating")}</Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity
@@ -235,15 +242,7 @@ export function WriteReviewModal({
               ))}
             </View>
             <Text style={styles.ratingDescriptor}>
-              {rating === 5
-                ? tText("5 / 5 — Excellent")
-                : rating === 4
-                ? "4 / 5 — Very Good"
-                : rating === 3
-                ? "3 / 5 — Average"
-                : rating === 2
-                ? "2 / 5 — Disappointed"
-                : "1 / 5 — Poor"}
+              {tText(["Tap a star to rate", "Poor", "Disappointed", "Average", "Very good", "Excellent"][rating])}
             </Text>
           </View>
 
@@ -261,7 +260,7 @@ export function WriteReviewModal({
 
           {/* Body Input */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{tText("YOUR REVIEW *")}</Text>
+            <Text style={styles.sectionLabel}>{tText("Your review (optional)")}</Text>
             <TextInput
               style={[styles.textInput, styles.textArea]}
               placeholder={tText("Share details about material quality, finish, transit safety, and installation results...")}

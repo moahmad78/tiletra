@@ -36,7 +36,7 @@ export function TruckProgress({ value }: { value: number }) {
   const [width, setWidth] = useState(0);
   const [anim] = useState(() => new Animated.Value(value));
   useEffect(() => {
-    Animated.timing(anim, { toValue: Math.max(0, Math.min(100, value)), duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(anim, { toValue: Math.max(0, Math.min(100, value)), duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false, isInteraction: false }).start();
   }, [value, anim]);
   const travel = Math.max(0, width - 38);
   const x = anim.interpolate({ inputRange: [0, 100], outputRange: [0, travel] });
@@ -296,8 +296,8 @@ export function fmtPhone(d: string) {
 
 export const loginStyles = StyleSheet.create({
   gap: { height: 16 },
-  link: { fontSize: 16, fontWeight: "800", color: LC.ink },
-  muted: { fontSize: 15, color: LC.muted },
+  link: { fontSize: 15, fontWeight: "500", color: LC.ink },
+  muted: { fontSize: 14, color: LC.muted },
   center: { textAlign: "center" },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });
@@ -307,30 +307,30 @@ const s = StyleSheet.create({
   track: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, borderRadius: 2, backgroundColor: LC.line },
   fill: { position: "absolute", left: 0, bottom: 0, height: 3, borderRadius: 2, backgroundColor: LC.orange },
   truck: { position: "absolute", left: 0, bottom: 1 },
-  title: { fontSize: 34, lineHeight: 40, fontWeight: "800", color: LC.ink, letterSpacing: -0.8 },
+  title: { fontSize: 26, lineHeight: 32, fontWeight: "600", color: LC.ink, letterSpacing: -0.3 },
   sentRow: { flexDirection: "row", alignItems: "center", marginTop: 8, flexWrap: "wrap" },
-  sentText: { fontSize: 16, color: LC.muted, marginRight: 16 },
-  edit: { fontSize: 16, fontWeight: "800", color: LC.ink },
+  sentText: { fontSize: 15, color: LC.muted, marginRight: 16 },
+  edit: { fontSize: 15, fontWeight: "500", color: LC.ink },
   fieldHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
-  fieldLabel: { fontSize: 15, fontWeight: "500", color: LC.muted },
-  fieldAction: { fontSize: 15, fontWeight: "800", color: LC.ink },
+  fieldLabel: { fontSize: 14, fontWeight: "400", color: LC.muted },
+  fieldAction: { fontSize: 14, fontWeight: "500", color: LC.ink },
   underline: { textDecorationLine: "underline" },
-  field: { height: 60, borderRadius: 16, borderWidth: 1, borderColor: LC.field, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", paddingHorizontal: 18 },
+  field: { height: 54, borderRadius: 16, borderWidth: 1, borderColor: LC.field, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", paddingHorizontal: 18 },
   fieldFocused: { borderColor: LC.navy, borderWidth: 1.5 },
-  prefix: { fontSize: 18, fontWeight: "800", color: LC.ink },
-  fieldInput: { flex: 1, marginLeft: 14, fontSize: 18, fontWeight: "600", color: LC.ink, paddingVertical: 0 },
-  button: { height: 60, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  prefix: { fontSize: 16, fontWeight: "500", color: LC.ink },
+  fieldInput: { flex: 1, marginLeft: 12, fontSize: 16, fontWeight: "400", color: LC.ink, paddingVertical: 0 },
+  button: { height: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   buttonRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  buttonText: { color: "#fff", fontSize: 18, fontWeight: "800" },
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "500" },
   dim: { opacity: 0.6 },
-  google: { height: 60, borderRadius: 16, borderWidth: 1, borderColor: LC.field, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  googleText: { color: LC.ink, fontSize: 18, fontWeight: "800" },
+  google: { height: 54, borderRadius: 16, borderWidth: 1, borderColor: LC.field, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  googleText: { color: LC.ink, fontSize: 16, fontWeight: "500" },
   codeRow: { flexDirection: "row", gap: 8, marginTop: 26 },
   codeBox: { flex: 1, aspectRatio: 0.8, borderRadius: 16, borderWidth: 1.5, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   codeBoxActive: { shadowColor: LC.navy, shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, elevation: 2 },
-  codeDigit: { fontSize: 26, fontWeight: "800", color: LC.ink },
+  codeDigit: { fontSize: 24, fontWeight: "500", color: LC.ink },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
   inRow: { flexDirection: "row", alignItems: "center", gap: 20, paddingVertical: 6 },
   inCircle: { width: 62, height: 62, borderRadius: 31, backgroundColor: LC.orange, alignItems: "center", justifyContent: "center" },
-  error: { marginTop: 12, fontSize: 15, fontWeight: "800", color: LC.error },
+  error: { marginTop: 10, fontSize: 14, fontWeight: "500", color: LC.error },
 });

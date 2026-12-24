@@ -1,3 +1,4 @@
+import { orderStatusLabel } from "../../src/utils/orderStatus";
 import { useEffect, useState } from "react";
 import {
   View,
@@ -61,8 +62,8 @@ export default function OrdersScreen() {
 
   const getStatusColor = (status: string) => {
     const s = (status || "").toLowerCase();
-    if (s.includes("deliver")) return COLORS.accentGreen;
-    if (s.includes("dispatch") || s.includes("ship")) return COLORS.accentBlue;
+    if (s.includes("delivered")) return COLORS.accentGreen;
+    if (s.includes("dispatch") || s.includes("ship") || s.includes("out for")) return COLORS.accentBlue;
     if (s.includes("cancel")) return COLORS.accentRed;
     return COLORS.accentOrange; // processing / confirmed
   };
@@ -151,7 +152,7 @@ export default function OrdersScreen() {
                     {/* Status Badge */}
                     <View style={[styles.statusBadge, { backgroundColor: `${statusColor}15` }]}>
                       <Text style={[styles.statusText, { color: statusColor }]}>
-                        {item.orderStatus.charAt(0).toUpperCase() + item.orderStatus.slice(1).toLowerCase()}
+                        {tText(orderStatusLabel(item.orderStatus))}
                       </Text>
                     </View>
                   </View>

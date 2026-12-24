@@ -80,7 +80,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
   expandedCount,
 }) => {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, tText } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   const columns = windowWidth >= 900 ? 8 : windowWidth >= 600 ? 6 : 4;
   const gap = 10;
@@ -96,12 +96,12 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
         Animated.timing(bounceAnim, {
           toValue: 3,
           duration: 650,
-          useNativeDriver: true,
+          useNativeDriver: true, isInteraction: false,
         }),
         Animated.timing(bounceAnim, {
           toValue: 0,
           duration: 650,
-          useNativeDriver: true,
+          useNativeDriver: true, isInteraction: false,
         }),
       ])
     );
@@ -186,31 +186,26 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
         ))}
       </View>
 
-      {/* Centered Expand/Collapse Button with Animated Arrow */}
+      {/* Show more / Show less, right under the last row */}
       {categories.length > maxCollapsed && (
         <TouchableOpacity
           style={styles.expandButton}
           onPress={toggleExpand}
           activeOpacity={0.8}
         >
-          <Animated.View
-            style={[
-              styles.expandIconCircle,
-              {
-                transform: [
-                  { translateY: isExpanded ? 0 : bounceAnim },
-                  { rotate: isExpanded ? "180deg" : "0deg" },
-                ],
-              },
-            ]}
-          >
-            <ChevronDown size={18} color={COLORS.primary} />
-          </Animated.View>
           <Text style={styles.expandText}>
-            {isExpanded
-              ? (t("common.showLess") || "Show Less")
-              : (t("common.viewAll") || "View All")}
+            {isExpanded ? t("common.showLess") || "Show less" : tText("Show more")}
           </Text>
+          <Animated.View
+            style={{
+              transform: [
+                { translateY: isExpanded ? 0 : bounceAnim },
+                { rotate: isExpanded ? "180deg" : "0deg" },
+              ],
+            }}
+          >
+            <ChevronDown size={16} color={COLORS.primary} />
+          </Animated.View>
         </TouchableOpacity>
       )}
     </View>
@@ -254,24 +249,22 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   expandButton: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    marginTop: -4,
-    marginBottom: 8,
-  },
-  expandIconCircle: {
-    width: 32,
-    height: 32,
+    alignSelf: "center",
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 20,
+    marginTop: 14,
     borderRadius: RADIUS.full,
-    backgroundColor: "rgba(8, 38, 79, 0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 3,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   expandText: {
-    fontSize: 11,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "500",
     color: COLORS.primary,
   },
   horizontalScroll: {

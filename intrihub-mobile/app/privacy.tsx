@@ -1,3 +1,4 @@
+import { goBack } from "../src/utils/goBack";
 import React, { useState } from "react";
 import {
   View,
@@ -55,7 +56,7 @@ export default function PrivacyPolicyScreen() {
       <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           activeOpacity={0.8}
         >
           <ArrowLeft size={20} color={COLORS.text} />

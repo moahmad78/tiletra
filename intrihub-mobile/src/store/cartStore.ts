@@ -1,3 +1,4 @@
+import { unitPrice } from "../utils/unitPrice";
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Product, ProductVariant, CartItem } from "../types";
@@ -33,7 +34,9 @@ export const useCartStore = create<CartState>((set, get) => ({
     try {
       const stored = await AsyncStorage.getItem(CART_STORAGE_KEY);
       if (stored) {
-        set({ items: JSON.parse(stored), isLoaded: true });
+        const saved: CartItem[] = JSON.parse(stored);
+        // Carts saved by older versions can hold a wrong total: work it out again.
+        set({ items: saved.map((i) => ({ ...i, calculatedPrice: i.quantity * unitPrice(i.product, i.variant) })), isLoaded: true });
       } else {
         set({ items: [], isLoaded: true });
       }
@@ -48,27 +51,20 @@ export const useCartStore = create<CartState>((set, get) => ({
     const itemId = `${product.id}_${variantId}`;
 
     // Calculate item unit price
-    let unitPrice = product.pricePerSqft;
-    if (variant?.pricePerBox) {
-      unitPrice = variant.pricePerBox;
-    } else if (variant?.pricePerSqft && variant?.sqftPerBox) {
-      unitPrice = variant.pricePerSqft * variant.sqftPerBox;
-    } else if (product.pricePerSqft && product.coverageRate) {
-      unitPrice = product.pricePerSqft * product.coverageRate;
-    }
+    const each = unitPrice(product, variant);
 
     const existingIndex = currentItems.findIndex((item) => item.id === itemId);
 
     if (existingIndex > -1) {
-      currentItems[existingIndex].quantity += quantity;
-      currentItems[existingIndex].calculatedPrice = currentItems[existingIndex].quantity * unitPrice;
+      const total = currentItems[existingIndex].quantity + quantity;
+      currentItems[existingIndex] = { ...currentItems[existingIndex], quantity: total, calculatedPrice: total * each };
     } else {
       currentItems.push({
         id: itemId,
         product,
         variant,
         quantity,
-        calculatedPrice: quantity * unitPrice,
+        calculatedPrice: quantity * each,
       });
     }
 
@@ -92,19 +88,12 @@ export const useCartStore = create<CartState>((set, get) => ({
 
     const updated = get().items.map((item) => {
       if (item.id === itemId) {
-        let unitPrice = item.product.pricePerSqft;
-        if (item.variant?.pricePerBox) {
-          unitPrice = item.variant.pricePerBox;
-        } else if (item.variant?.pricePerSqft && item.variant?.sqftPerBox) {
-          unitPrice = item.variant.pricePerSqft * item.variant.sqftPerBox;
-        } else if (item.product.pricePerSqft && item.product.coverageRate) {
-          unitPrice = item.product.pricePerSqft * item.product.coverageRate;
-        }
+        const each = unitPrice(item.product, item.variant);
 
         return {
           ...item,
           quantity,
-          calculatedPrice: quantity * unitPrice,
+          calculatedPrice: quantity * each,
         };
       }
       return item;

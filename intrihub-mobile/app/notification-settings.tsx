@@ -1,3 +1,4 @@
+import { goBack } from "../src/utils/goBack";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -125,7 +126,7 @@ export default function NotificationSettingsScreen() {
       <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <ArrowLeft size={20} color={COLORS.text} />

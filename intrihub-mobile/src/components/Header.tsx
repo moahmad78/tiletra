@@ -10,7 +10,7 @@ import {
   Image as RNImage,
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Search, Bell, MapPin, ChevronDown } from "lucide-react-native";
@@ -56,13 +56,13 @@ export const Header: React.FC<HeaderProps> = ({
 
     const runShakeBurst = () => {
       Animated.sequence([
-        Animated.timing(shakeAnim, { toValue: -16, duration: 75, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 16, duration: 75, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: -12, duration: 65, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 12, duration: 65, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: -6, duration: 55, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 6, duration: 55, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+        Animated.timing(shakeAnim, { toValue: -16, duration: 75, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: 16, duration: 75, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: -12, duration: 65, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: 12, duration: 65, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: -6, duration: 55, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: 6, duration: 55, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true, isInteraction: false }),
       ]).start();
     };
 
@@ -113,7 +113,13 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Ensure dark status bar icons on top white canvas */}
       <ExpoStatusBar style="dark" />
 
-      <View style={[styles.gradientContainer, { paddingTop: topPadding }]}
+      <LinearGradient
+        // The owner's choice: exactly the gradient of the earlier app (1.3.x)
+        colors={["#FFFFFF", "#FFFFFF", "#F0F5FA", "#0C3C6E", "#052A51"]}
+        locations={[0, 0.46, 0.58, 0.86, 1.0]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={[styles.gradientContainer, { paddingTop: topPadding }]}
       >
         {/* Top Solid White Zone: Logo + Location + Notification Bell */}
         <View style={styles.topRow}>
@@ -196,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({
             <AnimatedSearchPlaceholder />
           </TouchableOpacity>
         )}
-      </View>
+      </LinearGradient>
 
       {!onAddressPress && (
         <AddressModal
@@ -214,14 +220,13 @@ export const Header: React.FC<HeaderProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
   },
   gradientContainer: {
-    paddingBottom: 12,
+    paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
-    backgroundColor: COLORS.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomLeftRadius: RADIUS.xl,
+    borderBottomRightRadius: RADIUS.xl,
   },
   topRow: {
     flexDirection: "row",
@@ -296,11 +301,10 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.full,
     paddingHorizontal: 15,
-    height: 42,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    height: 45,
+    marginTop: 4,
   },
 });

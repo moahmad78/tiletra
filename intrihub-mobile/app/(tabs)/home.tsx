@@ -20,7 +20,9 @@ import { Header } from "../../src/components/Header";
 import { BannerCarousel } from "../../src/components/BannerCarousel";
 import { CategoryGrid } from "../../src/components/CategoryGrid";
 import { ProductCard } from "../../src/components/ProductCard";
+import { TrendingRow } from "../../src/components/TrendingRow";
 import { AddressModal } from "../../src/components/AddressModal";
+import { discountOf } from "../../src/utils/unitPrice";
 import { getCategories, getProducts } from "../../src/api/products";
 import { COLORS, SPACING, RADIUS } from "../../src/constants/theme";
 import { Product, Category } from "../../src/types";
@@ -77,17 +79,7 @@ export default function HomeScreen() {
     queryFn: getCategories,
   });
 
-  // 2. Fetch Trending / Bestseller Products (Curated Carousel)
-  const {
-    data: trendingData,
-    isLoading: trendingLoading,
-    refetch: refetchTrending,
-  } = useQuery({
-    queryKey: ["mobile-trending-products"],
-    queryFn: () => getProducts({ trending: true, limit: 10 }),
-  });
-
-  // 3. Infinite Query for ALL Products in Catalog
+  // 2. All products. Big pages: with small ones the server repeats some items and leaves others out.
   const {
     data: allProductsData,
     fetchNextPage,
@@ -97,7 +89,7 @@ export default function HomeScreen() {
     refetch: refetchAllProducts,
   } = useInfiniteQuery({
     queryKey: ["mobile-all-products-infinite"],
-    queryFn: ({ pageParam = 1 }) => getProducts({ page: pageParam, limit: 12 }),
+    queryFn: ({ pageParam = 1 }) => getProducts({ page: pageParam, limit: 250 }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       if (lastPage.pagination?.hasMore) {
@@ -110,54 +102,50 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refetchCategories(), refetchTrending(), refetchAllProducts()]);
+    await Promise.all([refetchCategories(), refetchAllProducts()]);
     setRefreshing(false);
   };
 
-  // Priority ranking: Essential construction & home materials first (Hardware, Electrical, Tiles, Plumbing...)
+  // Home order: one category from each main line first, then the ones that have items, then the rest.
   const sortedCategories = useMemo(() => {
-    if (!catData?.categories) return [];
-    const list = [...catData.categories];
+    const itemsIn = (c: Category) => Number((c as any)._count?.products ?? 0);
+    const byItems = [...(catData?.categories || [])].sort((a, b) => itemsIn(b) - itemsIn(a));
 
-    const getRank = (cat: Category) => {
-      const slug = (cat.slug || "").toLowerCase();
-      const name = (cat.name || "").toLowerCase();
+    // Two categories can share a name ("Tiles & Flooring"): show it once, the one with more items.
+    const seen = new Set<string>();
+    const unique = byItems.filter((c) => {
+      const key = (c.name || "").trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
-      // 1. Hardware & Tools
-      if (slug.includes("hardware") || name.includes("hardware") || slug.includes("tool") || name.includes("tool")) return 1;
-      // 2. Electrical & Wiring
-      if (slug.includes("electrical") || name.includes("electrical") || slug.includes("wire") || name.includes("wire")) return 2;
-      // 3. Tiles & Flooring (Floor Tiles, Wall Tiles, Granite, Marble)
-      if (slug.includes("floor-tile") || slug.includes("tiles-stone") || slug.includes("wall-tile") || name.includes("tile") || name.includes("floor")) return 3;
-      // 4. Plumbing & Sanitaryware (Bath Fittings, Sinks, Pipes)
-      if (slug.includes("plumb") || slug.includes("sanitary") || slug.includes("bath") || slug.includes("sink") || name.includes("plumb") || name.includes("sanitary")) return 4;
-      // 5. Paints & Finishes
-      if (slug.includes("paint") || name.includes("paint")) return 5;
-      // 6. Cement & Concrete
-      if (slug.includes("cement") || name.includes("cement") || slug.includes("concrete") || name.includes("concrete")) return 6;
-      // 7. Steel & Rebar
-      if (slug.includes("steel") || name.includes("steel") || slug.includes("rebar") || name.includes("rebar")) return 7;
-      // 8. Lighting & Fixtures
-      if (slug.includes("light") || name.includes("light")) return 8;
-      // 9. Granite, Marble & Stone
-      if (slug.includes("granite") || slug.includes("marble") || slug.includes("stone") || name.includes("granite") || name.includes("marble") || name.includes("stone")) return 9;
-      // 10. Bricks & Blocks
-      if (slug.includes("brick") || slug.includes("block") || name.includes("brick") || name.includes("block")) return 10;
-      // 11. Sand & Aggregates
-      if (slug.includes("sand") || slug.includes("aggregate") || name.includes("sand")) return 11;
-      // 12. Adhesives & Sealants / Wood
-      if (slug.includes("adhesive") || slug.includes("wood") || name.includes("adhesive")) return 12;
+    const mainLines = [/electric|wire/, /hardware/, /plywood/, /paint/, /tile/, /ceiling/];
+    const first = mainLines
+      .map((line) => unique.find((c) => line.test(`${c.slug} ${c.name}`.toLowerCase())))
+      .filter((c): c is Category => Boolean(c));
 
-      return 99;
-    };
-
-    return list.sort((a, b) => getRank(a) - getRank(b));
+    return [...first, ...unique.filter((c) => !first.includes(c))];
   }, [catData?.categories]);
 
   const categories = sortedCategories;
   const banners = catData?.banners || [];
-  const trendingProducts = trendingData?.products || [];
-  const allProducts = allProductsData?.pages.flatMap((page) => page.products) || [];
+  const allProducts = useMemo(() => {
+    const seen = new Set<string>();
+    return (allProductsData?.pages || [])
+      .flatMap((page) => page.products)
+      .filter((p) => !seen.has(p.id) && Boolean(seen.add(p.id)));
+  }, [allProductsData?.pages]);
+
+  // Trending row: only items with more than 40% off, biggest discount first
+  const trendingProducts = useMemo(
+    () =>
+      allProducts
+        .filter((p) => p.inStock !== false && discountOf(p) > 40)
+        .sort((x, y) => discountOf(y) - discountOf(x))
+        .slice(0, 20),
+    [allProducts]
+  );
 
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -205,31 +193,14 @@ export default function HomeScreen() {
             LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
             setCategoriesExpanded((prev) => !prev);
           }}
-          collapsedCount={12}
+          collapsedCount={8}
         />
       )}
 
-      {/* Trending Deals Carousel */}
+      {/* Items with more than 40% off */}
       {trendingProducts.length > 0 && (
-        <View style={styles.dealSection}>
-          <View style={styles.dealHeader}>
-            <View style={styles.dealTitleRow}>
-              <Text style={styles.dealTitle}>{t("home.trendingThisWeek") || "Trending This Week"}</Text>
-            </View>
-          </View>
-
-          <FlatList
-            data={trendingProducts}
-            keyExtractor={(item: Product) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalProductList}
-            renderItem={({ item }: { item: Product }) => <ProductCard product={item} horizontal />}
-          />
-        </View>
+        <TrendingRow title={t("home.trendingThisWeek") || "Trending This Week"} products={trendingProducts} />
       )}
-
-
 
       {/* Infinite Product Catalog Section Title */}
       <View style={styles.sectionHeader}>
@@ -288,7 +259,7 @@ export default function HomeScreen() {
         ListHeaderComponent={renderHeader}
         ListFooterComponent={renderFooter}
         onEndReached={handleEndReached}
-        onEndReachedThreshold={0.5}
+        onEndReachedThreshold={1.5}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         refreshControl={
@@ -341,29 +312,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: COLORS.textSecondary,
     marginRight: 3,
-  },
-  dealSection: {
-    paddingVertical: SPACING.sm,
-    marginTop: SPACING.xs,
-  },
-  dealHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.md,
-  },
-  dealTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  dealTitle: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: COLORS.primary,
-  },
-  horizontalProductList: {
-    paddingHorizontal: SPACING.lg,
   },
 
   gridCardWrapper: {

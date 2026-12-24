@@ -1,3 +1,4 @@
+import { goBack } from "../../src/utils/goBack";
 import { useState } from "react";
 import {
   View,
@@ -50,7 +51,7 @@ export default function CategoryScreen() {
         category: slug,
         subcategory: activeSubcategory || undefined,
         sort: activeSort,
-        limit: 40,
+        limit: 100,
       }),
     enabled: Boolean(slug),
   });
@@ -61,8 +62,8 @@ export default function CategoryScreen() {
     <View style={styles.container}>
       {/* Top Navbar */}
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <ArrowLeft size={22} color={COLORS.textWhite} />
+        <TouchableOpacity style={styles.backBtn} onPress={() => goBack("/(tabs)/categories")}>
+          <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>{category?.name || slug?.replace(/-/g, " ")}</Text>
       </View>
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   navbar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.background,
     paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 8 : 12,
     paddingBottom: 14,
     paddingHorizontal: SPACING.lg,
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
   navTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: COLORS.textWhite,
+    color: COLORS.primary,
     textTransform: "capitalize",
   },
   subcatBar: {

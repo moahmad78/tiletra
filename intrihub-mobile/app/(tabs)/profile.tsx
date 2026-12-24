@@ -34,7 +34,6 @@ import {
   X,
   Check,
   Bell,
-  LogOut,
   Trash2,
 } from "lucide-react-native";
 import { useAuthStore } from "../../src/store/authStore";
@@ -49,7 +48,7 @@ import { APP_VERSION } from "../../src/constants/config";
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, isAuthenticated, setUser, logout } = useAuthStore();
+  const { user, isAuthenticated, setUser } = useAuthStore();
   const { t, language, languages , tText} = useTranslation();
 
   const topPadding = Math.max(
@@ -194,18 +193,21 @@ export default function ProfileScreen() {
     Linking.openURL("https://wa.me/917090120211?text=Hello%20Intrihub%20Support");
   };
 
-  const handleLogout = () => {
-    Alert.alert(tText("Sign Out"), tText("Are you sure you want to sign out of IntriHub?"), [
-      { text: tText("Cancel"), style: "cancel" },
-      {
-        text: tText("Sign Out"),
-        style: "destructive",
-        onPress: async () => {
-          await logout();
-          router.replace("/(tabs)/profile" as any);
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      tText("Delete Account & Data"),
+      tText("Are you sure you want to delete your account? All your personal information, saved addresses, and active sessions will be permanently purged in accordance with data privacy regulations.\n\nYou can proceed via our verified web deletion portal."),
+      [
+        { text: tText("Cancel"), style: "cancel" },
+        {
+          text: tText("Request Deletion"),
+          style: "destructive",
+          onPress: () => {
+            Linking.openURL("https://www.intrihub.com/delete-account");
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const handlePrivacyPolicy = () => {
@@ -374,13 +376,6 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {isAuthenticated && (
-          <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.85}>
-            <LogOut size={18} color={COLORS.error} />
-            <Text style={styles.logoutText}>{tText("Sign Out")}</Text>
-          </TouchableOpacity>
-        )}
-
         <View style={styles.appInfo}>
           <Text style={styles.taglineText}>{tText("Every Material. Every Space.")}</Text>
           <Text style={styles.versionText}>IntriHub {APP_VERSION}</Text>
@@ -486,6 +481,11 @@ export default function ProfileScreen() {
                     <Text style={styles.modalSaveBtnText}>{tText("Save Profile Changes")}</Text>
                   </>
                 )}
+              </TouchableOpacity>
+
+              {/* Google Play asks for a way to delete the account inside the app */}
+              <TouchableOpacity style={styles.deleteAccountLink} onPress={handleDeleteAccount} accessibilityRole="button">
+                <Text style={styles.deleteAccountText}>{tText("Delete Account")}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -693,24 +693,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: COLORS.textMuted,
   },
-  logoutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.surface,
-    marginHorizontal: SPACING.lg,
-    marginTop: SPACING.xl,
-    padding: 14,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: "#fee2e2",
-  },
-  logoutText: {
-    color: COLORS.error,
-    fontSize: 14,
-    fontWeight: "700",
-    marginLeft: 8,
-  },
   appInfo: {
     alignItems: "center",
     marginTop: 32,
@@ -842,6 +824,15 @@ const styles = StyleSheet.create({
   },
   modalSaveBtnDisabled: {
     opacity: 0.6,
+  },
+  deleteAccountLink: {
+    alignSelf: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  deleteAccountText: {
+    fontSize: 13,
+    color: COLORS.textMuted,
   },
   modalSaveBtnText: {
     color: COLORS.textWhite,

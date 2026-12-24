@@ -1,3 +1,4 @@
+import { goBack } from "../src/utils/goBack";
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Platform, StatusBar } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,7 +24,7 @@ export default function WishlistScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPadding }]}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backButton} onPress={() => goBack()}>
           <ArrowLeft size={20} color={COLORS.text} />
         </TouchableOpacity>
         <View style={styles.headerTitleContainer}>

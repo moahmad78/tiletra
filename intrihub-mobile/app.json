@@ -2,7 +2,7 @@
   "expo": {
     "name": "Intrihub",
     "slug": "intrihub",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "intrihub",
@@ -30,7 +30,7 @@
     },
     "android": {
       "package": "com.intrihub.app",
-      "versionCode": 51,
+      "versionCode": 52,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
@@ -95,7 +95,7 @@
         {
           "image": "./assets/splash-blank.png",
           "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF"
+          "backgroundColor": "#F3F7FC"
         }
       ],
       "expo-localization",

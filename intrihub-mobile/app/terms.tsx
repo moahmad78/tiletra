@@ -1,3 +1,4 @@
+import { goBack } from "../src/utils/goBack";
 import React from "react";
 import {
   View,
@@ -38,7 +39,7 @@ export default function TermsOfUseScreen() {
       <View style={[styles.header, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           activeOpacity={0.8}
         >
           <ArrowLeft size={20} color={COLORS.text} />

@@ -126,7 +126,7 @@ export function getInvoiceHtml(order: any): string {
   }
 
   const pMethod = String(order?.paymentMethod || "cod").toLowerCase();
-  const paymentText = pMethod === "cod" ? "COD Payment" : "Online Payment";
+  const paymentText = /cod|cash/.test(pMethod) ? "COD Payment" : "Online Payment";
 
   const items = order?.items || [];
   const itemsRows = items.length > 0

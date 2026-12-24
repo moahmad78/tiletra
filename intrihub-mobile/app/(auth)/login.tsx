@@ -408,7 +408,7 @@ export default function LoginScreen() {
             alt="IntriHub"
           />
           <TouchableOpacity onPress={goBack} style={styles.closeBtn} accessibilityLabel={tText("Close")} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <X size={28} color={LC.ink} strokeWidth={2.2} />
+            <X size={24} color={LC.ink} strokeWidth={1.8} />
           </TouchableOpacity>
         </View>
 
@@ -541,8 +541,8 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 24 },
   block: { marginTop: 22, marginBottom: 18 },
   codeFoot: { marginTop: 28 },
-  terms: { marginTop: 18, fontSize: 14 },
-  termsLink: { fontWeight: "800", color: LC.ink, textDecorationLine: "underline" },
+  terms: { marginTop: 18, fontSize: 13 },
+  termsLink: { fontWeight: "500", color: LC.ink, textDecorationLine: "underline" },
   warehouse: { width: "100%", height: 250, marginTop: "auto", paddingTop: 24, overflow: "hidden" },
   warehouseFade: { position: "absolute", left: 0, right: 0, top: 0, height: 90 },
   warehouseImg: { width: "170%", height: "100%", marginLeft: "-42%" },

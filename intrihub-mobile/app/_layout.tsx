@@ -1,5 +1,6 @@
+import { CartToast } from "../src/components/CartToast";
 import { useEffect, useState, useLayoutEffect } from "react";
-import { View, StyleSheet, LogBox } from "react-native";
+import { Platform, View, StyleSheet, LogBox } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -64,6 +65,22 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * The loading screen belongs to opening the app. A phone starts this layout once per opening; a browser starts it
+ * again on every page load, so there it is shown only the first time in a tab.
+ */
+function isAppOpening(): boolean {
+  if (Platform.OS !== "web") return true;
+  try {
+    const seen = window.sessionStorage.getItem("intrihub_opened") === "1";
+    window.sessionStorage.setItem("intrihub_opened", "1");
+    return !seen;
+  } catch {
+    return true;
+  }
+}
+const appOpening = isAppOpening();
+
 export default function RootLayout() {
   useFonts({
     PlusJakartaSans_400Regular,
@@ -76,7 +93,7 @@ export default function RootLayout() {
   const { user, initAuth } = useAuthStore();
   const { loadCart } = useCartStore();
   const [isAppReady, setIsAppReady] = useState(false);
-  const [splashMounted, setSplashMounted] = useState(true);
+  const [splashMounted, setSplashMounted] = useState(appOpening);
   const hasSelectedLanguage = useI18nStore((s) => s.hasSelectedLanguage);
   const isLangReady = useI18nStore((s) => s.isReady);
   const [showFirstLaunchLang, setShowFirstLaunchLang] = useState(false);
@@ -102,8 +119,8 @@ export default function RootLayout() {
         useI18nStore.getState().initLanguage().catch(() => {}),
         useNotificationStore.getState().fetchUnreadCount().catch(() => {}),
         useLocationStore.getState().prefetchLocation().catch(() => {}),
-        // Minimum natural sequence duration so user experiences the active running road and intro
-        new Promise((resolve) => setTimeout(resolve, 2200)),
+        // Long enough to see the logo and the bike, no longer
+        new Promise((resolve) => setTimeout(resolve, 1500)),
       ]);
       // Log any unexpected failures for debugging
       results.forEach((r, i) => {
@@ -172,6 +189,8 @@ export default function RootLayout() {
             <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
           </Stack>
 
+          <CartToast />
+
           {/* Language Selection Modal on First Launch */}
           <LanguageModal
             visible={showFirstLaunchLang}
@@ -191,7 +210,7 @@ export default function RootLayout() {
           {/* Server-Driven In-App Campaign Popup & Banner */}
           <ServerCampaignPopup />
 
-          {/* Animated Quick-Commerce Splash Screen Layer */}
+          {/* Loading screen, over everything until the app is ready */}
           {splashMounted && (
             <AnimatedSplashScreen
               isAppReady={isAppReady}

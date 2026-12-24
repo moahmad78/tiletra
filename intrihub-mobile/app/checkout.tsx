@@ -1,3 +1,7 @@
+import { isCod } from "../src/utils/payment";
+import { unitPrice } from "../src/utils/unitPrice";
+import { apiClient } from "../src/api/client";
+import { goBack } from "../src/utils/goBack";
 import { useState, useEffect } from "react";
 import {
   View,
@@ -75,6 +79,24 @@ export default function CheckoutScreen() {
     };
   }, []);
 
+  // No address picked yet (fresh login, new phone): take the saved one instead of asking again.
+  useEffect(() => {
+    if (!user || selectedAddress) return;
+    let isMounted = true;
+    apiClient
+      .get("/api/addresses")
+      .then((res) => {
+        const list = Array.isArray(res.data?.addresses) ? res.data.addresses : [];
+        if (isMounted && list.length > 0 && !useAuthStore.getState().selectedAddress) {
+          setSelectedAddress(list.find((a: any) => a.isDefault) || list[0]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id]);
+
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
   const total = getTotal();
@@ -113,7 +135,7 @@ export default function CheckoutScreen() {
     const checkoutPhone = sanitizePhone(selectedAddress?.phone) || sanitizePhone(user?.phone) || "";
 
     if (deliveryMode === "schedule" && !selectedSlotId) {
-      setErrorMessage("Please select a 2-hour delivery slot or switch to Deliver ASAP.");
+      setErrorMessage(t("checkout.selectSlotError"));
       setIsProcessing(false);
       return;
     }
@@ -132,7 +154,7 @@ export default function CheckoutScreen() {
         variantId: i.variant?.id || "default",
         variantDetails: i.variant?.name || `${i.product.size} • ${i.product.finish}`,
         boxQuantity: i.quantity,
-        pricePerBox: i.product.pricePerSqft,
+        pricePerBox: unitPrice(i.product, i.variant),
         totalPrice: i.calculatedPrice,
         image: i.product.images?.[0] || "",
       }));
@@ -201,16 +223,18 @@ export default function CheckoutScreen() {
             name: "Intrihub",
             order_id: res.razorpayOrder.order_id,
             prefill: {
-              email: user?.email || "customer@intrihub.com",
-              contact: checkoutPhone || "9999999999",
+              email: user?.email || undefined,
+              contact: checkoutPhone || undefined,
               name: user?.name || "Customer",
             },
             theme: { color: "#08264f" },
           };
 
+          let paidId = "";
           try {
             // Open Native Razorpay Checkout Modal (or graceful fallback in Expo Go)
             const paymentData: any = await openRazorpay(options);
+            paidId = paymentData.razorpay_payment_id;
 
             // Verify real cryptographic signature on backend
             const verifyRes = await verifyCheckoutPayment({
@@ -243,6 +267,9 @@ export default function CheckoutScreen() {
           } catch (razorpayErr: any) {
             console.log("Razorpay Checkout Error:", razorpayErr);
             const userFriendlyError =
+              (paidId
+                ? `${tText("We received your payment but could not confirm the order. Please don't pay again. Contact us with this payment ID:")} ${paidId}`
+                : "") ||
               razorpayErr?.description ||
               razorpayErr?.message ||
               (razorpayErr?.code === 0
@@ -283,20 +310,15 @@ export default function CheckoutScreen() {
           <View style={styles.successRow}>
             <Text style={styles.successKey}>{tText("Payment Mode")}</Text>
             <Text style={styles.successValue}>
-              {completedOrder.paymentMethod === "cod" ? tText("Cash on Delivery") : tText("Online Payment")}
+              {isCod(completedOrder.paymentMethod) ? tText("Cash on Delivery") : tText("Online Payment")}
             </Text>
           </View>
           <View style={styles.successRow}>
             <Text style={styles.successKey}>{tText("Estimated Delivery")}</Text>
             {completedOrder.isScheduled ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <View style={styles.scheduledMiniBadge}>
-                  <Text style={styles.scheduledMiniBadgeText}>{tText("Scheduled")}</Text>
-                </View>
-                <Text style={[styles.successValue, { color: COLORS.primary }]}>
-                  {completedOrder.deliverySlot || completedOrder.estimatedDelivery}
-                </Text>
-              </View>
+              <Text style={[styles.successValue, { flex: 1, marginLeft: 16, textAlign: "right" }]}>
+                {completedOrder.deliverySlot || completedOrder.estimatedDelivery}
+              </Text>
             ) : (
               <Text style={styles.successValue}>{completedOrder.estimatedDelivery || "Within 60 Minutes"}</Text>
             )}
@@ -331,7 +353,7 @@ export default function CheckoutScreen() {
     <View style={styles.container}>
       {/* Navbar */}
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => goBack("/(tabs)/cart")}>
           <ArrowLeft size={22} color={COLORS.primary} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>{t("checkout.title") || "Checkout"}</Text>
@@ -361,7 +383,12 @@ export default function CheckoutScreen() {
           {selectedAddress ? (
             <View style={styles.addressPreview}>
               <Text style={styles.addressLabel}>{selectedAddress.label || "Home"}</Text>
-              <Text style={styles.addressStreet}>{selectedAddress.street}</Text>
+              <Text style={styles.addressStreet}>
+                {selectedAddress.houseNumber && !selectedAddress.street?.startsWith(selectedAddress.houseNumber)
+                  ? `${selectedAddress.houseNumber}, `
+                  : ""}
+                {selectedAddress.street}
+              </Text>
               {selectedAddress.landmark ? (
                 <Text style={styles.addressSub}>{tText("Near")} {selectedAddress.landmark}</Text>
               ) : null}
@@ -403,7 +430,7 @@ export default function CheckoutScreen() {
             >
               <Zap size={14} color={deliveryMode === "asap" ? "#F59E0B" : COLORS.textMuted} />
               <Text style={[styles.modeTabText, deliveryMode === "asap" && styles.modeTabTextActive]}>
-                {t("checkout.deliverAsap") || "Deliver ASAP"}
+                {t("checkout.deliverAsap") || "Instant"}
               </Text>
             </TouchableOpacity>
 
@@ -1162,12 +1189,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(124, 58, 237, 0.2)",
   },
-  selectedSlotNoticeText: {
-    flex: 1,
-    fontSize: 11,
-    color: "#6D28D9",
-    fontWeight: "600",
-  },
   scheduledMiniBadge: {
     backgroundColor: "#7C3AED",
     paddingHorizontal: 6,
@@ -1178,5 +1199,11 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 9,
     fontWeight: "700",
+  },
+  selectedSlotNoticeText: {
+    flex: 1,
+    fontSize: 11,
+    color: "#6D28D9",
+    fontWeight: "600",
   },
 });

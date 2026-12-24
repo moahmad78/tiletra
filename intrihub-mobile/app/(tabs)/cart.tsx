@@ -1,3 +1,4 @@
+import { unitPrice } from "../../src/utils/unitPrice";
 import {
   View,
   Text,
@@ -11,6 +12,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Trash2, Plus, Minus, ShieldCheck, ArrowRight, ShoppingBag, Truck } from "lucide-react-native";
+import { showQuantityToast } from "../../src/store/cartToastStore";
 import { useCartStore } from "../../src/store/cartStore";
 import { useAuthStore } from "../../src/store/authStore";
 import { useTranslation } from "../../src/store/i18nStore";
@@ -30,7 +32,6 @@ export default function CartScreen() {
   );
   const {
     items,
-    removeItem,
     updateQuantity,
     getSubtotal,
     getDeliveryFee,
@@ -98,6 +99,11 @@ export default function CartScreen() {
               }
             };
 
+            const setTo = (quantity: number) => {
+              updateQuantity(item.id, quantity);
+              showQuantityToast(item.product.name, mainImage, item.quantity, quantity);
+            };
+
             return (
               <View key={item.id} style={[styles.itemCard]}>
                 <TouchableOpacity
@@ -127,7 +133,7 @@ export default function CartScreen() {
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      onPress={() => removeItem(item.id)}
+                      onPress={() => setTo(0)}
                       style={styles.deleteBtn}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
@@ -142,7 +148,7 @@ export default function CartScreen() {
                     >
                       <Text style={styles.itemPrice}>₹{item.calculatedPrice.toLocaleString("en-IN")}</Text>
                       <Text style={styles.unitPrice}>
-                        ₹{item.product.pricePerSqft}/{item.product.unitOfSale}
+                        ₹{unitPrice(item.product, item.variant).toLocaleString("en-IN")}/{item.product.unitOfSale}
                       </Text>
                     </TouchableOpacity>
 
@@ -150,14 +156,14 @@ export default function CartScreen() {
                     <View style={styles.stepper}>
                       <TouchableOpacity
                         style={styles.stepBtn}
-                        onPress={() => updateQuantity(item.id, item.quantity - 1)}
+                        onPress={() => setTo(item.quantity - 1)}
                       >
                         <Minus size={14} color={COLORS.primary} />
                       </TouchableOpacity>
                       <Text style={styles.stepQty}>{item.quantity}</Text>
                       <TouchableOpacity
                         style={styles.stepBtn}
-                        onPress={() => updateQuantity(item.id, item.quantity + 1)}
+                        onPress={() => setTo(item.quantity + 1)}
                       >
                         <Plus size={14} color={COLORS.primary} />
                       </TouchableOpacity>

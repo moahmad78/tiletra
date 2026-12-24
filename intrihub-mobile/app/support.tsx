@@ -1,3 +1,4 @@
+import { goBack } from "../src/utils/goBack";
 import { useState, useEffect } from "react";
 import {
   View,
@@ -5,7 +6,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Linking,
   Platform,
   StatusBar,
   TextInput,
@@ -30,7 +30,6 @@ import {
   Send,
   Building2,
   LogOut,
-  Trash2,
 } from "lucide-react-native";
 import { useAuthStore } from "../src/store/authStore";
 import { getStoredAccessToken } from "../src/api/client";
@@ -122,23 +121,6 @@ export default function CustomerSupportScreen() {
     ]);
   };
 
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      tText("Delete Account & Data"),
-      tText("Are you sure you want to delete your account? All your personal information, saved addresses, and active sessions will be permanently purged in accordance with data privacy regulations.\n\nYou can proceed via our verified web deletion portal."),
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Request Deletion",
-          style: "destructive",
-          onPress: () => {
-            Linking.openURL("https://www.intrihub.com/delete-account");
-          },
-        },
-      ]
-    );
-  };
-
   // Opens WhatsApp with the message typed in: it really reaches the team.
   const handleSendQuery = () => {
     const text = queryText.trim();
@@ -158,7 +140,7 @@ export default function CustomerSupportScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPadding }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => goBack()}>
           <ArrowLeft size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <View style={styles.headerTitleCol}>
@@ -232,46 +214,12 @@ export default function CustomerSupportScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Account & Data Management (Logout & Delete Account) */}
-        <View style={styles.accountActionSection}>
-          <Text style={styles.accountSectionTitle}>{tText("Your account")}</Text>
-
-          {canSignOut && (
-            <TouchableOpacity
-              style={styles.actionRowBtn}
-              onPress={handleLogout}
-              activeOpacity={0.8}
-            >
-              <View style={styles.actionRowLeft}>
-                <View style={[styles.actionIconBox, { backgroundColor: "#fee2e2" }]}>
-                  <LogOut size={18} color={COLORS.error} />
-                </View>
-                <View style={{ marginLeft: 12 }}>
-                  <Text style={styles.actionRowTitle}>{tText("Sign Out from IntriHub")}</Text>
-                  <Text style={styles.actionRowSub}>{tText("Safely end your active customer session")}</Text>
-                </View>
-              </View>
-              <Text style={styles.actionLogoutText}>{tText("Sign Out")}</Text>
-            </TouchableOpacity>
-          )}
-
-          <TouchableOpacity
-            style={[styles.actionRowBtn, { marginTop: canSignOut ? 10 : 0 }]}
-            onPress={handleDeleteAccount}
-            activeOpacity={0.8}
-          >
-            <View style={styles.actionRowLeft}>
-              <View style={[styles.actionIconBox, { backgroundColor: "#fef2f2" }]}>
-                <Trash2 size={18} color="#dc2626" />
-              </View>
-              <View style={{ marginLeft: 12 }}>
-                <Text style={[styles.actionRowTitle, { color: "#dc2626" }]}>{tText("Delete Account & Data")}</Text>
-                <Text style={styles.actionRowSub}>{tText("Request permanent removal of your account")}</Text>
-              </View>
-            </View>
-            <Text style={styles.actionDeleteText}>{tText("Request")}</Text>
+        {canSignOut && (
+          <TouchableOpacity style={styles.signOutBtn} onPress={handleLogout} activeOpacity={0.8} accessibilityRole="button">
+            <LogOut size={18} color={COLORS.error} />
+            <Text style={styles.signOutText}>{tText("Sign Out")}</Text>
           </TouchableOpacity>
-        </View>
+        )}
 
         <View style={styles.appFooterInfo}>
           <Text style={styles.footerVersion}>{tText("IntriHub Customer Support • Every Material. Every Space.")}</Text>
@@ -547,60 +495,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
   },
-  accountActionSection: {
-    marginTop: SPACING.xl,
-    marginBottom: SPACING.sm,
-  },
-  accountSectionTitle: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: COLORS.textMuted,
-    marginBottom: SPACING.sm,
-    marginLeft: 4,
-  },
-  actionRowBtn: {
+  signOutBtn: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "center",
+    gap: 8,
+    minHeight: 50,
+    marginTop: SPACING.lg,
     backgroundColor: COLORS.surface,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 14,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.border,
-    ...SHADOWS.sm,
   },
-  actionRowLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  actionIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: RADIUS.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionRowTitle: {
+  signOutText: {
     fontSize: 14,
     fontWeight: "600",
-    color: COLORS.text,
-  },
-  actionRowSub: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    marginTop: 2,
-  },
-  actionLogoutText: {
-    fontSize: 12,
-    fontWeight: "700",
     color: COLORS.error,
-  },
-  actionDeleteText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#dc2626",
   },
   appFooterInfo: {
     alignItems: "center",

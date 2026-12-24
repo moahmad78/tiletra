@@ -1,3 +1,6 @@
+import { firstVariant, unitPrice } from "../../src/utils/unitPrice";
+import { showCartToast, showQuantityToast } from "../../src/store/cartToastStore";
+import { goBack } from "../../src/utils/goBack";
 import React, { useState, useRef, useMemo } from "react";
 import {
   View,
@@ -36,6 +39,8 @@ import {
   Film,
   X as CloseIcon,
   Maximize2,
+  Minus,
+  Plus,
 } from "lucide-react-native";
 import { getProductDetails, getProducts } from "../../src/api/products";
 import { getProductReviews, checkReviewEligibility, ReviewMedia } from "../../src/api/reviews";
@@ -296,13 +301,13 @@ export default function ProductDetailScreen() {
     insets.top + (Platform.OS === "android" ? 6 : 8),
     Platform.OS === "android" ? (StatusBar.currentHeight || 24) + 6 : 48
   );
-  const { addItem, getItemCount } = useCartStore();
+  const { items: cartItems, addItem, updateQuantity, getItemCount } = useCartStore();
   const { isWishlisted, toggleWishlist } = useWishlistStore();
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [addedToast, setAddedToast] = useState(false);
   const [writeReviewOpen, setWriteReviewOpen] = useState(false);
+  const [startRating, setStartRating] = useState(0);
+  const isLoggedIn = useAuthStore((st) => st.isAuthenticated);
   const [activeMediaModal, setActiveMediaModal] = useState<ReviewMedia | null>(null);
 
   // 1. Fetch Current Product Details
@@ -324,7 +329,7 @@ export default function ProductDetailScreen() {
   });
 
   const similarProducts = (similarData?.products || []).filter(
-    (p: Product) => p.id !== id
+    (p: Product) => p.id !== product?.id
   );
 
   // 3. Infinite Query for Full Catalog Below (You May Also Like)
@@ -335,7 +340,7 @@ export default function ProductDetailScreen() {
     isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: ["mobile-explore-catalog-infinite", id],
-    queryFn: ({ pageParam = 1 }) => getProducts({ page: pageParam, limit: 12 }),
+    queryFn: ({ pageParam = 1 }) => getProducts({ page: pageParam, limit: 250 }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       if (lastPage.pagination?.hasMore) {
@@ -346,7 +351,9 @@ export default function ProductDetailScreen() {
   });
 
   const catalogProducts =
-    infiniteCatalogData?.pages.flatMap((page) => page.products) || [];
+    (infiniteCatalogData?.pages.flatMap((page) => page.products) || []).filter(
+      (p, i, all) => p.id !== product?.id && all.findIndex((x) => x.id === p.id) === i
+    );
 
   // 4. Fetch Reviews & Check Eligibility for Current Product
   const { data: reviewsData, refetch: refetchReviews } = useQuery({
@@ -356,27 +363,25 @@ export default function ProductDetailScreen() {
   });
 
   const { data: eligibilityData, refetch: refetchEligibility } = useQuery({
-    queryKey: ["mobile-review-eligibility", id],
+    queryKey: ["mobile-review-eligibility", id, isLoggedIn],
     queryFn: () => checkReviewEligibility(id),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && isLoggedIn,
   });
 
   const reviewsList = reviewsData?.reviews || [];
+  // Real reviews only: the product row carries a default rating that no customer gave.
   const reviewStats = reviewsData?.stats || {
-    avgRating: (product as any)?.avgRating || (product as any)?.rating || 0,
-    reviewCount: (product as any)?.reviewCount || reviewsList.length,
+    avgRating: 0,
+    reviewCount: 0,
     distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
   };
+  const hasReviews = reviewStats.reviewCount > 0 && reviewStats.avgRating > 0;
   const isReviewEligible = eligibilityData?.eligible && (eligibilityData?.eligibleOrders?.length || 0) > 0;
   const eligibleOrderId = eligibilityData?.eligibleOrders?.[0]?.id;
 
   // Pricing calculation matching Home page ProductCard
-  const activeVariant = selectedVariant || product?.variants?.[0] || null;
-  const price =
-    activeVariant?.pricePerBox ||
-    activeVariant?.pricePerSqft ||
-    product?.pricePerSqft ||
-    499;
+  const activeVariant = selectedVariant || firstVariant(product);
+  const price = unitPrice(product, activeVariant);
 
   const existingMrp = activeVariant?.mrp ?? product?.mrp ?? null;
   let mrp: number | null = null;
@@ -399,16 +404,27 @@ export default function ProductDetailScreen() {
 
 
 
+  // The chosen option's line in the cart, if it is there already
+  const cartLine = product
+    ? cartItems.find((i) => i.id === `${product.id}_${activeVariant?.id || "default"}`)
+    : undefined;
+
   const handleAddToCart = () => {
     if (!product) return;
-    addItem(product, selectedVariant || product.variants?.[0] || null, quantity);
-    setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 2500);
+    addItem(product, activeVariant, 1);
+    showCartToast(product.name, images[0], "cart", 1);
+  };
+
+  const changeQuantity = (by: number) => {
+    if (!product || !cartLine) return;
+    updateQuantity(cartLine.id, cartLine.quantity + by);
+    showQuantityToast(product.name, images[0], cartLine.quantity, cartLine.quantity + by);
   };
 
   const handleBuyNow = () => {
     if (!product) return;
-    addItem(product, selectedVariant || product.variants?.[0] || null, quantity);
+    // Already in the cart: buy what is there instead of adding one more.
+    if (!cartLine) addItem(product, activeVariant, 1);
     // Guests can browse, add to cart and wishlist, but buying needs an account.
     if (!useAuthStore.getState().isAuthenticated) {
       Alert.alert(
@@ -428,6 +444,33 @@ export default function ProductDetailScreen() {
       return;
     }
     router.push("/(tabs)/cart");
+  };
+
+  // Anyone can tap to rate; only people who received the item can post (the server checks it too).
+  const handleRate = (stars = 0) => {
+    if (!product) return;
+    if (!isLoggedIn) {
+      Alert.alert(tText("Login to rate"), tText("Please log in to rate this item."), [
+        { text: tText("Not now"), style: "cancel" },
+        {
+          text: tText("Login"),
+          onPress: () => {
+            usePostLoginStore.getState().setRedirect(`/product/${id}`);
+            router.push("/(auth)/login");
+          },
+        },
+      ]);
+      return;
+    }
+    if (!isReviewEligible) {
+      Alert.alert(
+        tText("Rate after delivery"),
+        tText("You can rate an item once your order is delivered. Each order can be rated once.")
+      );
+      return;
+    }
+    setStartRating(stars);
+    setWriteReviewOpen(true);
   };
 
   const handleShare = async () => {
@@ -458,7 +501,7 @@ export default function ProductDetailScreen() {
     return (
       <View style={styles.loadingContainer}>
         <Text style={styles.errorTitle}>{tText("Product Not Found")}</Text>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => goBack("/(tabs)/categories")}>
           <Text style={styles.backBtnText}>{tText("Go Back")}</Text>
         </TouchableOpacity>
       </View>
@@ -475,15 +518,24 @@ export default function ProductDetailScreen() {
       <View style={styles.detailsCard}>
         <Text style={styles.productName}>{product.name}</Text>
 
-        {/* Rating: only when real customers have reviewed it */}
-        {reviewStats.reviewCount > 0 && reviewStats.avgRating > 0 ? (
+        {/* Rating given by real customers, or a way to give the first one */}
+        {hasReviews ? (
           <View style={styles.ratingRow}>
             <View style={styles.ratingBadge}>
               <Star size={12} color="#f59e0b" fill="#f59e0b" />
               <Text style={styles.ratingText}>{Number(reviewStats.avgRating).toFixed(1)}</Text>
             </View>
-            <Text style={styles.ratingCount}>({reviewStats.reviewCount})</Text>
+            <Text style={styles.ratingCount}>
+              ({reviewStats.reviewCount} {reviewStats.reviewCount === 1 ? tText("Verified Review") : tText("Verified Reviews")})
+            </Text>
           </View>
+        ) : reviewsData?.success ? (
+          <TouchableOpacity style={styles.ratingRow} onPress={() => handleRate()} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Star key={n} size={15} color="#f59e0b" style={{ marginRight: 2 }} />
+            ))}
+            <Text style={styles.rateLink}>{tText("Rate this item")}</Text>
+          </TouchableOpacity>
         ) : null}
 
         {/* Pricing Row matching Home Page */}
@@ -514,7 +566,7 @@ export default function ProductDetailScreen() {
           <View style={styles.variantsRow}>
             {product.variants.map((v) => {
               const isSelected =
-                selectedVariant?.id === v.id || (!selectedVariant && v.id === product.variants![0].id);
+                selectedVariant?.id === v.id || (!selectedVariant && v.id === activeVariant?.id);
               const colorInfo = resolveMobileColour(v.color, v.colorHex);
 
               return (
@@ -545,14 +597,14 @@ export default function ProductDetailScreen() {
                   >
                     {v.name || v.attributeValue || `${v.size}${v.finish ? ` - ${v.finish}` : ""}`}
                   </Text>
-                  {v.pricePerSqft ? (
+                  {unitPrice(product, v) > 0 ? (
                     <Text
                       style={[
                         styles.variantPriceText,
                         isSelected && styles.activeVariantPriceText,
                       ]}
                     >
-                      ₹{v.pricePerSqft}/{unitSuffix || "sq.ft"}
+                      ₹{unitPrice(product, v).toLocaleString("en-IN")}{unitSuffix ? `/${unitSuffix}` : ""}
                     </Text>
                   ) : null}
                 </TouchableOpacity>
@@ -665,38 +717,27 @@ export default function ProductDetailScreen() {
       {/* ── Customer Ratings & Reviews Section ── */}
       <View style={styles.sectionCard}>
         <View style={styles.reviewsHeaderRow}>
-          <View>
-            <Text style={styles.sectionHeading}>{tText("Customer Reviews")}</Text>
-            <Text style={styles.reviewsSubText}>
-              {reviewStats.reviewCount} {tText("verified buyer")} {reviewStats.reviewCount === 1 ? tText("review") : tText("reviews")}
-            </Text>
-          </View>
-          {isReviewEligible && (
-            <TouchableOpacity
-              style={styles.writeReviewBtn}
-              onPress={() => setWriteReviewOpen(true)}
-              activeOpacity={0.8}
-            >
+          <Text style={[styles.sectionHeading, { marginBottom: 0 }]}>
+            {hasReviews ? tText("Customer Reviews") : tText("Rate this item")}
+          </Text>
+          {hasReviews && (
+            <TouchableOpacity style={styles.writeReviewBtn} onPress={() => handleRate()} activeOpacity={0.8}>
               <Edit3 size={13} color="#FFFFFF" style={{ marginRight: 4 }} />
               <Text style={styles.writeReviewBtnText}>{tText("Write Review")}</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        {reviewsList.length === 0 ? (
-          <View style={styles.emptyReviewsBox}>
-            <MessageSquare size={32} color={COLORS.textMuted} />
-            <Text style={styles.emptyReviewsTitle}>{tText("No reviews yet")}</Text>
-            <Text style={styles.emptyReviewsSub}>
-              {tText("Have you ordered this item? You can leave a review once your delivery is complete!")} </Text>
-            {isReviewEligible && (
-              <TouchableOpacity
-                style={styles.firstReviewBtn}
-                onPress={() => setWriteReviewOpen(true)}
-              >
-                <Text style={styles.firstReviewBtnText}>{tText("Be the first to review")}</Text>
-              </TouchableOpacity>
-            )}
+        {!hasReviews ? (
+          <View>
+            <View style={styles.rateStars}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <TouchableOpacity key={n} style={styles.rateStar} onPress={() => handleRate(n)} activeOpacity={0.6} accessibilityLabel={`${n} / 5`}>
+                  <Star size={32} color="#f59e0b" strokeWidth={1.6} />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <Text style={styles.rateNote}>{tText("Be the first to review")}</Text>
           </View>
         ) : (
           <View style={{ marginTop: 12 }}>
@@ -844,7 +885,7 @@ export default function ProductDetailScreen() {
       <View style={[styles.navbar, { paddingTop: topPadding }]}>
         <TouchableOpacity
           style={styles.navIconBtn}
-          onPress={() => router.back()}
+          onPress={() => goBack("/(tabs)/categories")}
           activeOpacity={0.8}
         >
           <ArrowLeft size={20} color={COLORS.text} />
@@ -861,7 +902,10 @@ export default function ProductDetailScreen() {
 
           <TouchableOpacity
             style={styles.navIconBtn}
-            onPress={() => product && toggleWishlist(product as any)}
+            onPress={() => {
+              toggleWishlist(product as any);
+              showCartToast(product.name, images[0], wishlisted ? "wishlistRemoved" : "wishlist");
+            }}
             activeOpacity={0.8}
           >
             <Heart
@@ -893,6 +937,7 @@ export default function ProductDetailScreen() {
           productId={product.id}
           productName={product.name}
           orderId={eligibleOrderId}
+          initialRating={startRating}
           onClose={() => setWriteReviewOpen(false)}
           onSuccess={() => {
             refetchReviews();
@@ -952,24 +997,28 @@ export default function ProductDetailScreen() {
         }
       />
 
-      {/* Added to Cart Toast Notification */}
-      {addedToast && (
-        <View style={styles.toast}>
-          <Check size={16} color={COLORS.textWhite} />
-          <Text style={styles.toastText}>{tText("Added to cart successfully!")}</Text>
-        </View>
-      )}
-
       {/* Sticky Bottom Action Bar */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={styles.cartActionBtn}
-          onPress={handleAddToCart}
-          activeOpacity={0.85}
-        >
-          <ShoppingBag size={18} color={COLORS.primary} />
-          <Text style={styles.cartActionText}>{tText("Add to Cart")}</Text>
-        </TouchableOpacity>
+        {cartLine ? (
+          <View style={[styles.cartActionBtn, styles.cartStepper]}>
+            <TouchableOpacity style={styles.cartStep} onPress={() => changeQuantity(-1)} activeOpacity={0.6} accessibilityLabel="Remove one">
+              <Minus size={18} color={COLORS.primary} />
+            </TouchableOpacity>
+            <Text style={styles.cartActionText}>{cartLine.quantity}</Text>
+            <TouchableOpacity style={styles.cartStep} onPress={() => changeQuantity(1)} activeOpacity={0.6} accessibilityLabel="Add one more">
+              <Plus size={18} color={COLORS.primary} />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={styles.cartActionBtn}
+            onPress={handleAddToCart}
+            activeOpacity={0.85}
+          >
+            <ShoppingBag size={18} color={COLORS.primary} />
+            <Text style={styles.cartActionText}>{tText("Add to Cart")}</Text>
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={styles.buyActionBtn}
@@ -1164,6 +1213,10 @@ const styles = StyleSheet.create({
     color: "#b45309",
     marginLeft: 3,
   },
+  rateLink: { fontSize: 13, fontWeight: "500", color: COLORS.primary, marginLeft: 6 },
+  rateStars: { flexDirection: "row", marginTop: 10, marginLeft: -6 },
+  rateStar: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
+  rateNote: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
   ratingCount: {
     fontSize: 12,
     color: COLORS.textMuted,
@@ -1387,6 +1440,8 @@ const styles = StyleSheet.create({
   },
 
   // Sticky Bottom Bar
+  cartStepper: { justifyContent: "space-between", paddingHorizontal: 4, paddingVertical: 0 },
+  cartStep: { width: 48, height: 46, alignItems: "center", justifyContent: "center" },
   bottomBar: {
     position: "absolute",
     bottom: 0,
@@ -1458,12 +1513,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  reviewsSubText: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    marginTop: 2,
-    fontWeight: "600",
-  },
   writeReviewBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1475,37 +1524,6 @@ const styles = StyleSheet.create({
   writeReviewBtnText: {
     color: "#FFFFFF",
     fontSize: 11,
-    fontWeight: "700",
-  },
-  emptyReviewsBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 24,
-    gap: 6,
-  },
-  emptyReviewsTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: COLORS.primary,
-    marginTop: 4,
-  },
-  emptyReviewsSub: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-    textAlign: "center",
-    paddingHorizontal: 20,
-    lineHeight: 16,
-  },
-  firstReviewBtn: {
-    marginTop: 8,
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: RADIUS.sm,
-  },
-  firstReviewBtnText: {
-    color: "#FFFFFF",
-    fontSize: 12,
     fontWeight: "700",
   },
   ratingSummaryRow: {

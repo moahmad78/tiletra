@@ -134,9 +134,13 @@ apiClient.interceptors.response.use(
         } else {
           throw new Error("Failed to refresh token");
         }
-      } catch (refreshErr) {
+      } catch (refreshErr: any) {
         processQueue(refreshErr, null);
-        await clearStoredTokens();
+        // Sign out only when the server refuses the login. A dropped connection or a server restart must not.
+        const status = refreshErr?.response?.status;
+        if (status === 400 || status === 401 || status === 403 || status === 404) {
+          await clearStoredTokens();
+        }
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

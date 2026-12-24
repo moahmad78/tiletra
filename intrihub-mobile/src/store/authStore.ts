@@ -95,10 +95,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (user?.addresses && user.addresses.length > 0) {
       defaultAddress = user.addresses.find((a) => a.isDefault) || user.addresses[0];
     }
+    const { user: previous, selectedAddress: chosen } = get();
+    // Same person: keep the address they picked. A profile refresh must not switch it back to the default.
+    const keepChosen = Boolean(chosen && user && previous?.id === user.id);
     set({
       user,
       isAuthenticated: Boolean(user),
-      selectedAddress: defaultAddress || get().selectedAddress,
+      selectedAddress: keepChosen ? chosen : defaultAddress || chosen,
     });
     if (user) {
       AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(user)).catch(() => {});

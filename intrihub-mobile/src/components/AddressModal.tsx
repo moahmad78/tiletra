@@ -330,8 +330,8 @@ export const AddressModal: React.FC<AddressModalProps> = ({ visible, onClose, on
                     city: cityVal,
                     state: stateVal,
                     country: "India",
-                    pincode: pinVal || "560001",
-                    postalCode: pinVal || "560001",
+                    pincode: pinVal,
+                    postalCode: pinVal,
                     formattedAddress: formattedVal,
                     source: "ORDER",
                   });
