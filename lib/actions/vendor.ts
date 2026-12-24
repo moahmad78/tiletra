@@ -2403,6 +2403,7 @@ export async function getVendorProductPriceTiers(productId: string) {
       select: {
         vendorId: true,
         vendorRate: true,
+        variants: { select: { id: true, vendorRate: true } },
         priceTiers: {
           select: { minQuantity: true, maxQuantity: true, price: true, customerType: true, variantId: true },
           orderBy: { minQuantity: "asc" },
@@ -2415,6 +2416,7 @@ export async function getVendorProductPriceTiers(productId: string) {
     return {
       success: true as const,
       vendorRate: product.vendorRate !== null ? Number(product.vendorRate) : null,
+      optionRates: Object.fromEntries(product.variants.map((v) => [v.id, Number(v.vendorRate ?? product.vendorRate ?? 0)])) as Record<string, number>,
       tiers: product.priceTiers.map((t) => ({
         minQuantity: Number(t.minQuantity),
         maxQuantity: t.maxQuantity ?? null,

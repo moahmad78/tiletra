@@ -51,12 +51,14 @@ export default function CpoEditProductPage() {
   // null until loaded, so a failed load never wipes saved tiers on save
   const [priceTiers, setPriceTiers] = useState<EditableTier[] | null>(null);
   const [tierBaseRate, setTierBaseRate] = useState<number | null>(null);
+  const [optionRates, setOptionRates] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!productId) return;
     getVendorProductPriceTiers(productId).then((r) => {
       if (r.success) {
         setPriceTiers(r.tiers);
         setTierBaseRate(r.vendorRate);
+        setOptionRates(r.optionRates);
       }
     });
   }, [productId]);
@@ -519,7 +521,8 @@ export default function CpoEditProductPage() {
         <UnifiedVariantManager
           hasVariants={hasVariants}
           onHasVariantsChange={setHasVariants}
-          variants={variants as any}
+          isAdminOrCpo
+          variants={variants.map((v) => (v.costPrice == null && optionRates[v.id] ? { ...v, costPrice: optionRates[v.id] } : v)) as any}
           onChange={setVariants as any}
           vendorId={vendorId}
           baseImages={images}

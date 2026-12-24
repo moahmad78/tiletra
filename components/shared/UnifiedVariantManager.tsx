@@ -154,6 +154,9 @@ export default function UnifiedVariantManager({
     if (initialColorDescriptions) setVariantColorDescriptions(initialColorDescriptions);
   }, [initialColorDescriptions]);
 
+  // On the team's edit pages a new customer price sets the shop's rate (the server works it out).
+  const rateFollowsPrice = isAdminOrCpo && !hideToggle;
+
   // Color picker state
   const [colorPickerTargetRow, setColorPickerTargetRow] = useState<number | null>(null);
   const [colorPickerForAttr, setColorPickerForAttr] = useState(false);
@@ -586,6 +589,7 @@ export default function UnifiedVariantManager({
 
     // Vendors are paid on their rate (BUY column) and the customer price is derived from it
     // (lib/pricing.ts). Keep the two columns in step so the SALE price shown is what customers pay.
+    if (rateFollowsPrice && updates.price !== undefined) current.costPrice = undefined;
     if (!isAdminOrCpo) {
       if (updates.costPrice !== undefined && Number(updates.costPrice) > 0) {
         const sale = calcSellingPrice(Number(updates.costPrice), marginPct);
@@ -686,7 +690,7 @@ export default function UnifiedVariantManager({
       price: pNum,
       pricePerBox: pNum,
       pricePerSqft: pNum,
-      ...(isAdminOrCpo ? {} : { costPrice: written }),
+      ...(!isAdminOrCpo ? { costPrice: written } : rateFollowsPrice ? { costPrice: undefined } : {}),
       mrp: !isNaN(mNum) && mNum > 0 ? mNum : v.mrp,
     }));
     onChange(updated);
