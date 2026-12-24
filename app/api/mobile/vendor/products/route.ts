@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       pricePerBox !== undefined && pricePerBox !== null && pricePerBox !== ""
         ? Number(pricePerBox)
         : 0;
-    const numSqftPerBox = sqftPerBox ? Number(sqftPerBox) : 16;
+    const numSqftPerBox = sqftPerBox ? Number(sqftPerBox) : 1;
     const resolvedBoxPrice =
       explicitBox > 0
         ? explicitBox
@@ -149,31 +149,33 @@ export async function POST(req: NextRequest) {
                 : undefined;
           return {
             ...(variantRate ? { vendorRate: variantRate } : {}),
-            size: v.size || size || "600x600mm",
-            finish: v.finish || finish || "Glossy",
-            color: v.color || look || "Standard",
+            size: v.size || size || "Standard",
+            finish: v.finish || finish || "Standard",
+            color: v.color || "Standard",
+            colorHex: v.colorHex || undefined,
+            variantName: [v.color, v.size].filter((x: any) => x && x !== "Standard").join(" / ") || undefined,
             pricePerSqft: vSqft,
             pricePerBox: vBox,
             sqftPerBox: numSqftPerBox,
             stockBoxes: v.stockBoxes !== undefined && v.stockBoxes !== "" ? Number(v.stockBoxes) : numStock,
             // No MRP field per variant in the app: never let a dearer variant sit above its MRP.
             mrp: Number(v.mrp) || Math.max(numMrp, ownBox),
-            thickness: v.thickness || thickness || "9mm",
+            thickness: v.thickness || thickness || undefined,
             image: v.image || (v.color && colorImages && colorImages[v.color]) || undefined,
             lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,
           };
         })
       : [
           {
-            size: size || "600x600mm",
-            finish: finish || "Glossy",
-            color: look || (body.selectedColors && body.selectedColors[0]) || "Standard",
+            size: size || "Standard",
+            finish: finish || "Standard",
+            color: (body.selectedColors && body.selectedColors[0]) || "Standard",
             pricePerSqft: numPrice,
             pricePerBox: resolvedBoxPrice,
             sqftPerBox: numSqftPerBox,
             stockBoxes: numStock,
             mrp: numMrp,
-            thickness: thickness || "9mm",
+            thickness: thickness || undefined,
             image: (body.selectedColors && body.selectedColors[0] && colorImages && colorImages[body.selectedColors[0]]) || (imgList.length > 0 ? imgList[0] : undefined),
             lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,
           },
@@ -194,7 +196,8 @@ export async function POST(req: NextRequest) {
       variants: incomingVariants,
       brand: brand?.trim() || undefined,
       hsnCode: hsnCode?.trim() || undefined,
-      taxRate: gstRate !== undefined && gstRate !== "" ? Number(gstRate) : undefined,
+      gstPercent: gstRate !== undefined && gstRate !== "" ? Number(gstRate) : undefined,
+      hasVariants: Array.isArray(body.variants) && body.variants.length > 1,
       piecesPerBox: piecesPerBox ? Number(piecesPerBox) : undefined,
       coverageRate: sqftPerBox ? Number(sqftPerBox) : undefined,
       lowStockAlert: lowStockAlert ? Number(lowStockAlert) : undefined,
@@ -216,9 +219,9 @@ export async function POST(req: NextRequest) {
       isTrending: false,
       isNewArrival: Boolean(isNewArrival),
       specs: {
-        thickness: thickness || "9mm",
-        usage: usage || "Indoor / Commercial",
-        look: look || "Modern",
+        ...(thickness ? { thickness } : {}),
+        ...(usage ? { usage } : {}),
+        ...(look ? { look } : {}),
         ...(costPrice || buyRate ? { costPrice: Number(costPrice || buyRate), buyRate: Number(costPrice || buyRate) } : {}),
         ...(dispatchLeadTime ? { dispatchLeadTime } : {}),
         ...(warrantyType ? { warrantyType } : {}),

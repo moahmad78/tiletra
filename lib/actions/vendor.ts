@@ -1136,6 +1136,15 @@ async function verifyVendorAuth(vendorId?: string, ownerId?: string): Promise<{ 
     const isAdmin = await checkIsAdmin();
     if (isAdmin) return { authorized: true };
 
+    // The vendor app: its token must belong to this very shop.
+    if (vendorId && (await resolveActingVendorId(vendorId)) === vendorId) {
+      if (ownerId) {
+        const own = await prisma.vendor.findUnique({ where: { id: vendorId }, select: { ownerId: true } });
+        if (own?.ownerId !== ownerId) return { authorized: false, error: "Forbidden: You cannot modify another user's credentials." };
+      }
+      return { authorized: true };
+    }
+
     const session = await getAuthenticatedVendor();
     if (!session) {
       return { authorized: false, error: "Authentication required. Please log in to your vendor account." };

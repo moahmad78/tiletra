@@ -1421,7 +1421,9 @@ export async function updateProduct(id: string, input: Partial<CreateProductInpu
       }
     }
 
-    if (!workspaceContext && !isSuperRole) {
+    // The vendor app signs in with its own token and has no web session.
+    const appVendorId = !workspaceContext && !isSuperRole ? await resolveActingVendorId(existing.vendorId) : null;
+    if (!workspaceContext && !isSuperRole && !appVendorId) {
       return { success: false, error: "Unauthorized: Active session required to update products." };
     }
 
@@ -2095,7 +2097,9 @@ export async function deleteProduct(id: string, options?: { hardDelete?: boolean
       }
     }
 
-    if (!workspaceContext && !isSuperRole) {
+    // The vendor app signs in with its own token and has no web session.
+    const appVendorId = !workspaceContext && !isSuperRole ? await resolveActingVendorId(existing.vendorId) : null;
+    if (!workspaceContext && !isSuperRole && !appVendorId) {
       return { success: false, error: "Unauthorized: Active session required to delete products." };
     }
 

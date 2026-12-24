@@ -122,17 +122,28 @@ export async function PATCH(
 
     // Dynamic Multi-Variants
     if (Array.isArray(body.variants) && body.variants.length > 0) {
+      // The app sends only what its form shows; the rest of a saved option stays as it is.
+      const savedOptions = await prisma.productVariant.findMany({ where: { productId: id, product: { vendorId: auth.vendor.id } } });
+      const before = await prisma.product.findUnique({ where: { id }, select: { mrp: true } });
+      const mrpChanged = Boolean(body.mrp) && Number(body.mrp) !== Number(before?.mrp ?? 0);
       updateData.variants = body.variants.map((v: any, vIdx: number) => {
+        const was: any = savedOptions.find((x) => x.id === v.id) || {};
         const vPricePerBox = Number(v.pricePerBox || v.price || 0);
         const vPricePerSqft = Number(v.pricePerSqft || 0);
         const vStock = Number(v.stockBoxes !== undefined && v.stockBoxes !== null ? v.stockBoxes : 50);
-        const vSqftPerBox = Number(v.sqftPerBox || body.coverageRate || 1);
+        const vSqftPerBox = Number(v.sqftPerBox || was.sqftPerBox || body.coverageRate || 1);
         return {
           id: v.id && !v.id.startsWith("new-") ? v.id : undefined,
           sku: v.sku || null,
           variantName: v.variantName || v.color || "Standard",
+          attributeLabel: was.attributeLabel || undefined,
+          // The pack or size shown to the customer follows the size typed in the form.
+          attributeValue: was.attributeValue ? (v.size && v.size !== was.size ? v.size : was.attributeValue) : undefined,
+          ...(was.attributes && v.size && v.size !== was.size && was.attributeLabel
+            ? { attributes: { ...was.attributes, [was.attributeLabel]: v.size } }
+            : {}),
           size: v.size || body.size || "Standard",
-          finish: v.finish || body.finish || "Glossy",
+          finish: v.finish || body.finish || "Standard",
           color: v.color || "Standard",
           colorHex: v.colorHex || null,
           swatchImage: v.swatchImage || null,
@@ -143,13 +154,16 @@ export async function PATCH(
           pricePerBox: vPricePerBox,
           pricePerSqft: vPricePerSqft,
           sqftPerBox: vSqftPerBox,
-          piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : (body.piecesPerBox ? Number(body.piecesPerBox) : 4),
+          piecesPerBox: v.piecesPerBox ? Number(v.piecesPerBox) : (was.piecesPerBox ?? (body.piecesPerBox ? Number(body.piecesPerBox) : 4)),
           stockBoxes: vStock,
           active: v.active !== undefined ? Boolean(v.active) : true,
-          lowStockAlert: v.lowStockAlert ? Number(v.lowStockAlert) : 10,
-          isDefault: v.isDefault !== undefined ? Boolean(v.isDefault) : vIdx === 0,
-          mrp: v.mrp ? Number(v.mrp) : (body.mrp ? Number(body.mrp) : null),
-          weightKg: v.weightKg ? Number(v.weightKg) : (body.weightKg ? Number(body.weightKg) : 2.5),
+          lowStockAlert: v.lowStockAlert ? Number(v.lowStockAlert) : (was.lowStockAlert ?? 10),
+          minOrderQuantity: was.minOrderQuantity ?? undefined,
+          maxOrderQuantity: was.maxOrderQuantity ?? undefined,
+          barcode: was.barcode || undefined,
+          isDefault: v.isDefault !== undefined ? Boolean(v.isDefault) : (was.isDefault ?? vIdx === 0),
+          mrp: v.mrp ? Number(v.mrp) : was.mrp && !mrpChanged ? Number(was.mrp) : (body.mrp ? Number(body.mrp) : null),
+          weightKg: v.weightKg ? Number(v.weightKg) : (was.weightKg ?? (body.weightKg ? Number(body.weightKg) : 2.5)),
         };
       });
       updateData.hasVariants = body.hasVariants ?? (body.variants.length > 1);
