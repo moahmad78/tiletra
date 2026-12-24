@@ -51,7 +51,7 @@ export default function HomeClient({ categories, trending = [], bestsellers = []
         </Rail>
       ))}
       <RecentlyViewedSlider />
-      <InfiniteProductCatalog categories={categories} />
+      <InfiniteProductCatalog />
       {details}
       <IntrihubBrandSEOSection />
     </ShopPage>

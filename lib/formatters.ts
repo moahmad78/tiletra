@@ -303,7 +303,7 @@ export function formatProduct(
               tiers: rawTierRows,
               variantId: v.id,
               marginPct: tierMarginPct,
-            })
+            }).filter((t) => t.unitPrice < vSellingPrice) // buying more never shows a higher price
           : [],
     };
   });
