@@ -1,6 +1,6 @@
 /**
- * Reads names, mobile numbers and emails from an .xlsx or .csv file, in the browser: the file itself
- * is never uploaded. Columns are found by what is in them, so any layout works.
+ * Reads names, mobile numbers and emails from an .xlsx or .csv file. The web page reads it in the browser;
+ * the app sends it to /api/help/outreach/lists/read, which does not keep it. Columns are found by what is in them, so any layout works.
  */
 import { strFromU8, unzipSync } from "fflate";
 
@@ -40,35 +40,51 @@ function readCsv(text: string): string[][] {
   return rows;
 }
 
+type Tag = { attr: (name: string) => string | undefined; inner: string };
+const plain = (s: string) =>
+  s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, x) => x.replace(/&/g, "&amp;")).replace(/&(#x?[\da-f]+|lt|gt|quot|apos|amp);/gi, (all, e: string) => {
+    if (e[0] !== "#") return ({ lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" } as Record<string, string>)[e.toLowerCase()] ?? all;
+    const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+  });
+/** Every <tag> in Excel's own simple XML (these tags are never inside themselves). Works without a browser. */
+function tags(xml: string, name: string): Tag[] {
+  const re = new RegExp(`<(?:\\w+:)?${name}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</(?:\\w+:)?${name}\\s*>)`, "g");
+  return Array.from(xml.matchAll(re), (m) => ({
+    inner: m[2] || "",
+    attr: (a) => {
+      const v = (m[1] || "").match(new RegExp(`\\s${a}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`));
+      return v ? plain(v[1] ?? v[2] ?? "") : undefined;
+    },
+  }));
+}
+
 function readXlsx(bytes: Uint8Array): string[][] {
   const files = unzipSync(bytes, { filter: (f) => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(f.name) && f.originalSize < 80_000_000 });
-  const xml = (name: string) => (files[name] ? new DOMParser().parseFromString(strFromU8(files[name]), "text/xml") : null);
-  const all = (node: Document | Element, tag: string) => [...node.getElementsByTagNameNS("*", tag)];
-  const textOf = (node: Element) => all(node, "t").filter((t) => t.parentElement?.localName !== "rPh").map((t) => t.textContent).join("");
+  const xml = (name: string) => (files[name] ? strFromU8(files[name]) : "");
+  // rPh holds how a Japanese word is read, not what the cell says.
+  const textOf = (inner: string) => tags(inner.replace(/<(\w+:)?rPh\b[\s\S]*?<\/(\w+:)?rPh>/g, ""), "t").map((t) => plain(t.inner)).join("");
 
-  const book = xml("xl/workbook.xml");
-  const relId = book && all(book, "sheet").find((s) => s.getAttribute("state") !== "hidden" && !/hidden/i.test(s.getAttribute("state") || ""))?.getAttribute("r:id");
-  const rels = xml("xl/_rels/workbook.xml.rels");
-  const target = rels && all(rels, "Relationship").find((r) => r.getAttribute("Id") === relId)?.getAttribute("Target");
+  const relId = tags(xml("xl/workbook.xml"), "sheet").find((s) => !/hidden/i.test(s.attr("state") || ""))?.attr("r:id");
+  const target = tags(xml("xl/_rels/workbook.xml.rels"), "Relationship").find((r) => r.attr("Id") === relId)?.attr("Target");
   const sheet = xml(target ? (target.startsWith("/") ? target.slice(1) : `xl/${target}`) : "xl/worksheets/sheet1.xml");
   if (!sheet) throw new Error("no sheet");
-  const strings = xml("xl/sharedStrings.xml");
-  const shared = strings ? all(strings, "si").map(textOf) : [];
+  const shared = tags(xml("xl/sharedStrings.xml"), "si").map((si) => textOf(si.inner));
 
-  return all(sheet, "row").map((row) => {
+  return tags(sheet, "row").map((row) => {
     const out: string[] = [];
-    for (const c of all(row, "c")) {
-      const letters = (c.getAttribute("r") || "").replace(/\d/g, "");
+    for (const c of tags(row.inner, "c")) {
+      const letters = (c.attr("r") || "").replace(/\d/g, "");
       const col = letters ? [...letters].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : out.length;
-      const type = c.getAttribute("t");
-      const v = all(c, "v")[0]?.textContent || "";
-      out[col] = (type === "s" ? shared[Number(v)] || "" : type === "inlineStr" ? textOf(c) : v).trim();
+      const type = c.attr("t");
+      const v = plain(tags(c.inner, "v")[0]?.inner || "");
+      out[col] = (type === "s" ? shared[Number(v)] || "" : type === "inlineStr" ? textOf(c.inner) : v).trim();
     }
     return Array.from(out, (x) => x || "");
   });
 }
 
-export async function readContacts(file: File): Promise<{ contacts: SheetContact[]; wrong: number; repeated: number }> {
+export async function readContacts(file: Blob): Promise<{ contacts: SheetContact[]; wrong: number; repeated: number }> {
   if (file.size > 8_000_000) throw new Error("This file is too big. Keep it under 8 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   let rows: string[][];

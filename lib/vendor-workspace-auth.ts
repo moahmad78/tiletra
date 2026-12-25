@@ -77,6 +77,15 @@ export async function resolveVendorContext(req?: any): Promise<VendorContext | n
     // Called outside React server context (e.g. edge or standalone handler)
   }
 
+  // 0. The Business app: a CPO names the shop with each request. No cookie may point it at another shop.
+  try {
+    const { cpoActingVendor } = await import("@/lib/mobile-auth");
+    const acting = await cpoActingVendor(await headers());
+    if (acting) return { vendorId: acting.vendor.id, actor: { type: "CPO", cpoId: acting.user.id, cpoEmail: acting.user.email || "" } };
+  } catch {
+    // No request scope
+  }
+
   // 1. A shop the CPO picked to work for. It comes first: the same browser may also be logged in as another shop.
   let cpoWorkspaceId = cookieStore?.get("intrihub_cpo_workspace_session")?.value;
   if (!cpoWorkspaceId && req) {

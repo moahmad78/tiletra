@@ -179,7 +179,28 @@ export async function getAuthenticatedAdmin(req: Request | NextRequest) {
   return { user };
 }
 
+/** Admin, or CPO: for items to approve and categories, which the CPO looks after too. */
+export async function getAuthenticatedStaff(req: NextRequest) {
+  const user = await getAuthenticatedMobileUser(req);
+  return user?.role.toLowerCase() === "cpo" ? { user } : getAuthenticatedAdmin(req);
+}
+
+/** The shop a CPO is working for in the app, sent with each request. Only a CPO's own token makes it count. */
+export async function cpoActingVendor(headers: Headers) {
+  const vendorId = headers.get("x-act-vendor");
+  if (!vendorId) return null;
+  const user = await getAuthenticatedMobileUser({ headers } as any);
+  if (user?.role.toLowerCase() !== "cpo") return null;
+  const vendor = await prisma.vendor.findUnique({ where: { id: vendorId } });
+  return vendor ? { user, vendor } : null;
+}
+
 export async function getAuthenticatedVendor(req: NextRequest) {
+  // A CPO may work on a shop's items, but not on its orders, money or profile.
+  if (req.url && new URL(req.url).pathname.startsWith("/api/mobile/vendor/products")) {
+    const acting = await cpoActingVendor(req.headers);
+    if (acting) return acting;
+  }
   const user = await getAuthenticatedMobileUser(req);
   if (!user) {
     return { error: "Unauthorized", status: 401 as const };
@@ -216,7 +237,7 @@ export function mobileApiResponse(data: any, status = 200, headersInit?: Headers
   const headers = new Headers(headersInit);
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept, X-Act-Vendor");
   headers.set("Content-Type", "application/json");
 
   return NextResponse.json(data, { status, headers });
@@ -226,7 +247,7 @@ export function handleMobileCorsOptions() {
   const headers = new Headers();
   headers.set("Access-Control-Allow-Origin", "*");
   headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept, X-Act-Vendor");
   headers.set("Access-Control-Max-Age", "86400");
   return new NextResponse(null, { status: 204, headers });
 }

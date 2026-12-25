@@ -57,12 +57,25 @@ export function verifyHelpSessionToken(token: string | undefined | null): { vali
 
 export const HELP_SESSION_COOKIE = HELP_COOKIE;
 
+/** What the Business app keeps after a help desk login. Its token is the same signed session as the web cookie. */
+export function helpDeskLogin(email = "support@intrihub.com") {
+  return {
+    user: { id: "", name: "Help desk", email, role: "support" },
+    tokens: { accessToken: createHelpSessionToken(email, 7 * 24 * 60 * 60), refreshToken: "none" },
+  };
+}
+
+/** The help desk session: the app's bearer token, or the web cookie. A cookie left on the phone never counts for another login. */
+async function helpSession() {
+  const { cookies, headers } = await import("next/headers");
+  const bearer = (await headers()).get("authorization")?.replace(/^Bearer\s+/i, "").trim();
+  return verifyHelpSessionToken(bearer || (await cookies()).get(HELP_COOKIE)?.value);
+}
+
 /** Signed-in help desk agent, or admin/CPO. */
 export async function requireHelpdeskApi(): Promise<NextResponse | null> {
   try {
-    const { cookies } = await import("next/headers");
-    const store = await cookies();
-    if (verifyHelpSessionToken(store.get(HELP_COOKIE)?.value).valid) return null;
+    if ((await helpSession()).valid) return null;
   } catch {}
   return requireStaffApi().then((denied) => (denied ? unauthorized("Help desk login required") : null));
 }
@@ -74,8 +87,7 @@ export async function requireHelpdeskApi(): Promise<NextResponse | null> {
 export async function getHelpdeskActor(typedName?: unknown): Promise<string> {
   let account = "admin";
   try {
-    const { cookies } = await import("next/headers");
-    const help = verifyHelpSessionToken((await cookies()).get(HELP_COOKIE)?.value);
+    const help = await helpSession();
     if (help.valid && help.email) account = help.email;
     else {
       const { getAdminSession } = await import("@/lib/server-auth");

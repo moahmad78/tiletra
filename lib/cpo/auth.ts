@@ -158,6 +158,15 @@ async function resolveVerifiedAdminUserForCpo(): Promise<{
  */
 export async function getCpoSession(): Promise<CpoSession | null> {
   try {
+    // The Business app sends its own token. The role is read from the database each time.
+    if ((await headers()).get("authorization")) {
+      const { getAuthenticatedMobileUser } = await import("@/lib/mobile-auth");
+      const user = await getAuthenticatedMobileUser({ headers: await headers() } as any);
+      if (user?.role.toLowerCase() === "cpo") {
+        return { userId: user.id, email: user.email || "cpo@intrihub.com", name: user.name || "CPO", role: "cpo", isAdminAccess: false };
+      }
+    }
+
     const cookieStore = await cookies();
     const token = cookieStore.get(CPO_SESSION_COOKIE)?.value;
 

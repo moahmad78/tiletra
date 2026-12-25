@@ -3,6 +3,9 @@
  * including the vendor approval and role checks.
  */
 import { prisma } from "@/lib/prisma";
+import { helpDeskLogin } from "@/lib/api-guard";
+import { findStaffPhone, staffAccount } from "@/lib/staff-login";
+import { securityLogger } from "@/lib/security-logger";
 import { generateMobileTokens, mobileApiResponse } from "@/lib/mobile-auth";
 import { setWebAuthCookies } from "@/lib/web-auth-cookies";
 import { findOrCreateCustomerByPhone, findVendorByPhone, vendorStatusMessage, type PhoneLoginPurpose } from "@/lib/phone-login";
@@ -13,6 +16,26 @@ export async function completePhoneLogin(
 ) {
   const isMobile = body.client === "mobile";
   const phone = claim.phone;
+
+  // ── IntriHub team (admin, CPO, help desk), in the Business app only ──
+  const staff = claim.purpose === "vendor" && isMobile ? await findStaffPhone(phone) : null;
+  if (staff) {
+    const seen = (role: string) => securityLogger.logAuthAttempt({ type: "otp", status: "success", identifier: `phone ending ${phone.slice(-4)}`, role }).catch(() => {});
+    if (staff.role === "support") {
+      await seen("support");
+      return mobileApiResponse({ success: true, status: "verified", ...helpDeskLogin() });
+    }
+    const user = await staffAccount(staff);
+    if (!user) return mobileApiResponse({ success: false, status: "denied", error: "This number has no access now. Please ask the admin." }, 403);
+    await seen(staff.role);
+    await setWebAuthCookies(user, staff.role);
+    return mobileApiResponse({
+      success: true,
+      status: "verified",
+      user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: staff.role, avatar: user.avatar, phoneVerified: user.phoneVerified, emailVerified: user.emailVerified },
+      tokens: generateMobileTokens({ id: user.id, role: user.role, email: user.email, phone: user.phone, name: user.name }),
+    });
+  }
 
   // ── Vendor ──
   if (claim.purpose === "vendor") {

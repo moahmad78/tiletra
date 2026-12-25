@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getAuthenticatedAdmin, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
+import { getAuthenticatedStaff, mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 import { updateCategory, deleteCategory } from "@/lib/actions/categories";
 
 export async function OPTIONS() {
@@ -11,7 +11,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await getAuthenticatedAdmin(req);
+    const auth = await getAuthenticatedStaff(req);
     if ("error" in auth) {
       return mobileApiResponse({ success: false, error: auth.error }, auth.status);
     }
@@ -50,7 +50,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await getAuthenticatedAdmin(req);
+    const auth = await getAuthenticatedStaff(req);
     if ("error" in auth) {
       return mobileApiResponse({ success: false, error: auth.error }, auth.status);
     }

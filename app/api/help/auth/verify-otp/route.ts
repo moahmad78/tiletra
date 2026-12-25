@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { helpDeskLogin } from "@/lib/api-guard";
 
 const ALLOWED_SUPPORT_EMAIL = "support@intrihub.com";
 
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
       success: true,
       email: cleanEmail,
       message: "Authentication successful.",
+      ...(body.client === "mobile" ? helpDeskLogin(cleanEmail) : {}),
     });
 
     // Set secure cookie for /help session (7 days validity)

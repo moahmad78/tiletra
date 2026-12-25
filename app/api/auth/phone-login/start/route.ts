@@ -11,6 +11,7 @@ import {
   OTP_RESEND_SECONDS,
   type PhoneLoginPurpose,
 } from "@/lib/phone-login";
+import { findStaffPhone } from "@/lib/staff-login";
 
 export const dynamic = "force-dynamic";
 
@@ -50,14 +51,16 @@ export async function POST(req: NextRequest) {
           429
         );
       }
-      const vendor = await findVendorByPhone(phone);
-      if (!vendor) {
+      // The Business app also takes the numbers of the IntriHub team; the web login pages do not.
+      const staff = body.client === "mobile" ? await findStaffPhone(phone) : null;
+      const vendor = staff ? null : await findVendorByPhone(phone);
+      if (!vendor && !staff) {
         return mobileApiResponse(
           { success: false, status: "not_found", error: "This number does not exist. Use the number your shop was approved with." },
           404
         );
       }
-      if (vendor.status !== "approved") {
+      if (vendor && vendor.status !== "approved") {
         return mobileApiResponse(
           { success: false, status: "denied", vendorStatus: vendor.status, error: vendorStatusMessage(vendor.status, vendor.rejectionReason) },
           403

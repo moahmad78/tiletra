@@ -132,6 +132,7 @@ export async function commitInvoiceSerial(data: {
   customerName?: string;
   total?: number;
 }): Promise<{ success: boolean; error?: string }> {
+  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" };
   try {
     const year = new Date().getFullYear();
     const counterKey = `invoice_seq_counter_${year}`;
@@ -140,7 +141,6 @@ export async function commitInvoiceSerial(data: {
     // Extract serial number if format is IH-INV-YYYY-XXXX
     const match = data.invoiceNumber.match(/IH-INV-\d{4}-(\d+)/i);
     if (match && match[1]) {
-  if (await denyUnlessStaff()) return { success: false, error: "Unauthorized" } as never;
       const serialNum = parseInt(match[1], 10);
       if (!isNaN(serialNum)) {
         const currentSetting = await prisma.setting.findUnique({
