@@ -9,6 +9,12 @@ import { getRedirectForPath } from "@/lib/redirects";
 
 export const revalidate = 60;
 
+/** The apps share a link with the item's id in place of its name: send those to the real page. */
+async function goToItemById(id: string) {
+  const item = await prisma.product.findUnique({ where: { id }, select: { slug: true } }).catch(() => null);
+  if (item && item.slug !== id) permanentRedirect(`/product/${item.slug}`);
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -18,6 +24,7 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug);
 
   if (!product) {
+    await goToItemById(slug);
     return {
       title: "Product Not Found",
       description: "The requested interior and construction product could not be found on IntriHub.",
@@ -65,9 +72,9 @@ export async function generateMetadata({
       img.startsWith("http") ? img : `${BASE_SITE_URL}${img.startsWith("/") ? img : `/${img}`}`
     );
 
-  const imageUrls = validImages.length > 0
-    ? validImages
-    : [`${BASE_SITE_URL}/images/intrihub-og-image.jpg`];
+  // One small picture made for link previews. The photo's name in the address makes a new photo show up at once.
+  const photoKey = validImages[0]?.split("/").pop()?.replace(/\W+/g, "").slice(-16) || "0";
+  const shareImage = `${BASE_SITE_URL}/share/${encodeURIComponent(product.slug)}?v=${photoKey}`;
 
   return {
     title,
@@ -91,18 +98,13 @@ export async function generateMetadata({
       url: canonicalUrl,
       type: "website",
       siteName: "IntriHub",
-      images: imageUrls.map((url) => ({
-        url,
-        width: 800,
-        height: 800,
-        alt: product.name,
-      })),
+      images: [{ url: shareImage, width: 1200, height: 630, type: "image/jpeg", alt: product.name }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | IntriHub`,
       description,
-      images: imageUrls,
+      images: [shareImage],
     },
   };
 }
@@ -146,6 +148,7 @@ export default async function ProductPage({
   ]);
 
   if (!product) {
+    await goToItemById(slug);
     // Check if a permanent 301 redirect exists for this product URL
     const redirectRecord = await getRedirectForPath(`/product/${slug}`);
     if (redirectRecord && redirectRecord.toPath) {

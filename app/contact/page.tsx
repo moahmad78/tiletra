@@ -22,6 +22,7 @@ export const metadata: Metadata = {
     url: getCanonicalUrl("/contact"),
     type: "website",
     siteName: "IntriHub",
+    images: [{ url: `${BASE_SITE_URL}/images/intrihub-og-image.jpg`, width: 1200, height: 630, alt: "IntriHub" }],
   },
   twitter: {
     card: "summary_large_image",
