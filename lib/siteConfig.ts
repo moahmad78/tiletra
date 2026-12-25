@@ -27,9 +27,15 @@ export const ADDRESS = {
 export const REGISTERED_OFFICE_STRING =
   "2858/4, Near Government High School, Begur Hobli, Mico Layout, Bangalore South, Bangalore, Karnataka - 560076";
 
-// Official social links (Facebook, Instagram, LinkedIn, YouTube, X).
-// Kept empty until official profiles are confirmed. Root JSON-LD & Footer will conditionally render.
-export const SOCIAL_LINKS: string[] = [];
+// Official social profiles. Each was opened and checked on 25 Dec 2026: it is live and names intrihub.com or our phone number.
+// Used by the footer and by schema.org `sameAs`, so add a profile here only after checking that it is ours.
+export const SOCIAL_PROFILES = {
+  instagram: "https://www.instagram.com/intrihub_/",
+  facebook: "https://www.facebook.com/people/IntriHub/61594353865738/",
+  linkedin: "https://www.linkedin.com/company/intrihub/",
+} as const;
+
+export const SOCIAL_LINKS: string[] = Object.values(SOCIAL_PROFILES);
 
 export const SITE_CONFIG = {
   name: "IntriHub",

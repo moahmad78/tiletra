@@ -60,8 +60,8 @@
 - [ ] Aap: profile pehle se bana aur verified hai (24 Dec ko pata chala), naya mat banao. `docs/seo/gbp-kit.md` ki checklist karo (address, service area, hours, description, posts)
 
 ### Day 9 · 25 Dec (Thu): Social profiles + sameAs
-- [ ] Aap: LinkedIn company page, Instagram, Facebook, YouTube ke live links bhejo (jo hain)
-- [ ] Claude: `lib/siteConfig.ts` `SOCIAL_LINKS` bharo, bios likho (same NAP)
+- [ ] Aap: links bhejne ki zaroorat nahi, asli Instagram, Facebook, LinkedIn mil gaye (25 Dec). `docs/seo/social-bios.md` ki list karo; batao ki YouTube `@intrihub` aapka hai ya nahi
+- [x] Claude: `lib/siteConfig.ts` `SOCIAL_LINKS` bharo, bios likho (same NAP)
 
 ### Day 10 · 26 Dec (Fri): Citations (NAP)
 - [ ] Claude: Justdial, IndiaMART, Sulekha, TradeIndia, Bing Places ke liye copy-paste kit (`docs/seo/citations-kit.md`)
@@ -159,3 +159,6 @@
 - **24 Dec (naya design):** 23 Dec raat ka shop redesign live. 230/230 sitemap URLs 200, canonical/noindex/schema/H1 error 0. Redesign se seo-check toot gaya tha aur category pages se 18 landing pages ke links hat gaye the; links wapas (`lib/data/category-links.ts`), seo-check mein 3 naye category checks, footer check naye wording par. IndexNow 230 URLs HTTP 200.
 - **24 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Baaki: sitemap resubmit, 22 Dec ke 8 keyword pages aur (deploy ke baad) adhesives + lights category pages ki Request indexing.
 - **24 Dec (Day 11 ke liye):** cement, M-sand aur Araldite products "tiles" category mein pade hain, unki sahi category admin mein set karni hai. Test product `live-pricing-test-tile-1796991627185` live `/shop` par dikh raha hai, hatana hai.
+- **25 Dec (Day 9):** Asli social profiles khol kar aur connected accounts se check kiye: Instagram `intrihub_`, Facebook page `61594353865738`, LinkedIn `company/intrihub`. Footer ke Instagram, Facebook aur X links aise pages par ja rahe the jo khulte nahi; pehle do theek, X hataya. `SOCIAL_LINKS` ab organization `sameAs` (pehle khaali tha) aur footer dono ko chalata hai; founder ke `sameAs` se company ka LinkedIn hataya. seo-check mein 2 naye checks. Bios: `docs/seo/social-bios.md`. YouTube `@intrihub` ki ownership owner se poochni hai, isliye `sameAs` mein nahi.
+- **25 Dec (live check):** Day 8 ka category fix live: `/shop/waterproofing-adhesives` par 7 aur `/shop/lights-lighting` par 2 products, dono `index`. 233 sitemap URLs crawl kiye: 231 theek, homepage aur `/shop` crawl mein ek baar timeout hue par dobara 200 aaye. IndexNow 233 URLs HTTP 200. Test product `live-pricing-test-tile-1796991627185` abhi bhi `/shop` par hai.
+- **25 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Baaki: sitemap resubmit; Request indexing 22 Dec ke 8 keyword pages, adhesives + lights category pages, aur homepage (sameAs).

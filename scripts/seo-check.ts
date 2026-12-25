@@ -8,6 +8,8 @@ import { SEO_KEYWORDS } from "../lib/seo-keywords";
 import { KEYWORD_LANDING_CONTENT } from "../lib/seo-keyword-content";
 import { SEO_PAGES_BATCH2_DATA } from "../prisma/seed-seo-pages-batch2";
 import { categories as CATALOG_CATEGORIES } from "../lib/data/categories";
+import { SOCIAL_LINKS } from "../lib/siteConfig";
+import { generateOrganizationSchema } from "../lib/seo";
 import { SEO_LOCATIONS } from "../lib/data/seo-locations";
 import { FINAL_CATEGORY_SLUGS, OLD_TO_FINAL_CATEGORY_SLUG, getCategorySlugFamily } from "../lib/redirects/category-map";
 
@@ -452,6 +454,20 @@ console.log("\n[Area pages] Checking category x area pages stay out of the index
     [...c.shopLinks, ...c.related].filter((l) => !isKnownHref(l.href)).map((l) => `${slug} -> ${l.href}`)
   );
   check("Keyword landing links point at real routes", badLinks.length === 0, badLinks.join(", "));
+}
+
+// -----------------------------------------------------------------------------
+// CHECK: SOCIAL PROFILES (footer links and schema.org sameAs)
+// -----------------------------------------------------------------------------
+{
+  console.log("\n[Social] Checking social profile links...");
+  const rootSchema = JSON.stringify(generateOrganizationSchema().sameAs);
+  check("Organization sameAs uses SOCIAL_LINKS", SOCIAL_LINKS.length >= 3 && rootSchema === JSON.stringify(SOCIAL_LINKS), rootSchema);
+  // These handles are not ours or do not exist (checked 25 Dec 2026).
+  const deadHandles = /instagram\.com\/intrihub(?![\w])|facebook\.com\/intrihub(?![\w])|\/\/x\.com\/intrihub/;
+  const socialFiles = ["components/Footer.tsx", "lib/siteConfig.ts", "lib/seo.ts", "app/about/page.tsx", "app/founder/page.tsx"];
+  const dead = socialFiles.filter((f) => deadHandles.test(fs.readFileSync(path.join(process.cwd(), f), "utf8")));
+  check("No links to dead social handles", dead.length === 0, dead.join(", "));
 }
 
 // -----------------------------------------------------------------------------

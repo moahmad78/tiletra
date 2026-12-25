@@ -8,17 +8,16 @@ import { Brand } from "@/components/fresh/parts";
 import LanguageSelector from "@/components/translate/LanguageSelector";
 import { useDeliveryAddressStore } from "@/lib/delivery-address-store";
 import { useDeliveryArea } from "@/lib/use-delivery-area";
-import { PHONE_DISPLAY, PHONE_TEL, PHONE2_DISPLAY, PHONE2_TEL, COMPANY_NAME, CIN, REGISTERED_OFFICE_STRING, EMAIL } from "@/lib/siteConfig";
+import { PHONE_DISPLAY, PHONE_TEL, PHONE2_DISPLAY, PHONE2_TEL, COMPANY_NAME, CIN, REGISTERED_OFFICE_STRING, EMAIL, SOCIAL_PROFILES } from "@/lib/siteConfig";
 
 const LINKS = [["About", "/about"], ["Contact", "/contact"], ["FAQ", "/faq"], ["Bulk orders", "/bulk-orders"], ["Guides", "/guides"], ["Sell on IntriHub", "/vendor/apply"]];
 const POLICIES = [["Privacy", "/privacy-policy"], ["Terms", "/terms"], ["Returns", "/returns-policy"], ["Shipping", "/shipping-policy"]];
 const SOCIAL = [
   ["whatsapp", "WhatsApp", "https://wa.me/917090120211"],
-  ["instagram", "Instagram", "https://www.instagram.com/intrihub/"],
-  ["facebook", "Facebook", "https://www.facebook.com/intrihub/"],
+  ["instagram", "Instagram", SOCIAL_PROFILES.instagram],
+  ["facebook", "Facebook", SOCIAL_PROFILES.facebook],
   ["youtube", "YouTube", "https://www.youtube.com/@intrihub"],
-  ["linkedin", "LinkedIn", "https://www.linkedin.com/company/intrihub/"],
-  ["x", "X", "https://x.com/intrihub"],
+  ["linkedin", "LinkedIn", SOCIAL_PROFILES.linkedin],
 ];
 
 /** The footer lives on the home page only. */

@@ -145,10 +145,7 @@ export function generateRootGraphSchema() {
         },
         email: "sahil@intrihub.com",
         url: `${BASE_SITE_URL}/founder`,
-        sameAs: [
-          "https://www.instagram.com/sahil_sheikh78/",
-          "https://www.linkedin.com/company/intrihub",
-        ],
+        sameAs: ["https://www.instagram.com/sahil_sheikh78/"],
       },
       {
         "@type": ["LocalBusiness", "Store"],
@@ -262,11 +259,7 @@ export function generateOrganizationSchema() {
       description:
         "23-year-old visionary software engineer and entrepreneur from Uttar Pradesh, who founded Intrihub to digitalize India's local trade and take Indian commerce to the global stage.",
     },
-    sameAs: [
-      "https://www.instagram.com/intrihub_/",
-      "https://www.linkedin.com/company/intrihub",
-      "https://www.facebook.com/intrihub",
-    ],
+    sameAs: SOCIAL_LINKS,
   };
 }
 

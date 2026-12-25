@@ -101,7 +101,6 @@ const personSchema = {
   email: "sahil@intrihub.com",
   sameAs: [
     "https://www.instagram.com/sahil_sheikh78/",
-    "https://www.linkedin.com/company/intrihub",
     "https://github.com/moahmad78",
   ],
   url: canonicalUrl,
