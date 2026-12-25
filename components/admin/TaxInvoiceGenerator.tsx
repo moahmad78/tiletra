@@ -1,5 +1,6 @@
 "use client";
 
+import { COMPANY } from "@/lib/company";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -157,11 +158,11 @@ const INITIAL_INVOICE: InvoiceData = {
   paymentMethod: "Online (UPI / NetBanking)",
   paymentStatus: "Paid",
 
-  sellerName: "IntriHub Pvt Ltd",
-  sellerGstin: "", // printed only once the real number is filled here
+  sellerName: COMPANY.name,
+  sellerGstin: COMPANY.gstin,
   sellerPhone: "+91 7090120211",
   sellerEmail: "support@intrihub.com",
-  sellerAddress: "Begur, Bommanahalli, Bengaluru, Karnataka - 560068",
+  sellerAddress: COMPANY.address,
 
   customerName: "",
   customerPhone: "",
@@ -1555,10 +1556,10 @@ Every Material. Every Space. • www.intrihub.com`;
                       className="h-11 w-auto object-contain mb-1.5"
                     />
                     <div className="text-[11px] text-slate-700 font-semibold leading-relaxed">
-                      <p className="font-black text-xs text-[#052a51]">{invoice.sellerName}</p>
-                      {invoice.sellerGstin && <div>GSTIN: <b className="font-mono">{invoice.sellerGstin}</b></div>}
+                      <p className="font-black text-xs text-[#052a51]">{COMPANY.name}</p>
+                      <div>GSTIN: <b className="font-mono">{COMPANY.gstin}</b></div>
                       <div>Phone: <b>{invoice.sellerPhone}</b> • Email: <b>{invoice.sellerEmail}</b></div>
-                      <div>Central Hub: <span className="text-gray-600">{invoice.sellerAddress}</span></div>
+                      <div>Address: <span className="text-gray-600">{COMPANY.address}</span></div>
                     </div>
                   </div>
 

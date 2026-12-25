@@ -36,13 +36,14 @@ import {
   type DeliverySlotDefinition,
 } from "@/lib/delivery-slots";
 import { toast } from "sonner";
+import { COMPANY } from "@/lib/company";
 
 export default function AdminSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const [storeName, setStoreName] = useState("Intrihub");
-  const [gstNumber, setGstNumber] = useState("29AABCT1234F1Z8");
+  const [gstNumber, setGstNumber] = useState(COMPANY.gstin);
   const [contactPhone, setContactPhone] = useState("+91 70901 20211");
   const [whatsappNumber, setWhatsappNumber] = useState("+91 70901 20211");
   const [email, setEmail] = useState("support@intrihub.com");
@@ -77,7 +78,7 @@ export default function AdminSettingsPage() {
         ]);
         if (s) {
           setStoreName(s.storeName);
-          setGstNumber(s.gstNumber || "29AABCT1234F1Z8");
+          setGstNumber(s.gstNumber || COMPANY.gstin);
           setContactPhone(s.contactPhone);
           setWhatsappNumber(s.whatsappNumber);
           setEmail(s.email);

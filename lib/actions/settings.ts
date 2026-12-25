@@ -1,4 +1,5 @@
 "use server";
+import { COMPANY, companyGstin } from "@/lib/company";
 import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
@@ -26,7 +27,7 @@ export async function getStoreSettings() {
           whatsappNumber: "+91 70901 20211",
           email: "support@intrihub.com",
           address: "Intrihub Central Supply Hub, Begur, Bangalore, Karnataka - 560114",
-          gstNumber: "29AABCT1234F1Z8",
+          gstNumber: COMPANY.gstin,
           freeDeliveryThreshold: 0,
           standardDeliveryFee: 0,
           deliveryFeeEnabled: false,
@@ -44,6 +45,7 @@ export async function getStoreSettings() {
     if (settings) {
       return {
         ...settings,
+        gstNumber: companyGstin(settings.gstNumber),
         standardDeliveryFee: 0,
         deliveryFeeEnabled: false,
         freeDeliveryThreshold: 0,
