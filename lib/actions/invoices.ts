@@ -361,6 +361,7 @@ export async function getOrderInvoiceData(orderId: string) {
       : "Online (UPI / NetBanking)";
 
     const invoiceData = {
+      orderTotal: Number(order.total) || 0,
       invoiceNumber: seqResult.invoiceNumber,
       isAutoSerial: true,
       serialNumber: seqResult.serialNumber,
