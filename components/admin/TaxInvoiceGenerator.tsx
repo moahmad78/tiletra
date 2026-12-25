@@ -1680,9 +1680,9 @@ Every Material. Every Space. • www.intrihub.com`;
                   </table>
                 </div>
 
-                {/* ── 4. Summary & Calculations & Bank/Signature ── */}
+                {/* ── 4. Summary & Calculations & Signature ── */}
                 <div className="invoice-avoid-break grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 text-xs">
-                  {/* Left Column: Amount in Words, Bank Details, Terms */}
+                  {/* Left Column: Amount in Words, Terms */}
                   <div className="sm:col-span-7 space-y-3">
                     {/* Amount in words */}
                     <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
@@ -1692,18 +1692,6 @@ Every Material. Every Space. • www.intrihub.com`;
                       <p className="text-xs font-black text-[#052a51] italic mt-0.5">
                         {numberToWordsINR(grandTotal)}
                       </p>
-                    </div>
-
-                    {/* Verified IntriHub Payment / Bank details */}
-                    <div className="p-2.5 bg-white border border-slate-200 rounded-lg text-[10px] text-gray-600 leading-relaxed">
-                      <p className="font-bold text-[#052a51] uppercase mb-0.5">Bank & Remittance Details:</p>
-                      <div className="grid grid-cols-2 gap-1 text-[10px]">
-                        <div>Bank: <b>HDFC Bank Ltd.</b></div>
-                        <div>A/c Name: <b>IntriHub Pvt Ltd</b></div>
-                        <div>A/c No: <b className="font-mono">50200088921456</b></div>
-                        <div>IFSC: <b className="font-mono">HDFC0001234 (Begur Branch)</b></div>
-                      </div>
-                      <div className="mt-1 text-blue-700 font-bold">UPI ID: intrihub@hdfcbank</div>
                     </div>
 
                     {/* Terms & Conditions */}
