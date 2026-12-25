@@ -17,6 +17,14 @@ export async function POST(req: NextRequest) {
 
     const cleanInput = emailOrPhone.trim();
     const isEmail = cleanInput.includes("@");
+    // An empty or short number would match somebody else's account.
+    const digits = cleanInput.replace(/\D/g, "").slice(-10);
+    if (!isEmail && digits.length < 10) {
+      return NextResponse.json(
+        { success: false, error: "Enter your registered email address or 10-digit phone number." },
+        { status: 400 }
+      );
+    }
     const clientIp =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
@@ -26,24 +34,18 @@ export async function POST(req: NextRequest) {
     let matchedUser = null;
     let matchedVendor = null;
 
+    // Numbers are saved in different shapes ("+91 90000 00000"), so compare the digits only.
+    const same = (phone?: string | null) => (phone || "").replace(/\D/g, "").endsWith(digits);
+    const tail = digits.slice(-4);
+
     if (accountType === "business") {
-      matchedVendor = await prisma.vendor.findFirst({
-        where: {
-          OR: [
-            { contactEmail: { equals: cleanInput, mode: "insensitive" } },
-            { contactPhone: { contains: cleanInput.replace(/\D/g, "") } },
-          ],
-        },
-      });
+      matchedVendor = isEmail
+        ? await prisma.vendor.findFirst({ where: { contactEmail: { equals: cleanInput, mode: "insensitive" } } })
+        : (await prisma.vendor.findMany({ where: { contactPhone: { contains: tail } } })).find((v) => same(v.contactPhone)) || null;
     } else {
-      matchedUser = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: { equals: cleanInput, mode: "insensitive" } },
-            { phone: { contains: cleanInput.replace(/\D/g, "") } },
-          ],
-        },
-      });
+      matchedUser = isEmail
+        ? await prisma.user.findFirst({ where: { email: { equals: cleanInput, mode: "insensitive" } } })
+        : (await prisma.user.findMany({ where: { phone: { contains: tail } } })).find((u) => same(u.phone)) || null;
     }
 
     // 2. Generate unique Deletion Tracking Reference Ticket ID

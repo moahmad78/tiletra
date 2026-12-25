@@ -134,7 +134,9 @@ export async function POST(req: NextRequest) {
               },
               select: { id: true },
             });
+            // A customer changing their profile photo in the app has no shop.
             if (v) effectiveVendorId = v.id;
+            else actorType = "USER";
           }
         }
       } catch { }

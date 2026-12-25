@@ -206,6 +206,30 @@ export async function checkPendingExpoReceipts(): Promise<void> {
 }
 
 /**
+ * iPhone plays only wav files that ship inside the app, never mp3. The order ring there is a
+ * longer copy, because an iPhone plays the sound once and stops.
+ */
+export function iosPushSound(sound: string | null | undefined): string {
+  if (!sound) return "default";
+  if (sound === "ring.mp3") return "order_ring.wav";
+  return sound.replace(/\.mp3$/, ".wav");
+}
+
+/** Which of these push tokens belong to an iPhone. */
+async function findIosTokens(tokens: string[]): Promise<Set<string>> {
+  try {
+    const rows = await prisma.deviceToken.findMany({
+      where: { token: { in: tokens }, platform: "ios" },
+      select: { token: true },
+    });
+    return new Set(rows.map((r) => r.token));
+  } catch (err) {
+    console.warn("[Expo Push] Could not read device platforms:", err);
+    return new Set();
+  }
+}
+
+/**
  * Sends a push notification payload directly to Expo's Push API endpoint.
  * Works across foreground, background, locked and killed app states.
  */
@@ -231,12 +255,16 @@ export async function sendExpoPushNotification(payload: ExpoPushPayload): Promis
       (payload.data?.bannerUrl as string | undefined);
     const resolvedImage = toAbsoluteHttpsUrl(rawImage);
 
+    const iosTokens = await findIosTokens(validTokens);
+
     // Standardized payload format for every push
     const messages = validTokens.map((to) => ({
       to,
       title: payload.title,
       body: payload.body,
-      sound: payload.sound || "default",
+      sound: iosTokens.has(to) ? iosPushSound(payload.sound) : payload.sound || "default",
+      // A new order also shows on an iPhone that is in Focus or Do Not Disturb.
+      ...(iosTokens.has(to) && payload.sound === "ring.mp3" ? { interruptionLevel: "time-sensitive" } : {}),
       priority: payload.priority || "high",
       channelId: payload.channelId || "orders_high_importance",
       data: {

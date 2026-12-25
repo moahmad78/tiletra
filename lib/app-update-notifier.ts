@@ -145,6 +145,8 @@ export async function runHourlyAppUpdateReminder(options?: {
   for (const row of deviceTokens) {
     knownDeviceTokens.add(row.token);
     if (!row.isActive) continue;
+    // iPhones are left out: these notices open the Play Store.
+    if ((row.platform || "").toLowerCase().includes("ios")) continue;
     if (!isExpoToken(row.token)) continue;
     if (!isTokenActive(row)) continue;
     const appType = resolveTokenAppType(row);
@@ -163,6 +165,7 @@ export async function runHourlyAppUpdateReminder(options?: {
   // Fallback migration reads (never resurrect deactivated DeviceTokens or override active DeviceToken apps)
   for (const row of mobileTokens) {
     if (!isExpoToken(row.token) || knownDeviceTokens.has(row.token) || tokenMap.has(row.token)) continue;
+    if ((row.platform || "").toLowerCase().includes("ios")) continue;
     if (!isTokenActive({ lastSeenAt: (row as any).updatedAt })) continue;
     const appType = resolveTokenAppType({ role: row.user?.role });
     const targetApp: "customer" | "business" = appType === "business" ? "business" : "customer";
