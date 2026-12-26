@@ -77,7 +77,7 @@ export default function Header() {
         <header className="f-header">
           <div className={cn("f-w f-bar", wide && "f-wide")}>
             <Link className="f-logo notranslate" translate="no" href="/">
-              <Image src="/logo/intri-web-logo.png" alt="IntriHub" width={155} height={42} priority />
+              <Image src="/logo/intri-web-logo.png" alt="IntriHub" width={142} height={42} priority />
             </Link>
             <button type="button" className="f-loc" onClick={openAddress}>
               <MapPin className="f-i" /><span><small>Deliver to</small><b>{area}</b></span>

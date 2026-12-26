@@ -13,7 +13,7 @@
 
 .f-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .f-bar{height:84px;display:flex;align-items:center;gap:24px}
-.f-logo img{height:42px;display:block}
+.f-logo{flex-shrink:0}.f-logo img{height:42px;width:auto;max-width:none;aspect-ratio:600/178;display:block}
 .f-search{flex:1;height:52px;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid transparent;border-radius:16px;padding:0 18px;color:var(--soft);transition:.2s}
 .f-search:focus-within{background:#fff;border-color:var(--navy);box-shadow:0 0 0 4px var(--line)}
 .f-search input{border:0;background:none;outline:0;font:500 16px var(--font-sans);color:var(--ink);width:100%}

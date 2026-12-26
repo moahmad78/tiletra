@@ -101,9 +101,9 @@ export async function GET(req: NextRequest) {
           id: vendor.id,
           businessName: vendor.businessName,
           commissionRate: (vendor as any).commissionRate ?? 10,
-          bankAccountName: (vendor as any).bankAccountName || vendor.businessName,
-          bankAccountNumber: (vendor as any).bankAccountNumber || "",
-          bankIfsc: (vendor as any).bankIfsc || "",
+          bankAccountName: vendor.bankAccountHolder || vendor.businessName,
+          bankAccountNumber: vendor.bankAccountNumber || "",
+          bankIfsc: vendor.bankIfscCode || "",
         },
         summary: {
           totalRevenue: totalEarnings,

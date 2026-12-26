@@ -953,7 +953,7 @@ export async function getVendorDashboardStats(vendorId?: string) {
       };
     }
 
-    const [allProducts, lowStockVariants, splits, pastPayouts] = await Promise.all([
+    const [allProducts, lowStockItems, splits, pastPayouts] = await Promise.all([
       prisma.product.findMany({
         where: { vendorId: effectiveVendorId, status: { not: "discontinued" } },
         select: {
@@ -962,11 +962,11 @@ export async function getVendorDashboardStats(vendorId?: string) {
           approvalStatus: true,
         },
       }),
-      prisma.productVariant.count({
+      prisma.product.count({
         where: {
-          product: { vendorId: effectiveVendorId, status: { not: "discontinued" } },
-          active: true,
-          stockBoxes: { lt: 15 },
+          vendorId: effectiveVendorId,
+          status: { not: "discontinued" },
+          variants: { some: { active: true, stockBoxes: { lt: 15 } } },
         },
       }),
       prisma.vendorOrderSplit.findMany({
@@ -1036,8 +1036,8 @@ export async function getVendorDashboardStats(vendorId?: string) {
       pausedProducts,
       pendingApprovals,
       rejectedProducts,
-      lowStockCount: lowStockVariants,
-      lowStockProductsCount: lowStockVariants,
+      lowStockCount: lowStockItems,
+      lowStockProductsCount: lowStockItems,
       totalOrders,
       pendingOrders,
       deliveredOrders,
@@ -1448,7 +1448,7 @@ export async function getVendorOrders(vendorId?: string) {
           productName: it.productName,
           spec: it.variantDetails || "Standard",
           variant: it.variantDetails || "Standard",
-          qty: `${it.boxQuantity} box(es)`,
+          qty: `${it.boxQuantity} ${it.boxQuantity === 1 ? "unit" : "units"}`,
           quantity: it.boxQuantity,
           boxQuantity: it.boxQuantity,
           price: `₹${(it.totalPrice || it.pricePerBox * it.boxQuantity || 0).toLocaleString("en-IN")}`,
