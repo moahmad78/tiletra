@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import ShopPage from "@/components/fresh/ShopPage";
-import { CIN, COMPANY_NAME, PHONE_DISPLAY } from "@/lib/siteConfig";
+import { ADDRESS, CIN, COMPANY_NAME, PHONE_DISPLAY } from "@/lib/siteConfig";
 import { LEADERSHIP_TEAM } from "@/lib/data/contacts";
 import { BASE_SITE_URL, getCanonicalUrl, generateBreadcrumbSchema } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
@@ -96,11 +96,7 @@ export default function AboutPage() {
       ],
       address: {
         "@type": "PostalAddress",
-        streetAddress: "2858/4, Near Government High School, Begur Hobli, Mico Layout, Bangalore South",
-        addressLocality: "Bangalore",
-        addressRegion: "Karnataka",
-        postalCode: "560076",
-        addressCountry: "IN",
+        ...ADDRESS,
       },
     },
   };

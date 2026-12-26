@@ -8,7 +8,7 @@ import { SEO_KEYWORDS } from "../lib/seo-keywords";
 import { KEYWORD_LANDING_CONTENT } from "../lib/seo-keyword-content";
 import { SEO_PAGES_BATCH2_DATA } from "../prisma/seed-seo-pages-batch2";
 import { categories as CATALOG_CATEGORIES } from "../lib/data/categories";
-import { SOCIAL_LINKS } from "../lib/siteConfig";
+import { ADDRESS, SOCIAL_LINKS } from "../lib/siteConfig";
 import { generateOrganizationSchema } from "../lib/seo";
 import { SEO_LOCATIONS } from "../lib/data/seo-locations";
 import { FINAL_CATEGORY_SLUGS, OLD_TO_FINAL_CATEGORY_SLUG, getCategorySlugFamily } from "../lib/redirects/category-map";
@@ -468,6 +468,18 @@ console.log("\n[Area pages] Checking category x area pages stay out of the index
   const socialFiles = ["components/Footer.tsx", "lib/siteConfig.ts", "lib/seo.ts", "app/about/page.tsx", "app/founder/page.tsx"];
   const dead = socialFiles.filter((f) => deadHandles.test(fs.readFileSync(path.join(process.cwd(), f), "utf8")));
   check("No links to dead social handles", dead.length === 0, dead.join(", "));
+}
+
+// -----------------------------------------------------------------------------
+// CHECK: ONE OFFICE ADDRESS (listings on Google, Justdial etc. must match the site)
+// -----------------------------------------------------------------------------
+{
+  console.log("\n[NAP] Checking the office address...");
+  const oldAddress = /10th A Cross|streetAddress: "/;
+  const pages = ["app/about/page.tsx", "app/contact/page.tsx", "app/building-materials-online/page.tsx", "lib/guides-data.ts", "lib/seo.ts"];
+  const wrong = pages.filter((f) => oldAddress.test(fs.readFileSync(path.join(process.cwd(), f), "utf8")));
+  check("Office address comes only from lib/siteConfig.ts", wrong.length === 0, wrong.join(", "));
+  check("llms.txt has the same office address", fs.readFileSync(path.join(process.cwd(), "public/llms.txt"), "utf8").includes(ADDRESS.streetAddress));
 }
 
 // -----------------------------------------------------------------------------

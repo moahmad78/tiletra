@@ -1,3 +1,5 @@
+import { REGISTERED_OFFICE_STRING } from "./siteConfig";
+
 export interface BuyingGuide {
   slug: string;
   title: string;
@@ -458,7 +460,7 @@ export const BUYING_GUIDES: BuyingGuide[] = [
       {
         question: "Where is IntriHub headquartered?",
         answer:
-          "IntriHub is headquartered at 41, 10th A Cross Rd, Janapriya Layout, Begur, Bengaluru, Karnataka 560114, India.",
+          `IntriHub's registered office is ${REGISTERED_OFFICE_STRING}, India.`,
       },
       {
         question: "How can manufacturers and vendors partner with IntriHub?",

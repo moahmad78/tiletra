@@ -4,7 +4,7 @@ import { Mail, Phone } from "lucide-react";
 import ShopPage from "@/components/fresh/ShopPage";
 import ContactForm from "@/components/fresh/ContactForm";
 import { Brand, Heading } from "@/components/fresh/parts";
-import { COMPANY_NAME, EMAIL, PHONE2_DISPLAY, PHONE2_TEL, PHONE_DISPLAY, PHONE_WA, REGISTERED_OFFICE_STRING } from "@/lib/siteConfig";
+import { ADDRESS, COMPANY_NAME, EMAIL, PHONE2_DISPLAY, PHONE2_TEL, PHONE_DISPLAY, PHONE_WA, REGISTERED_OFFICE_STRING } from "@/lib/siteConfig";
 import { BASE_SITE_URL, getCanonicalUrl, generateBreadcrumbSchema } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 
@@ -52,16 +52,7 @@ export default function ContactPage() {
       email: "support@intrihub.com",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "2858/4, Near Government High School, Begur Hobli, Mico Layout, Bangalore South",
-        addressLocality: "Bangalore",
-        addressRegion: "Karnataka",
-        postalCode: "560076",
-        addressCountry: "IN",
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: "12.8797",
-        longitude: "77.6256",
+        ...ADDRESS,
       },
       openingHoursSpecification: {
         "@type": "OpeningHoursSpecification",

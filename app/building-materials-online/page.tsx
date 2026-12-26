@@ -27,6 +27,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import { BASE_SITE_URL, getCanonicalUrl } from "@/lib/seo";
+import { ADDRESS, PHONE_SCHEMA } from "@/lib/siteConfig";
 
 export const revalidate = 3600; // 1-hour ISR revalidation
 
@@ -219,19 +220,10 @@ export default function BuildingMaterialsOnlinePage() {
     logo: `${BASE_SITE_URL}/images/brand/logo.png`,
     image: `${BASE_SITE_URL}/images/banners/banner-slide-1-1400.webp`,
     description: PAGE_DESCRIPTION,
-    telephone: "+91-7090120211",
+    telephone: PHONE_SCHEMA,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "41, 10th A Cross Rd, Janapriya Layout, Begur",
-      addressLocality: "Bengaluru",
-      addressRegion: "Karnataka",
-      postalCode: "560114",
-      addressCountry: "IN",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: "12.8785",
-      longitude: "77.6258",
+      ...ADDRESS,
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",

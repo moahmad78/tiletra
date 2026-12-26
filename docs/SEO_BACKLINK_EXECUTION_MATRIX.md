@@ -2,7 +2,7 @@
 
 **Product:** [IntriHub](https://intrihub.com)  
 **Founder & Developer:** Sahil Sheikh (+91 70901 20211 / +91 70901 20211)  
-**Registered Hub:** 41, 10th A Cross Rd, Janapriya Layout, Begur, Bengaluru, Karnataka 560114  
+**Registered Office:** 2858/4, Near Government High School, Begur Hobli, Mico Layout, Bangalore South, Bangalore, Karnataka 560076  
 **Date:** September 2026  
 **Status:** Ready for Backlink Rollout & Google Search Console Indexing  
 

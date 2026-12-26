@@ -64,7 +64,7 @@
 - [x] Claude: `lib/siteConfig.ts` `SOCIAL_LINKS` bharo, bios likho (same NAP)
 
 ### Day 10 · 26 Dec (Fri): Citations (NAP)
-- [ ] Claude: Justdial, IndiaMART, Sulekha, TradeIndia, Bing Places ke liye copy-paste kit (`docs/seo/citations-kit.md`)
+- [x] Claude: Justdial, IndiaMART, Sulekha, TradeIndia, Bing Places ke liye copy-paste kit (`docs/seo/citations-kit.md`)
 - [ ] Aap: listings submit karo (har jagah naam, address, phone bilkul same)
 
 ### Day 11 · 27 Dec (Sat): Product data cleanup
@@ -162,3 +162,6 @@
 - **25 Dec (Day 9):** Asli social profiles khol kar aur connected accounts se check kiye: Instagram `intrihub_`, Facebook page `61594353865738`, LinkedIn `company/intrihub`. Footer ke Instagram, Facebook aur X links aise pages par ja rahe the jo khulte nahi; pehle do theek, X hataya. `SOCIAL_LINKS` ab organization `sameAs` (pehle khaali tha) aur footer dono ko chalata hai; founder ke `sameAs` se company ka LinkedIn hataya. seo-check mein 2 naye checks. Bios: `docs/seo/social-bios.md`. YouTube `@intrihub` ki ownership owner se poochni hai, isliye `sameAs` mein nahi.
 - **25 Dec (live check):** Day 8 ka category fix live: `/shop/waterproofing-adhesives` par 7 aur `/shop/lights-lighting` par 2 products, dono `index`. 233 sitemap URLs crawl kiye: 231 theek, homepage aur `/shop` crawl mein ek baar timeout hue par dobara 200 aaye. IndexNow 233 URLs HTTP 200. Test product `live-pricing-test-tile-1796991627185` abhi bhi `/shop` par hai.
 - **25 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Baaki: sitemap resubmit; Request indexing 22 Dec ke 8 keyword pages, adhesives + lights category pages, aur homepage (sameAs).
+- **26 Dec (Day 10):** `docs/seo/citations-kit.md`: Bing Places, IndiaMART, Justdial, Sulekha, TradeIndia ke liye same NAP, 3 descriptions, categories, 10 products, steps, tracker. Koi account ya listing nahi banayi. Site par purana address (Janapriya Layout, 560114) do jagah tha: `/building-materials-online` ka schema aur founder's note guide (guide ka text DB mein hai, isliye `lib/actions/guides.ts` dikhate waqt badalta hai). Ab address sirf `lib/siteConfig.ts` se aata hai; do alag map pins hataye (Google profile ka pin alag hai, owner confirm kare); seo-check mein 2 naye checks.
+- **26 Dec (live check):** 233/233 sitemap URLs 200. Day 9 ke social links (`sameAs`) homepage par live. IndexNow 233 URLs HTTP 200. Test product `live-pricing-test-tile-1796991627185` abhi bhi `/shop` par hai. Google profile par pending edit abhi bhi hai.
+- **26 Dec (Search Console):** skip, browser pane mein Google sign-in nahi tha. Baaki: sitemap resubmit; Request indexing 22 Dec ke 8 keyword pages, adhesives + lights category pages, homepage, aur (deploy ke baad) `/building-materials-online`, `/contact`, founder's note guide.

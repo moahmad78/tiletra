@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireAdminAction } from "@/lib/admin-guard";
 import { BUYING_GUIDES } from "@/lib/guides-data";
+import { REGISTERED_OFFICE_STRING } from "@/lib/siteConfig";
 
 export interface GuidePostFilter {
   status?: string;
@@ -74,6 +75,8 @@ function generateSlug(title: string): string {
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+const OLD_OFFICE_ADDRESS = "41, 10th A Cross Rd, Janapriya Layout, Begur, Bengaluru, Karnataka 560114";
 
 /**
  * Seed initial buying guides from guides-data.ts and PRD into database if empty
@@ -326,7 +329,8 @@ export async function getGuidePostBySlug(slug: string) {
       prisma.$executeRaw`UPDATE "GuidePost" SET "viewsCount" = "viewsCount" + 1 WHERE "id" = ${post.id}`
         .catch(() => {});
 
-      return post;
+      // The founder's note was saved in the database with the old office address.
+      return { ...post, content: post.content.replaceAll(OLD_OFFICE_ADDRESS, REGISTERED_OFFICE_STRING) };
     }
 
     // Fallback to static BUYING_GUIDES
