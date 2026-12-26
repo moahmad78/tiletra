@@ -11,7 +11,7 @@ export const BANK = {
   branch: "Hulimavu Branch, Bengaluru",
   accountName: "INTRIHUB PRIVATE LIMITED",
   accountNumber: "10321290281",
-  /** Not on the form: taken from public IFSC lists for this branch. */
+  /** Not on the form: from public IFSC lists for this branch, confirmed by the owner on 26 December 2026. */
   ifsc: "IDFB0081171",
 };
 

@@ -1786,7 +1786,7 @@ Every Material. Every Space. • www.intrihub.com`;
                 <div className="invoice-avoid-break pt-2 border-t border-slate-200 text-center text-[9px] text-gray-400 space-y-0.5">
                   <p>Tax Invoice issued under Rule 46 of the Central Goods and Services Tax Rules, 2017.</p>
                   <p>
-                    Every Material. Every Space. • IntriHub Pvt Ltd • Begur, Bommanahalli, Bengaluru 560068 • www.intrihub.com
+                    Every Material. Every Space. • {COMPANY.name} • {COMPANY.address} • www.intrihub.com
                   </p>
                 </div>
               </div>
