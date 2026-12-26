@@ -4,6 +4,7 @@ import { mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 import { updateVendorProduct, deleteVendorProduct } from "@/lib/actions/vendor";
 import { formatProduct } from "@/lib/formatters";
 import { getAuthenticatedVendor } from "@/lib/mobile-auth";
+import { badPhotoLink, PHOTO_LINK_ERROR } from "@/lib/photo-link";
 
 const OLD_APP_DEFAULTS: Record<string, string | number> = {
   material: "Glazed Vitrified (GVT)",
@@ -120,6 +121,17 @@ export async function PATCH(
         include: { variants: true },
       });
       if (saved) dropOldAppMadeUpValues(body, saved);
+    }
+
+    if (badPhotoLink(body)) {
+      const saved = await prisma.product.findFirst({
+        where: { id, vendorId: auth.vendor.id },
+        select: { images: true, variants: { select: { image: true, swatchImage: true, images: true } } },
+      });
+      const has = [...(saved?.images || []), ...(saved?.variants || []).flatMap((v) => [v.image, v.swatchImage, ...v.images])];
+      if (badPhotoLink(body, has.filter((photo): photo is string => Boolean(photo)))) {
+        return mobileApiResponse({ success: false, error: PHOTO_LINK_ERROR }, 400);
+      }
     }
 
     const updateData: any = {};

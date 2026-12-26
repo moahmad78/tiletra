@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { mobileApiResponse, handleMobileCorsOptions } from "@/lib/mobile-auth";
 import { getVendorProducts, createVendorProduct } from "@/lib/actions/vendor";
 import { getAuthenticatedVendor } from "@/lib/mobile-auth";
+import { badPhotoLink, PHOTO_LINK_ERROR } from "@/lib/photo-link";
 
 export async function OPTIONS() {
   return handleMobileCorsOptions();
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
     if (!name || typeof name !== "string" || name.trim().length < 2) {
       return mobileApiResponse({ success: false, error: "Please enter a valid product name" }, 400);
     }
+    if (badPhotoLink(body)) return mobileApiResponse({ success: false, error: PHOTO_LINK_ERROR }, 400);
 
     const explicitSqft =
       pricePerSqft !== undefined && pricePerSqft !== null && pricePerSqft !== ""
