@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import {
   MessageSquare,
@@ -19,19 +19,30 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+const REASONS: Record<string, string> = {
+  offensive: "Rude or abusive",
+  false: "False or misleading",
+  spam: "Spam or advertising",
+  private: "Shows private details",
+  other: "Something else",
+};
+
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"all" | "PUBLISHED" | "HIDDEN">("all");
+  const [filter, setFilter] = useState<"all" | "PUBLISHED" | "HIDDEN" | "reported">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [counts, setCounts] = useState({ all: 0, published: 0, hidden: 0 });
+  const [counts, setCounts] = useState({ all: 0, published: 0, hidden: 0, reported: 0 });
 
   // Hide Modal State
   const [hideModalReview, setHideModalReview] = useState<any | null>(null);
   const [hideReason, setHideReason] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
+  // Only the newest request may fill the list: a slower, older one must not replace it.
+  const latest = useRef(0);
   const loadReviews = useCallback(async () => {
+    const mine = ++latest.current;
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -40,6 +51,7 @@ export default function AdminReviewsPage() {
 
       const res = await fetch(`/api/admin/reviews?${params.toString()}`);
       const data = await res.json();
+      if (mine !== latest.current) return;
       if (data.success) {
         setReviews(data.reviews || []);
         if (data.counts) {
@@ -52,9 +64,14 @@ export default function AdminReviewsPage() {
       console.error("Error fetching reviews:", err);
       toast.error("Network error while fetching reviews");
     } finally {
-      setLoading(false);
+      if (mine === latest.current) setLoading(false);
     }
   }, [filter, searchQuery]);
+
+  // The alert about a reported review opens this page on the Reported list.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("status") === "reported") setFilter("reported");
+  }, []);
 
   useEffect(() => {
     loadReviews();
@@ -103,7 +120,7 @@ export default function AdminReviewsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        toast.success("Review restored and published to storefront!");
+        toast.success("Review is shown to customers.");
         loadReviews();
       } else {
         toast.error(data.error || "Failed to restore review.");
@@ -174,6 +191,14 @@ export default function AdminReviewsPage() {
             }`}
           >
             Hidden ({counts.hidden})
+          </button>
+          <button
+            onClick={() => setFilter("reported")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              filter === "reported" ? "bg-[#c2410c] text-white shadow-2xs" : "text-gray-500 hover:text-[#c2410c]"
+            }`}
+          >
+            Reported ({counts.reported || 0})
           </button>
         </div>
       </div>
@@ -280,6 +305,20 @@ export default function AdminReviewsPage() {
                 </p>
               </div>
 
+              {/* What customers reported */}
+              {rev.reports?.length > 0 && (
+                <div className="p-3 bg-orange-50 rounded-xl border border-orange-200 text-xs text-[#0b2447] space-y-2">
+                  <strong>Reported by {rev.reports.length === 1 ? "1 person" : `${rev.reports.length} people`}</strong>
+                  {rev.reports.map((r: any, i: number) => (
+                    <p key={i}>
+                      {REASONS[r.reason] || r.reason}
+                      {r.text ? `: ${r.text}` : ""}
+                      <span className="text-gray-500"> · {r.by} · {new Date(r.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+
               {/* Hidden Reason Notice if Hidden */}
               {rev.status === "HIDDEN" && rev.hiddenReason && (
                 <div className="p-3 bg-red-50 rounded-xl border border-red-200 text-xs text-red-800 flex items-start gap-2">
@@ -331,6 +370,14 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {rev.status === "PUBLISHED" && rev.reports?.length > 0 && (
+                    <button
+                      onClick={() => handleRestore(rev.id)}
+                      className="px-3 py-1.5 bg-white hover:bg-gray-50 text-[#0b2447] border border-gray-200 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                    >
+                      Keep review
+                    </button>
+                  )}
                   {rev.status === "PUBLISHED" ? (
                     <button
                       onClick={() => {

@@ -3,6 +3,7 @@ import { denyUnlessStaff } from "@/lib/action-guard";
 
 import { prisma } from "@/lib/prisma";
 import { syncProductRatingAggregate, revalidateReviewPaths } from "@/lib/reviews-server";
+import { closeReports, openReports } from "@/lib/review-safety";
 
 export interface ReviewResponseItem {
   id: string;
@@ -45,6 +46,8 @@ export async function getPublishedReviewsForProduct(
     page?: number;
     limit?: number;
     sort?: "newest" | "highest" | "lowest";
+    /** Leaves out reviews by these customers. The star average still counts everyone. */
+    hideAuthors?: string[];
   }
 ) {
   try {
@@ -87,12 +90,14 @@ export async function getPublishedReviewsForProduct(
       };
     }
 
+    const shown = {
+      productId: product.id,
+      status: "PUBLISHED" as const,
+      ...(options?.hideAuthors?.length ? { userId: { notIn: options.hideAuthors } } : {}),
+    };
     const [reviews, total, allRatings] = await Promise.all([
       prisma.review.findMany({
-        where: {
-          productId: product.id,
-          status: "PUBLISHED",
-        },
+        where: shown,
         orderBy,
         skip,
         take: limit,
@@ -113,12 +118,7 @@ export async function getPublishedReviewsForProduct(
           },
         },
       }),
-      prisma.review.count({
-        where: {
-          productId: product.id,
-          status: "PUBLISHED",
-        },
-      }),
+      prisma.review.count({ where: shown }),
       prisma.review.findMany({
         where: {
           productId: product.id,
@@ -138,7 +138,7 @@ export async function getPublishedReviewsForProduct(
       sumRating += r.rating;
     });
 
-    const computedAvg = total > 0 ? Number((sumRating / total).toFixed(1)) : 0;
+    const computedAvg = allRatings.length > 0 ? Number((sumRating / allRatings.length).toFixed(1)) : 0;
 
     return {
       reviews,
@@ -147,7 +147,7 @@ export async function getPublishedReviewsForProduct(
       totalPages: Math.ceil(total / limit),
       stats: {
         avgRating: product.avgRating ?? computedAvg,
-        reviewCount: product.reviewCount || total,
+        reviewCount: product.reviewCount || allRatings.length,
         distribution,
       },
     };
@@ -184,7 +184,10 @@ export async function getAdminReviews(options?: {
     const skip = (page - 1) * limit;
 
     const where: any = {};
-    if (options?.status && options.status !== "all") {
+    const reported = [...(await openReports()).keys()];
+    if (options?.status?.toLowerCase() === "reported") {
+      where.id = { in: reported };
+    } else if (options?.status && options.status !== "all") {
       where.status = options.status.toUpperCase();
     }
     if (options?.productId) {
@@ -201,7 +204,7 @@ export async function getAdminReviews(options?: {
       ];
     }
 
-    const [reviews, total, publishedCount, hiddenCount] = await Promise.all([
+    const [reviews, total, publishedCount, hiddenCount, reportedCount] = await Promise.all([
       prisma.review.findMany({
         where,
         orderBy: { createdAt: "desc" },
@@ -240,10 +243,12 @@ export async function getAdminReviews(options?: {
       prisma.review.count({ where }),
       prisma.review.count({ where: { status: "PUBLISHED" } }),
       prisma.review.count({ where: { status: "HIDDEN" } }),
+      reported.length ? prisma.review.count({ where: { id: { in: reported } } }) : 0,
     ]);
+    const reports = await openReports(reviews.map((r) => r.id));
 
     return {
-      reviews,
+      reviews: reviews.map((r) => ({ ...r, reports: reports.get(r.id) || [] })),
       total,
       page,
       totalPages: Math.ceil(total / limit),
@@ -251,6 +256,7 @@ export async function getAdminReviews(options?: {
         all: publishedCount + hiddenCount,
         published: publishedCount,
         hidden: hiddenCount,
+        reported: reportedCount,
       },
     };
   } catch (error) {
@@ -260,7 +266,7 @@ export async function getAdminReviews(options?: {
       total: 0,
       page: 1,
       totalPages: 0,
-      counts: { all: 0, published: 0, hidden: 0 },
+      counts: { all: 0, published: 0, hidden: 0, reported: 0 },
     };
   }
 }
@@ -286,6 +292,7 @@ export async function hideReviewByAdmin(id: string, reason: string) {
       },
     });
 
+    await closeReports(id);
     await syncProductRatingAggregate(review.productId);
     revalidateReviewPaths(review.productId, review.product?.slug);
 
@@ -313,6 +320,7 @@ export async function restoreReviewByAdmin(id: string) {
       },
     });
 
+    await closeReports(id);
     await syncProductRatingAggregate(review.productId);
     revalidateReviewPaths(review.productId, review.product?.slug);
 
@@ -344,6 +352,7 @@ export async function deleteReviewAction(id: string) {
       where: { id },
     });
 
+    await closeReports(id);
     await syncProductRatingAggregate(review.productId);
     revalidateReviewPaths(review.productId, review.product?.slug);
 

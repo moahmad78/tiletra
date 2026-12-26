@@ -40,7 +40,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         variants: { where: { active: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
         priceTiers: true,
         attributes: true,
+        // Only what a customer may see: no hidden reviews, and not who wrote them or on which order.
         reviews: {
+          where: { status: "PUBLISHED" },
+          select: { id: true, productId: true, rating: true, title: true, body: true, status: true, createdAt: true },
           take: 10,
           orderBy: { createdAt: "desc" },
         },
