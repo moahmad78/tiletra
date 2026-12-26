@@ -1,6 +1,6 @@
 "use client";
 
-import { COMPANY } from "@/lib/company";
+import { BANK, COMPANY } from "@/lib/company";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -1682,7 +1682,7 @@ Every Material. Every Space. • www.intrihub.com`;
 
                 {/* ── 4. Summary & Calculations & Signature ── */}
                 <div className="invoice-avoid-break grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1 text-xs">
-                  {/* Left Column: Amount in Words, Terms */}
+                  {/* Left Column: Amount in Words, Bank Details, Terms */}
                   <div className="sm:col-span-7 space-y-3">
                     {/* Amount in words */}
                     <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
@@ -1692,6 +1692,18 @@ Every Material. Every Space. • www.intrihub.com`;
                       <p className="text-xs font-black text-[#052a51] italic mt-0.5">
                         {numberToWordsINR(grandTotal)}
                       </p>
+                    </div>
+
+                    {/* Bank details */}
+                    <div className="p-2.5 bg-white border border-slate-200 rounded-lg text-[10px] text-gray-600 leading-relaxed">
+                      <p className="font-bold text-[#052a51] mb-0.5">Bank details</p>
+                      <div className="grid grid-cols-2 gap-1">
+                        <div>Bank: <b>{BANK.bank}</b></div>
+                        <div>Branch: <b>{BANK.branch}</b></div>
+                        <div>A/c name: <b>{BANK.accountName}</b></div>
+                        <div>A/c no: <b className="font-mono">{BANK.accountNumber}</b></div>
+                        <div>IFSC: <b className="font-mono">{BANK.ifsc}</b></div>
+                      </div>
                     </div>
 
                     {/* Terms & Conditions */}
